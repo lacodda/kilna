@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.27.0] - 2026-12-23
+
+### Features
+- Show the characters by their faces and groups
+- Say who a character is on their own card
+- Refuse at once what could not be kept, and let an agent take back its own
+- Tell an agent the days ahead, and let it name the finished file
+- Let a topic ask one playlist of each release
+- Take away the folders a move leaves empty
+- Know which cloud a file is in, and where to get a storage
+- Rest the queue when the storage does not answer
+
 ## [1.19.0] - 2026-12-23
 
 ### Bug Fixes
