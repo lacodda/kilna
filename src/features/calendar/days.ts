@@ -53,6 +53,8 @@ export function chipActions(
     editPlan: (id: string) => void
     /** Silencing what the release lacks, one entry a gap (v0.268). */
     quiet: (id: string) => RowAction[]
+    /** Its work, put in the player's queue (v1.34). */
+    listen: (chip: NonNullable<Chip>) => RowAction[]
   },
 ): RowAction[] {
   if (chip === null) return []
@@ -64,6 +66,7 @@ export function chipActions(
         label: t('calendar.editRelease'),
         onSelect: () => run.editRelease(chip.release),
       },
+      ...run.listen(chip),
       ...run.quiet(chip.release),
     ]
   }
@@ -74,5 +77,6 @@ export function chipActions(
       label: t('workPlan.edit'),
       onSelect: () => run.editPlan(chip.plan),
     },
+    ...run.listen(chip),
   ]
 }

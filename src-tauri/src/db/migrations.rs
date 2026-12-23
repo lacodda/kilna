@@ -567,6 +567,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0091_phrase_dna_out.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 92,
+        name: "mixtape",
+        sql: include_str!("../../migrations/0092_mixtape.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what

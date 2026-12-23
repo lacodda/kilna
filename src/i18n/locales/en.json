@@ -1964,6 +1964,48 @@
     "volume": "Volume",
     "close": "Stop and put the player away"
   },
+  "listen": {
+    "title": "Queue",
+    "next": "Play next",
+    "later": "Add to the player's queue",
+    "putNext": "“{{title}}” plays next.",
+    "putLast": "“{{title}}” is in the queue.",
+    "putMany_one": "{{count}} work is in the queue.",
+    "putMany_other": "{{count}} works are in the queue.",
+    "silent": "“{{title}}” has no sound to play.",
+    "silentMany_one": "{{count}} work has no sound to play.",
+    "silentMany_other": "{{count}} works have no sound to play.",
+    "failed": "Could not find what to play.",
+    "count_one": "{{count}} work",
+    "count_other": "{{count}} works",
+    "start": "Play",
+    "repeat": {
+      "off": "Repeat: off",
+      "all": "Repeat: the whole queue",
+      "one": "Repeat: this one"
+    },
+    "mix": "Shuffle what is ahead",
+    "clear": "Empty the queue",
+    "empty": "Nothing is waiting",
+    "emptyBody": "Put a work here from the catalogue, the calendar or its card: “Play next” or “Add to the player's queue”.",
+    "remove": "Take “{{title}}” out of the queue",
+    "back": "The one before",
+    "forward": "The next one",
+    "keep": "Keep the queue as a mixtape",
+    "keepBody": "A mixtape is for you alone: nothing of it goes to a channel.",
+    "keepConfirm": "Keep",
+    "name": "Name",
+    "kept": "Mixtape “{{name}}” is kept.",
+    "keepFailed": "Could not keep the mixtape.",
+    "mixtapes": "Mixtapes",
+    "replace": "Put the queue in its place",
+    "rename": "Rename",
+    "renameConfirm": "Rename",
+    "delete": "Delete",
+    "removed": "Mixtape “{{name}}” is gone.",
+    "removeFailed": "Could not delete the mixtape.",
+    "cleared": "The queue is empty."
+  },
   "notes": {
     "pictureAdding": "Adding the picture…",
     "pictureFailed": "Could not add the picture.",
@@ -3169,7 +3211,8 @@
       "cover": "Cover",
       "lab": "Lab",
       "conception": "Conception",
-      "playlist": "Playlist"
+      "playlist": "Playlist",
+      "mixtape": "mixtape"
     },
     "work.created": "“{{title}}” added.",
     "work.cloned": "“{{title}}” started as a second attempt, with {{scenes}} scenes copied.",
@@ -3275,6 +3318,9 @@
     "timeOff.created": "Closed {{from}} – {{to}}: “{{title}}”.",
     "timeOff.changed": "“{{title}}” now closes {{from}} – {{to}}.",
     "timeOff.deleted": "“{{title}}” ({{from}} – {{to}}) is open again.",
+    "mixtape.created": "Mixtape “{{title}}” is kept.",
+    "mixtape.changed": "Mixtape “{{title}}” changed.",
+    "mixtape.deleted": "Mixtape “{{title}}” is gone.",
     "release.pinnedRange_one": "{{count}} date between {{from}} and {{to}} kept.",
     "release.pinnedRange_other": "{{count}} dates between {{from}} and {{to}} kept.",
     "release.unpinnedRange_one": "{{count}} date between {{from}} and {{to}} free to move again.",
@@ -3513,6 +3559,9 @@
     "timeOff.create": "closing the days",
     "timeOff.update": "an edit to closed days",
     "timeOff.delete": "opening the days",
+    "mixtape.create": "keeping a mixtape",
+    "mixtape.update": "an edit to a mixtape",
+    "mixtape.delete": "letting a mixtape go",
     "release.pinRange": "keeping the dates",
     "layout.apply": "the layout",
     "layout.shift": "the shift",
@@ -5653,6 +5702,11 @@
       "failed": "The update could not be installed: {{cause}}",
       "notInstalled": "This copy of kilna was not put here by its installer, so it does not replace itself.",
       "none": "This is the latest version already."
+    },
+    "mixtape": {
+      "needsName": "A mixtape needs a name.",
+      "exists": "There is a mixtape called “{{name}}” already.",
+      "empty": "There is nothing to keep in a mixtape yet."
     }
   },
   "proposalBody": {

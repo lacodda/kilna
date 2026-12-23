@@ -32,6 +32,8 @@ export interface Track {
 
 export interface Playing extends Track {
   about: About
+  /** Its key in the queue, when the queue put it on (v1.34). */
+  turn?: string
 }
 
 export interface PlayerState {
@@ -82,8 +84,10 @@ let media: HTMLMediaElement | null = null
 let startAt = 0
 const listeners = new Set<() => void>()
 const clocks = new Set<() => void>()
+const enders = new Set<(track: Playing) => void>()
 
 const read = (): PlayerState => (state ??= silent())
+export const readPlaying = read
 
 function change(next: Partial<PlayerState>): void {
   state = { ...read(), ...next }
@@ -107,6 +111,7 @@ const subscribeClock = subscribeTo(clocks)
 export const usePlaying = (): PlayerState => useSyncExternalStore(subscribe, read)
 /** Where the sound stands, in seconds. Apart from the rest, as it moves four
  *  times a second and few have to know. */
+export const readPlayingTime = (): number => time
 export const usePlayingTime = (): number => useSyncExternalStore(subscribeClock, () => time)
 
 /** Start the element. `play()` answers with a promise in every browser kilna
@@ -134,6 +139,8 @@ export function playTrack(track: Playing, at?: number): void {
   const now = read()
   if (now.track?.path === track.path && !now.waiting && !now.broken) {
     if (at !== undefined) seekTo(at)
+    // The same file by another way in: whose turn it is goes with it.
+    if (now.track.turn !== track.turn) change({ track: { ...now.track, turn: track.turn } })
     start()
     return
   }
@@ -213,7 +220,11 @@ export function soundThrough(element: HTMLMediaElement): () => void {
       change({ playing: true })
     },
     pause: () => change({ playing: false }),
-    ended: () => change({ playing: false }),
+    ended: () => {
+      const { track: over } = read()
+      change({ playing: false })
+      if (over !== null) enders.forEach((hear_) => hear_(over))
+    },
     timeupdate: () => tick(element.currentTime),
     durationchange: () =>
       change({ length: Number.isFinite(element.duration) ? element.duration : 0 }),
@@ -239,6 +250,14 @@ export function soundThrough(element: HTMLMediaElement): () => void {
     document.removeEventListener('play', other, true)
     element.pause()
     if (media === element) media = null
+  }
+}
+
+/** Hear of a sound played to its end - not of one stopped or replaced. */
+export const whenEnded = (hear: (track: Playing) => void): (() => void) => {
+  enders.add(hear)
+  return () => {
+    enders.delete(hear)
   }
 }
 

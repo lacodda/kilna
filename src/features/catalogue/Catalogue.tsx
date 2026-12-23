@@ -62,6 +62,7 @@ import { Loaded } from '@/components/Loaded'
 import { NewWorkDialog } from '@/components/NewWorkDialog'
 import { NewCollectionDialog } from '@/features/collections/NewCollectionDialog'
 import { useCollectionGestures } from '@/features/collections/useCollectionGestures'
+import { useListening } from '@/features/listen/useListening'
 import { BulkBar } from './BulkBar'
 import { CarriedLabel } from '@/components/CarriedLabel'
 import { CollectionShelf, NEW_COLLECTION } from './CollectionShelf'
@@ -203,6 +204,7 @@ export function Catalogue({ onSelect }: Props) {
   // reach a work nobody can see.
   const chosen = (shown?.visible ?? []).map((row) => row.work_id).filter((id) => selected.has(id))
   const clearSelection = () => setSelected(new Set())
+  const listening = useListening()
 
   // Rows carried onto a collection (#110): the ticked ones when the row
   // picked up is one of them, that row alone otherwise - the way a file
@@ -511,6 +513,12 @@ export function Catalogue({ onSelect }: Props) {
             onUnschedule={() => unschedule.mutate(chosen)}
             onToCollection={(collection) => putIn(collection, chosen)}
             onToNewCollection={() => setMakingFor(chosen)}
+            onListen={() =>
+              void listening.put(
+                chosenRows.map((row) => ({ workId: row.work_id, title: row.title })),
+                'end',
+              )
+            }
             onDelete={() => remove.mutate(chosen)}
             onClear={clearSelection}
           />

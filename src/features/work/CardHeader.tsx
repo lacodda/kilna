@@ -65,6 +65,7 @@ import { CollectionPicker } from '@/features/collections/CollectionPicker'
 import { KindPicker, StatusPicker } from '@/features/work/StandingPickers'
 import { FamilyStrip } from '@/features/work/FamilyStrip'
 import { QuotaMark } from '@/features/work/QuotaMark'
+import { useListening } from '@/features/listen/useListening'
 import { WorkPlayer } from '@/features/work/player'
 import { TabBar } from '@/features/work/TabBar'
 import type { Tab, TabCount } from '@/features/work/tabs'
@@ -628,6 +629,7 @@ function HeaderActions({ work, onDelete }: { work: Work; onDelete: () => void })
   // The armed receiver (v0.156): the next file the generator saves in
   // Downloads is this work's track, or its cover.
   const arm = useArmReceiver()
+  const listening = useListening()
 
   // The space the link names, and the scheme it is written in (v0.203).
   const current = useQuery(queries.currentSpace())
@@ -716,6 +718,7 @@ function HeaderActions({ work, onDelete }: { work: Work; onDelete: () => void })
           onSelect: () => void copyMarkdown(),
         },
         { key: 'pack', icon: Package, label: t('work.pack'), onSelect: () => void pack() },
+        ...listening.actions({ workId: work.id, title: work.title }),
         {
           key: 'waitAudio',
           icon: AudioLines,

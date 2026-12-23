@@ -14,6 +14,7 @@ import { useTicks, type Ticks } from '@/lib/useTicks'
 import { allOf, labelOf, useProfile } from '@/lib/useProfile'
 import type { RowAction } from '@/components/RowMenu'
 import { useBringing } from '@/components/useBringing'
+import { useListening } from '@/features/listen/useListening'
 import { useDesktopDrop, type DropPoint } from '@/components/useDesktopDrop'
 import type { Tab } from '@/features/work/tabs'
 
@@ -86,6 +87,7 @@ export function useCatalogueList({
 }: CatalogueListProps): CatalogueList {
   const { t } = useTranslation()
   const profile = useProfile()
+  const listening = useListening()
   // The names of the collections' blocks; only asked while grouped by them.
   const collections = useQuery({ ...queries.collections(), enabled: groupBy === 'collection' })
 
@@ -189,6 +191,7 @@ export function useCatalogueList({
       label: t('catalogue.action.score'),
       onSelect: () => onSelect(row.work_id, 'score'),
     },
+    ...listening.actions({ workId: row.work_id, title: row.title }),
     {
       key: 'schedule',
       icon: CalendarPlus,

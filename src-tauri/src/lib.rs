@@ -54,6 +54,7 @@ pub mod mcp;
 pub mod media_facts;
 pub mod media_kind;
 pub mod minted;
+pub mod mixtape;
 pub mod naming;
 pub mod news;
 pub mod note;
@@ -674,6 +675,10 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
             commands::time_off::create_time_off,
             commands::time_off::update_time_off,
             commands::time_off::delete_time_off,
+            commands::mixtapes::list_mixtapes,
+            commands::mixtapes::create_mixtape,
+            commands::mixtapes::update_mixtape,
+            commands::mixtapes::delete_mixtape,
             commands::releases::release_queue,
             commands::releases::releases_for_work,
             commands::collections::list_collections,

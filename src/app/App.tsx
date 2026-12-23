@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
-import { MessageSquare, SlidersHorizontal } from 'lucide-react'
+import { ListMusic, MessageSquare, SlidersHorizontal } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { humanError } from '@/lib/errors'
@@ -18,7 +18,8 @@ import { WelcomeDialog } from '@/features/spaces/WelcomeDialog'
 import { CoachMark } from '@/components/CoachMark'
 import { useOpenRequests } from '@/features/spaces/useOpenRequests'
 import { Dock } from '@/shell/Dock'
-import { PlayerBar } from '@/shell/PlayerBar'
+import { PlayerBar, QUEUE } from '@/shell/PlayerBar'
+import { QueueTool } from '@/features/listen/QueueTool'
 import { KeyboardSheet } from '@/shell/KeyboardSheet'
 import { useShellKeys } from '@/shell/useShellKeys'
 import { Outside } from '@/shell/Outside'
@@ -146,6 +147,7 @@ export default function App() {
                 // A space's own chats: what was open in one is not in the next.
                 body: <AssistantTool key={space.data?.space.id} />,
               },
+              { key: QUEUE, label: t('listen.title'), icon: ListMusic, body: <QueueTool /> },
               // Only where something is written out of the dictionary: a craft
               // with no composition has no style to build. Nor on the
               // editor's own screen, which has the same bench (v1.32).

@@ -2,14 +2,15 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
+import { ListMusic, Pause, Play, SkipBack, SkipForward, Volume2, VolumeX, X } from 'lucide-react'
 import { cloudFetch } from '@/lib/api/cloud'
-import { clearTheWay } from '@/lib/dock'
+import { clearTheWay, toggleTool, useDock } from '@/lib/dock'
 import { placeKey } from '@/lib/cloud'
 import {
   closePlayer,
   pausePlaying,
   playTrack,
+  readPlayingTime,
   seekTo,
   setVolume,
   soundThrough,
@@ -22,12 +23,20 @@ import {
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { useAppMutation } from '@/lib/query/useAppMutation'
+import { beyond, stepQueue, useQueue } from '@/lib/queue'
 import { say } from '@/lib/toast'
 import { Scrubber } from '@/components/AudioPlayer'
 import { Button } from '@/components/ui/button'
 import { useCommands } from '@/components/ui/commands'
 import { isTypingTarget } from '@/components/ui/shortcut'
 import { Slider } from '@/components/ui/slider'
+import { QueueRunner } from '@/features/listen/QueueRunner'
+
+/** The queue's name among the dock's tools. */
+export const QUEUE = 'queue'
+
+/** Further in than this, back is to the beginning of the sound itself. */
+const BEGUN = 3
 
 /** What presses itself, or moves, on a space of its own. */
 const TAKES_SPACE =
@@ -56,16 +65,29 @@ export function PlayerBar({ space }: { space: string | undefined }) {
   return (
     <>
       <audio ref={element} preload="auto" />
+      <QueueRunner space={space} />
       {track !== null && <Bar track={track} />}
     </>
   )
+}
+
+const skip = (): void => {
+  stepQueue(1)
+}
+const before = (): void => {
+  if (readPlayingTime() > BEGUN || !stepQueue(-1)) seekTo(0)
 }
 
 function Bar({ track }: { track: Playing }) {
   const { t } = useTranslation()
   const { playing, waiting, broken, length, volume, muted } = usePlaying()
   const { about } = track
-  useSystemControls(track)
+  const queue = useQueue()
+  const { open, tool } = useDock()
+  const queued = track.turn !== undefined
+  const next = queued && beyond(queue, 1) !== undefined ? skip : undefined
+  const back = queued ? before : undefined
+  useSystemControls(track, back, next)
 
   useCommands([
     // Heard below and not by the list: it answers a plain space only where
@@ -92,6 +114,17 @@ function Bar({ track }: { track: Playing }) {
       className="flex shrink-0 items-center gap-3 border-t border-line bg-raise px-4 py-2 print:hidden"
     >
       {waiting && <Waiting key={track.path} track={track} />}
+      {back !== undefined && (
+        <Button
+          size="icon-sm"
+          variant="icon"
+          aria-label={t('listen.back')}
+          title={t('listen.back')}
+          onClick={back}
+        >
+          <SkipBack aria-hidden />
+        </Button>
+      )}
       <Button
         size="icon-md"
         variant="primary"
@@ -103,6 +136,18 @@ function Bar({ track }: { track: Playing }) {
       >
         {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
       </Button>
+      {queued && (
+        <Button
+          size="icon-sm"
+          variant="icon"
+          disabled={next === undefined}
+          aria-label={t('listen.forward')}
+          title={t('listen.forward')}
+          onClick={next}
+        >
+          <SkipForward aria-hidden />
+        </Button>
+      )}
       <div className="flex w-56 min-w-0 shrink flex-col leading-tight">
         <Link
           to={about.to}
@@ -150,6 +195,16 @@ function Bar({ track }: { track: Playing }) {
         }}
         className="w-20 shrink-0"
       />
+      <Button
+        size="icon-sm"
+        variant={open && tool === QUEUE ? 'soft' : 'icon'}
+        aria-pressed={open && tool === QUEUE}
+        aria-label={t('listen.title')}
+        title={t('listen.title')}
+        onClick={() => toggleTool(QUEUE)}
+      >
+        <ListMusic aria-hidden />
+      </Button>
       <Button
         size="icon-sm"
         variant="icon"
@@ -210,7 +265,11 @@ function Waiting({ track }: { track: Playing }) {
 }
 
 /** The keyboard's media keys, a headset's button, the system's own panel. */
-function useSystemControls(track: Playing): void {
+function useSystemControls(
+  track: Playing,
+  back: (() => void) | undefined,
+  next: (() => void) | undefined,
+): void {
   const { playing, length } = usePlaying()
   const time = Math.floor(usePlayingTime())
   const { name, about } = track
@@ -225,12 +284,14 @@ function useSystemControls(track: Playing): void {
       ['stop', closePlayer],
       ['seekto', ({ seekTime }) => seekTime != null && seekTo(seekTime)],
     ]
+    if (back !== undefined) ways.push(['previoustrack', back])
+    if (next !== undefined) ways.push(['nexttrack', next])
     for (const [action, way] of ways) mediaSession.setActionHandler(action, way)
     return () => {
       mediaSession.metadata = null
       for (const [action] of ways) mediaSession.setActionHandler(action, null)
     }
-  }, [track, name, about.title])
+  }, [track, name, about.title, back, next])
 
   useEffect(() => {
     const { mediaSession } = navigator as Partial<Navigator>

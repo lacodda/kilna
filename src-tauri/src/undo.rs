@@ -479,6 +479,9 @@ pub fn reversible(kind: &str) -> bool {
             | "timeOff.create"
             | "timeOff.update"
             | "timeOff.delete"
+            | "mixtape.create"
+            | "mixtape.update"
+            | "mixtape.delete"
             | "workPlan.create"
             | "workPlan.update"
             | "workPlan.delete"
@@ -1675,6 +1678,34 @@ pub(crate) fn reverse(
             let patch: crate::time_off::TimeOffPatch = from_params(params, "before")?;
             apply(conn, |tx| {
                 crate::time_off::update_at(tx, &id, patch, &at).map(|_| ())
+            })?;
+        }
+        // So does a mixtape.
+        "mixtape.create" => {
+            let id = crate::minted::Minted::from_params(params)?.id().to_owned();
+            apply(conn, |tx| crate::mixtape::delete(tx, &id))?;
+        }
+        "mixtape.update" => {
+            let id = required(params, "id")?;
+            let patch: crate::mixtape::MixtapePatch = from_params(params, "before")?;
+            apply(conn, |tx| {
+                crate::mixtape::update_at(tx, &id, patch, &at).map(|_| ())
+            })?;
+        }
+        "mixtape.delete" => {
+            let before: crate::mixtape::Mixtape = from_params(params, "before")?;
+            let new = crate::mixtape::NewMixtape {
+                name: before.name,
+                items: before.items,
+            };
+            apply(conn, |tx| {
+                crate::mixtape::create_minted(
+                    tx,
+                    &before.profile_id,
+                    new,
+                    crate::minted::Minted::of(before.id.clone(), before.created_at.clone()),
+                )
+                .map(|_| ())
             })?;
         }
         // A planned slot comes and goes as a span of closed days does.

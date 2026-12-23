@@ -19,6 +19,7 @@ import type { PlanShown } from '@/features/calendar/WorkPlanEditor'
 import { QUEUE, carryPlan, type DaysTarget } from '@/features/calendar/useCalendarDrag'
 import { useDayRoom } from '@/features/calendar/useDayRoom'
 import { useLandingVerdict } from '@/features/calendar/useLandingVerdict'
+import { useChipListening } from '@/features/calendar/useChipListening'
 import { useQuietChip } from '@/features/calendar/useQuietChip'
 import { useWheelTurns } from '@/features/calendar/useWheelTurns'
 import { chipActions, chipOf, dayActions, type Chip } from '@/features/calendar/days'
@@ -231,6 +232,7 @@ export function DayGrid({
   }
 
   const quietOf = useQuietChip(slots)
+  const listenTo = useChipListening(slots, plans)
   const menuSpan = menuDay === null ? null : (closed.get(menuDay) ?? null)
 
   return (
@@ -242,6 +244,7 @@ export function DayGrid({
               ...chipActions(t, menuChip, {
                 editRelease: onEditRelease,
                 quiet: quietOf,
+                listen: listenTo,
                 editPlan: (id) => {
                   const shown = [...(plans?.values() ?? [])]
                     .flat()

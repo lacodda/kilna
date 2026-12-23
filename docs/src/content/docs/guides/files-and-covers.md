@@ -1239,3 +1239,37 @@ Press it and kilna brings the file back to its place first; the bar says so,
 and the sound starts once the file is here.
 
 kilna plays MP3, WAV, FLAC, M4A/AAC, Ogg and Opus.
+
+### The queue
+
+Works can be heard one after another (v1.34). **Play next** and **Add to the
+player's queue** stand in the menu of a work's row in the catalogue, of a chip
+in the calendar, of the card itself and of a sound on its **Files** tab; the
+bar of the catalogue puts all the ticked works in at once. A work with no sound
+is not put there, and kilna says so.
+
+The queue is a tool of [the dock](/kilna/concepts/the-interface/#the-dock); the
+player bar has a button for it, and the ways to the next work and the one
+before. There you can:
+
+- press a work to hear it, drag it by its handle (or `Alt` with an arrow) to
+  another place, or take it out;
+- repeat the whole queue, or one work;
+- shuffle what is still ahead. The rows themselves move, so the list always
+  says what plays next.
+
+The queue holds works, not files: when a work's turn comes, kilna plays the
+newest sound it has then. A sound you queued from the **Files** tab is
+remembered by its name and plays while it is there. Each space has a queue of
+its own, and it is there after a restart.
+
+A sound you start by itself does not go on into the queue; the queue waits
+where you left it.
+
+### Mixtapes
+
+**Keep the queue as a mixtape** saves it under a name. A mixtape plays in place
+of the queue or goes after it, and can be renamed, deleted, or replaced with
+the queue of the moment. It is not a [playlist](/kilna/guides/playlists/): a
+playlist is on your channel, and a mixtape is for you alone. A work in the trash
+keeps its place in a mixtape and is passed by until you restore it.

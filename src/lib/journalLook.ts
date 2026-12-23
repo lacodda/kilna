@@ -103,6 +103,7 @@ const KIND_KEYS = {
   assistant: 'journal.kind.assistant',
   trash: 'journal.kind.trash',
   undo: 'journal.kind.undo',
+  mixtape: 'journal.kind.mixtape',
 } as const
 
 type Kind = keyof typeof KIND_KEYS
@@ -148,6 +149,7 @@ const KIND_OF_PREFIX: Readonly<Record<string, Kind>> = {
   assistant: 'assistant',
   trash: 'trash',
   undo: 'undo',
+  mixtape: 'mixtape',
 }
 
 /**
@@ -210,6 +212,9 @@ const LOOKS: Readonly<Record<string, readonly [JournalTone, LucideIcon]>> = {
   'timeOff.created': ['dim', CalendarOff],
   'timeOff.changed': ['dim', CalendarOff],
   'timeOff.deleted': ['dim', CalendarX],
+  'mixtape.created': ['accent', Plus],
+  'mixtape.changed': ['dim', PenLine],
+  'mixtape.deleted': ['dim', Trash2],
   'upgrade.publicationsRenamed': ['dim', ArrowRightLeft],
   'upgrade.renameOnPlatform': ['warn', TriangleAlert],
 

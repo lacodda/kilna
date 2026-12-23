@@ -2137,6 +2137,61 @@ fn closed_days_are_taken_back_like_any_edit() {
     assert!(time_off::get(&conn, &other.id).unwrap().is_none());
 }
 
+/// A mixtape goes back and forth whole: its list, its name, the row itself.
+#[test]
+fn a_mixtape_is_taken_back_whole() {
+    use kilna_lib::mixtape::{self, MixtapeItem, MixtapePatch, NewMixtape};
+
+    let item = |work_id: &str, file: Option<&str>| MixtapeItem {
+        work_id: work_id.into(),
+        file: file.map(str::to_owned),
+    };
+    let (mut conn, _, _) = workspace();
+    let kept = actions::mixtape::create(
+        &conn,
+        NewMixtape {
+            name: "Evening walk".into(),
+            items: vec![item("one", Some("mix.wav")), item("two", None)],
+        },
+    )
+    .unwrap();
+
+    actions::mixtape::update(
+        &conn,
+        &kept.id,
+        MixtapePatch {
+            items: Some(vec![item("two", None)]),
+            ..MixtapePatch::default()
+        },
+    )
+    .unwrap();
+    let offer = undo::last(&conn).unwrap().unwrap();
+    assert_eq!(offer.action, "undo.mixtape.update");
+    take_back(&mut conn, &offer);
+    let back = mixtape::get(&conn, &kept.id).unwrap().unwrap();
+    assert_eq!(back.items, kept.items);
+
+    actions::mixtape::delete(&conn, &kept.id).unwrap();
+    let offer = undo::last(&conn).unwrap().unwrap();
+    assert_eq!(offer.action, "undo.mixtape.delete");
+    take_back(&mut conn, &offer);
+    let back = mixtape::get(&conn, &kept.id).unwrap().unwrap();
+    assert_eq!((back.name, back.items), (kept.name, kept.items));
+
+    let other = actions::mixtape::create(
+        &conn,
+        NewMixtape {
+            name: "Morning".into(),
+            items: vec![item("one", None)],
+        },
+    )
+    .unwrap();
+    let offer = undo::last(&conn).unwrap().unwrap();
+    assert_eq!(offer.action, "undo.mixtape.create");
+    take_back(&mut conn, &offer);
+    assert!(mixtape::get(&conn, &other.id).unwrap().is_none());
+}
+
 /// Three releases of three works, each with a date: the 5th, the 8th, the
 /// 12th of September.
 fn three_booked(conn: &Connection, profile_id: &str) -> Vec<String> {

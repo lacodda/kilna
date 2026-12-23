@@ -121,6 +121,7 @@ import {
   releasesForWork,
   type Landing,
 } from '@/lib/api/releases'
+import { listMixtapes } from '@/lib/api/mixtapes'
 import { listTimeOff } from '@/lib/api/timeOff'
 import { listSceneFrames, listSceneNotes, listScenes, sceneFrameView } from '@/lib/api/scenes'
 import { kindVerdicts, latestScore, scoreHistory } from '@/lib/api/scores'
@@ -413,6 +414,7 @@ export const queries = {
   calendar: () => queryOptions({ queryKey: keys.calendar, queryFn: calendar }),
   releaseQueue: () => queryOptions({ queryKey: keys.releaseQueue, queryFn: releaseQueue }),
   timeOff: () => queryOptions({ queryKey: keys.timeOff, queryFn: listTimeOff }),
+  mixtapes: () => queryOptions({ queryKey: keys.mixtapes, queryFn: listMixtapes }),
   releasesForWork: (workId: string) =>
     queryOptions({
       queryKey: keys.releasesForWork(workId),

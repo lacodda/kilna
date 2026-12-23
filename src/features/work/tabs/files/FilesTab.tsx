@@ -84,6 +84,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Frame } from '@/components/ui/frame'
 import { Scroll } from '@/components/Scroll'
 import { MediaPreview } from '@/components/MediaPreview'
+import { useListening } from '@/features/listen/useListening'
 import { aboutWork } from '@/features/work/player'
 import { carryJustEnded, pressFile, useCarry } from '@/features/work/coverCarry'
 import type { RowAction } from '@/components/RowMenu'
@@ -160,6 +161,7 @@ export function FilesTab({ work }: Props) {
     keepKindLook(work.kind, next)
   }
   const playing = usePlaying().track?.path
+  const listening = useListening()
   const gestures = useFileGestures()
   // The file open in the viewer, by its key.
   const [viewing, setViewing] = useState<string | null>(null)
@@ -880,6 +882,9 @@ export function FilesTab({ work }: Props) {
         label: entry.category === 'audio' ? t('files.menu.play') : t('files.menu.view'),
         onSelect: () => openEntry(entry),
       },
+      ...(entry.category === 'audio'
+        ? listening.actions({ workId: work.id, title: work.title, file: entry.name })
+        : []),
       ...optional(copiesAsPicture(entry), {
         key: 'copy',
         icon: Copy,

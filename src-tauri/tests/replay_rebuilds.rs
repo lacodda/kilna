@@ -1189,6 +1189,27 @@ fn closed_days_pins_and_shifts_rebuild() {
     .unwrap();
     actions::time_off::delete(&source, &gone.id).unwrap();
 
+    // A mixtape (v1.34): kept, its list changed, and one let go.
+    let mixtape = |name: &str| kilna_lib::mixtape::NewMixtape {
+        name: name.into(),
+        items: vec![kilna_lib::mixtape::MixtapeItem {
+            work_id: "one".into(),
+            file: Some("mix.wav".into()),
+        }],
+    };
+    let walk = actions::mixtape::create(&source, mixtape("Evening walk")).unwrap();
+    actions::mixtape::update(
+        &source,
+        &walk.id,
+        kilna_lib::mixtape::MixtapePatch {
+            name: Some("Night walk".into()),
+            items: None,
+        },
+    )
+    .unwrap();
+    let brief = actions::mixtape::create(&source, mixtape("Brief")).unwrap();
+    actions::mixtape::delete(&source, &brief.id).unwrap();
+
     // A planned slot (v0.138): planned, moved with a note, and one taken off.
     let planned_song = actions::work::create(
         &source,

@@ -1109,6 +1109,24 @@ pub(crate) fn apply(conn: &Connection, entry: &Operation) -> Result<bool> {
             release::set_pins_at(conn, &changes, pinned, &at)?;
         }
 
+        "mixtape.create" => {
+            let profile_id = workspace_profile(conn, params)?;
+            let new = from_params(params, "mixtape")?;
+            crate::mixtape::create_minted(conn, &profile_id, new, minted(params)?)?;
+        }
+
+        "mixtape.update" => {
+            let id = required(params, "id")?;
+            let patch = from_params(params, "patch")?;
+            let at = required(params, "at")?;
+            crate::mixtape::update_at(conn, &id, patch, &at)?;
+        }
+
+        "mixtape.delete" => {
+            let id = required(params, "id")?;
+            crate::mixtape::delete(conn, &id)?;
+        }
+
         "timeOff.create" => {
             let profile_id = workspace_profile(conn, params)?;
             let new = from_params(params, "timeOff")?;

@@ -30,6 +30,8 @@ interface Props {
   onUnschedule: () => void
   onToCollection: (collection: Collection) => void
   onToNewCollection: () => void
+  /** The works ticked, put at the end of the player's queue (v1.34). */
+  onListen: () => void
   onDelete: () => void
   onClear: () => void
 }
@@ -55,6 +57,7 @@ export function BulkBar({
   onUnschedule,
   onToCollection,
   onToNewCollection,
+  onListen,
   onDelete,
   onClear,
 }: Props) {
@@ -121,6 +124,14 @@ export function BulkBar({
         onClick={onUnschedule}
       >
         {t('catalogue.bulk.unschedule')}
+      </ActionBarButton>
+
+      <ActionBarButton
+        disabled={busy}
+        render={<Button size="sm" variant="ghost" />}
+        onClick={onListen}
+      >
+        {t('listen.later')}
       </ActionBarButton>
 
       {/* The batch the collections screen waited for: tick the album's

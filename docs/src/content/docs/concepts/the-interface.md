@@ -153,7 +153,8 @@ puts it back beside.
 Whatever you play - a work's sound, a take, a trial's take - plays in one
 player for the whole window (v1.33). Its bar stands under every screen and says
 whose sound it is and which file; the name leads back to it. See
-[The player](/kilna/guides/files-and-covers/#the-player).
+[The player](/kilna/guides/files-and-covers/#the-player). Its
+[queue](/kilna/guides/files-and-covers/#the-queue) stands in the dock.
 
 ## Themes
 
