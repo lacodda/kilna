@@ -125,7 +125,11 @@ export function FrameTab({ work }: Props) {
   const backgroundOwn =
     ownBricks !== null &&
     JSON.stringify(ownBricks.background) !== JSON.stringify(work.cover.bricks.background)
-  const groundOwn = frame.accent !== undefined || frame.ground !== undefined || backgroundOwn
+  const groundOwn =
+    frame.accent !== undefined ||
+    frame.ground !== undefined ||
+    frame.disc !== undefined ||
+    backgroundOwn
   const groundName =
     background === null
       ? null
@@ -282,6 +286,7 @@ export function FrameTab({ work }: Props) {
                               change({
                                 accent: undefined,
                                 ground: undefined,
+                                disc: undefined,
                                 ...(ownBricks === null
                                   ? {}
                                   : {
@@ -325,6 +330,15 @@ export function FrameTab({ work }: Props) {
                         palette={view.data?.palette ?? []}
                         onChange={(accent) => change({ accent })}
                       />
+                      {/* A disc is the accent's: with none there is none. */}
+                      {accent !== null && (
+                        <Switch
+                          checked={frame.disc ?? work.cover.staging.disc}
+                          onCheckedChange={(disc) => change({ disc })}
+                        >
+                          {t('cover.accent.disc')}
+                        </Switch>
+                      )}
                     </Section>
                     <Section
                       id="frame.ownWords"

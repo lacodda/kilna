@@ -110,6 +110,12 @@ pub struct Frame {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub ground: Option<crate::cover::Ground>,
+    /// Whether its accent stands as a flat disc behind the subject (v1.36),
+    /// as a scene's may: a cover's disc under a title can crowd a still that
+    /// has none, and the other way round.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub disc: Option<bool>,
     /// The movements of the loop, by brick id, from the dictionary's Motion
     /// branch (v0.134): up to [`MOST_MOVEMENTS`], read against the picture
     /// and each other by their contracts, and written before the person's
@@ -192,6 +198,7 @@ impl Default for Frame {
             bricks: None,
             accent: None,
             ground: None,
+            disc: None,
             motion_bricks: Vec::new(),
         }
     }
@@ -264,6 +271,9 @@ impl Frame {
         }
         if let Some(ground) = self.ground {
             own.staging.ground = ground;
+        }
+        if let Some(disc) = self.disc {
+            own.staging.disc = disc;
         }
         own
     }
@@ -354,6 +364,20 @@ mod tests {
             "none where the cover has one"
         );
         assert_eq!(absent.over(&cover).heroes, cover.heroes, "the cover's");
+    }
+
+    #[test]
+    fn a_frames_disc_is_the_covers_until_it_has_its_own() {
+        let mut cover = crate::cover::Cover::default();
+        cover.staging.disc = true;
+        let frame: Frame = serde_json::from_str("{}").unwrap();
+        assert!(frame.over(&cover).staging.disc, "the cover's");
+        let own: Frame = serde_json::from_str(r#"{"disc":false}"#).unwrap();
+        assert!(!own.over(&cover).staging.disc, "its own");
+        cover.staging.disc = false;
+        let own: Frame = serde_json::from_str(r#"{"disc":true}"#).unwrap();
+        assert!(own.over(&cover).staging.disc);
+        assert_eq!(serde_json::to_value(&own).unwrap()["disc"], true);
     }
 
     #[test]

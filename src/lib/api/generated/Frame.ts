@@ -87,6 +87,12 @@ accent?: CoverSwatch | null,
  */
 ground?: CoverGround, 
 /**
+ * Whether its accent stands as a flat disc behind the subject (v1.36),
+ * as a scene's may: a cover's disc under a title can crowd a still that
+ * has none, and the other way round.
+ */
+disc?: boolean, 
+/**
  * The movements of the loop, by brick id, from the dictionary's Motion
  * branch (v0.134): up to [`MOST_MOVEMENTS`], read against the picture
  * and each other by their contracts, and written before the person's

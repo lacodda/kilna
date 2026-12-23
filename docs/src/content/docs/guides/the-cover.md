@@ -560,9 +560,11 @@ and a title *behind the subject* rather than *behind the head*.
 
 **Accent and background** gives the frame its own accent, or none. It also
 gives the frame its own ground, from the channel's palette or the
-dictionary, taken as a palette or flat. Each stays the cover's until you
+dictionary, taken as a palette or flat. With an accent there is a disc of its
+own too (v1.36): on or off behind the frame's subject, whatever the cover has.
+Each stays the cover's until you
 change it here. A ground of its own makes the frame's bricks its own,
-because the bricks are kept as one set. **As the cover** gives all three
+because the bricks are kept as one set. **As the cover** gives them all
 back.
 
 The tab is laid out as the cover's is (v0.234): one section open on the left,

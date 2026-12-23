@@ -299,4 +299,20 @@ describe('a frame built from a framed cover (v0.174)', () => {
     // Absent on the wire, which is the cover's: `undefined` is not written.
     expect(JSON.parse(JSON.stringify(sent()[1]))).not.toHaveProperty('accent')
   })
+
+  it("stands its accent on a disc of its own, apart from the cover's (v1.36)", async () => {
+    await openBuilt()
+    const ground = await openSection(en.frame.ground.title)
+    fireEvent.click(
+      within(ground)
+        .getAllByRole('button', { name: /Lantern gold/ })
+        .at(-1)!,
+    )
+    await waitFor(() => expect(sent()).toHaveLength(1))
+    const disc = await within(ground).findByRole('switch', { name: en.cover.accent.disc })
+    expect(disc).not.toBeChecked()
+    fireEvent.click(disc)
+    await waitFor(() => expect(sent()).toHaveLength(2))
+    expect(sent()[1]).toMatchObject({ disc: true })
+  })
 })
