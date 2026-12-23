@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.11.0] - 2026-12-23
+
+### Features
+- Gather what asks to be looked at into one bell
+
 ## [1.10.0] - 2026-12-23
 
 ### Features
