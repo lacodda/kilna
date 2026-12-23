@@ -42,7 +42,7 @@ first.
 
 `Ctrl+Z` starts from the newest change. **Undo one change**, on a work's
 **History** tab, lists every change of that work that still stands and takes
-back the one you pick; what came after it stays (v1.12.0). A title goes back
+back the one you pick; what came after it stays (v1.9). A title goes back
 while the tempo you set later is kept.
 
 When a later change stands on the one you want - the same field edited again, a

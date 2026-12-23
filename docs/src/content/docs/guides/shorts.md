@@ -133,7 +133,7 @@ every time, on the video each short is actually made of.
 - The **history** says *A stretch of "Harbour lights" taken into "The hook"*.
 - **Undo** takes back a stretch, a moved end, or a reordered splice.
 - **As it was**, at the head of the Cuts tab, lists how the stretches stood
-  before each change (v1.12.0) - the seconds, the length and what was done next.
+  before each change (v1.9) - the seconds, the length and what was done next.
   **Bring back** returns the short to that cut whatever you did since, and undo
   takes the return back.
 - The **trash** keeps stretches with the work it takes down, from either
