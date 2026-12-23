@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { BookOpen, Eye, FilePlus2, Music, Plus, Sparkles } from 'lucide-react'
+import { Eye, FilePlus2, Music, Plus, SlidersHorizontal, Sparkles } from 'lucide-react'
 import {
   arrangeTrialSeries,
   createTrial,
@@ -17,6 +17,7 @@ import type { NewTrial, ScoredWork, TrialBoard, TrialRequest, Work } from '@/lib
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { useAppMutation } from '@/lib/query/useAppMutation'
+import { editTrial, openTrialEditor, useStyleEditor } from '@/lib/styleEditor'
 import { say } from '@/lib/toast'
 import {
   MOST_TRIALS,
@@ -51,7 +52,6 @@ import { PickWorkDialog } from '@/components/PickWorkDialog'
 import { TaskPreviewDialog } from '@/features/assistant/TaskPreviewDialog'
 import { WaitingStrip } from '@/features/assistant/WaitingStrip'
 import { AddPhraseDialog } from '@/features/styles/AddPhraseDialog'
-import { ComposeDialog } from '@/features/styles/ComposeDialog'
 import { TrialDetail } from '@/features/work/tabs/trials/TrialDetail'
 import { TrialList } from '@/features/work/tabs/trials/TrialList'
 import { useLabTask } from '@/features/work/tabs/trials/useLabTask'
@@ -76,7 +76,6 @@ export function TrialsTab({ work }: { work: Work }) {
 }
 
 type Dialogs =
-  | { kind: 'compose' }
   | { kind: 'fromSong' }
   | { kind: 'version'; song: ScoredWork }
   | { kind: 'vary'; trialId: string }
@@ -94,6 +93,20 @@ function Board({ work, board }: { work: Work; board: TrialBoard }) {
   const lab = useLabTask(work)
   const [filter, setFilter] = useState<TrialFilter>('all')
   const [chosen, setChosen] = useState<string | null>(null)
+  // The style editor beside the board is on one of its trials: a variation
+  // made there is the one to see here, and one opened here is the one to
+  // build there (v1.32).
+  const editor = useStyleEditor()
+  const built = editor.work === work.id ? editor.trial : null
+  const [seen, setSeen] = useState(built)
+  if (built !== seen) {
+    setSeen(built)
+    if (built !== null) setChosen(built)
+  }
+  const choose = (id: string) => {
+    setChosen(id)
+    if (built !== null) editTrial(work.id, id)
+  }
   const [count, setCount] = useState<number>(TRIALS_ON_SWEEP)
   const [dialog, setDialog] = useState<Dialogs | null>(null)
   const refresh = [keys.trialBoard(work.id)]
@@ -114,20 +127,30 @@ function Board({ work, board }: { work: Work; board: TrialBoard }) {
     mutationFn: (trial: NewTrial) => createTrial(trial),
     failure: 'trials.createFailed',
     refresh,
-    onSuccess: (made) => setChosen(made.id),
+    onSuccess: (made) => choose(made.id),
+  })
+  /** A trial with nothing in it yet, and the style editor open on it. */
+  const compose = useAppMutation({
+    mutationFn: () => createTrial({ work_id: work.id, series: seriesHere }),
+    failure: 'trials.createFailed',
+    refresh,
+    onSuccess: (made) => {
+      setChosen(made.id)
+      openTrialEditor(work.id, made.id)
+    },
   })
   const vary = useAppMutation({
     mutationFn: ({ id, angle }: { id: string; angle: string }) => varyTrial(id, angle),
     failure: 'trials.varyFailed',
     refresh,
-    onSuccess: (made) => setChosen(made.id),
+    onSuccess: (made) => choose(made.id),
   })
   const fromVersion = useAppMutation({
     mutationFn: ({ versionId, title }: { versionId: string; title: string }) =>
       trialFromVersion(work.id, versionId, t('trials.series.rework', { title })),
     failure: 'trials.createFailed',
     refresh,
-    onSuccess: (made) => setChosen(made.id),
+    onSuccess: (made) => choose(made.id),
   })
   const remove = useAppMutation({
     mutationFn: (id: string) => deleteTrial(id),
@@ -201,7 +224,7 @@ function Board({ work, board }: { work: Work; board: TrialBoard }) {
               {t('trials.newEmpty')}
             </MenuAction>
             {composition !== null && (
-              <MenuAction icon={BookOpen} onClick={() => setDialog({ kind: 'compose' })}>
+              <MenuAction icon={SlidersHorizontal} onClick={() => compose.mutate()}>
                 {t('trials.newFromDictionary')}
               </MenuAction>
             )}
@@ -310,7 +333,7 @@ function Board({ work, board }: { work: Work; board: TrialBoard }) {
               <TrialList
                 series={groups}
                 selected={open?.trial.id ?? null}
-                onSelect={setChosen}
+                onSelect={choose}
                 onMove={(group, id, to) => {
                   const ids = orderAfter(board, group, id, to)
                   if (ids !== null) place(group.series, ids)
@@ -362,21 +385,6 @@ function Board({ work, board }: { work: Work; board: TrialBoard }) {
         />
       )}
 
-      {dialog?.kind === 'compose' && composition !== null && (
-        <ComposeDialog
-          open
-          onOpenChange={(next) => {
-            if (!next) setDialog(null)
-          }}
-          composition={composition}
-          workId={work.id}
-          useLabel={t('trials.putOnBoard')}
-          onUse={(text, bricks) => {
-            create.mutate({ work_id: work.id, series: seriesHere, body: text, bricks })
-            setDialog(null)
-          }}
-        />
-      )}
       {dialog?.kind === 'vary' && (
         <VaryDialog
           onClose={() => setDialog(null)}

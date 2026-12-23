@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { ChannelDna, LineRequest, NewVersion, StyleBrick } from '@/lib/api/types'
-import { forgetDock } from '@/lib/dock'
+import { forgetDock, openTool } from '@/lib/dock'
 import { forgetStyleEditor, openStyleEditor } from '@/lib/styleEditor'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
@@ -196,6 +196,38 @@ describe('the style editor', () => {
     fireEvent.keyDown(dock, { key: 'Escape' })
     expect(dock).toHaveAttribute('data-dock', 'beside')
     expect(dock).toBeVisible()
+  })
+
+  it('hands its phrases to the assistant to be written up as prose', async () => {
+    backend.answer('start_task', () => ({
+      chatId: 'c',
+      runId: 'r',
+      taskKey: 'k',
+      title: 'Style as prose',
+    }))
+    const { dock, line } = await openEditor()
+    const prose = within(line).getByRole('button', { name: 'Write the style as prose' })
+    expect(prose).toBeDisabled()
+    take(dock, 'dream pop')
+    await waitFor(() => expect(prose).toBeEnabled())
+    fireEvent.click(prose)
+    await waitFor(() => expect(backend.argsOf('start_task')).toHaveLength(1))
+    expect(JSON.stringify(backend.argsOf('start_task')[0])).toContain('b-dream')
+  })
+
+  it('has a section of its own, with every song and the style it has', async () => {
+    const { client } = renderApp('/style-editor')
+    await settled(client)
+    const main = await screen.findByRole('main')
+    const found = await within(main).findByRole('button', { name: /warm synth pop/ })
+    press(main, new RegExp(`^${words.unwritten}`))
+    expect(within(main).queryByRole('button', { name: /warm synth pop/ })).toBeNull()
+    press(main, new RegExp(`^${words.unwritten}`))
+    fireEvent.click(await within(main).findByRole('button', { name: found.textContent ?? '' }))
+    expect(await within(main).findByRole('region', { name: words.line })).toBeVisible()
+    // The same bench is not offered beside itself.
+    act(() => openTool('assistant'))
+    expect(screen.queryByRole('radio', { name: words.title })).toBeNull()
   })
 
   it('says where a style comes from when no song was opened', async () => {

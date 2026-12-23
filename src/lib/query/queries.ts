@@ -133,9 +133,10 @@ import {
   styleBrickShipped,
   styleSlotValues,
   houseStyles,
-  composeText,
   channelDna,
   readStyleLine,
+  readTextLine,
+  styledWorks,
   writeStyleLine,
   phrasesFromTexts,
 } from '@/lib/api/styles'
@@ -566,16 +567,20 @@ export const queries = {
   styleShipped: (id: string) =>
     queryOptions({ queryKey: keys.styleShipped(id), queryFn: () => styleBrickShipped(id) }),
   houseStyles: () => queryOptions({ queryKey: keys.houseStyles, queryFn: houseStyles }),
-  composedText: (composition: string, bricks: readonly string[], workId: string | null) =>
-    queryOptions({
-      queryKey: keys.composedText(composition, bricks, workId),
-      queryFn: () =>
-        composeText({ composition, bricks: [...bricks], work_id: workId ?? undefined }),
-    }),
   styleLine: (composition: string, versionId: string) =>
     queryOptions({
       queryKey: keys.styleLine(composition, versionId),
       queryFn: () => readStyleLine(composition, versionId),
+    }),
+  textLine: (composition: string, workId: string, text: string) =>
+    queryOptions({
+      queryKey: keys.textLine(composition, workId, text),
+      queryFn: () => readTextLine(composition, text, workId),
+    }),
+  styledWorks: (composition: string) =>
+    queryOptions({
+      queryKey: keys.styledWorks(composition),
+      queryFn: () => styledWorks(composition),
     }),
   writtenLine: (composition: string, workId: string, picks: LinePick[]) =>
     queryOptions({

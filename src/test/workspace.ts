@@ -1566,15 +1566,6 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     phrases_from_texts: () => [],
     set_phrases_aside: () => null,
     bring_phrases_back: () => null,
-    // The text the dictionary writes: the picks' phrases in order, as the
-    // backend's one writer does - the fields are the backend's to add.
-    compose_text: (args) => {
-      const { request } = args as { request: { bricks: string[] } }
-      const text = request.bricks
-        .map((id) => studio.bricks.find((brick) => brick.id === id)?.description ?? id)
-        .join(', ')
-      return { text, length: text.length, limit: 1000, problems: [] }
-    },
     // A style as a line (v1.31): the version's words, one phrase a comma; the
     // block of each is its brick's.
     read_style_line: ({ versionId }) =>
@@ -1590,6 +1581,20 @@ export function answersFor(studio: Studio): Record<string, Handler> {
       }))
       return { text, length: text.length, limit: 1000, phrases, closing: [], problems: [] }
     },
+    read_text_line: ({ text }) => phrasesOf(studio, text as string),
+    styled_works: () =>
+      studio.works
+        .filter((one) => one.kind === 'song')
+        .map((one) => {
+          const styles = studio.versions.filter((v) => v.work_id === one.id && v.role === 'style')
+          return {
+            work_id: one.id,
+            title: one.title,
+            status: one.status,
+            text: styles.at(-1)?.body,
+            versions: styles.length,
+          }
+        }),
     channel_dna: () => ({ works: 0, phrases: [], out: [] }),
     take_out_of_dna: () => null,
     bring_back_to_dna: () => null,

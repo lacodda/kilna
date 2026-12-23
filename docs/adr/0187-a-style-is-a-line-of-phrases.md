@@ -37,5 +37,7 @@ artist, which was found out by paying for it.
   its block is known only where some version filed it.
 - The list of names is never complete. A name it lacks goes through as an
   unknown phrase, which is said too.
-- The modal picker stays for the experiments' board and the assistant's
-  actions until they open the editor (v1.32).
+- The bench itself does not know what the line is a text of. A version of a
+  song and a trial of an experiment (v1.32) open it and keep the line their own
+  way; the modal picker is gone. A trial has nowhere to file the block of a
+  phrase of one's own, so there it stands in no block.

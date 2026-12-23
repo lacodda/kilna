@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, createEvent, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { Trial, TrialBoard, TrialCard } from '@/lib/api/types'
+import { forgetDock } from '@/lib/dock'
+import { forgetStyleEditor } from '@/lib/styleEditor'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, IDS, NOW, studio, type Studio } from '@/test/workspace'
@@ -80,6 +82,9 @@ function board(cards: TrialCard[], over: Partial<TrialBoard> = {}): TrialBoard {
 }
 
 beforeEach(() => {
+  localStorage.clear()
+  forgetDock()
+  forgetStyleEditor()
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(NOW))
   workspace = studio()
@@ -352,6 +357,56 @@ describe('the board of trials', () => {
     fireEvent.click(within(line).getByRole('button', { name: en.ideas.putProposed }))
     await waitFor(() =>
       expect(backend.argsOf('apply_proposal')).toEqual([{ messageId: 'm-1', overrides: null }]),
+    )
+  })
+
+  /** The board with `cards`, and the style editor on the trial `body`. */
+  async function buildOn(cards: TrialCard[]) {
+    backend.answer('trial_board', () => board(cards))
+    const { client } = renderApp(`/works/${LAB}/trials`)
+    await settled(client)
+    fireEvent.click(await screen.findByRole('button', { name: en.styleEditor.open }))
+    const dock = await screen.findByRole('complementary', { name: en.styleEditor.title })
+    const line = await within(dock).findByRole('region', { name: en.styleEditor.line })
+    fireEvent.click(await within(line).findByRole('button', { name: 'fuzz bass' }))
+    fireEvent.click(within(line).getByRole('button', { name: en.styleEditor.remove }))
+    return dock
+  }
+
+  it('is built phrase by phrase in the style editor, and kept in the trial', async () => {
+    const dock = await buildOn([card(trial('t1'))])
+    const save = within(dock).getByRole('button', { name: en.styleEditor.saveTrial })
+    await waitFor(() => expect(save).toBeEnabled())
+    fireEvent.click(save)
+    await waitFor(() =>
+      expect(backend.argsOf('update_trial')).toEqual([
+        { id: 't1', patch: { body: 'amen break, t1', bricks: [] } },
+      ]),
+    )
+  })
+
+  it('offers a variation first once the trial was heard', async () => {
+    backend.answer('create_trial', () => trial('t2', { parent_id: 't1' }))
+    const dock = await buildOn([card(trial('t1', { outcome: 'Muddy.' }))])
+    const [first] = within(dock)
+      .getAllByRole('button')
+      .filter((one) =>
+        [en.styleEditor.saveTrial, en.styleEditor.varyTrial].includes(one.textContent ?? ''),
+      )
+    expect(first).toHaveTextContent(en.styleEditor.varyTrial)
+    await waitFor(() => expect(first).toBeEnabled())
+    fireEvent.click(first!)
+    await waitFor(() =>
+      expect(backend.argsOf('create_trial')).toEqual([
+        {
+          trial: expect.objectContaining({
+            work_id: LAB,
+            parent_id: 't1',
+            series: 'A sweep of the field',
+            body: 'amen break, t1',
+          }) as unknown,
+        },
+      ]),
     )
   })
 

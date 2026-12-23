@@ -200,7 +200,8 @@
     "backTo": "Back to {{place}}",
     "playlists": "Playlists",
     "proposals": "Proposals",
-    "characters": "Characters"
+    "characters": "Characters",
+    "styleEditor": "Style editor"
   },
   "themeName": {
     "system": "System theme",
@@ -7152,20 +7153,9 @@
     "noneWide": "No phrase is in that many works."
   },
   "compose": {
-    "title": "From the dictionary · {{name}}",
-    "body": "Pick by blocks, in the order a text is built. The order you pick in is the order of the words: the generator weighs them from the left. The song's own fields close the line.",
-    "search": "Search the phrases in any language",
-    "count": "{{count}} of {{min}}-{{max}}",
-    "countOpen": "{{count}}, at least {{min}}",
-    "noneHere": "Nothing here matches.",
-    "line": "The line",
-    "empty": "Nothing picked yet.",
-    "earlier": "Earlier in the line",
-    "later": "Later in the line",
     "length_one": "{{count}} character",
     "length_other": "{{count}} characters",
-    "lengthOf": "{{count}} of {{limit}} characters",
-    "use": "Use as a new version"
+    "lengthOf": "{{count}} of {{limit}} characters"
   },
   "trials": {
     "askFailed": "Could not ask for trials.",
@@ -7248,7 +7238,7 @@
     },
     "new": "New trial",
     "newEmpty": "Empty",
-    "newFromDictionary": "From the dictionary…",
+    "newFromDictionary": "From the dictionary",
     "newVariation": "A variation of the open one…",
     "newFromSong": "From a song’s style…",
     "sweep": "Sweep the field",
@@ -7269,7 +7259,6 @@
     "list": "Trials",
     "emptyFilter": "No trial here under this filter.",
     "pick": "Pick a trial on the left.",
-    "putOnBoard": "Put on the board",
     "pickSong": "Which song’s style to rework",
     "intoWorkTitle": "Which work the trial goes into",
     "emptyBoard": "No trials yet. Sweep the field to map it, or write the first one yourself.",
@@ -9418,7 +9407,7 @@
     "open": "Style editor",
     "openHint": "The line, its blocks and the channel's own sound, beside the text",
     "none": "No song to write a style for",
-    "noneHint": "Open a song, and its style opens here.",
+    "noneHint": "Open a song, and its style opens here. A trial opens from its experiment's board.",
     "failed": "Couldn't save the style",
     "version": "Version of the style",
     "newVersion": "New",
@@ -9481,6 +9470,21 @@
     "inSongs_one": "in {{count}} song",
     "inSongs_other": "in {{count}} songs",
     "basket_one": "Basket: {{count}}",
-    "basket_other": "Basket: {{count}}"
+    "basket_other": "Basket: {{count}}",
+    "trial": "Trial",
+    "saveTrial": "Save to the trial",
+    "varyTrial": "As a variation",
+    "trialSaved": "Saved to the trial.",
+    "trialVaried": "A variation is on the board.",
+    "trialHeard": "This trial has been heard: its takes and verdict are of the text it has now.",
+    "songs": "Songs",
+    "findSong": "Find a song or a phrase of its style",
+    "unwritten": "No style",
+    "noSong": "No song matches.",
+    "pickSong": "Pick a song to build its style",
+    "notWritten": "no style yet",
+    "sectionNone": "Add a song, and its style is built here.",
+    "proseLeavesOut_one": "{{count}} phrase of your own stays out: the dictionary does not have it",
+    "proseLeavesOut_other": "{{count}} phrases of your own stay out: the dictionary does not have them"
   }
 }

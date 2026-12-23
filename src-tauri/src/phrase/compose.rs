@@ -19,8 +19,7 @@ use crate::profile::config::{Composition, ProfileConfig};
 use crate::style_brick;
 
 /// What to write.
-#[derive(Debug, Clone, Default, Serialize, Deserialize, ts_rs::TS)]
-#[ts(optional_fields)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ComposeRequest {
     /// A key of the profile's `compose`.
     pub composition: String,
@@ -32,13 +31,12 @@ pub struct ComposeRequest {
 }
 
 /// The text, and what the composition says about it.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ComposedText {
     pub text: String,
     /// In characters, as the generator counts them.
     pub length: usize,
     #[serde(skip_serializing_if = "Option::is_none")]
-    #[ts(optional)]
     pub limit: Option<u32>,
     /// A block picked fewer or more times than the composition says.
     pub problems: Vec<ComposeProblem>,

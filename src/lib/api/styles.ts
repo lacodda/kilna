@@ -2,8 +2,6 @@ import { invoke } from '@tauri-apps/api/core'
 import type {
   Asset,
   ChannelDna,
-  ComposeRequest,
-  ComposedText,
   FoundPhrase,
   LinePhrase,
   LineRequest,
@@ -16,6 +14,7 @@ import type {
   StyleBrick,
   StyleBrickFilter,
   StyleBrickPatch,
+  StyledWork,
   WrittenLine,
 } from '@/lib/api/types'
 
@@ -50,13 +49,15 @@ export const previewStyleTask = (id: string, action: string) =>
   invoke<ComposedTask>('preview_style_task', { id, action })
 /** The channel's house bricks, by id: house styles and house sound alike. */
 export const houseStyles = () => invoke<string[]>('house_styles')
-/** A text written out of the dictionary: the picks in order, then the work's
- *  fields - the one writer the window and MCP share (v0.94). */
-export const composeText = (request: ComposeRequest) =>
-  invoke<ComposedText>('compose_text', { request })
 /** The phrases of a version of a composed role, in its order (v1.31). */
 export const readStyleLine = (composition: string, versionId: string) =>
   invoke<LinePhrase[]>('read_style_line', { composition, versionId })
+/** The phrases of a text that is no version's: a trial's (v1.32). */
+export const readTextLine = (composition: string, text: string, workId: string) =>
+  invoke<LinePhrase[]>('read_text_line', { composition, text, workId })
+/** The works the composition writes a text for, each with the one it has. */
+export const styledWorks = (composition: string) =>
+  invoke<StyledWork[]>('styled_works', { composition })
 /** A line of phrases written out, and what there is to say about it. */
 export const writeStyleLine = (request: LineRequest) =>
   invoke<WrittenLine>('write_style_line', { request })

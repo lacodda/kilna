@@ -95,3 +95,39 @@ export function selectionAction(actions: PromptTemplate[]): PromptTemplate | und
 export function gatherAction(actions: PromptTemplate[]): PromptTemplate | undefined {
   return actionsOfScope(actions, 'work').find((action) => action.produces?.trim() === 'canon')
 }
+
+const forKind = (action: PromptTemplate, kind: string): boolean =>
+  action.kinds === undefined || action.kinds.length === 0 || action.kinds.includes(kind)
+
+/**
+ * The work action that writes a role's text up as prose out of picked
+ * phrases (v0.94): one that produces a version of `role`, reads `{styles}`,
+ * and is offered on works of `kind`.
+ */
+export function proseActionFor(
+  config: { prompts: PromptTemplate[] },
+  kind: string | undefined,
+  role: string,
+): PromptTemplate | undefined {
+  if (kind === undefined) return undefined
+  return actionsOfScope(config.prompts, 'work').find(
+    (action) =>
+      action.produces?.trim() === `version:${role}` &&
+      action.template.includes('{styles}') &&
+      forKind(action, kind),
+  )
+}
+
+/** The key of the action that reads a saved style with a producer's eye. */
+const REVIEW = 'style-review'
+
+/** That action, where the profile offers it on works of `kind`. */
+export function reviewActionFor(
+  config: { prompts: PromptTemplate[] },
+  kind: string | undefined,
+): PromptTemplate | undefined {
+  if (kind === undefined) return undefined
+  return actionsOfScope(config.prompts, 'work').find(
+    (action) => action.key === REVIEW && forKind(action, kind),
+  )
+}

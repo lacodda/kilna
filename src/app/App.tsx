@@ -146,8 +146,9 @@ export default function App() {
                 body: <AssistantTool key={space.data?.space.id} />,
               },
               // Only where something is written out of the dictionary: a craft
-              // with no composition has no style to build.
-              ...((workspace.profile.config.compose ?? []).length === 0
+              // with no composition has no style to build. Nor on the
+              // editor's own screen, which has the same bench (v1.32).
+              ...((workspace.profile.config.compose ?? []).length === 0 || screen === 'style-editor'
                 ? []
                 : [
                     {

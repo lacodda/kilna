@@ -14,6 +14,8 @@ import { fromSpace, keepInSpace, spaceKept } from '@/lib/spaceStore'
  */
 export interface StyleEditorState {
   work: string | null
+  /** The trial of that work whose text it is on, for an experiment (v1.32). */
+  trial: string | null
   /** The version picked by hand; null: the one the role reads as. */
   version: string | null
   drafts: Readonly<Record<string, LinePick[]>>
@@ -27,7 +29,7 @@ const NAME = 'styleEditor'
 /** Lines kept unsaved; past this the oldest is let go. */
 const DRAFTS_MOST = 20
 
-const EMPTY: StyleEditorState = { work: null, version: null, drafts: {} }
+const EMPTY: StyleEditorState = { work: null, trial: null, version: null, drafts: {} }
 
 /** The name a line stands under: the version it was changed from, or the
  *  work's first style. */
@@ -42,9 +44,10 @@ const isPick = (value: unknown): value is LinePick =>
 
 const isState = (value: unknown): value is StyleEditorState => {
   if (typeof value !== 'object' || value === null) return false
-  const { work, version, drafts } = value as Record<string, unknown>
+  const { work, trial, version, drafts } = value as Record<string, unknown>
   return (
     (work === null || typeof work === 'string') &&
+    (trial === null || typeof trial === 'string') &&
     (version === null || typeof version === 'string') &&
     typeof drafts === 'object' &&
     drafts !== null &&
@@ -82,12 +85,25 @@ export const useStyleEditor = (): StyleEditorState => useSyncExternalStore(subsc
 /** The work the editor is on, and the version of its style. */
 export function editStyleOf(work: string, version: string | null = null): void {
   const now = read()
-  if (now.work !== work || now.version !== version) change({ work, version })
+  if (now.work !== work || now.version !== version || now.trial !== null)
+    change({ work, version, trial: null })
+}
+
+/** The trial of an experiment's board the editor is on. */
+export function editTrial(work: string, trial: string): void {
+  const now = read()
+  if (now.work !== work || now.trial !== trial) change({ work, trial, version: null })
 }
 
 /** Open the editor in the dock on a work's style. */
 export function openStyleEditor(work: string, version: string | null = null): void {
   editStyleOf(work, version)
+  openTool(STYLE_EDITOR)
+}
+
+/** Open the editor in the dock on a trial's text. */
+export function openTrialEditor(work: string, trial: string): void {
+  editTrial(work, trial)
   openTool(STYLE_EDITOR)
 }
 

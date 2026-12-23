@@ -28,6 +28,7 @@ pub mod compose;
 pub mod dna;
 pub mod line;
 pub mod proposal;
+pub mod works;
 
 use std::collections::{BTreeMap, BTreeSet};
 

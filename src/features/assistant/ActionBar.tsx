@@ -24,7 +24,7 @@ import {
 import { MenuAction } from '@/components/MenuAction'
 import { TaskPreviewDialog } from '@/features/assistant/TaskPreviewDialog'
 import { StylePickerDialog } from '@/features/styles/StylePickerDialog'
-import { ComposeDialog } from '@/features/styles/ComposeDialog'
+import { openStyleEditor } from '@/lib/styleEditor'
 import { compositionFor } from '@/lib/phrases'
 
 interface Props {
@@ -144,6 +144,16 @@ export function ActionBar({
       : compositionFor(profile.config, kind, role)
   }
 
+  const go = (action: PromptTemplate) => {
+    // An action whose message reads the dictionary cannot start without it:
+    // the parts are the question being asked, and a prompt built from none
+    // would be a prompt with a hole in it. A text of phrases is picked in the
+    // style editor, which starts the action from its line (v1.32).
+    if (!readsStyles(action)) start.mutate({ action: action.key })
+    else if (composedBy(action) === undefined) setPicking(action)
+    else openStyleEditor(workId, versionId ?? null)
+  }
+
   /** The action's own words, or nothing when the profile gave it none. */
   const describe = (action: PromptTemplate) => sayLabel(action.description)
 
@@ -184,16 +194,7 @@ export function ActionBar({
               }
               aria-label={compact ? sayLabel(action.label) : undefined}
               disabled={working}
-              onClick={() => {
-                // An action whose message reads the dictionary cannot start
-                // without one: the parts are the question being asked, and a
-                // prompt built from none would be a prompt with a hole in it.
-                if (readsStyles(action)) {
-                  setPicking(action)
-                  return
-                }
-                start.mutate({ action: action.key })
-              }}
+              onClick={() => go(action)}
             >
               <Icon aria-hidden />
               {!compact &&
@@ -258,13 +259,7 @@ export function ActionBar({
                   ? sayLabel(action.label)
                   : `${sayLabel(action.label)} — ${describe(action)}`
               }
-              onClick={() => {
-                if (readsStyles(action)) {
-                  setPicking(action)
-                  return
-                }
-                start.mutate({ action: action.key })
-              }}
+              onClick={() => go(action)}
             >
               {working
                 ? t('assistant.actionWorking', { label: sayLabel(action.label) })
@@ -308,26 +303,7 @@ export function ActionBar({
           {buttons}
         </section>
       )}
-      {/* A text the dictionary writes is picked block by block, as the
-          constructor picks it (v0.94); the action writes the picks up. */}
-      {picking !== null && composedBy(picking) !== undefined && (
-        <ComposeDialog
-          open
-          onOpenChange={(open) => {
-            if (!open) setPicking(null)
-          }}
-          composition={composedBy(picking)!}
-          workId={workId}
-          prose={{
-            label: sayLabel(picking.label),
-            onStart: (styleBrickIds) => {
-              start.mutate({ action: picking.key, styleBrickIds })
-              setPicking(null)
-            },
-          }}
-        />
-      )}
-      {picking !== null && composedBy(picking) === undefined && (
+      {picking !== null && (
         <StylePickerDialog
           open
           onOpenChange={(open) => {

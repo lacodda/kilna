@@ -28,6 +28,13 @@ export function compositionFor(
   )
 }
 
+/** The composition a work of `kind` is written a text by, whatever the role. */
+export const composedFor = (
+  config: ProfileConfig,
+  kind: string | undefined,
+): Composition | undefined =>
+  kind === undefined ? undefined : config.compose?.find((one) => one.kinds.includes(kind))
+
 /** The key of the half of the dictionary that is not a composition's. */
 export const PICTURE = 'picture'
 /** The key of the branch of movements (v0.133) - the backend's `MOTION_BRANCH`. */

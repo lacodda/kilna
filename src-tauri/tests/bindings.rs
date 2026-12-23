@@ -196,8 +196,6 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::style_brick::StyleBrickPatch,
         kilna_lib::style_set::Shipped,
         kilna_lib::asset::Asset,
-        kilna_lib::phrase::compose::ComposeRequest,
-        kilna_lib::phrase::compose::ComposedText,
         kilna_lib::phrase::FoundPhrase,
         kilna_lib::phrase::artists::NamedArtist,
         kilna_lib::phrase::line::LinePick,
@@ -206,6 +204,7 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::phrase::line::WrittenLine,
         kilna_lib::phrase::dna::DnaPhrase,
         kilna_lib::phrase::dna::ChannelDna,
+        kilna_lib::phrase::works::StyledWork,
         // folders.rs
         kilna_lib::folder::WorkFolder,
         kilna_lib::folder::FolderFile,

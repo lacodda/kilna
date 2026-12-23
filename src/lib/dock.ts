@@ -14,6 +14,9 @@ export interface DockState {
   /** Whether it takes the whole screen (v1.31): a tool with much to show is
    *  looked at alone for a while. Not stored - a start opens on a screen. */
   wide: boolean
+  /** How many times a tool was asked for by name since the start: a stage
+   *  over the window steps aside for the one just asked for (v1.32). */
+  asked: number
   /**
    * Whether it lies over the screen rather than beside it: a narrow window
    * has no room for both. Measured, never stored.
@@ -39,7 +42,14 @@ export const liesOver = (room: number, width: number): boolean =>
   room > 0 && room - width < SCREEN_NEEDS
 
 function stored(): DockState {
-  const usual = { open: false, tool: null, width: DOCK_WIDTH.usual, wide: false, over: false }
+  const usual = {
+    open: false,
+    tool: null,
+    width: DOCK_WIDTH.usual,
+    wide: false,
+    asked: 0,
+    over: false,
+  }
   try {
     const kept: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')
     if (typeof kept !== 'object' || kept === null) return usual
@@ -49,6 +59,7 @@ function stored(): DockState {
       tool: typeof tool === 'string' ? tool : null,
       width: typeof width === 'number' && Number.isFinite(width) ? heldWidth(width) : usual.width,
       wide: false,
+      asked: 0,
       over: false,
     }
   } catch {
@@ -85,7 +96,8 @@ const subscribe = (hear: () => void) => {
 
 export const useDock = (): DockState => useSyncExternalStore(subscribe, read)
 
-export const openTool = (tool: string): void => change({ open: true, tool })
+export const openTool = (tool: string): void =>
+  change({ open: true, tool, asked: read().asked + 1 })
 export const closeDock = (): void => {
   // Wide is for this look at it: opened again, it stands beside the screen.
   if (read().wide) change({ wide: false })
@@ -93,6 +105,11 @@ export const closeDock = (): void => {
 }
 export const spreadDock = (wide: boolean): void => {
   if (read().wide !== wide) change({ wide })
+}
+/** Put a tool away for good, where its own screen takes its place (v1.32):
+ *  the dock opens next on another. */
+export const leaveTool = (tool: string): void => {
+  if (read().tool === tool) change({ open: false, tool: null })
 }
 /** Open on the tool shown last - or put away. */
 export const toggleDock = (): void => (read().open ? closeDock() : change({ open: true }))

@@ -1,6 +1,7 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
+import { useDock } from '@/lib/dock'
 import { LayerProvider } from '@/components/ui/layer'
 
 interface Props {
@@ -41,6 +42,14 @@ export function Stage({ onClose, children }: Props) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
+
+  // A tool asked for from here opens in the dock, which is under this: the
+  // stage steps aside for it (v1.32).
+  const { asked } = useDock()
+  const [seen] = useState(asked)
+  useEffect(() => {
+    if (asked !== seen) onClose()
+  }, [asked, seen, onClose])
 
   return createPortal(
     <LayerProvider above="overlay">

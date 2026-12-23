@@ -91,9 +91,21 @@ the version compares the line with the version as saved.
 The arrows at the top of the dock spread the editor over the screen, with the
 blocks and the channel's sound beside each other.
 
-The assistant can still write picked phrases up as a few sentences: **Write the
-style as prose**, among the song's AI actions. And **Review the style** there is
-the same review the editor starts.
+The pencil above the line hands its phrases to the assistant, which writes them
+up as a few sentences - keeping each phrase as written - and proposes the result
+as a version. It writes from what the dictionary says each phrase means, so a
+phrase of your own is left out, and the button says how many. **Write the style
+as prose** among the song's AI actions opens the editor for it.
+
+**Style editor** in the menu (v1.32) is the same editor as a section: every song
+beside it, with the style it has, and **No style** to leave only the songs that
+have none yet.
+
+On the board of an [experiment](/kilna/guides/the-lab/) the editor opens a
+trial's text, from its toolbar or as **New trial → From the dictionary**. There
+it saves **to the trial** or **as a variation** of it; once a trial has takes, a
+verdict or a word on what came out, the variation is offered first, since all of
+that was said of the words it has.
 
 ## The channel's sound
 

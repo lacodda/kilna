@@ -250,8 +250,6 @@ export const keys = {
   stylePacks: ['styles', 'packs'] as const,
   /** A text written from picks: under the dictionary's prefix, since a brick
       reworded changes it. */
-  composedText: (composition: string, bricks: readonly string[], workId: string | null) =>
-    ['styles', 'compose', composition, workId, ...bricks] as const,
   /** The phrases the owner's texts say that the dictionary lacks. */
   /** What is read off the texts of a composed role (v1.31): a version as a
    *  line, a line written out, the channel's own phrases. One prefix, because
@@ -259,6 +257,9 @@ export const keys = {
   styleLines: ['styles', 'lines'] as const,
   styleLine: (composition: string, versionId: string) =>
     ['styles', 'lines', 'read', composition, versionId] as const,
+  textLine: (composition: string, workId: string, text: string) =>
+    ['styles', 'lines', 'text', composition, workId, text] as const,
+  styledWorks: (composition: string) => ['styles', 'lines', 'works', composition] as const,
   writtenLine: (composition: string, workId: string, picks: readonly LinePick[]) =>
     ['styles', 'lines', 'written', composition, workId, picks] as const,
   channelDna: (composition: string) => ['styles', 'lines', 'dna', composition] as const,

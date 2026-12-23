@@ -102,10 +102,11 @@ is let go. See [Takes a generator offered](/kilna/guides/files-and-covers/#takes
 **New trial** offers:
 
 - **Empty** - a trial to write, in the series of the open one.
-- **From the dictionary…** - the [constructor](/kilna/guides/the-sound/#writing-a-style-from-the-dictionary)
-  of a style: phrases picked block by block, in the order picked, closed by
-  the experiment's BPM and key. The trial remembers the phrases it was
-  picked from.
+- **From the dictionary** - an empty trial with
+  [the style editor](/kilna/guides/the-sound/#the-style-editor) open on it:
+  phrases picked block by block, in the order they weigh, closed by the
+  experiment's BPM and key. The trial remembers the phrases it was picked
+  from. The same editor opens from the sliders in a trial's toolbar.
 - **A variation of the open one…** - its copy, standing under it in the tree;
   you say what moves. One thing at a time: two things moved at once, and
   nobody can hear which one did it.

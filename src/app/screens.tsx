@@ -15,6 +15,7 @@ import {
   Repeat2,
   Settings,
   Shapes,
+  SlidersHorizontal,
   Sparkles,
   Trash2,
   UsersRound,
@@ -41,6 +42,7 @@ import { ProposalsView } from '@/features/proposals/ProposalsView'
 import { RegisterView } from '@/features/register/RegisterView'
 import { SettingsView } from '@/features/settings/SettingsView'
 import { Styleguide } from '@/features/styleguide/Styleguide'
+import { StyleSection } from '@/features/styles/editor/StyleSection'
 import { StylesView } from '@/features/styles/StylesView'
 import { ToolsView } from '@/features/tools/ToolsView'
 import { TrashView } from '@/features/trash/TrashView'
@@ -241,6 +243,19 @@ export const SCREENS: readonly ScreenSpec[] = [
     nav: 'nav.styles',
     rail: { group: 'library', icon: Shapes, when: (config) => styleTypesOf(config).length > 0 },
     render: () => <StylesView />,
+  },
+  {
+    // The bench the dock opens beside a song, as a section of its own
+    // (v1.32): a craft that writes nothing out of its dictionary has none.
+    key: 'style-editor',
+    path: '/style-editor/:workId?',
+    nav: 'nav.styleEditor',
+    rail: {
+      group: 'library',
+      icon: SlidersHorizontal,
+      when: (config) => (config.compose ?? []).length > 0,
+    },
+    render: () => <StyleSection />,
   },
   {
     key: 'journal',

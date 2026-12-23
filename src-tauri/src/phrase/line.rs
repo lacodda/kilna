@@ -190,6 +190,26 @@ pub fn read(
     ))
 }
 
+/// The phrases of a text that is no version's: a trial's (v1.32). `work_id` is
+/// the work whose fields may close it.
+pub fn read_text(
+    conn: &Connection,
+    profile_id: &str,
+    composition: &str,
+    text: &str,
+    work_id: Option<&str>,
+) -> Result<Vec<LinePhrase>> {
+    let config = crate::profile::config_for(conn, profile_id)?;
+    let composition = composition_of(&config, composition)?;
+    let meta = compose::meta_of(conn, &config, composition, work_id)?;
+    Ok(phrases_of(
+        text,
+        &Dictionary::of(conn, profile_id, composition)?,
+        &Fields::of(&config, composition, &meta),
+        &BTreeMap::new(),
+    ))
+}
+
 /// Write the line.
 pub fn write(conn: &Connection, profile_id: &str, request: &LineRequest) -> Result<WrittenLine> {
     let config = crate::profile::config_for(conn, profile_id)?;

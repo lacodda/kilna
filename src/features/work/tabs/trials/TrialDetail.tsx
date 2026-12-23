@@ -10,6 +10,7 @@ import {
   Flag,
   GitBranch,
   Lightbulb,
+  SlidersHorizontal,
   Sparkles,
   Trash2,
   TriangleAlert,
@@ -22,6 +23,7 @@ import { keys } from '@/lib/query/keys'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { mediaKindOf, SOUNDS } from '@/lib/media'
 import { soundsIn } from '@/lib/pastedSound'
+import { openTrialEditor } from '@/lib/styleEditor'
 import { say } from '@/lib/toast'
 import { useTextCheck } from '@/lib/useTextCheck'
 import { cn } from '@/lib/utils'
@@ -198,6 +200,17 @@ export function TrialDetail({
             >
               <Flag aria-hidden className={cn(trial.run_first && 'text-accent')} />
             </Button>
+            {composition !== null && (
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                aria-label={t('styleEditor.open')}
+                title={t('styleEditor.open')}
+                onClick={() => openTrialEditor(trial.work_id, trial.id)}
+              >
+                <SlidersHorizontal aria-hidden />
+              </Button>
+            )}
             <Button size="sm" variant="soft" onClick={copy} title={t('trials.copyHint')}>
               <Copy aria-hidden />
               {t('trials.copy')}

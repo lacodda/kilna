@@ -155,18 +155,6 @@ pub fn house_styles(state: State<'_, AppState>) -> Result<Vec<String>> {
         .collect())
 }
 
-/// A text written out of the dictionary: the picked bricks in their order,
-/// then the work's fields, and what the composition says of the picks
-/// (v0.94).
-#[tauri::command]
-pub fn compose_text(
-    state: State<'_, AppState>,
-    request: crate::phrase::compose::ComposeRequest,
-) -> Result<crate::phrase::compose::ComposedText> {
-    let conn = state.conn();
-    crate::phrase::compose::write(&conn, &active(&conn)?, &request)
-}
-
 /// The phrases of a version of a composed role, in its order (v1.31): what
 /// the style editor opens it as.
 #[tauri::command]
@@ -177,6 +165,35 @@ pub fn read_style_line(
 ) -> Result<Vec<crate::phrase::line::LinePhrase>> {
     let conn = state.conn();
     crate::phrase::line::read(&conn, &active(&conn)?, &composition, &version_id)
+}
+
+/// The phrases of a text that is no version's - a trial's (v1.32).
+#[tauri::command]
+pub fn read_text_line(
+    state: State<'_, AppState>,
+    composition: String,
+    text: String,
+    work_id: Option<String>,
+) -> Result<Vec<crate::phrase::line::LinePhrase>> {
+    let conn = state.conn();
+    crate::phrase::line::read_text(
+        &conn,
+        &active(&conn)?,
+        &composition,
+        &text,
+        work_id.as_deref(),
+    )
+}
+
+/// The works a composition writes a text for, each with the one it has
+/// (v1.32).
+#[tauri::command]
+pub fn styled_works(
+    state: State<'_, AppState>,
+    composition: String,
+) -> Result<Vec<crate::phrase::works::StyledWork>> {
+    let conn = state.conn();
+    crate::phrase::works::of(&conn, &active(&conn)?, &composition)
 }
 
 /// A line of phrases written out, with everything there is to say about it:
