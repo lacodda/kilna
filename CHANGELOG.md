@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.12.0] - 2026-12-23
+
+### Features
+- Tell in the bell what is new
+
+### Testing
+- Keep what was seen apart from what was built again
+
 ## [1.11.0] - 2026-12-23
 
 ### Features

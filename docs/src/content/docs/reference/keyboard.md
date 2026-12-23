@@ -82,13 +82,13 @@ to the day it held.
 
 A file carried into the space goes to the trash with its bytes, statuses
 recomputed across the catalogue go back to what they were, and a line on the
-dashboard is taken back like a note (v1.11.0). What nobody can take back is
+dashboard is taken back like a note (v1.12.0). What nobody can take back is
 stepped over: takes a plugin offered, the trash emptied. Only a deletion that
 was then purged stops the walk, and undo names it. Deleting is safe regardless
 of any of this: it goes to the [trash](/kilna/guides/the-trash/), which is a
 drawer, not a shredder.
 
-`Ctrl+Shift+Z` walks the other way (v1.11.0): what you took back is done again,
+`Ctrl+Shift+Z` walks the other way (v1.12.0): what you took back is done again,
 one press at a time, until you change something new. A file renamed or moved on
 the disk is not done again this way.
 
@@ -105,7 +105,7 @@ emptying the trash, deleting a chat, posting an answer on a platform.
 You will usually not need the key. Whatever you change puts a line at the
 corner of the screen naming it, with **Undo** beside it — the same bargain
 deleting has made since the beginning: nothing asks you to confirm beforehand,
-and one click takes it back afterwards. Since v1.11.0 that holds for every
+and one click takes it back afterwards. Since v1.12.0 that holds for every
 change that can be taken back: the edge of a stretch dragged, a scene retimed,
 an idea dropped, a verdict settled. Several quick edits share one line, which
 offers the last of them; `Ctrl+Z` walks through the rest. Text that saves

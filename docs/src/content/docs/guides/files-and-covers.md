@@ -1074,7 +1074,7 @@ file was left. A take that is only at
 the service says what bringing it here spends - **Fetch and keep · 1
 downloads** - and fetches it first. The fetch can be stopped while it runs.
 **Let go** drops a take, and Ctrl+Z brings it back. It takes back keeping one
-too (v1.11.0): the take waits again with the files it brought, so keeping it
+too (v1.12.0): the take waits again with the files it brought, so keeping it
 once more spends nothing. Offering is not undone: what the service spent cannot
 be taken back, and Ctrl+Z steps over it.
 
