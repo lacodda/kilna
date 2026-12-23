@@ -7620,6 +7620,7 @@
     "year": "Year",
     "medium": "Medium",
     "noMedium": "No medium",
+    "anyMedium": "Any medium",
     "aliases": "Other titles",
     "aliasesPlaceholder": "The original, a translation - parted by semicolons",
     "workedNowhere": "Not on any board yet.",

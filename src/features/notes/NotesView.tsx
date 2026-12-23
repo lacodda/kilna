@@ -24,6 +24,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { SkeletonList } from '@/components/ui/skeleton'
 import { Frame, ListDetail, Pane } from '@/components/ui/frame'
 import { Loaded } from '@/components/Loaded'
+import { LibraryTable } from '@/features/notes/LibraryTable'
 import { LineBank } from '@/features/notes/LineBank'
 import { NoteDetail } from '@/features/notes/NoteDetail'
 import { TagMenu } from '@/features/notes/TagMenu'
@@ -81,6 +82,7 @@ export function NotesView() {
   const [state, setState] = useEntryState<NoteState | typeof ANY_STATE>('notes.state', 'fresh')
   const [tag, setTag] = useEntryState('notes.tag', '')
   const [text, setText] = useEntryState('notes.text', '')
+  const [medium, setMedium] = useEntryState('notes.medium', '')
   const kept = useKeptScroll('notes')
   // The list is a query; typing into it unthrottled would refetch per letter.
   const query = useDebounced(text.trim(), 200)
@@ -123,7 +125,12 @@ export function NotesView() {
     open(NEW)
   }
 
-  const rows = notes.data ?? []
+  // The library is read by who made a thing and in what (v1.36): a table of
+  // its own until an entry is opened, narrowed by the medium.
+  const library = kinds.find((one) => one.key === kind && one.library === true)
+  const rows = (notes.data ?? []).filter(
+    (note) => library === undefined || medium === '' || note.medium === medium,
+  )
   // A long list is drawn a step at a time (v0.167), as the catalogue is: a
   // space with thousands of rows laid every one of them out before the first
   // could be read. The rest come as the list is scrolled toward them.
@@ -140,7 +147,11 @@ export function NotesView() {
         justMade)
   const writing = noteId === NEW || justMade !== undefined
   const total = kind === undefined ? 0 : (counts.get(kind) ?? 0)
-  const filtered = tag !== '' || query !== '' || (material && state !== ANY_STATE)
+  const filtered =
+    tag !== '' ||
+    query !== '' ||
+    (material && state !== ANY_STATE) ||
+    (library !== undefined && medium !== '')
 
   return (
     <Frame
@@ -175,6 +186,19 @@ export function NotesView() {
                 { value: ANY_STATE, label: t('notes.anyState') },
               ]}
               aria-label={t('notes.stateLabel')}
+              className="w-44"
+            />
+          )}
+          {library !== undefined && (library.media ?? []).length > 0 && (
+            <Select
+              value={medium}
+              onChange={setMedium}
+              placeholder={t('library.anyMedium')}
+              options={(library.media ?? []).map((one) => ({
+                value: one.key,
+                label: sayLabel(one.label),
+              }))}
+              aria-label={t('library.medium')}
               className="w-44"
             />
           )}
@@ -229,6 +253,10 @@ export function NotesView() {
     >
       {line && kind !== undefined ? (
         <LineBank kind={kind} filter={filter} tag={tag} filtered={filtered} total={total} />
+      ) : library !== undefined && noteId === undefined && rows.length > 0 ? (
+        <Pane label={sayLabel(library.label)} bodyClassName="flex min-h-0 flex-col p-0">
+          <LibraryTable notes={rows} library={library} onOpen={open} />
+        </Pane>
       ) : (
         <ListDetail
           open={selected !== undefined}

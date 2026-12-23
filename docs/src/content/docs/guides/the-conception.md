@@ -132,6 +132,10 @@ every board. A card the assistant proposes finds its entry by any of its
 names, and fills in what the entry did not say yet; your own card names one
 by its title.
 
+The Library opens as a table (v1.36): the title, the author, the year and the
+medium, sorted by a press on any heading and narrowed to one medium above it. An
+entry opened from it stands beside the list, as a note does.
+
 Two works can share a name, and a card can land on the wrong one - the novel
 for its film. The button beside the entry's name, **Name another work**
 (v0.244), puts the card on another entry: one from the library, the likeliest

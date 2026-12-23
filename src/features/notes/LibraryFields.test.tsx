@@ -49,6 +49,31 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+describe('the library as a table (v1.36)', () => {
+  it('reads by author, sorts by any column with the unsaid last, and opens an entry', async () => {
+    entries[0]!.year = '2006'
+    entries[2]!.year = '2019'
+    entries[2]!.medium = 'book'
+    const { client } = renderApp('/notes?kind=source')
+    await settled(client)
+    const table = await screen.findByRole('table')
+    const titles = () =>
+      within(table)
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => within(row).getAllByRole('cell')[0]!.textContent)
+    expect(titles()).toEqual(['First Cow', 'Old Joy', 'Старая радость'])
+
+    fireEvent.click(within(table).getByRole('button', { name: en.library.year }))
+    expect(titles()).toEqual(['Old Joy', 'First Cow', 'Старая радость'])
+    fireEvent.click(within(table).getByRole('button', { name: en.library.year }))
+    expect(titles()).toEqual(['First Cow', 'Old Joy', 'Старая радость'])
+
+    fireEvent.click(within(table).getByRole('button', { name: 'Old Joy' }))
+    expect(await screen.findByRole('button', { name: en.library.merge })).toBeInTheDocument()
+  })
+})
+
 describe('an entry of the library', () => {
   it('is merged into the one picked, which opens in its place', async () => {
     const { client } = renderApp('/notes/e-joy?kind=source')
