@@ -22,8 +22,11 @@
 //! dictionary's `female vocal`. An unknown tag close to one of the
 //! dictionary's says which, and a tag its owner set aside is neither.
 
+pub mod artists;
 pub mod aside;
 pub mod compose;
+pub mod dna;
+pub mod line;
 pub mod proposal;
 
 use std::collections::{BTreeMap, BTreeSet};

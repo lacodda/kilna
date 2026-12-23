@@ -15,7 +15,7 @@ use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 
 use crate::error::{Error, Result};
-use crate::profile::config::Composition;
+use crate::profile::config::{Composition, ProfileConfig};
 use crate::style_brick;
 
 /// What to write.
@@ -66,18 +66,14 @@ pub fn field_value(meta: &serde_json::Value, key: &str) -> Option<String> {
     }
 }
 
-/// Write the text.
-pub fn write(
+/// The fields of the work a text is written for; none when it is for none.
+pub(super) fn meta_of(
     conn: &Connection,
-    profile_id: &str,
-    request: &ComposeRequest,
-) -> Result<ComposedText> {
-    let config = crate::profile::config_for(conn, profile_id)?;
-    let composition = config
-        .composition(&request.composition)
-        .ok_or_else(|| Error::not_found("composition", request.composition.clone()))?;
-
-    let meta = match &request.work_id {
+    config: &ProfileConfig,
+    composition: &Composition,
+    work_id: Option<&str>,
+) -> Result<serde_json::Value> {
+    Ok(match work_id {
         Some(id) => {
             let work = crate::work::get(conn, id)?.ok_or_else(|| Error::not_found("work", id))?;
             // An experiment writes its trials by the composition of the text
@@ -93,7 +89,30 @@ pub fn write(
             serde_json::Value::Object(work.meta)
         }
         None => serde_json::Value::Null,
-    };
+    })
+}
+
+/// What the work's fields close the text with.
+pub(super) fn closing(composition: &Composition, meta: &serde_json::Value) -> Vec<String> {
+    composition
+        .fields
+        .iter()
+        .filter_map(|field| field_value(meta, &field.field).map(|value| field.write(&value)))
+        .collect()
+}
+
+/// Write the text.
+pub fn write(
+    conn: &Connection,
+    profile_id: &str,
+    request: &ComposeRequest,
+) -> Result<ComposedText> {
+    let config = crate::profile::config_for(conn, profile_id)?;
+    let composition = config
+        .composition(&request.composition)
+        .ok_or_else(|| Error::not_found("composition", request.composition.clone()))?;
+
+    let meta = meta_of(conn, &config, composition, request.work_id.as_deref())?;
 
     let mut phrases: Vec<String> = Vec::with_capacity(request.bricks.len());
     let mut types: Vec<String> = Vec::with_capacity(request.bricks.len());
@@ -124,14 +143,9 @@ pub fn write(
         types.push(brick.type_key);
     }
 
-    let fields: Vec<String> = composition
-        .fields
-        .iter()
-        .filter_map(|field| field_value(&meta, &field.field).map(|value| field.write(&value)))
-        .collect();
     let text = phrases
         .into_iter()
-        .chain(fields)
+        .chain(closing(composition, &meta))
         .collect::<Vec<_>>()
         .join(composition.separator());
 
@@ -143,7 +157,7 @@ pub fn write(
     })
 }
 
-fn problems(composition: &Composition, picked: &[String]) -> Vec<ComposeProblem> {
+pub(super) fn problems(composition: &Composition, picked: &[String]) -> Vec<ComposeProblem> {
     composition
         .parts
         .iter()

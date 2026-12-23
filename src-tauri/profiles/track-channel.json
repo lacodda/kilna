@@ -3011,6 +3011,71 @@
           }
         ],
         "form": "phrase"
+      },
+      {
+        "key": "era",
+        "label": {
+          "en": "Era",
+          "ru": "Эпоха"
+        },
+        "hint": {
+          "en": "The time the track sounds like it was made in: a decade, or the age of its recording. Explain what in the sound gives the years away.",
+          "ru": "Время, в которое трек будто бы записан: десятилетие или возраст самой записи. Поясни, что в звуке выдаёт эти годы."
+        },
+        "icon": "clock",
+        "form": "phrase",
+        "families": [
+          {
+            "key": "decades",
+            "label": {
+              "en": "Decades",
+              "ru": "Десятилетия"
+            }
+          },
+          {
+            "key": "recording-age",
+            "label": {
+              "en": "Age of the recording",
+              "ru": "Возраст записи"
+            }
+          }
+        ]
+      },
+      {
+        "key": "form",
+        "label": {
+          "en": "Form",
+          "ru": "Форма"
+        },
+        "hint": {
+          "en": "How the song is laid out: what it opens with, what stands where a bridge would, how it ends. Explain what the listener notices.",
+          "ru": "Как устроена песня: с чего открывается, что стоит на месте бриджа, чем кончается. Поясни, что заметит слушатель."
+        },
+        "icon": "blocks",
+        "form": "phrase",
+        "families": [
+          {
+            "key": "openings",
+            "label": {
+              "en": "Openings",
+              "ru": "Вступления"
+            }
+          },
+          {
+            "key": "turns",
+            "label": {
+              "en": "Turns",
+              "ru": "Повороты"
+            }
+          },
+          {
+            "key": "endings",
+            "label": {
+              "en": "Endings",
+              "ru": "Концовки"
+            }
+          }
+        ]
       }
     ],
     "collection_kinds": [
@@ -3564,6 +3629,28 @@
         "produces": "bricks",
         "scope": "phrases",
         "method": "# Phrase explainer\n\n## Role\n\nYou keep a dictionary of the phrases a person writes into a music generator's style prompt. Each brick is one phrase, exactly as it is written, and what it means for someone who has not met it: what it is, and what it gives the track.\n\n## What to write for each phrase\n\n- **type**: the one type it belongs to, from the list given, by its key. A genre tag is a genre; a line that pushes one thing on top of any core is a knob.\n- **phrase**: the phrase exactly as given. Do not correct, translate or shorten it - the text it came from says it this way.\n- **explanation**: in English and in Russian, one or two sentences each: what it is, and what it does to the sound - its texture, energy, space, feeling. Concrete; no \"beautiful\", no \"amazing\". In Russian, natural Russian, not a word-for-word translation.\n- **when**: in English, one sentence - when to reach for it.\n- **family**: only where the type has families, the key that fits.\n\n## Never\n\nDo not propose a phrase that is not a sound - a section tag, a lyric, a number, a stray word. Leave it out and say in one line why. No artist or band names in an explanation.\n\n## Output\n\nOne line on what you left out, if anything, then the block."
+      },
+      {
+        "key": "style-review",
+        "label": {
+          "en": "Review the style",
+          "ru": "Разбор стиля"
+        },
+        "category": "styles",
+        "when": {
+          "en": "When a track's prompt is ready to be generated and nobody has read it with a cold eye: what leads it, what pulls apart, what is missing. Before spending takes on it.",
+          "ru": "Когда промпт трека готов, а на свежий взгляд его ещё никто не читал: что в нём ведёт, что тянет в разные стороны, чего не хватает. До того, как тратить на него дубли."
+        },
+        "description": {
+          "en": "What the prompt says first, what fights in it and what to change.",
+          "ru": "Что промпт говорит первым, что в нём спорит и что поменять."
+        },
+        "icon": "music",
+        "template": "The style prompt of a track called \"{title}\":\n\n{role:suno_prompt}\n\nThe track's fields:\n\n{fields}\n\nReview the style.",
+        "kinds": [
+          "track"
+        ],
+        "method": "# Style review\n\n## Role\n\nYou are a producer reading a style prompt before anybody spends takes on it. The prompt is a line of phrases, and a music generator weighs them from the left: the first is the spine of the sound, the last a detail.\n\n## What to look at\n\n1. **What leads.** Say in one sentence what the first two or three phrases will make the generator play, and whether that is the track its title and fields promise.\n2. **What pulls apart.** Phrases that ask for opposite things - a sparse arrangement and a wall of guitars, a half-time feel and a driving beat. Say which of the two the track needs.\n3. **What repeats.** Two phrases that say one thing spend weight for nothing.\n4. **What is missing.** Groove, lead instrument and dynamics are what the generator guesses worst: where one is not said, say what it will do on its own.\n5. **The order.** Name a phrase that stands too far right for how much it matters, or too far left.\n6. **The channel.** Where the channel's own phrases are known to you, say where this style is the channel and where it leaves it - and whether the track gives a reason to.\n\n## Output\n\nA short verdict, then at most five findings, each with the phrase it is about and the change you would make. End with the whole line as you would write it, in one code block, under 1000 characters, in English.\n\n## Never\n\nNo artist, band or song names in the line: the generator fails such a call. No praise for its own sake."
       },
       {
         "key": "read-comment",
@@ -4198,6 +4285,24 @@
             "rule": {
               "en": "One at a time, or it cannot be heard what moved.",
               "ru": "По одному, иначе не слышно, что сдвинулось."
+            }
+          },
+          {
+            "type": "era",
+            "min": 0,
+            "max": 1,
+            "rule": {
+              "en": "One, or none: two decades in one line cancel each other.",
+              "ru": "Одна или ни одной: два десятилетия в одной строке гасят друг друга."
+            }
+          },
+          {
+            "type": "form",
+            "min": 0,
+            "max": 2,
+            "rule": {
+              "en": "One or two moves: an opening and an ending, not the whole plan of the song.",
+              "ru": "Один-два хода: вступление и концовка, а не весь план песни."
             }
           }
         ],
@@ -16284,6 +16389,369 @@
       "facets": [
         "genre:ambient",
         "technique:drums"
+      ]
+    },
+    {
+      "key": "sound-1960s-recording",
+      "type": "era",
+      "family": "decades",
+      "label": {
+        "en": "1960s recording",
+        "ru": "запись шестидесятых"
+      },
+      "description": "1960s recording",
+      "explanation": {
+        "en": "A narrow, warm sound with the band playing together in one room, drums pushed to one side and a little tape saturation on the loud notes.",
+        "ru": "Узкий тёплый звук: группа играет вместе в одной комнате, барабаны сдвинуты в сторону, на громких нотах лёгкое насыщение плёнки."
+      },
+      "when": "For a song that should feel found on an old record, when a clean modern mix would take its age away.",
+      "facets": [
+        "era:1960s"
+      ]
+    },
+    {
+      "key": "sound-1970s-analog-sound",
+      "type": "era",
+      "family": "decades",
+      "label": {
+        "en": "1970s analog sound",
+        "ru": "аналоговый звук семидесятых"
+      },
+      "description": "1970s analog sound",
+      "explanation": {
+        "en": "Dry close drums, round bass and soft tape compression: everything sits near the listener and nothing is sharp at the top.",
+        "ru": "Сухие близкие барабаны, круглый бас и мягкое сжатие плёнки: всё стоит рядом со слушателем, и наверху нет ничего резкого."
+      },
+      "when": "For a full, soft, close band sound, when digital brightness would feel cold.",
+      "facets": [
+        "era:1970s"
+      ]
+    },
+    {
+      "key": "sound-early-80s-cold-synths",
+      "type": "era",
+      "family": "decades",
+      "label": {
+        "en": "early 80s cold synths",
+        "ru": "холодные синтезаторы начала восьмидесятых"
+      },
+      "description": "early 80s cold synths",
+      "explanation": {
+        "en": "Thin analog synths, a stiff drum machine and a chorus on the bass - the sparse, chilly sound of the first affordable electronics.",
+        "ru": "Тонкие аналоговые синтезаторы, жёсткая драм-машина и хорус на басу - скупой прохладный звук первой доступной электроники."
+      },
+      "when": "For distance and restraint, when a warm band would say too much.",
+      "facets": [
+        "era:1980s",
+        "genre:electronic"
+      ]
+    },
+    {
+      "key": "sound-late-80s-production",
+      "type": "era",
+      "family": "decades",
+      "label": {
+        "en": "late 80s production",
+        "ru": "продакшн конца восьмидесятых"
+      },
+      "description": "late 80s production",
+      "explanation": {
+        "en": "Huge gated snares, wide glossy synths and a long reverb around the voice: everything sounds larger than the room it was played in.",
+        "ru": "Огромные малые барабаны с гейтом, широкие глянцевые синтезаторы и длинная реверберация вокруг голоса: всё звучит крупнее комнаты, где это сыграно."
+      },
+      "when": "For a big, glossy chorus, when a dry modern mix would keep the song small.",
+      "facets": [
+        "era:1980s"
+      ]
+    },
+    {
+      "key": "sound-90s-underground",
+      "type": "era",
+      "family": "decades",
+      "label": {
+        "en": "90s underground",
+        "ru": "андеграунд девяностых"
+      },
+      "description": "90s underground",
+      "explanation": {
+        "en": "Slightly dirty guitars or dusty samples, dry drums and a voice left with its flaws - a record made cheaply and meant.",
+        "ru": "Чуть грязные гитары или пыльные сэмплы, сухие барабаны и голос со своими изъянами - запись, сделанная дёшево и всерьёз."
+      },
+      "when": "For a rough, honest sound, when polish would make the song harmless.",
+      "facets": [
+        "era:1990s"
+      ]
+    },
+    {
+      "key": "sound-early-2000s-alternative",
+      "type": "era",
+      "family": "decades",
+      "label": {
+        "en": "early 2000s alternative",
+        "ru": "альтернатива начала двухтысячных"
+      },
+      "description": "early 2000s alternative",
+      "explanation": {
+        "en": "Thick layered guitars, tight punchy drums and a vocal right at the front, all pressed loud and close together.",
+        "ru": "Плотные слои гитар, собранные упругие барабаны и вокал на самом переднем плане - всё прижато громко и тесно."
+      },
+      "when": "For a loud, dense, direct song, when either a retro or a modern sound would soften it.",
+      "facets": [
+        "era:2000s",
+        "genre:rock"
+      ]
+    },
+    {
+      "key": "sound-modern-indie-production",
+      "type": "era",
+      "family": "decades",
+      "label": {
+        "en": "modern indie production",
+        "ru": "современный инди-продакшн"
+      },
+      "description": "modern indie production",
+      "explanation": {
+        "en": "Clean, soft and spacious: a close voice, a deep controlled bass and few parts, each with its own place.",
+        "ru": "Чисто, мягко и просторно: близкий голос, глубокий собранный бас и немного партий, у каждой своё место."
+      },
+      "when": "For a song of today with air around it, when a decade's costume would get in the way.",
+      "facets": [
+        "era:2020s"
+      ]
+    },
+    {
+      "key": "sound-timeless-production",
+      "type": "era",
+      "family": "recording-age",
+      "label": {
+        "en": "timeless production",
+        "ru": "вне времени"
+      },
+      "description": "timeless production",
+      "explanation": {
+        "en": "Real instruments recorded plainly, no effect that belongs to a decade - the recording could be forty years old or made this year.",
+        "ru": "Живые инструменты, записанные просто, без приёмов, по которым узнают десятилетие: записи может быть сорок лет, а может, она этого года."
+      },
+      "when": "For a song that should not be dated by its sound, when any decade would be a costume.",
+      "facets": [
+        "technique:arrangement"
+      ]
+    },
+    {
+      "key": "sound-old-gramophone-recording",
+      "type": "era",
+      "family": "recording-age",
+      "label": {
+        "en": "old gramophone recording",
+        "ru": "старая граммофонная запись"
+      },
+      "description": "old gramophone recording",
+      "explanation": {
+        "en": "A thin, boxy sound with crackle and hiss, as if heard from a horn across a room; the voice seems to come from very far away in time.",
+        "ru": "Тонкий коробочный звук с треском и шипением, будто из раструба в другом конце комнаты; голос доносится из очень далёкого времени."
+      },
+      "when": "For a memory, an archive or an opening from another century, instead of telling the date in words.",
+      "facets": [
+        "era:1920s"
+      ]
+    },
+    {
+      "key": "sound-home-demo-tape",
+      "type": "era",
+      "family": "recording-age",
+      "label": {
+        "en": "home demo tape",
+        "ru": "домашняя демо-кассета"
+      },
+      "description": "home demo tape",
+      "explanation": {
+        "en": "Hiss, a slightly unsteady pitch and one microphone for everything: the first take of a song, kept because it was true.",
+        "ru": "Шипение, чуть плывущая высота и один микрофон на всё: первый дубль песни, который оставили, потому что он настоящий."
+      },
+      "when": "For a private song that should sound overheard, when a studio would make it public.",
+      "facets": [
+        "era:1990s",
+        "technique:effects"
+      ]
+    },
+    {
+      "key": "sound-long-instrumental-intro",
+      "type": "form",
+      "family": "openings",
+      "label": {
+        "en": "long instrumental intro",
+        "ru": "длинное вступление без голоса"
+      },
+      "description": "long instrumental intro",
+      "explanation": {
+        "en": "The music plays alone for a good while and lays out the room and the mood, so the first word arrives as an event.",
+        "ru": "Музыка долго играет одна и выстраивает место и настроение, так что первое слово становится событием."
+      },
+      "when": "For a song that needs its place built before anybody speaks, when an early vocal would rush it.",
+      "facets": [
+        "technique:arrangement"
+      ]
+    },
+    {
+      "key": "sound-vocal-from-the-first-second",
+      "type": "form",
+      "family": "openings",
+      "label": {
+        "en": "vocals from the first second",
+        "ru": "голос с первой секунды"
+      },
+      "description": "vocals from the first second",
+      "explanation": {
+        "en": "No introduction at all: the voice starts together with the track, and the listener is already inside the song.",
+        "ru": "Никакого вступления: голос начинается вместе с треком, и слушатель сразу внутри песни."
+      },
+      "when": "For a song that must hold at once - a short, a single - when an intro would lose the listener.",
+      "facets": [
+        "technique:arrangement"
+      ]
+    },
+    {
+      "key": "sound-chorus-first",
+      "type": "form",
+      "family": "openings",
+      "label": {
+        "en": "opens with the chorus",
+        "ru": "открывается припевом"
+      },
+      "description": "opens with the chorus",
+      "explanation": {
+        "en": "The song states its chorus first and only then steps back to the first verse, so the hook is known when it returns.",
+        "ru": "Песня сначала даёт припев и только потом отступает к первому куплету, так что при возвращении он уже знаком."
+      },
+      "when": "For a strong hook that should be heard before the story, instead of saving it for later.",
+      "facets": [
+        "technique:arrangement"
+      ]
+    },
+    {
+      "key": "sound-a-cappella-bridge",
+      "type": "form",
+      "family": "turns",
+      "label": {
+        "en": "a cappella bridge",
+        "ru": "бридж без инструментов"
+      },
+      "description": "a cappella bridge",
+      "explanation": {
+        "en": "Before the last chorus everything stops and the voice is left alone; the silence around it makes every word heard.",
+        "ru": "Перед последним припевом всё смолкает, и голос остаётся один; тишина вокруг делает слышным каждое слово."
+      },
+      "when": "For the line the whole song leads to, when any instrument would share the attention.",
+      "facets": [
+        "technique:arrangement"
+      ]
+    },
+    {
+      "key": "sound-instrumental-break",
+      "type": "form",
+      "family": "turns",
+      "label": {
+        "en": "instrumental break instead of a bridge",
+        "ru": "проигрыш вместо бриджа"
+      },
+      "description": "instrumental break instead of a bridge",
+      "explanation": {
+        "en": "Where a bridge would add words, the band takes over: a melody or a riff carries the feeling until the last chorus.",
+        "ru": "Там, где бридж добавил бы слова, вступает группа: мелодия или рифф ведёт чувство до последнего припева."
+      },
+      "when": "For a song that has said enough by its second chorus, when more words would only repeat it.",
+      "facets": [
+        "technique:arrangement"
+      ]
+    },
+    {
+      "key": "sound-no-repeated-chorus",
+      "type": "form",
+      "family": "turns",
+      "label": {
+        "en": "through-composed with no repeated chorus",
+        "ru": "сквозная форма, без повторов припева"
+      },
+      "description": "through-composed with no repeated chorus",
+      "explanation": {
+        "en": "The music keeps changing with the story and no section comes back the same, so the song feels like one long road.",
+        "ru": "Музыка всё время меняется вместе с рассказом, ни одна часть не возвращается прежней, и песня ощущается одной длинной дорогой."
+      },
+      "when": "For a story that only moves forward, when a returning chorus would take the listener back.",
+      "facets": [
+        "technique:arrangement"
+      ]
+    },
+    {
+      "key": "sound-abrupt-ending",
+      "type": "form",
+      "family": "endings",
+      "label": {
+        "en": "abrupt ending",
+        "ru": "обрыв в конце"
+      },
+      "description": "abrupt ending",
+      "explanation": {
+        "en": "The track stops mid-gesture, with no last chord and no tail, and the silence after it is part of the song.",
+        "ru": "Трек обрывается на полужесте, без последнего аккорда и хвоста, и тишина после него - часть песни."
+      },
+      "when": "For a song that breaks off rather than resolves, when a last chord would comfort.",
+      "facets": [
+        "technique:arrangement"
+      ]
+    },
+    {
+      "key": "sound-long-fade-out",
+      "type": "form",
+      "family": "endings",
+      "label": {
+        "en": "long fade out",
+        "ru": "долгое затухание"
+      },
+      "description": "long fade out",
+      "explanation": {
+        "en": "The last chorus goes on while the volume slowly falls, as if the band kept playing and the listener walked away.",
+        "ru": "Последний припев продолжается, а громкость медленно падает, будто группа играет дальше, а слушатель уходит."
+      },
+      "when": "For a feeling that does not end with the song, instead of closing it with a full stop.",
+      "facets": [
+        "technique:arrangement"
+      ]
+    },
+    {
+      "key": "sound-no-outro",
+      "type": "form",
+      "family": "endings",
+      "label": {
+        "en": "ends on the last word",
+        "ru": "кончается последним словом"
+      },
+      "description": "ends on the last word",
+      "explanation": {
+        "en": "The music ends together with the voice: nothing is played after the final word.",
+        "ru": "Музыка кончается вместе с голосом: после последнего слова не звучит ничего."
+      },
+      "when": "For a last line that must be the last thing heard, when an outro would wash it away.",
+      "facets": [
+        "technique:arrangement"
+      ]
+    },
+    {
+      "key": "sound-stripped-down-outro",
+      "type": "form",
+      "family": "endings",
+      "label": {
+        "en": "outro stripped to one instrument",
+        "ru": "кода на одном инструменте"
+      },
+      "description": "outro stripped to one instrument",
+      "explanation": {
+        "en": "After the last chorus the arrangement falls away part by part until a single instrument plays the song out.",
+        "ru": "После последнего припева аранжировка осыпается партия за партией, пока песню не доигрывает один инструмент."
+      },
+      "when": "For coming down gently after a loud finish, instead of a fade or a cut.",
+      "facets": [
+        "technique:arrangement"
       ]
     }
   ]

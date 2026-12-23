@@ -601,7 +601,8 @@ pub(super) fn propose_version_told() -> Told {
          writes (`compose` in `workspace`), give `bricks` instead of `body`: the phrases \
          picked from the dictionary, by id or exact name, in the order they should be \
          written - kilna writes the text from them as its own constructor does, the work's \
-         fields closing it.",
+         fields closing it. Such a text names no artist: the generator fails a style that \
+         does, so one is refused here with the name it says.",
         json!({
             "work": work_arg(),
             "role": text_arg("The version role key, as `workspace` lists them"),
@@ -696,6 +697,14 @@ pub(super) fn propose_version(call: &Call) -> Result<String> {
         written = composed.text;
         written.as_str()
     };
+    // A style with an artist's name in it is refused by the generator after
+    // it was accepted here, and both its takes are lost: said to whoever can
+    // still write it another way (v1.31).
+    if config.composition_for(&found.kind, role).is_some()
+        && let Some(name) = crate::phrase::artists::in_text(body)
+    {
+        return Err(Error::refused("mcp.styleNamesArtist").param("name", name));
+    }
     // The version rewritten, said now rather than lost at apply time:
     // lineage stays inside a work and a role (ADR 0055).
     let from = arg(args, "from").map(str::to_owned);

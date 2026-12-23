@@ -1,6 +1,6 @@
 ---
 title: The dictionary of sound
-description: The phrases a song's style prompt is written from - each with what it means - picked block by block, read back in every style, and grown out of your own texts.
+description: The phrases a song's style prompt is written from - each with what it means - picked block by block, built into a line in the style editor, read back in every style, and grown out of your own texts.
 ---
 
 A style prompt for a music generator is a line of phrases in the
@@ -33,8 +33,10 @@ style is built from, in the order it is built:
 | Tempo | How fast it feels |
 | Dynamics | How the arrangement moves from start to end |
 | Knob | One line added to any core to push one thing - one at a time |
+| Era | The years the recording sounds like (v1.31) |
+| Form | How the song opens, turns and ends (v1.31) |
 
-Studio ships two hundred and twelve phrases with their meanings in English
+Studio ships two hundred and thirty-two phrases with their meanings in English
 and Russian. They are yours from the start, as every brick of a
 [starter set](/kilna/guides/styles/#the-starter-set) is. A phrase you edit
 keeps your words; **What it means** is edited in the window's language, and
@@ -47,31 +49,65 @@ facts of the **House sound** section of the Channel card in the
 [canon](/kilna/guides/the-canon/), each naming a brick. A house phrase wears
 **House** on its card and is offered first wherever phrases are picked.
 
-## Writing a style from the dictionary
+## The style editor
 
-On a song's **Versions** tab, in the *Style prompt* lane, **From the
-dictionary** opens the blocks in the order a style is built. Each block says
-how many it takes and its rule - *one groove: the strongest lever against
-songs that sound the same*, *up to four instruments, and the first is the
-lead*. Click phrases to pick them; a hover says what each one means. Search
-finds a phrase by its words, its name or its meaning, in either language.
+Since v1.31 a style is built in the **style editor**, a tool of
+[the dock](/kilna/concepts/the-interface/#the-dock) beside whatever screen is
+open. It opens from a style's own toolbar on the **Versions** tab, from **Style
+editor** under a song that has no style yet, and from the command palette, and
+it follows the song: open the next one, and its style is there.
 
-**The order you pick in is the order of the words.** A generator weighs a
-line from the left, so the line below the blocks is your picks as you picked
-them - move one earlier or later with its arrows. The song's own **BPM** and
-**Key** close it as the profile writes them (`92 bpm`, `E minor`). The line
-is written by kilna, not the assistant: the same picks are the same text
-every time. It shows how many characters it is, against the generator's
-thousand.
+It opens a **version** and saves the next. The version it read is never
+written over, so every style a song was made with stays in the history.
 
-**Use as a new version** puts the line in the version form, under the label
-*From the dictionary*; from there it is a draft like any other. **Write the
-style as prose** hands the picks to the assistant instead, which writes them
-up as a few sentences - keeping each phrase as written - and proposes the
-result as a version.
+**The line** is the style as its phrases. The order is the weight: a generator
+weighs a line from the left. Press a phrase to move it earlier or later, take
+it out, and read what it means. The song's own **BPM** and **Key** close the
+line by themselves. Above it is how long it is, against the generator's
+thousand characters, and three buttons: the dice, a review by the assistant -
+it reads the saved version - and copy.
 
-A block picked outside its bounds - no groove, two vocal modes - is said in
-the block's count, never refused: a style without a bass is a choice.
+Under the line is **what to look at**:
+
+- an **artist's name**, in red. A generator fails a style that names one, and
+  a few common words it takes for one; describe the voice instead.
+- a line **too long**, in red.
+- a **block outside its bounds** - no groove, two vocal modes. Said, never
+  refused: a style without a bass is a choice.
+- a phrase **the dictionary does not have**, with **Add to the dictionary…**.
+
+**Build** is the blocks, all at once: what each holds and how many it takes.
+Press one for its rule and its phrases, the channel's own first, with the
+number of songs that say each. Search finds a phrase by its words, its name or
+its meaning, in either language; two buttons beside it leave only the channel's
+own phrases, or only the starred. A phrase of your own goes into the block that
+is open, and the version remembers which block that was.
+
+**Save as v2** keeps the line, and makes it the main version unless the tick
+beside it is taken off. A line not saved waits for its song, also after kilna
+is closed; **Back to the saved** lets it go, one press from back. The button by
+the version compares the line with the version as saved.
+
+The arrows at the top of the dock spread the editor over the screen, with the
+blocks and the channel's sound beside each other.
+
+The assistant can still write picked phrases up as a few sentences: **Write the
+style as prose**, among the song's AI actions. And **Review the style** there is
+the same review the editor starts.
+
+## The channel's sound
+
+**The channel's sound** in the editor is what the songs already say: the
+phrases of the **main** style of every song, by block, with how many songs say
+each. It gathers by itself, and changes as the main versions do.
+
+A phrase that is not the channel any more - a passing try, a word the channel
+grew out of - is taken out with its cross and waits in the **basket**, to be
+brought back. The songs that say it keep it.
+
+The **dice** roll a line from the channel's sound and nothing else: every block
+within its bounds, in the order a style is built. A block the channel has no
+phrase for stays empty, and is said under the line.
 
 ## Reading a style by the dictionary
 
@@ -97,10 +133,8 @@ be done about it:
 A phrase is the same phrase in either number: `female vocals` is the
 dictionary's `female vocal`.
 
-The book in the toolbar opens the **dictionary beside the text**: the
-blocks and their phrases, searchable in any language. A press puts the
-phrase in at the caret, with the commas it needs - write a style knowing
-what each phrase will do.
+The sliders in the toolbar open the text in [the style
+editor](#the-style-editor).
 
 The song's BPM and key in a line are the song speaking, not a phrase: they
 are neither marked nor called unknown. Nor is prose - a sentence between two
@@ -128,4 +162,7 @@ them.
 An agent reads the dictionary with `styles` - by type, by composition, or by
 a word in any language - and proposes a style made of it with
 `propose_version` and `bricks` instead of a body: kilna writes the text as
-its own constructor does. See [MCP](/kilna/reference/mcp/).
+its own constructor does. `channel_dna` tells it what the channel already
+sounds like; what was taken out of that sound is yours to change, not its. A
+style that names an artist for certain is refused before it reaches you. See
+[MCP](/kilna/reference/mcp/).

@@ -84,6 +84,7 @@ pub(super) const TOOLS: &[Tool] = &[
     Tool::new("notes", notes::notes_told, notes::notes),
     Tool::new("register", words::register_told, words::register),
     Tool::new("styles", styles::styles_told, styles::styles),
+    Tool::new("channel_dna", styles::channel_dna_told, styles::channel_dna),
     Tool::new(
         "propose_words",
         words::propose_words_told,

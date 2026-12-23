@@ -2088,6 +2088,42 @@
       "brick_count": 5,
       "updated_at": "2026-12-22",
       "manifest_url": "packs/arrangement-tricks.json"
+    },
+    {
+      "id": "sound-of-years",
+      "version": "1.0.0",
+      "digest": "153d3e10dfcb2faebd7e3a2d47abee2abb86d625d903808687b0d79e6313784a",
+      "title": {
+        "en": "Sound of the years",
+        "ru": "Звук разных лет"
+      },
+      "description": {
+        "en": "Five ages of a recording: a pre-war radio, a fifties ballroom, a disco floor, a millennium radio mix and a bedroom of the twenties.",
+        "ru": "Пять возрастов записи: довоенное радио, танцзал пятидесятых, диско-пол, радиомикс рубежа веков и спальня двадцатых."
+      },
+      "half": "sound",
+      "category": "voice-and-form",
+      "brick_count": 5,
+      "updated_at": "2026-12-23",
+      "manifest_url": "packs/sound-of-years.json"
+    },
+    {
+      "id": "song-shapes",
+      "version": "1.0.0",
+      "digest": "406d390f2144072804f54534f42b2735f9d7a34832694559e3d6ca0e80044d3c",
+      "title": {
+        "en": "Song shapes",
+        "ru": "Формы песни"
+      },
+      "description": {
+        "en": "Five ways to lay a song out: a verse that becomes the chorus, a false start, two songs in one, a loop that never resolves and a hidden coda.",
+        "ru": "Пять способов построить песню: куплет, который становится припевом, фальстарт, две песни в одной, круг без разрешения и спрятанная кода."
+      },
+      "half": "sound",
+      "category": "voice-and-form",
+      "brick_count": 5,
+      "updated_at": "2026-12-23",
+      "manifest_url": "packs/song-shapes.json"
     }
   ]
 }

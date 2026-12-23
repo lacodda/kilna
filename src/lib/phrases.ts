@@ -75,33 +75,6 @@ export function halfOfType(halves: readonly Half[], typeKey: string | undefined)
   return halves.find((half) => half.types.some((type) => type.key === typeKey))
 }
 
-/**
- * A text with `phrase` put in at the caret, as a tag of a tag line: a
- * separator before it unless the caret is at the start of the text or a line
- * or just after one, and after it unless the text goes on with one. The caret
- * lands after the phrase.
- */
-export function insertPhrase(
-  text: string,
-  caret: number,
-  phrase: string,
-  separator = ', ',
-): { text: string; caret: number } {
-  const at = Math.max(0, Math.min(caret, text.length))
-  const before = text.slice(0, at)
-  const after = text.slice(at)
-  const mark = separator.trim()
-  const lead = before.trimEnd()
-  const needsBefore = lead !== '' && !lead.endsWith('\n') && !lead.endsWith(mark)
-  const trail = after.trimStart()
-  const needsAfter = trail !== '' && !trail.startsWith(mark) && !trail.startsWith('\n')
-  const head =
-    lead === '' || before.endsWith('\n') ? before : needsBefore ? `${lead}${separator}` : `${lead} `
-  const inserted = `${head}${phrase}`
-  const tail = needsAfter ? `${separator}${trail}` : after
-  return { text: `${inserted}${tail}`, caret: inserted.length }
-}
-
 /** A text with every place it says the unknown phrase `index` written over
  *  with `phrase`, and what was written over, in text order. */
 export function replaceUnknown(

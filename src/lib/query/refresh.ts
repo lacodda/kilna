@@ -72,6 +72,8 @@ export const refresh = {
     keys.measured,
     // A phrase says how many works say it now.
     keys.linesAll,
+    // A style saved is what the channel sounds like, and what the editor reads.
+    keys.styleLines,
   ],
   /** A score: every screen that ranks or tiers works, and the calendar, whose
    *  readiness asks for a score. */

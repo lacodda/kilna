@@ -199,6 +199,13 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::phrase::compose::ComposeRequest,
         kilna_lib::phrase::compose::ComposedText,
         kilna_lib::phrase::FoundPhrase,
+        kilna_lib::phrase::artists::NamedArtist,
+        kilna_lib::phrase::line::LinePick,
+        kilna_lib::phrase::line::LineRequest,
+        kilna_lib::phrase::line::LinePhrase,
+        kilna_lib::phrase::line::WrittenLine,
+        kilna_lib::phrase::dna::DnaPhrase,
+        kilna_lib::phrase::dna::ChannelDna,
         // folders.rs
         kilna_lib::folder::WorkFolder,
         kilna_lib::folder::FolderFile,

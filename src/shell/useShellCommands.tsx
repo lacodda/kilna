@@ -13,6 +13,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Power,
+  SlidersHorizontal,
   Star,
   Sun,
   type LucideIcon,
@@ -28,6 +29,8 @@ import { quit } from '@/lib/api/background'
 import { useProfile } from '@/lib/useProfile'
 import { useOpenSpace } from '@/features/spaces/useOpenSpace'
 import { doorTo } from '@/lib/trail'
+import { toggleTool } from '@/lib/dock'
+import { STYLE_EDITOR } from '@/lib/styleEditor'
 
 /** What the shell hands the commands: the parts of it that live elsewhere. */
 export interface ShellCommands {
@@ -126,6 +129,17 @@ export function useShellCommands(shell: ShellCommands): void {
       icon: <MessageSquare aria-hidden />,
       run: () => assistant.open(),
     },
+    ...((config.compose ?? []).length === 0
+      ? []
+      : [
+          {
+            id: 'styleEditor',
+            label: t('keys.action.styleEditor'),
+            group: actions,
+            icon: <SlidersHorizontal aria-hidden />,
+            run: () => toggleTool(STYLE_EDITOR),
+          },
+        ]),
     // Every theme and language but the one in use, rather than the rail's
     // "next in turn": typed into a palette, "dark" should find the dark theme
     // whichever one happens to follow the current.

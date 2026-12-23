@@ -25,6 +25,8 @@ interface Props {
   /** The kept trial of an experiment the phrase is cut from (v0.95): the
    *  brick remembers it, and the trial shows where it went. */
   trialId?: string
+  /** The block the phrase was put in, where it was put in one. */
+  typeOf?: string
 }
 
 /**
@@ -33,12 +35,21 @@ interface Props {
  * window's language and when to take it. A brick of the owner's own, ready
  * at once: a phrase is its description.
  */
-export function AddPhraseDialog({ open, onOpenChange, composition, phrase, trialId }: Props) {
+export function AddPhraseDialog({
+  open,
+  onOpenChange,
+  composition,
+  phrase,
+  trialId,
+  typeOf,
+}: Props) {
   const { t } = useTranslation()
   const types = styleTypesOf(useProfile().config).filter((type) =>
     composition.parts.some((part) => part.type === type.key),
   )
-  const [typeKey, setTypeKey] = useState<string>(types[0]?.key ?? '')
+  const [typeKey, setTypeKey] = useState<string>(
+    types.find((one) => one.key === typeOf)?.key ?? types[0]?.key ?? '',
+  )
   const [family, setFamily] = useState<string>('')
   const [words, setWords] = useState(phrase)
   const [meaning, setMeaning] = useState('')

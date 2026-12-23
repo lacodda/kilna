@@ -95,22 +95,3 @@ export function selectionAction(actions: PromptTemplate[]): PromptTemplate | und
 export function gatherAction(actions: PromptTemplate[]): PromptTemplate | undefined {
   return actionsOfScope(actions, 'work').find((action) => action.produces?.trim() === 'canon')
 }
-
-/**
- * The work action that writes a role's text up as prose out of picked
- * phrases (v0.94): one that produces a version of `role`, reads `{styles}`,
- * and is offered on works of `kind`. The dictionary's "Write as prose".
- */
-export function proseActionFor(
-  config: { prompts: PromptTemplate[] },
-  kind: string | undefined,
-  role: string,
-): PromptTemplate | undefined {
-  if (kind === undefined) return undefined
-  return actionsOfScope(config.prompts, 'work').find(
-    (action) =>
-      action.produces?.trim() === `version:${role}` &&
-      action.template.includes('{styles}') &&
-      (action.kinds === undefined || action.kinds.length === 0 || action.kinds.includes(kind)),
-  )
-}

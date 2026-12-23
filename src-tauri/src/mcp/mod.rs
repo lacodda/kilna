@@ -423,9 +423,9 @@ fn initialize() -> Value {
     them, a phrase with its shelves, how many works say it and how it is sung (the stress as a \
     capital vowel), and `propose_note` proposes one. `propose_words` proposes words for the \
     record - a phrase to keep, ways of singing, terms for the register and the works a meaning \
-    is in. `styles` reads the dictionary a prompt is built from, and `propose_style` proposes \
-    styles for it - new ones and rewrites, with when each can go into a picture. Name \
-    works by id when you have one; a title works too, and one no work has is answered with the \
+    is in. `styles` reads the dictionary a prompt is built from, `channel_dna` \
+    the phrases the channel's own songs are made of, and `propose_style` proposes styles for \
+    the dictionary - new ones and rewrites, with when each can go into a picture. Name works by id when you have one; a title works too, and one no work has is answered with the \
     nearest. Long readings - `workspace`, `calendar`, `cover`, `register` - are told short: ask \
     for a piece by its name, or for everything with `summary: false`. \
     The methods of the craft, what a work is judged by and the rules of its world live in \

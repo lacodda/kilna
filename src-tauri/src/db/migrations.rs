@@ -561,6 +561,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0090_cloud_place.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 91,
+        name: "phrase_dna_out",
+        sql: include_str!("../../migrations/0091_phrase_dna_out.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what

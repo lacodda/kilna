@@ -11,6 +11,9 @@ export interface DockState {
   /** The tool last shown; null until one was opened here. */
   tool: string | null
   width: number
+  /** Whether it takes the whole screen (v1.31): a tool with much to show is
+   *  looked at alone for a while. Not stored - a start opens on a screen. */
+  wide: boolean
   /**
    * Whether it lies over the screen rather than beside it: a narrow window
    * has no room for both. Measured, never stored.
@@ -36,7 +39,7 @@ export const liesOver = (room: number, width: number): boolean =>
   room > 0 && room - width < SCREEN_NEEDS
 
 function stored(): DockState {
-  const usual = { open: false, tool: null, width: DOCK_WIDTH.usual, over: false }
+  const usual = { open: false, tool: null, width: DOCK_WIDTH.usual, wide: false, over: false }
   try {
     const kept: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null')
     if (typeof kept !== 'object' || kept === null) return usual
@@ -45,6 +48,7 @@ function stored(): DockState {
       open: open === true,
       tool: typeof tool === 'string' ? tool : null,
       width: typeof width === 'number' && Number.isFinite(width) ? heldWidth(width) : usual.width,
+      wide: false,
       over: false,
     }
   } catch {
@@ -61,7 +65,7 @@ const read = (): DockState => (state ??= stored())
 function change(next: Partial<DockState>): void {
   const before = read()
   state = { ...before, ...next }
-  if (next.over === undefined) {
+  if (next.over === undefined && next.wide === undefined) {
     const { open, tool, width } = state
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ open, tool, width }))
@@ -82,13 +86,21 @@ const subscribe = (hear: () => void) => {
 export const useDock = (): DockState => useSyncExternalStore(subscribe, read)
 
 export const openTool = (tool: string): void => change({ open: true, tool })
-export const closeDock = (): void => change({ open: false })
+export const closeDock = (): void => {
+  // Wide is for this look at it: opened again, it stands beside the screen.
+  if (read().wide) change({ wide: false })
+  change({ open: false })
+}
+export const spreadDock = (wide: boolean): void => {
+  if (read().wide !== wide) change({ wide })
+}
 /** Open on the tool shown last - or put away. */
-export const toggleDock = (): void => change({ open: !read().open })
+export const toggleDock = (): void => (read().open ? closeDock() : change({ open: true }))
 /** A press on a tool's own button: that tool, or away when it is the one. */
 export const toggleTool = (tool: string): void => {
   const { open, tool: shown } = read()
-  change({ open: !(open && shown === tool), tool })
+  if (open && shown === tool) closeDock()
+  else openTool(tool)
 }
 export const widenDock = (width: number): void => change({ width: heldWidth(width) })
 export const layDock = (over: boolean): void => {
@@ -96,6 +108,7 @@ export const layDock = (over: boolean): void => {
 }
 /** Before going to a screen: a dock beside it stays, one over it goes. */
 export const clearTheWay = (): void => {
+  if (read().wide) change({ wide: false })
   if (read().over) closeDock()
 }
 

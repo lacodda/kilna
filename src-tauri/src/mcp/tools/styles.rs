@@ -230,6 +230,64 @@ pub(super) fn brick_ids(
     Ok(ids)
 }
 
+/// What a client is told of `channel_dna`.
+pub(super) fn channel_dna_told() -> Told {
+    Told::new(
+        "What the channel sounds like, read off its own works: the phrases of the main style \
+         of every song, by the block each stands in, with how many songs say it, the most \
+         widely said first. Read it before proposing a style, so a new song sounds like the \
+         channel or leaves it on purpose. `out` are the phrases the owner took out - said \
+         once and no longer the channel: do not propose them. A phrase with no `type` stands \
+         in no block: it is the owner's own word, not in the dictionary. `least` keeps the \
+         ones at least that many songs say.",
+        json!({
+            "composition": text_arg("A composition key, as `workspace` lists them; the first one when left out"),
+            "least": { "type": "integer", "minimum": 1, "description": "Only the phrases at least this many works say" },
+        }),
+        &[],
+    )
+}
+
+/// `channel_dna`: the phrases a channel's own works are made of.
+pub(super) fn channel_dna(call: &Call) -> Result<String> {
+    let Call {
+        conn,
+        profile,
+        config,
+        args,
+        ..
+    } = *call;
+    let composition = match arg(args, "composition") {
+        Some(key) => config
+            .composition(key)
+            .ok_or_else(|| Error::not_found("composition", key))?,
+        None => config
+            .compose
+            .first()
+            .ok_or_else(|| Error::refused("mcp.nothingComposed"))?,
+    };
+    let least = args.get("least").and_then(Value::as_u64).unwrap_or(1);
+    let dna = crate::phrase::dna::of(conn, &profile.id, &composition.key)?;
+    let mut blocks: Vec<Value> = Vec::new();
+    for block in composition.types().map(Some).chain([None]) {
+        let phrases: Vec<Value> = dna
+            .phrases
+            .iter()
+            .filter(|one| one.type_key.as_deref() == block && one.works as u64 >= least)
+            .map(|one| json!({ "phrase": one.phrase, "id": one.brick_id, "works": one.works }))
+            .collect();
+        if !phrases.is_empty() {
+            blocks.push(json!({ "type": block, "phrases": phrases }));
+        }
+    }
+    compact(&json!({
+        "composition": composition.key,
+        "works": dna.works,
+        "blocks": blocks,
+        "out": dna.out.iter().map(|one| &one.phrase).collect::<Vec<_>>(),
+    }))
+}
+
 /// What a client is told of `propose_style`.
 pub(super) fn propose_style_told() -> Told {
     Told::new(

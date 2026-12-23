@@ -346,3 +346,40 @@ fn the_dictionary_comes_a_page_at_a_time_short_or_one_brick_whole() {
     .unwrap_err();
     assert_eq!(refused.reason().key, "refusal.mcp.unknownBrick");
 }
+
+#[test]
+fn a_channel_is_read_by_its_blocks_and_a_style_naming_an_artist_is_refused() {
+    let (conn, work_id) = workspace();
+    crate::style_set::seed(&conn).unwrap();
+    crate::actions::version::create(
+        &conn,
+        &work_id,
+        crate::work::version::NewVersion {
+            role: "style".into(),
+            body: "abrupt ending, brittle claps, paper drums".into(),
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    crate::actions::phrase::take_out_of_dna(&conn, "sound", &["paper drums".into()]).unwrap();
+
+    let dna = read(&conn, "channel_dna", json!({}));
+    assert_eq!(dna["works"], 1);
+    assert_eq!(dna["blocks"][0]["type"], "form");
+    assert_eq!(dna["blocks"][0]["phrases"][0]["phrase"], "abrupt ending");
+    assert_eq!(dna["blocks"][1]["type"], Value::Null);
+    assert_eq!(dna["blocks"][1]["phrases"][0]["phrase"], "brittle claps");
+    assert_eq!(dna["out"], json!(["paper drums"]));
+
+    let refused = run_tool(
+        &conn,
+        &claude(),
+        "propose_version",
+        &args(json!({ "work": work_id, "role": "style", "body": "dark folk, Radiohead guitars" })),
+    )
+    .unwrap_err();
+    assert_eq!(
+        refused.refusal().map(|r| r.code),
+        Some("mcp.styleNamesArtist")
+    );
+}

@@ -4,7 +4,6 @@ import {
   brickMatches,
   byFamily,
   halvesOf,
-  insertPhrase,
   offeredBricks,
   PICTURE,
   replaceUnknown,
@@ -39,21 +38,6 @@ describe('the halves of the dictionary', () => {
 
   it('leave out a half with nothing in it', () => {
     expect(halvesOf({ compose: [] } as unknown as ProfileConfig, [type('look')])).toHaveLength(1)
-  })
-})
-
-describe('a phrase put in at the caret', () => {
-  it('is a tag of the line: a separator before and after it where the line goes on', () => {
-    expect(insertPhrase('dream pop, warm pads', 9, 'breakbeat')).toEqual({
-      text: 'dream pop, breakbeat, warm pads',
-      caret: 20,
-    })
-  })
-
-  it('needs no separator at the start or right after one', () => {
-    expect(insertPhrase('', 0, 'breakbeat').text).toBe('breakbeat')
-    expect(insertPhrase('dream pop, ', 11, 'breakbeat').text).toBe('dream pop, breakbeat')
-    expect(insertPhrase('dream pop', 9, 'breakbeat').text).toBe('dream pop, breakbeat')
   })
 })
 

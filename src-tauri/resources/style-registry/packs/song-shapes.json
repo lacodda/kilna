@@ -1,0 +1,99 @@
+{
+  "id": "song-shapes",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "verse-grows-into-the-chorus",
+      "type": "form",
+      "label": {
+        "en": "verse grows into the chorus without a break",
+        "ru": "куплет без паузы перерастает в припев"
+      },
+      "family": "song-shapes",
+      "description": "verse grows into the chorus without a break",
+      "when": "For a song where nobody notices the moment it lifts, instead of announcing the chorus.",
+      "explanation": {
+        "en": "There is no gap and no drum fill: the verse gathers weight line by line until the listener finds they are in the chorus.",
+        "ru": "Нет ни паузы, ни сбивки: куплет набирает вес строка за строкой, пока слушатель не обнаружит себя в припеве."
+      },
+      "facets": [
+        "technique:arrangement"
+      ]
+    },
+    {
+      "key": "false-start",
+      "type": "form",
+      "label": {
+        "en": "false start, then the real take",
+        "ru": "фальстарт, потом настоящий дубль"
+      },
+      "family": "song-shapes",
+      "description": "false start, then the real take",
+      "when": "For a human, live beginning, when a perfect first bar would feel sealed.",
+      "explanation": {
+        "en": "A few bars begin, fall apart, and the song starts again for real - the listener is let into the room.",
+        "ru": "Несколько тактов начинаются, разваливаются, и песня стартует заново, уже всерьёз: слушателя впустили в комнату."
+      },
+      "facets": [
+        "technique:arrangement",
+        "technique:live-room"
+      ]
+    },
+    {
+      "key": "two-songs-in-one",
+      "type": "form",
+      "label": {
+        "en": "second half in a new tempo and mood",
+        "ru": "вторая половина в новом темпе и настроении"
+      },
+      "family": "song-shapes",
+      "description": "second half in a new tempo and mood",
+      "when": "For a story with a before and an after, when one tempo would hold it in one place.",
+      "explanation": {
+        "en": "Halfway through, the song stops being itself: the beat, the colour and often the key change, and it never goes back.",
+        "ru": "На середине песня перестаёт быть собой: меняются бит, краска, часто и тональность, и назад она не возвращается."
+      },
+      "facets": [
+        "genre:experimental",
+        "technique:arrangement"
+      ]
+    },
+    {
+      "key": "endless-loop",
+      "type": "form",
+      "label": {
+        "en": "one looping progression, never resolves",
+        "ru": "один круг аккордов без разрешения"
+      },
+      "family": "song-shapes",
+      "description": "one looping progression, never resolves",
+      "when": "For obsession, waiting or a trance, when a chord that lands would let the listener go.",
+      "explanation": {
+        "en": "The same few chords go round from start to end and never land; the change comes from what is added and taken away on top.",
+        "ru": "Одни и те же несколько аккордов ходят по кругу от начала до конца и не приземляются; меняется то, что добавляют и убирают поверх."
+      },
+      "facets": [
+        "genre:minimal",
+        "technique:arrangement"
+      ]
+    },
+    {
+      "key": "hidden-coda",
+      "type": "form",
+      "label": {
+        "en": "quiet hidden coda after the ending",
+        "ru": "тихая спрятанная кода после финала"
+      },
+      "family": "song-shapes",
+      "description": "quiet hidden coda after the ending",
+      "when": "For one last thing said when the song seems over, instead of ending on the loudest moment.",
+      "explanation": {
+        "en": "The song finishes, there is a breath of silence, and then a small quiet fragment comes back alone.",
+        "ru": "Песня заканчивается, проходит вдох тишины, и затем в одиночку возвращается маленький тихий фрагмент."
+      },
+      "facets": [
+        "technique:arrangement"
+      ]
+    }
+  ]
+}

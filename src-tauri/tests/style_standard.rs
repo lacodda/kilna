@@ -100,7 +100,7 @@ fn shipped() -> Vec<Style> {
     styles
 }
 
-const SOUND: [&str; 10] = [
+const SOUND: [&str; 12] = [
     "genre",
     "vocal",
     "bass",
@@ -108,6 +108,8 @@ const SOUND: [&str; 10] = [
     "texture",
     "tempo",
     "dynamics",
+    "era",
+    "form",
     "knob",
     "instrument",
     "groove",

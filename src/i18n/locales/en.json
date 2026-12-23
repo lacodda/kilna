@@ -3411,7 +3411,8 @@
       "stressCaret": "Mark the stress on the vowel at the caret",
       "saveProfile": "Save the profile’s changes",
       "recent": "Works opened lately",
-      "dock": "The dock: open or put away"
+      "dock": "The dock: open or put away",
+      "styleEditor": "Style editor"
     },
     "typing": "Letter shortcuts stand aside while you are typing; the ones with a modifier keep working — except Ctrl+Z, which belongs to the field you are in.",
     "click": "Click"
@@ -3615,7 +3616,9 @@
     "group.rename": "renaming a group of characters",
     "group.move": "the order of groups of characters",
     "group.add": "putting a character in a group",
-    "group.remove": "taking a character out of a group"
+    "group.remove": "taking a character out of a group",
+    "phrase.dnaOut": "taking phrases out of the channel's sound",
+    "phrase.dnaBack": "bringing phrases back to the channel's sound"
   },
   "stage": {
     "label": "Stage",
@@ -5121,7 +5124,9 @@
       "fromSeveral": "“{{title}}” is made from several works ({{sources}}), and which of them to change cannot be told. The person changes it on the Links tab.",
       "cutsWithFrom": "With `from`, `cuts` says the whole splice of the new source: a list, or `{replace}`. The stretches of the old one cannot be added to or revised.",
       "proposalNotYours": "No proposal of yours in this space is “{{proposal}}”. `proposals` lists them, each with its `message`.",
-      "proposalAnswered": "That proposal waits no more: it is `{{status}}`. Only a waiting one can be withdrawn."
+      "proposalAnswered": "That proposal waits no more: it is `{{status}}`. Only a waiting one can be withdrawn.",
+      "styleNamesArtist": "The style names an artist: “{{name}}”. The generator fails a style that does; describe the voice or the sound instead.",
+      "nothingComposed": "Nothing in this space is written out of the dictionary, so there is no sound to read."
     },
     "note": {
       "promoteNeedsTitle": "A work needs a title.",
@@ -7096,10 +7101,7 @@
     "explainAll": "{{label}} all",
     "explainN_one": "{{label}} {{count}} phrase",
     "explainN_other": "{{label}} {{count}} phrases",
-    "dictionary": "Dictionary",
     "inText": "Phrases",
-    "search": "Search in any language",
-    "insert": "Put it in at the caret",
     "addTitle": "A phrase for the dictionary",
     "addBody": "Kept as one of your own bricks, ready at once: the phrase is what goes into a text.",
     "add": "Add to the dictionary",
@@ -7150,8 +7152,6 @@
     "noneWide": "No phrase is in that many works."
   },
   "compose": {
-    "open": "From the dictionary",
-    "hint": "Pick the phrases block by block; the text is written in the order you pick them.",
     "title": "From the dictionary · {{name}}",
     "body": "Pick by blocks, in the order a text is built. The order you pick in is the order of the words: the generator weighs them from the left. The song's own fields close the line.",
     "search": "Search the phrases in any language",
@@ -7165,9 +7165,7 @@
     "length_one": "{{count}} character",
     "length_other": "{{count}} characters",
     "lengthOf": "{{count}} of {{limit}} characters",
-    "use": "Use as a new version",
-    "versionLabel": "From the dictionary",
-    "placed": "The text from the dictionary is in the form."
+    "use": "Use as a new version"
   },
   "trials": {
     "askFailed": "Could not ask for trials.",
@@ -9402,7 +9400,9 @@
     "tools": "Tools",
     "close": "Close the dock",
     "resize": "Width of the dock",
-    "resizeHint": "Drag to resize, double-click for the usual width"
+    "resizeHint": "Drag to resize, double-click for the usual width",
+    "widen": "Over the whole screen",
+    "narrow": "Back beside the screen"
   },
   "pinned": {
     "label": "Pinned commands",
@@ -9412,5 +9412,75 @@
     "right": "Move right",
     "key": "Ctrl+P pin",
     "full": "The title bar holds {{count}} commands. Unpin one first."
+  },
+  "styleEditor": {
+    "title": "Style",
+    "open": "Style editor",
+    "openHint": "The line, its blocks and the channel's own sound, beside the text",
+    "none": "No song to write a style for",
+    "noneHint": "Open a song, and its style opens here.",
+    "failed": "Couldn't save the style",
+    "version": "Version of the style",
+    "newVersion": "New",
+    "main": "main",
+    "compare": "Compare with the version as saved",
+    "tabs": "Part of the editor",
+    "build": "Build",
+    "dna": "The channel's sound",
+    "line": "The line",
+    "order": "the order is the weight",
+    "empty": "Nothing in the line yet. Take a phrase from a block below, or roll the dice.",
+    "roll": "Dice: a random style from the channel's own phrases",
+    "rolled": "A new line from the channel's own phrases.",
+    "rollNothing": "The channel has no phrases of its own yet.",
+    "review": "Have the assistant review it",
+    "reviewSaveFirst": "Save the style first: the assistant reads the saved version",
+    "copy": "Copy the line",
+    "fields": "From the song's fields, added by itself",
+    "earlier": "Earlier: weighs more",
+    "later": "Later: weighs less",
+    "remove": "Take out of the line",
+    "ownPhrase": "your own phrase",
+    "noBlock": "In no block",
+    "addedToo": "Added",
+    "removedToo": "Taken out",
+    "sameAsSaved": "The same as saved.",
+    "warnings": "What to look at",
+    "artist": "“{{phrase}}”: an artist's name, “{{name}}”. The generator fails such a style; describe the voice instead.",
+    "artistMaybe": "“{{phrase}}”: “{{name}}” may be taken for an artist's name, and the style refused.",
+    "needs": "{{block}}: at least {{min}} needed, {{count}} now",
+    "tooMany": "{{block}}: at most {{max}}, {{count}} now",
+    "unknown": "“{{phrase}}” is not in the dictionary.",
+    "tooLong": "Longer than the generator reads: {{count}} characters over",
+    "blocks": "Blocks",
+    "needsPick": "to be picked",
+    "notSet": "not set",
+    "find": "Find a phrase, in any language",
+    "onlyDna": "Only the channel's own",
+    "onlyStarred": "Only the starred",
+    "nothingHere": "Nothing in this block matches.",
+    "own": "A phrase of your own for this block",
+    "ownAdd": "Into the line",
+    "inDna": "the channel's own",
+    "dnaNone": "No song of the channel has a style yet. Its sound gathers here by itself, from the main version of every song's style.",
+    "takeOut": "Not the channel any more",
+    "takeOutOf": "“{{phrase}}”: not the channel any more",
+    "wentOut": "“{{phrase}}” is no longer the channel's sound.",
+    "dnaFailed": "Couldn't change the channel's sound",
+    "basketHint": "Taken out of the channel's sound: the dice pass them by. The songs that say them keep them.",
+    "basketEmpty": "Nothing is taken out.",
+    "bringBack": "Bring back “{{phrase}}”",
+    "save": "Save as v{{number}}",
+    "makeMain": "make it the main one",
+    "saved": "Saved as v{{number}}.",
+    "revert": "Back to the saved",
+    "reverted": "The line is as it was saved.",
+    "unsaved": "unsaved changes",
+    "dnaFrom_one": "Gathered by itself from the main style of {{count}} song. The number beside a phrase is how many songs say it.",
+    "dnaFrom_other": "Gathered by itself from the main styles of {{count}} songs. The number beside a phrase is how many songs say it.",
+    "inSongs_one": "in {{count}} song",
+    "inSongs_other": "in {{count}} songs",
+    "basket_one": "Basket: {{count}}",
+    "basket_other": "Basket: {{count}}"
   }
 }

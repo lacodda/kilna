@@ -1,9 +1,12 @@
 import { invoke } from '@tauri-apps/api/core'
 import type {
   Asset,
+  ChannelDna,
   ComposeRequest,
   ComposedText,
   FoundPhrase,
+  LinePhrase,
+  LineRequest,
   NewStyleBrick,
   ComposedTask,
   PhraseAsked,
@@ -13,6 +16,7 @@ import type {
   StyleBrick,
   StyleBrickFilter,
   StyleBrickPatch,
+  WrittenLine,
 } from '@/lib/api/types'
 
 // The style dictionary: bricks, their references, and the task that describes one.
@@ -50,6 +54,20 @@ export const houseStyles = () => invoke<string[]>('house_styles')
  *  fields - the one writer the window and MCP share (v0.94). */
 export const composeText = (request: ComposeRequest) =>
   invoke<ComposedText>('compose_text', { request })
+/** The phrases of a version of a composed role, in its order (v1.31). */
+export const readStyleLine = (composition: string, versionId: string) =>
+  invoke<LinePhrase[]>('read_style_line', { composition, versionId })
+/** A line of phrases written out, and what there is to say about it. */
+export const writeStyleLine = (request: LineRequest) =>
+  invoke<WrittenLine>('write_style_line', { request })
+/** What the channel sounds like: the phrases of its works' main styles, and
+ *  the ones taken out. */
+export const channelDna = (composition: string) =>
+  invoke<ChannelDna>('channel_dna', { composition })
+export const takeOutOfDna = (composition: string, phrases: string[]) =>
+  invoke<null>('take_out_of_dna', { composition, phrases })
+export const bringBackToDna = (composition: string, phrases: string[]) =>
+  invoke<null>('bring_back_to_dna', { composition, phrases })
 /** Every phrase a composition's texts say that the dictionary lacks. */
 export const phrasesFromTexts = (composition: string) =>
   invoke<FoundPhrase[]>('phrases_from_texts', { composition })

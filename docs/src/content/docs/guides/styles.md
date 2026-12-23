@@ -309,7 +309,9 @@ tricks. Since v1.10 there are one hundred and sixteen: five packs of
 letterings under *Fonts* - *Blade and freestyle*, *Dry brush and kin*,
 *Stretched grotesques*, *Glitch and pixel*, *Roman serif and signature* -
 bring twenty-six, each written to the lettering standard and drawn as a
-sample. The picture packs set their contracts: a monochrome style brings `color:mono`, a
+sample. Since v1.31 there are one hundred and eighteen: *Sound of the years*
+and *Song shapes*, under *Voice, rhythm and form*, bring five styles each for
+the new [era and form](/kilna/guides/the-sound/) of a track. The picture packs set their contracts: a monochrome style brings `color:mono`, a
 place needs `scenery:yes`, a look needs a person shown to the bust. Whoever
 keeps a registry of their own runs `node tools/style-registry.mjs` after
 editing a pack: it writes each pack's digest, count and date into

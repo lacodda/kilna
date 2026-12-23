@@ -11,7 +11,6 @@ import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import {
-  BookOpen,
   Copy,
   Eye,
   Maximize2,
@@ -19,10 +18,11 @@ import {
   Minimize2,
   PenLine,
   RemoveFormatting,
+  SlidersHorizontal,
 } from 'lucide-react'
 import { cleanText } from '@/lib/api/register'
 import type { Composition, StressNote, TextCheck } from '@/lib/api/types'
-import { PHRASE_MARK, insertPhrase, phraseAt, replaceUnknown } from '@/lib/phrases'
+import { PHRASE_MARK, phraseAt, replaceUnknown } from '@/lib/phrases'
 import { isTypingTarget } from '@/components/ui/shortcut'
 import { queries } from '@/lib/query/queries'
 import { strictnessStatus, termMark } from '@/lib/register'
@@ -50,7 +50,6 @@ import { CompareColumn } from '@/features/work/tabs/versions/CompareColumn'
 import { ReadingText } from '@/features/work/tabs/versions/ReadingText'
 import { StressStrip } from '@/features/work/tabs/versions/StressStrip'
 import { ChecksBar, type Check } from '@/features/work/tabs/versions/ChecksBar'
-import { DictionaryPanel } from '@/features/work/tabs/versions/DictionaryPanel'
 import { PhraseStrip } from '@/features/work/tabs/versions/PhraseStrip'
 import { PhraseTip } from '@/features/work/tabs/versions/PhraseTip'
 import { TextScroll } from '@/components/TextScroll'
@@ -100,10 +99,12 @@ interface Props {
   /** The composition the text is written by, when its role is one a
    *  composition writes (v0.94): the text is read against the dictionary -
    *  its phrases marked with what they mean, the unknown ones offered to
-   *  it - and the dictionary stands beside it to write from. */
+   *  it. */
   composition?: Composition | null
   /** The version's work and role, which the check reads the text by. */
   about?: { workId: string; role: string } | null
+  /** Opens the text in the style editor, for one built of phrases. */
+  onBuild?: () => void
   editing: ReturnType<typeof useBodyEditing>
   /** Whether it is over the whole window rather than on the card. */
   staged: boolean
@@ -135,6 +136,7 @@ export function BodyPane({
   sung = false,
   composition = null,
   about = null,
+  onBuild,
   editing,
   staged,
   onStage,
@@ -169,8 +171,6 @@ export function BodyPane({
     singing,
     about,
   )
-  // The dictionary beside the text, for a text written out of it.
-  const [dictionaryShown, setDictionaryShown] = useState(false)
   // The phrase under the pointer while the text is read, with where it is.
   const [hovered, setHovered] = useState<{ index: number; box: DOMRect } | null>(null)
   const [accents, setAccents] = useShowStresses()
@@ -215,16 +215,6 @@ export function BodyPane({
 
   const write = () => onReading('edit')
 
-  // A phrase of the dictionary, into the text at the caret - or at its end,
-  // when the text was being read: the pen is picked up for it.
-  const pickPhrase = (phrase: string) => {
-    const field = box.current
-    const caret = reading === 'edit' && field !== null ? field.selectionStart : editing.text.length
-    const next = insertPhrase(editing.text, caret, phrase, composition?.separator ?? ', ')
-    placing.current = { start: next.caret, end: next.caret }
-    editing.setText(next.text)
-    if (reading !== 'edit') write()
-  }
   const read = () => {
     void editing.flush()
     onReading('view')
@@ -524,19 +514,20 @@ export function BodyPane({
             <Icon aria-hidden />
           </Button>
         ))}
-        {/* The dictionary beside a text written out of it: phrases to put in
-            at the caret, each with what it does. */}
-        {composition !== null && (
+        {/* A text written out of the dictionary, built phrase by phrase in
+            the dock while this one is read (v1.31). */}
+        {onBuild !== undefined && (
           <Button
-            variant={dictionaryShown ? 'soft' : 'icon'}
+            variant="icon"
             size="icon-sm"
-            aria-pressed={dictionaryShown}
-            title={t('phrases.dictionary')}
-            aria-label={t('phrases.dictionary')}
-            disabled={body === null}
-            onClick={() => setDictionaryShown((on) => !on)}
+            title={t('styleEditor.open')}
+            aria-label={t('styleEditor.open')}
+            onClick={() => {
+              // What was typed a moment ago is part of the version it opens.
+              void editing.flush().then(onBuild)
+            }}
           >
-            <BookOpen aria-hidden />
+            <SlidersHorizontal aria-hidden />
           </Button>
         )}
         {/* The stresses drawn over a sung text, to read it the way the
@@ -619,8 +610,7 @@ export function BodyPane({
           choice kept (v0.199). */}
       <ChecksBar checks={checks} />
 
-      {/* One scroller for both columns, so the two texts move together. The
-          dictionary stands outside it, scrolling on its own. */}
+      {/* One scroller for both columns, so the two texts move together. */}
       <div className="flex min-h-0 min-w-0 flex-1">
         <TextScroll label={label}>
           <div
@@ -651,9 +641,6 @@ export function BodyPane({
             )}
           </div>
         </TextScroll>
-        {composition !== null && dictionaryShown && (
-          <DictionaryPanel composition={composition} onPick={pickPhrase} />
-        )}
       </div>
       {reading === 'view' && hovered !== null && check?.phrases[hovered.index] !== undefined && (
         <PhraseTip hit={check.phrases[hovered.index]!} box={hovered.box} />

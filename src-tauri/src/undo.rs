@@ -406,6 +406,8 @@ pub fn reversible(kind: &str) -> bool {
             | "finding.restore"
             | "phrase.setAside"
             | "phrase.bringBack"
+            | "phrase.dnaOut"
+            | "phrase.dnaBack"
             | "entity.discard"
             | "trash.restore"
             | "link.create"
@@ -1640,6 +1642,25 @@ pub(crate) fn reverse(
             let phrases: Vec<String> = from_params(params, "phrases")?;
             apply(conn, |tx| {
                 crate::phrase::aside::set_at(tx, &profile_id, &composition, &phrases, &at)
+            })?;
+        }
+        // Phrases taken out of the channel's sound are its own again, and ones
+        // brought back are out.
+        "phrase.dnaOut" => {
+            let profile_id = profile_of(entry)?;
+            let composition = required(params, "composition")?;
+            let phrases: Vec<String> = from_params(params, "phrases")?;
+            apply(conn, |tx| {
+                crate::phrase::dna::bring_back(tx, &profile_id, &composition, &phrases).map(|_| ())
+            })?;
+        }
+        "phrase.dnaBack" => {
+            let profile_id = profile_of(entry)?;
+            let composition = required(params, "composition")?;
+            let phrases: Vec<String> = from_params(params, "phrases")?;
+            apply(conn, |tx| {
+                crate::phrase::dna::take_out_at(tx, &profile_id, &composition, &phrases, &at)
+                    .map(|_| ())
             })?;
         }
         // A span of closed days has no drawer in the trash, like a relation

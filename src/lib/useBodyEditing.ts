@@ -95,7 +95,13 @@ export function useBodyEditing({ workId, role, open, onMinted, failure, current 
   const settle = useCallback(
     (ids: string[]) => {
       for (const id of ids) void client.invalidateQueries({ queryKey: keys.version(id) })
-      for (const key of [keys.versions(workId), keys.work(workId), keys.works, keys.journal]) {
+      for (const key of [
+        keys.versions(workId),
+        keys.work(workId),
+        keys.works,
+        keys.journal,
+        keys.styleLines,
+      ]) {
         void client.invalidateQueries({ queryKey: key })
       }
     },

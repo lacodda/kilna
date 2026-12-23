@@ -111,6 +111,13 @@ const COLLECTIONS: &[Collection] = &[
         nested: &["sections"],
         whole: false,
     },
+    // The blocks of a composition (v1.31): one shipped since - the era, the
+    // form - arrives between the blocks a space has.
+    Collection {
+        path: &[Step::Field("compose"), Step::Each, Step::Field("parts")],
+        nested: &[],
+        whole: false,
+    },
     Collection {
         path: &[
             Step::Field("note_kinds"),
@@ -236,8 +243,13 @@ struct Place {
     shipped: String,
 }
 
+/// What an entry is matched by: its key, or, for a block of a composition,
+/// the type it is picked from.
 fn key_of(entry: &Value) -> Option<&str> {
-    entry.get("key").and_then(Value::as_str)
+    entry
+        .get("key")
+        .or_else(|| entry.get("type"))
+        .and_then(Value::as_str)
 }
 
 /// Every place `path` leads to in the shipped document that the stored copy
@@ -902,6 +914,28 @@ mod tests {
             "Sketch",
             "the owner's word stays"
         );
+    }
+
+    /// The era and the form arrive in a composition made before them, between
+    /// the blocks it has, and a block its owner took out does not come back.
+    #[test]
+    fn a_block_of_a_composition_shipped_since_arrives_and_a_deleted_one_does_not() {
+        let next = studio();
+        let mut first = next.clone();
+        first.compose[0]
+            .parts
+            .retain(|part| !["era", "form"].contains(&part.type_key.as_str()));
+        let mut stored = first.clone();
+        let mut ledger = Ledger::default();
+        carry(&mut stored, &first, &mut ledger).unwrap();
+        stored.compose[0]
+            .parts
+            .retain(|part| part.type_key != "bass");
+
+        carry(&mut stored, &next, &mut ledger).unwrap();
+        let blocks: Vec<&str> = stored.compose[0].types().collect();
+        assert!(blocks.ends_with(&["knob", "era", "form"]), "{blocks:?}");
+        assert!(!blocks.contains(&"bass"), "{blocks:?}");
     }
 
     #[test]

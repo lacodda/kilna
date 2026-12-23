@@ -140,6 +140,12 @@ dock is open are remembered on this computer. What you typed in a tool and did
 not send waits there until kilna is closed. In a window with no room for both,
 the dock lies over the screen's edge, and `Escape` puts it away.
 
+The second tool is [the style editor](/kilna/guides/the-sound/#the-style-editor)
+(v1.31), in a space whose craft writes a text out of the dictionary; **Style
+editor** in the command palette opens it. The arrows beside its cross spread it
+over the whole screen; `Escape`, the arrows again, or going to another screen
+puts it back beside.
+
 ## Themes
 
 kilna is a studio tool, so it is dark by default — more precisely, it

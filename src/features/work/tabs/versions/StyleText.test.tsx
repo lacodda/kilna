@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { NewVersion, StyleBrick, TextCheck } from '@/lib/api/types'
+import { forgetDock } from '@/lib/dock'
+import { forgetStyleEditor } from '@/lib/styleEditor'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, IDS, NOW, studio } from '@/test/workspace'
@@ -9,8 +11,8 @@ import en from '@/i18n/locales/en.json'
 /*
  * A style prompt is read against the dictionary of sound (v0.94): the
  * phrases it knows are marked and named with what they mean, the tags it
- * does not are offered to the dictionary, and the dictionary stands beside
- * the text to write from - a press puts a phrase in where the caret is.
+ * does not are offered to the dictionary, and the style editor is opened on
+ * the version being read.
  */
 
 const STYLE = 'warm synth pop, slow build, airy female vocal'
@@ -79,6 +81,9 @@ function checkOf(text: string): TextCheck {
 let backend: Backend
 
 beforeEach(() => {
+  localStorage.clear()
+  forgetDock()
+  forgetStyleEditor()
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(NOW))
   const workspace = studio()
@@ -166,13 +171,16 @@ describe('a style prompt', () => {
     expect(main.querySelector('mark.phrase-unknown')).toHaveTextContent('airy female vocal')
   })
 
-  it('takes a phrase from the dictionary beside it, at the end of the text read', async () => {
+  it('is opened in the style editor, at the version read', async () => {
     const main = await openStyle()
-    fireEvent.click(within(main).getByRole('button', { name: en.phrases.dictionary }))
-    const panel = await within(main).findByRole('complementary', { name: en.phrases.dictionary })
-    fireEvent.click(await within(panel).findByRole('button', { name: /chopped amen break/ }))
-    const box = await screen.findByRole('textbox', { name: en.versions.edit })
-    expect(box).toHaveValue(`${STYLE}, chopped amen break`)
+    fireEvent.click(within(main).getByRole('button', { name: en.styleEditor.open }))
+    const dock = await screen.findByRole('complementary', { name: en.styleEditor.title })
+    const line = await within(dock).findByRole('region', { name: en.styleEditor.line })
+    expect(await within(line).findByRole('button', { name: 'warm synth pop' })).toBeVisible()
+    expect(backend.argsOf('read_style_line')).toContainEqual({
+      composition: 'sound',
+      versionId: IDS.style,
+    })
   })
 
   it('is not a lyric: the lyric lane is checked without a dictionary', async () => {
@@ -181,7 +189,7 @@ describe('a style prompt', () => {
     await screen.findByText('[Chorus]')
     await waitFor(() => expect(backend.argsOf('check_text').length).toBeGreaterThan(0))
     expect(
-      within(screen.getByRole('main')).queryByRole('button', { name: en.phrases.dictionary }),
+      within(screen.getByRole('main')).queryByRole('button', { name: en.styleEditor.open }),
     ).toBeNull()
   })
 })

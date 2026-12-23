@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
-import { BadgeCheck, BookOpen, CornerUpLeft, MessageSquareText, Plus } from 'lucide-react'
+import { BadgeCheck, CornerUpLeft, MessageSquareText, Plus, SlidersHorizontal } from 'lucide-react'
 import type { VersionSummary } from '@/lib/api/types'
 import { deleteVersion, setCurrentVersion, setMainVersion } from '@/lib/api/versions'
 import { commentaryOn, isCommentary, isDraft, subjectOf } from '@/lib/commentary'
@@ -16,10 +16,7 @@ import { announceDeleted } from '@/lib/trash'
 import { useBodyEditing } from '@/lib/useBodyEditing'
 import { labelOf, say, useProfile, useVocabulary, useWorkKind } from '@/lib/useProfile'
 import { compositionFor } from '@/lib/phrases'
-import { proseActionFor } from '@/lib/actions'
-import { startTask } from '@/lib/api/assistant'
-import { keys } from '@/lib/query/keys'
-import { say as toast } from '@/lib/toast'
+import { openStyleEditor } from '@/lib/styleEditor'
 import { graphOf } from '@/lib/versionTree'
 import { formatTotal } from '@/lib/format'
 import { Button } from '@/components/ui/button'
@@ -30,7 +27,6 @@ import { Loaded } from '@/components/Loaded'
 import { ActionBar } from '@/features/assistant/ActionBar'
 import { ToCanonButton } from '@/features/canon/ToCanonButton'
 import { ToRegisterButton } from '@/features/register/ToRegisterButton'
-import { ComposeDialog } from '@/features/styles/ComposeDialog'
 import { BodyPane, type Reading } from '@/features/work/tabs/versions/BodyPane'
 import { Commentary } from '@/features/work/tabs/versions/Commentary'
 import { CompareControl } from '@/features/work/tabs/versions/CompareControl'
@@ -73,9 +69,6 @@ export function VersionPanel({ workId }: Props) {
     () => vocabulary.filter((role) => kind === undefined || !isBrief(config, kind, role.key)),
     [vocabulary, config, kind],
   )
-  // The dictionary the open lane is written out of, if it is (v0.94).
-  const [composing, setComposing] = useState(false)
-
   const [params, setParams] = useSearchParams()
   // A version named in the address wins until something else is picked. That
   // is what lets a score row open the very draft it judged - and what makes
@@ -184,17 +177,6 @@ export function VersionPanel({ workId }: Props) {
   // song is made with (v0.100.3). A review is about a revision, not a choice.
   const mainLane = !draftLane && !commentaryLane
   const composition = commentaryLane ? undefined : compositionFor(config, kind, lane)
-  // The profile's action that writes the picks up as prose for this role.
-  const prose = composition === undefined ? undefined : proseActionFor(config, kind, lane)
-  const writeProse = useAppMutation({
-    mutationFn: ({ action, bricks }: { action: string; bricks: string[] }) =>
-      startTask(workId, action, { styleBrickIds: bricks }),
-    refresh: [keys.activeTasks, keys.allChats],
-    onSuccess: (started) => {
-      setComposing(false)
-      toast.info(t('assistant.taskStarted', { title: started.title }))
-    },
-  })
   // One list per lane while the answer stands, so what is worked out from
   // it - the tree, the figures of each row - is not worked out again on
   // every keystroke of the text beside it.
@@ -403,18 +385,19 @@ export function VersionPanel({ workId }: Props) {
               <Plus aria-hidden />
               {t('versions.new')}
             </Button>
-            {/* A text of a role the dictionary writes: picked block by
-                block, then a draft like any other (v0.94). */}
-            {composition !== undefined && (
+            {/* A text of a role the dictionary writes: built phrase by phrase
+                in the dock (v1.31). Asked for here only while there is none:
+                a text that is there is opened from its own bar. */}
+            {composition !== undefined && summaries.length === 0 && (
               <Button
                 variant="ghost"
                 size="sm"
                 className="flex-1 justify-center"
-                onClick={() => setComposing(true)}
-                title={t('compose.hint')}
+                onClick={() => openStyleEditor(workId)}
+                title={t('styleEditor.openHint')}
               >
-                <BookOpen aria-hidden />
-                {t('compose.open')}
+                <SlidersHorizontal aria-hidden />
+                {t('styleEditor.open')}
               </Button>
             )}
           </div>
@@ -603,6 +586,7 @@ export function VersionPanel({ workId }: Props) {
         sung={roles.find((r) => r.key === shown.role)?.sung === true}
         composition={composition ?? null}
         about={{ workId, role: shown.role }}
+        onBuild={composition === undefined ? undefined : () => openStyleEditor(workId, shown.id)}
         editing={editing}
         staged={staged === 'text'}
         onStage={(on) => setStaged(on ? 'text' : null)}
@@ -680,33 +664,11 @@ export function VersionPanel({ workId }: Props) {
   // same tab. With commentary beside the text it gives way first (v0.199),
   // down to the rail's width: three columns left the text 320 pixels of 1200.
   return (
-    <>
-      <ListDetail
-        open={showForm || openSummary !== null}
-        width={beside ? 'rail' : 'list'}
-        list={list}
-        detail={detail}
-      />
-      {composing && composition !== undefined && (
-        <ComposeDialog
-          open
-          onOpenChange={setComposing}
-          composition={composition}
-          workId={workId}
-          onUse={(text) => {
-            setComposing(false)
-            form.compose(text, t('compose.versionLabel'))
-          }}
-          prose={
-            prose === undefined
-              ? undefined
-              : {
-                  label: say(prose.label),
-                  onStart: (bricks) => writeProse.mutate({ action: prose.key, bricks }),
-                }
-          }
-        />
-      )}
-    </>
+    <ListDetail
+      open={showForm || openSummary !== null}
+      width={beside ? 'rail' : 'list'}
+      list={list}
+      detail={detail}
+    />
   )
 }

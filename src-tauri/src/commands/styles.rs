@@ -167,6 +167,61 @@ pub fn compose_text(
     crate::phrase::compose::write(&conn, &active(&conn)?, &request)
 }
 
+/// The phrases of a version of a composed role, in its order (v1.31): what
+/// the style editor opens it as.
+#[tauri::command]
+pub fn read_style_line(
+    state: State<'_, AppState>,
+    composition: String,
+    version_id: String,
+) -> Result<Vec<crate::phrase::line::LinePhrase>> {
+    let conn = state.conn();
+    crate::phrase::line::read(&conn, &active(&conn)?, &composition, &version_id)
+}
+
+/// A line of phrases written out, with everything there is to say about it:
+/// its length, its blocks out of bounds, the names in it, the phrases the
+/// dictionary lacks (v1.31).
+#[tauri::command]
+pub fn write_style_line(
+    state: State<'_, AppState>,
+    request: crate::phrase::line::LineRequest,
+) -> Result<crate::phrase::line::WrittenLine> {
+    let conn = state.conn();
+    crate::phrase::line::write(&conn, &active(&conn)?, &request)
+}
+
+/// What the channel sounds like: the phrases of its works' main texts, and
+/// the ones the owner took out (v1.31).
+#[tauri::command]
+pub fn channel_dna(
+    state: State<'_, AppState>,
+    composition: String,
+) -> Result<crate::phrase::dna::ChannelDna> {
+    let conn = state.conn();
+    crate::phrase::dna::of(&conn, &active(&conn)?, &composition)
+}
+
+/// These phrases are no longer the channel's sound (v1.31).
+#[tauri::command]
+pub fn take_out_of_dna(
+    state: State<'_, AppState>,
+    composition: String,
+    phrases: Vec<String>,
+) -> Result<()> {
+    actions::phrase::take_out_of_dna(&state.conn(), &composition, &phrases)
+}
+
+/// They are, after all.
+#[tauri::command]
+pub fn bring_back_to_dna(
+    state: State<'_, AppState>,
+    composition: String,
+    phrases: Vec<String>,
+) -> Result<()> {
+    actions::phrase::bring_back_to_dna(&state.conn(), &composition, &phrases)
+}
+
 /// Every phrase the texts of a composition's role say that the dictionary
 /// does not know, most widely written first: the owner's own words, to be
 /// explained and kept (v0.94).

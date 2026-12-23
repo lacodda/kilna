@@ -1,5 +1,6 @@
+import { useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
-import { MessageSquare } from 'lucide-react'
+import { MessageSquare, SlidersHorizontal } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { humanError } from '@/lib/errors'
@@ -27,6 +28,9 @@ import { Titlebar } from '@/shell/Titlebar'
 import { Panel } from '@/components/ui/panel'
 import { AppShell, Screen } from '@/components/ui/app-shell'
 import { drawn, screenAt } from '@/app/screens'
+import { StyleTool } from '@/features/styles/editor/StyleTool'
+import { spreadDock } from '@/lib/dock'
+import { STYLE_EDITOR } from '@/lib/styleEditor'
 import { Start } from '@/app/Start'
 import { generationOf, startIn, useTrail } from '@/lib/trail'
 
@@ -34,6 +38,10 @@ export default function App() {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
+
+  // Another screen is asked for to be seen: a tool spread over the last one
+  // goes back beside it (v1.31).
+  useEffect(() => spreadDock(false), [location.pathname])
 
   // Before the early returns below, because a hook cannot be conditional -
   // and because the shortcuts should answer while the workspace is still
@@ -137,6 +145,19 @@ export default function App() {
                 // A space's own chats: what was open in one is not in the next.
                 body: <AssistantTool key={space.data?.space.id} />,
               },
+              // Only where something is written out of the dictionary: a craft
+              // with no composition has no style to build.
+              ...((workspace.profile.config.compose ?? []).length === 0
+                ? []
+                : [
+                    {
+                      key: STYLE_EDITOR,
+                      label: t('styleEditor.title'),
+                      icon: SlidersHorizontal,
+                      body: <StyleTool key={space.data?.space.id} />,
+                      spreads: true,
+                    },
+                  ]),
             ]}
           >
             <div id="main-area" className="relative flex min-h-0 min-w-0 flex-1 flex-col">

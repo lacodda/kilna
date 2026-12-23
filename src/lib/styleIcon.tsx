@@ -1,7 +1,9 @@
 import {
   AudioWaveform,
+  Blocks,
   Brush,
   Camera,
+  Clock,
   Cloud,
   Disc3,
   Drum,
@@ -71,6 +73,9 @@ const STYLE_ICONS: Record<string, LucideIcon> = {
   gauge: Gauge,
   trending: TrendingUp,
   sliders: SlidersHorizontal,
+  // The era and the form of a track (v1.31).
+  clock: Clock,
+  blocks: Blocks,
   // The types of movement (v0.133).
   wind: Wind,
   eye: Eye,

@@ -26,6 +26,8 @@ import type {
   Publication,
   Publications,
   JournalEntry,
+  LinePhrase,
+  LineRequest,
   Link,
   Links,
   Moment,
@@ -47,6 +49,7 @@ import type {
 } from '@/lib/api/types'
 import type { Args, Handler } from '@/test/backend'
 import { hourOf } from '@/lib/rhythm'
+import { phraseKey } from '@/lib/styleLine'
 import music from '@/test/fixtures/profiles/music.json'
 
 /*
@@ -1195,6 +1198,22 @@ function viewOf(studio: Studio, note: Note): CardView {
   }
 }
 
+/** A style read as its phrases, against the studio's own dictionary. */
+function phrasesOf(studio: Studio, body: string): LinePhrase[] {
+  return body
+    .split(',')
+    .map((text) => text.trim())
+    .filter((text) => text !== '')
+    .map((text) => {
+      const brick = studio.bricks.find((one) => one.description === text)
+      return {
+        text,
+        key: phraseKey(text),
+        ...(brick === undefined ? {} : { type_key: brick.type_key, brick_id: brick.id }),
+      }
+    })
+}
+
 /**
  * The answers to every question a screen asks on its way in, read off the
  * studio. Reads only: a test about a write answers that command itself, and
@@ -1556,6 +1575,24 @@ export function answersFor(studio: Studio): Record<string, Handler> {
         .join(', ')
       return { text, length: text.length, limit: 1000, problems: [] }
     },
+    // A style as a line (v1.31): the version's words, one phrase a comma; the
+    // block of each is its brick's.
+    read_style_line: ({ versionId }) =>
+      phrasesOf(studio, studio.versions.find((one) => one.id === versionId)?.body ?? ''),
+    write_style_line: (args) => {
+      const { request } = args as { request: LineRequest }
+      const text = request.picks.map((pick) => pick.text).join(', ')
+      const phrases = request.picks.map((pick): LinePhrase => ({
+        ...pick,
+        ...phrasesOf(studio, pick.text)[0],
+        text: pick.text,
+        key: phraseKey(pick.text),
+      }))
+      return { text, length: text.length, limit: 1000, phrases, closing: [], problems: [] }
+    },
+    channel_dna: () => ({ works: 0, phrases: [], out: [] }),
+    take_out_of_dna: () => null,
+    bring_back_to_dna: () => null,
 
     list_journal: () => studio.journal,
     // Nothing asks to be looked at until a test says so (v1.11).

@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { X, type LucideIcon } from 'lucide-react'
+import { Maximize2, Minimize2, X, type LucideIcon } from 'lucide-react'
 import {
   DOCK_WIDTH,
   closeDock,
@@ -16,6 +16,7 @@ import {
   layDock,
   liesOver,
   openTool,
+  spreadDock,
   useDock,
   widenDock,
 } from '@/lib/dock'
@@ -28,6 +29,8 @@ export interface DockTool {
   label: string
   icon: LucideIcon
   body: ReactNode
+  /** Whether it has enough to show to take the whole screen (v1.31). */
+  spreads?: boolean
 }
 
 /** One press of an arrow on the edge. */
@@ -54,6 +57,7 @@ export function Dock({ tools, children }: { tools: DockTool[]; children: ReactNo
   // A tool of a newer kilna, or none yet: the first one.
   const shown = tools.find((tool) => tool.key === dock.tool) ?? tools[0]
   const open = dock.open && shown !== undefined
+  const wide = open && dock.wide && shown.spreads === true
 
   const [drawn, setDrawn] = useState<ReadonlySet<string>>(new Set())
   if (open && !drawn.has(shown.key)) setDrawn(new Set([...drawn, shown.key]))
@@ -89,33 +93,42 @@ export function Dock({ tools, children }: { tools: DockTool[]; children: ReactNo
 
   return (
     <div ref={area} className="relative flex min-h-0 min-w-0 flex-1">
-      {children}
+      {/* Under a tool spread over it the screen stays as it was, out of reach. */}
+      <div className="contents" inert={wide}>
+        {children}
+      </div>
       {drawn.size > 0 && (
         <aside
           ref={panel}
           tabIndex={-1}
           hidden={!open}
           aria-label={shown?.label}
-          data-dock={dock.over ? 'over' : 'beside'}
-          style={{ width }}
+          data-dock={wide ? 'wide' : dock.over ? 'over' : 'beside'}
+          style={wide ? undefined : { width }}
           onKeyDown={(event) => {
-            if (event.key === 'Escape' && dock.over && !event.defaultPrevented) closeDock()
+            if (event.key !== 'Escape' || event.defaultPrevented) return
+            if (wide) spreadDock(false)
+            else if (dock.over) closeDock()
           }}
           className={cn(
             'flex min-h-0 shrink-0 flex-col border-l border-line bg-bg outline-none print:hidden [&[hidden]]:hidden',
-            dock.over
-              ? 'absolute inset-y-0 right-0 z-20 max-w-[calc(100%-3rem)] shadow-float'
-              : 'relative',
+            wide
+              ? 'absolute inset-0 z-20'
+              : dock.over
+                ? 'absolute inset-y-0 right-0 z-20 max-w-[calc(100%-3rem)] shadow-float'
+                : 'relative',
           )}
         >
-          <Edge
-            width={width}
-            onDrag={(next) => setDragged(heldWidth(next))}
-            onKeep={(next) => {
-              setDragged(null)
-              widenDock(next)
-            }}
-          />
+          {!wide && (
+            <Edge
+              width={width}
+              onDrag={(next) => setDragged(heldWidth(next))}
+              onKeep={(next) => {
+                setDragged(null)
+                widenDock(next)
+              }}
+            />
+          )}
           <div className="flex shrink-0 items-center gap-2 border-b border-line py-1.5 pr-2 pl-4">
             {tools.length > 1 ? (
               <SegmentedControl
@@ -133,10 +146,22 @@ export function Dock({ tools, children }: { tools: DockTool[]; children: ReactNo
             ) : (
               <h2 className="text-sm font-semibold">{shown?.label}</h2>
             )}
+            {shown?.spreads === true && (
+              <Button
+                variant="icon"
+                size="icon-sm"
+                className="ml-auto"
+                aria-label={t(wide ? 'dock.narrow' : 'dock.widen')}
+                title={t(wide ? 'dock.narrow' : 'dock.widen')}
+                onClick={() => spreadDock(!wide)}
+              >
+                {wide ? <Minimize2 aria-hidden /> : <Maximize2 aria-hidden />}
+              </Button>
+            )}
             <Button
               variant="icon"
               size="icon-sm"
-              className="ml-auto"
+              className={shown?.spreads === true ? undefined : 'ml-auto'}
               aria-label={t('dock.close')}
               title={t('dock.close')}
               onClick={closeDock}

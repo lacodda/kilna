@@ -134,6 +134,9 @@ import {
   styleSlotValues,
   houseStyles,
   composeText,
+  channelDna,
+  readStyleLine,
+  writeStyleLine,
   phrasesFromTexts,
 } from '@/lib/api/styles'
 import { coverBoard } from '@/lib/api/ideas'
@@ -147,6 +150,7 @@ import type {
   MediaMoveRequest,
   IntakeRequest,
   Lens,
+  LinePick,
   NoteFilter,
   QuotaSubject,
   TaskAbout,
@@ -567,6 +571,21 @@ export const queries = {
       queryKey: keys.composedText(composition, bricks, workId),
       queryFn: () =>
         composeText({ composition, bricks: [...bricks], work_id: workId ?? undefined }),
+    }),
+  styleLine: (composition: string, versionId: string) =>
+    queryOptions({
+      queryKey: keys.styleLine(composition, versionId),
+      queryFn: () => readStyleLine(composition, versionId),
+    }),
+  writtenLine: (composition: string, workId: string, picks: LinePick[]) =>
+    queryOptions({
+      queryKey: keys.writtenLine(composition, workId, picks),
+      queryFn: () => writeStyleLine({ composition, picks, work_id: workId }),
+    }),
+  channelDna: (composition: string) =>
+    queryOptions({
+      queryKey: keys.channelDna(composition),
+      queryFn: () => channelDna(composition),
     }),
   phrasesFromTexts: (composition: string) =>
     queryOptions({

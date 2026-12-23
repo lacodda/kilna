@@ -1,0 +1,100 @@
+{
+  "id": "sound-of-years",
+  "version": "1.0.0",
+  "bricks": [
+    {
+      "key": "pre-war-radio-broadcast",
+      "type": "era",
+      "label": {
+        "en": "1930s radio broadcast",
+        "ru": "радиотрансляция тридцатых"
+      },
+      "family": "sound-of-years",
+      "description": "1930s radio broadcast",
+      "when": "For a voice from before the war, when a clean recording would put it in the present.",
+      "explanation": {
+        "en": "A narrow band of sound with a soft hum underneath: voice and orchestra share one microphone, and the edges of every note are rounded off.",
+        "ru": "Узкая полоса звука с мягким гулом под ней: голос и оркестр делят один микрофон, края каждой ноты скруглены."
+      },
+      "facets": [
+        "era:1930s"
+      ]
+    },
+    {
+      "key": "fifties-ballroom-echo",
+      "type": "era",
+      "label": {
+        "en": "1950s ballroom echo",
+        "ru": "эхо танцзала пятидесятых"
+      },
+      "family": "sound-of-years",
+      "description": "1950s ballroom echo",
+      "when": "For a slow dance or a romance out of its time, when a dry voice would be too close.",
+      "explanation": {
+        "en": "A crooning voice and brushed drums in a big empty hall, with a short slap of echo after each phrase.",
+        "ru": "Томный голос и щёточные барабаны в большом пустом зале, с коротким шлепком эха после каждой фразы."
+      },
+      "facets": [
+        "era:1950s",
+        "genre:romance"
+      ]
+    },
+    {
+      "key": "late-seventies-disco-floor",
+      "type": "era",
+      "label": {
+        "en": "late 70s disco floor",
+        "ru": "диско-пол конца семидесятых"
+      },
+      "family": "sound-of-years",
+      "description": "late 70s disco floor",
+      "when": "For movement and shine, when a modern club sound would be too hard.",
+      "explanation": {
+        "en": "Live strings and a tight rhythm section over a steady kick: warm, glittering and played by people.",
+        "ru": "Живые струнные и собранная ритм-секция поверх ровной бочки: тепло, блестяще и сыграно людьми."
+      },
+      "facets": [
+        "era:1970s",
+        "genre:club"
+      ]
+    },
+    {
+      "key": "turn-of-the-millennium-radio-mix",
+      "type": "era",
+      "label": {
+        "en": "turn of the millennium radio mix",
+        "ru": "радиомикс рубежа веков"
+      },
+      "family": "sound-of-years",
+      "description": "turn of the millennium radio mix",
+      "when": "For a direct pop song with a wink at its age, when either retro or modern would be too serious.",
+      "explanation": {
+        "en": "Bright, loud and tidy: crisp programmed drums, shiny guitars and stacked backing vocals in every chorus.",
+        "ru": "Ярко, громко и аккуратно: чёткие запрограммированные барабаны, блестящие гитары и многослойные подпевки в каждом припеве."
+      },
+      "facets": [
+        "era:2000s",
+        "genre:pop"
+      ]
+    },
+    {
+      "key": "bedroom-recording-of-the-2020s",
+      "type": "era",
+      "label": {
+        "en": "2020s bedroom recording",
+        "ru": "запись из спальни двадцатых"
+      },
+      "family": "sound-of-years",
+      "description": "2020s bedroom recording",
+      "when": "For closeness without old-tape nostalgia, when a studio would put distance in.",
+      "explanation": {
+        "en": "A near-whispered voice, soft muted keys and a small deep beat: made at night by one person, clean and very close.",
+        "ru": "Почти шёпот, мягкие приглушённые клавиши и маленький глубокий бит: сделано ночью одним человеком, чисто и очень близко."
+      },
+      "facets": [
+        "era:2020s",
+        "genre:calm"
+      ]
+    }
+  ]
+}
