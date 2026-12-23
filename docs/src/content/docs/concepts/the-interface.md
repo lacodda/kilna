@@ -117,9 +117,20 @@ screens, `Alt+←` or the mouse's back button walks back the way a browser does,
 and `?` shows the list from
 wherever you are — see [Keyboard](/kilna/reference/keyboard/).
 
-One more thing floats over every screen: the **assistant button** in the
-bottom corner, with a badge while runs are in flight. It opens a drawer with
-every chat of the profile — see [The assistant](/kilna/guides/the-assistant/).
+## The dock
+
+A column at the right of every screen holds the tools that belong to none of
+them (v1.29). `Ctrl+J` opens it and puts it away, from a text field too; the
+screen beside it gets narrower and otherwise stays as it was. The first tool
+there is [the assistant](/kilna/guides/the-assistant/#from-anywhere), which
+its own button in the title bar opens as well, with a badge while runs are in
+flight.
+
+Drag the dock's left edge to make it wider, or press the arrows on it; a
+double click brings the usual width back. The width, the tool and whether the
+dock is open are remembered on this computer. What you typed in a tool and did
+not send waits there until kilna is closed. In a window with no room for both,
+the dock lies over the screen's edge, and `Escape` puts it away.
 
 ## Themes
 

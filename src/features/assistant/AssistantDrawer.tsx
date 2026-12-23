@@ -2,10 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { MessageSquare, X } from 'lucide-react'
+import { MessageSquare } from 'lucide-react'
 import { checkSpend } from '@/lib/api/assistant'
 import type { Activity, ChatSummary } from '@/lib/api/types'
 import { useChatLabel } from '@/lib/useChatLabel'
+import { clearTheWay, openTool, toggleTool, useDock } from '@/lib/dock'
 import { endingOf, HOLD_MS, isIdle, sayEndings, type Ending } from '@/lib/endings'
 import { inFront, notify, tell } from '@/lib/outward'
 import { keys } from '@/lib/query/keys'
@@ -15,28 +16,46 @@ import { AssistantContext, useAssistant, type Assistant } from '@/lib/useAssista
 import { announcement, movesTaskList } from '@/lib/tasks'
 import { say } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
-import { Drawer as DrawerRoot, DrawerClose, DrawerPopup, DrawerTitle } from '@/components/ui/drawer'
 import { ChatSurface } from '@/features/assistant/ChatSurface'
 
+/** The assistant among the dock's tools. */
+export const ASSISTANT = 'assistant'
+
 /**
- * The assistant from anywhere: a drawer with every chat of the profile, opened
- * by the button in the title bar (`AssistantButton`), which carries a badge
- * for runs in flight.
+ * The assistant from anywhere: every chat of the space in the dock (v1.29),
+ * opened by the button in the title bar (`AssistantButton`), which carries a
+ * badge for runs in flight. Here is what listens while it is put away.
  *
  * The card's tab shows one work's chats; this is the other half of the
  * promise that a run belongs to its chat — wherever you are, what is running
  * is one click away, and a chat does not need a work to be about. Both are
  * one `ChatSurface`.
  */
-export function AssistantLauncher({ children }: { children?: React.ReactNode }) {
+export function AssistantLauncher({
+  space,
+  children,
+}: {
+  /** The open space: a chat asked for in another is not one of its. */
+  space?: string
+  children?: React.ReactNode
+}) {
   const { t } = useTranslation()
   const chatName = useChatLabel()
   const client = useQueryClient()
 
-  // Null when closed. A string opens the drawer straight onto that chat —
-  // what the "open" on a finished task's toast does, so the answer is one
-  // click away from wherever the person happened to be.
-  const [open, setOpen] = useState<{ chatId: string | null } | null>(null)
+  // The chat somebody asked for by name - what the "open" on a finished
+  // task's toast does, so the answer is one click away from wherever the
+  // person happened to be.
+  const [asked, setAsked] = useState<Assistant['asked']>(null)
+  const [askedIn, setAskedIn] = useState(space)
+  if (askedIn !== space) {
+    setAskedIn(space)
+    setAsked(null)
+  }
+  const open = useCallback((chatId?: string) => {
+    if (chatId !== undefined) setAsked({ chatId })
+    openTool(ASSISTANT)
+  }, [])
 
   // Kept current by the run events' bridge on every run's start and end.
   const active = useQuery({ ...queries.activeRuns(), staleTime: 0 })
@@ -54,13 +73,13 @@ export function AssistantLauncher({ children }: { children?: React.ReactNode }) 
     // Back in front before they were said: the window shows them itself.
     if (endings.length === 0 || inFront()) return
     const said = sayEndings(endings, t)
-    const chatId = endings.length === 1 ? (endings[0]?.chatId ?? null) : null
+    const chatId = endings.length === 1 ? (endings[0]?.chatId ?? undefined) : undefined
     notify({
       ...said,
       asked: true,
-      open: { label: t('assistant.taskOpen'), run: () => setOpen({ chatId }) },
+      open: { label: t('assistant.taskOpen'), run: () => open(chatId) },
     })
-  }, [t])
+  }, [t, open])
   // The last run of a batch is over: say what was held now, not in a minute.
   useEffect(() => {
     if (isIdle(busy.data)) flush()
@@ -82,11 +101,11 @@ export function AssistantLauncher({ children }: { children?: React.ReactNode }) 
         tell({
           title: t('journal.assistant.overBudget', { spent: spend.week, budget: spend.budget }),
           warn: true,
-          open: { label: t('assistant.taskOpen'), run: () => setOpen({ chatId: null }) },
+          open: { label: t('assistant.taskOpen'), run: () => open() },
         })
       })
       .catch(() => undefined)
-  }, [client, t])
+  }, [client, t, open])
 
   // The launcher is always mounted, so this is the one listener that keeps the
   // badge honest wherever the run was started from — and the one place that can
@@ -128,7 +147,7 @@ export function AssistantLauncher({ children }: { children?: React.ReactNode }) 
           : t('assistant.taskEndedNamed', { title: what })
 
     say.withAction(message, t('assistant.taskOpen'), () => {
-      setOpen({ chatId: payload.chat_id })
+      open(payload.chat_id)
     })
   })
 
@@ -136,90 +155,34 @@ export function AssistantLauncher({ children }: { children?: React.ReactNode }) 
 
   // Stable, so a consumer re-rendering on every keystroke does not re-subscribe
   // to anything downstream of it.
-  const assistant = useMemo<Assistant>(
-    () => ({
-      open: (chatId?: string) => {
-        setOpen({ chatId: chatId ?? null })
-      },
-      close: () => setOpen(null),
-      running,
-    }),
-    [running],
-  )
+  const assistant = useMemo<Assistant>(() => ({ open, asked, running }), [open, asked, running])
 
-  return (
-    <AssistantContext value={assistant}>
-      {children}
-
-      {open !== null && (
-        <Drawer
-          initialChat={open.chatId}
-          onClose={() => {
-            setOpen(null)
-          }}
-        />
-      )}
-    </AssistantContext>
-  )
+  return <AssistantContext value={assistant}>{children}</AssistantContext>
 }
 
 /**
- * The drawer itself: every chat of the profile down the side, the open one
- * beside it. The same surface as the card's tab, with the list drawn as rows.
- *
- * Mounted per opening, so it always starts where the opening asked for.
+ * The assistant as the dock's tool: every chat of the space down the side, the
+ * open one beside it - or, in a dock too narrow for both, one of the two.
  */
-function Drawer({
-  initialChat,
-  onClose,
-}: {
-  /** A chat to open on, or null for the latest. */
-  initialChat: string | null
-  onClose: () => void
-}) {
-  const { t } = useTranslation()
+export function AssistantTool() {
   const navigate = useNavigate()
-
+  const { asked } = useAssistant()
   return (
-    <DrawerRoot
-      open
-      swipeDirection="right"
-      onOpenChange={(next) => {
-        if (!next) onClose()
+    <ChatSurface
+      list="side"
+      asked={asked}
+      // The card, not its Assistant tab: the chat is here already.
+      onOpenWork={(workId) => {
+        clearTheWay()
+        void navigate(`/works/${workId}`)
       }}
-    >
-      {/* Wide enough for the list and a conversation beside it: at the width
-          of a side panel the chat was a column of three words a line, and the
-          list had to be left for it. */}
-      {/* A selection begun in an answer stays a selection (FR-19 19.3):
-          since dowel-ui 1.5 DrawerPopup wraps what it holds in Base UI's
-          `Drawer.Content`, and ScrollArea's bars opt out of the swipe. */}
-      <DrawerPopup size="xl" className="bg-bg p-4">
-        <ChatSurface
-          list="side"
-          initialChat={initialChat}
-          title={<DrawerTitle className="text-sm">{t('assistant.title')}</DrawerTitle>}
-          end={
-            <DrawerClose
-              render={<Button variant="icon" size="icon-sm" aria-label={t('dialog.close')} />}
-            >
-              <X aria-hidden />
-            </DrawerClose>
-          }
-          // The drawer goes as the card comes: a work opened behind a modal
-          // panel would be a screen nobody can reach until it is closed.
-          onOpenWork={(workId) => {
-            onClose()
-            void navigate(`/works/${workId}/assistant`)
-          }}
-        />
-      </DrawerPopup>
-    </DrawerRoot>
+    />
   )
 }
 
 /**
- * The button that opens the drawer, in the title bar beside the bell.
+ * The button that opens the assistant and puts it away, in the title bar
+ * beside the bell.
  *
  * It floated over the bottom right corner of the window until v0.75.2. Once
  * every screen reached the bottom edge instead of scrolling past it, that
@@ -229,7 +192,9 @@ function Drawer({
  */
 export function AssistantButton() {
   const { t } = useTranslation()
-  const { open, running } = useAssistant()
+  const { running } = useAssistant()
+  const dock = useDock()
+  const shown = dock.open && dock.tool === ASSISTANT
   const label = running > 0 ? t('assistant.openBusy') : t('assistant.open')
 
   return (
@@ -239,8 +204,9 @@ export function AssistantButton() {
       className="relative"
       aria-label={label}
       title={label}
+      aria-pressed={shown}
       onClick={() => {
-        open()
+        toggleTool(ASSISTANT)
       }}
     >
       <MessageSquare aria-hidden />

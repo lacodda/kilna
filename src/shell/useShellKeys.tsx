@@ -1,9 +1,10 @@
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, ArrowRight, Redo2, Undo2 } from 'lucide-react'
+import { ArrowLeft, ArrowRight, PanelRight, Redo2, Undo2 } from 'lucide-react'
 import { useCommands } from '@/components/ui/commands'
 import { isTypingTarget } from '@/components/ui/shortcut'
 import { followTyping, isTypingUnsaved } from '@/lib/fieldTyping'
+import { toggleDock } from '@/lib/dock'
 import { useSteps } from '@/lib/trail'
 import { useUndo } from '@/lib/useUndo'
 
@@ -25,6 +26,8 @@ import { useUndo } from '@/lib/useUndo'
  *   field with none - just stepped into, or just saved - has nothing of its
  *   own to take back, and there the key is the workspace's again (v1.9.1).
  * - Mod+Shift+Z, or Mod+Y, does it again (v1.9.3), on the same terms.
+ * - Mod+J opens the dock and puts it away (v1.29), while typing too: the
+ *   hand goes from the text to a question and back.
  * - Escape closes what is open. Declared without a run: the dialog or the
  *   menu that is open answers it, and it is here to be listed.
  * - A mouse's side buttons are back and forward too, as in a browser
@@ -75,6 +78,15 @@ export function useShellKeys(): void {
       icon: <Redo2 aria-hidden />,
       keys: ['Mod+Shift+Z', 'Mod+Y'],
       run: redo,
+    },
+    {
+      id: 'dock',
+      label: t('keys.action.dock'),
+      group: actions,
+      icon: <PanelRight aria-hidden />,
+      keys: 'Mod+J',
+      whileTyping: true,
+      run: toggleDock,
     },
     { id: 'close', label: t('keys.action.close'), group: actions, keys: 'Escape' },
   ])

@@ -56,15 +56,17 @@ export function ConceptionTab({ work }: Props) {
     <Frame head={<ConceptionHead work={work} />}>
       <Scroll label={t('conception.title')}>
         <div className="flex flex-col gap-2.5 pr-0.75 pb-2.5">
-          <div
-            className={
-              withIdea
-                ? 'grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start gap-2.5 max-[1100px]:grid-cols-1'
-                : 'flex flex-col'
-            }
-          >
-            <BriefPanel work={work} />
-            {withIdea && <IdeaPanel work={work} />}
+          <div className="@container">
+            <div
+              className={
+                withIdea
+                  ? 'grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start gap-2.5 @max-[840px]:grid-cols-1'
+                  : 'flex flex-col'
+              }
+            >
+              <BriefPanel work={work} />
+              {withIdea && <IdeaPanel work={work} />}
+            </div>
           </div>
           {boards.map((board) => (
             <BoardSection key={board.key} work={work} board={board} />

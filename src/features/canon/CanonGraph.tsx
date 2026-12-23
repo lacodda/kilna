@@ -256,7 +256,7 @@ export function CanonGraph({ cards, lens, picked, steps, onPick, onOpen }: Props
   const body = (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2.5">
       {head}
-      <div className="flex min-h-0 min-w-0 flex-1 gap-2.5">
+      <div className="@container flex min-h-0 min-w-0 flex-1 gap-2.5">
         <section
           aria-label={t('canon.graph')}
           className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-lg border border-line bg-raise ring-in"
@@ -297,7 +297,7 @@ export function CanonGraph({ cards, lens, picked, steps, onPick, onOpen }: Props
         {card !== undefined && (
           <aside
             aria-label={card.title ?? t('canon.untitled')}
-            className="flex min-h-0 w-104 shrink-0 flex-col gap-2 max-[1100px]:w-80"
+            className="flex min-h-0 w-104 shrink-0 flex-col gap-2 @max-[850px]:w-80"
           >
             <div className="flex items-center gap-1">
               <SegmentedControl

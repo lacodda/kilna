@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
+import { MessageSquare } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { humanError } from '@/lib/errors'
@@ -6,7 +7,7 @@ import { queries } from '@/lib/query/queries'
 import { RAIL_WIDTH, useRail } from '@/lib/rail'
 import { ProfileContext } from '@/lib/useProfile'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
-import { AssistantLauncher } from '@/features/assistant/AssistantDrawer'
+import { ASSISTANT, AssistantLauncher, AssistantTool } from '@/features/assistant/AssistantDrawer'
 import { QueueBanner } from '@/features/assistant/QueueBanner'
 import { WaitingBanner } from '@/features/assistant/WaitingBanner'
 import { HeldBanner } from '@/features/spaces/HeldBanner'
@@ -15,6 +16,7 @@ import { NameSpaceDialog } from '@/features/spaces/NameSpaceDialog'
 import { WelcomeDialog } from '@/features/spaces/WelcomeDialog'
 import { CoachMark } from '@/components/CoachMark'
 import { useOpenRequests } from '@/features/spaces/useOpenRequests'
+import { Dock } from '@/shell/Dock'
 import { KeyboardSheet } from '@/shell/KeyboardSheet'
 import { useShellKeys } from '@/shell/useShellKeys'
 import { Outside } from '@/shell/Outside'
@@ -101,7 +103,7 @@ export default function App() {
           should not require walking back to the card that started it. It wraps
           the shell rather than sitting beside it because the waiting banner
           inside asks it to open a chat. */}
-      <AssistantLauncher>
+      <AssistantLauncher space={space.data?.space.id}>
         {/* The frame is dowel's: the title bar runs the width of the
             window, as a system one would, the rail starts under it, and the
             screen takes the corner they leave. Nothing in it scrolls but
@@ -126,19 +128,30 @@ export default function App() {
           {/* The id is for the text on stage: a version given the whole
               content area renders into this box through a portal, rail and
               title bar left in place. */}
-          <div id="main-area" className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-            {/* Above the scroll and outside the screen key: a pending question
+          <Dock
+            tools={[
+              {
+                key: ASSISTANT,
+                label: t('assistant.title'),
+                icon: MessageSquare,
+                // A space's own chats: what was open in one is not in the next.
+                body: <AssistantTool key={space.data?.space.id} />,
+              },
+            ]}
+          >
+            <div id="main-area" className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+              {/* Above the scroll and outside the screen key: a pending question
                 belongs to the workspace rather than to whichever screen is
                 open, and it must not replay its entry animation on every
                 navigation. */}
-            <div className="flex flex-col gap-2 px-4 pt-3 empty:hidden">
-              <HeldBanner />
-              <WaitingBanner />
-              <QueueBanner />
-              <ReceiverBanner />
-            </div>
+              <div className="flex flex-col gap-2 px-4 pt-3 empty:hidden">
+                <HeldBanner />
+                <WaitingBanner />
+                <QueueBanner />
+                <ReceiverBanner />
+              </div>
 
-            {/* Keyed by the screen so the entry animation replays on
+              {/* Keyed by the screen so the entry animation replays on
                 navigation, but not when moving between works inside the same
                 screen - and by how often the screen was started afresh from
                 the rail, which draws it anew (v0.197).
@@ -149,46 +162,47 @@ export default function App() {
                 scrolls. The window having no scrollbar of its own is the
                 point. `data-screen-area` is how the tests find it to hold
                 every screen to that (`app/smoke.test.tsx`). */}
-            <div
-              key={`${screen}:${generationOf(screen)}`}
-              data-screen-area
-              className="screen-in flex min-h-0 flex-1 flex-col overflow-hidden"
-            >
-              {/* The screen's name as its heading, for a reader who moves
+              <div
+                key={`${screen}:${generationOf(screen)}`}
+                data-screen-area
+                className="screen-in flex min-h-0 flex-1 flex-col overflow-hidden"
+              >
+                {/* The screen's name as its heading, for a reader who moves
                   by headings: it is written in the title bar, which is no
                   part of the page, and a screen that draws a heading of its
                   own - a work's title, the month - says so (v0.167). Named
                   rather than worded: the word is on the screen already, in
                   the title bar and the rail, and a third copy of it is a
                   third thing to find for whoever looks for the word. */}
-              {!screenAt(location.pathname).headed && (
-                <h1 className="sr-only" aria-label={t(screenAt(location.pathname).nav)} />
-              )}
-              {/* Resetting on the place means a crash does not outlive the
+                {!screenAt(location.pathname).headed && (
+                  <h1 className="sr-only" aria-label={t(screenAt(location.pathname).nav)} />
+                )}
+                {/* Resetting on the place means a crash does not outlive the
                   route, or the work, that caused it. */}
-              <ErrorBoundary resetKey={place}>
-                <Routes>
-                  {/* Every screen from the one list the rail and the title
+                <ErrorBoundary resetKey={place}>
+                  <Routes>
+                    {/* Every screen from the one list the rail and the title
                       bar read too (`app/screens.tsx`). The margins are the
                       mockup's: sixteen at the sides, the head twelve under
                       the title bar, fourteen above the window's edge. */}
-                  {drawn(import.meta.env.DEV).map((spec) => (
-                    <Route
-                      key={spec.key}
-                      path={spec.path}
-                      element={
-                        <Screen scroll="held" pad="none" className="px-4 pt-3 pb-3.5">
-                          <CoachMark screen={spec.key} />
-                          {spec.render(openWork)}
-                        </Screen>
-                      }
-                    />
-                  ))}
-                  <Route path="*" element={<Navigate to="/dashboard" replace />} />
-                </Routes>
-              </ErrorBoundary>
+                    {drawn(import.meta.env.DEV).map((spec) => (
+                      <Route
+                        key={spec.key}
+                        path={spec.path}
+                        element={
+                          <Screen scroll="held" pad="none" className="px-4 pt-3 pb-3.5">
+                            <CoachMark screen={spec.key} />
+                            {spec.render(openWork)}
+                          </Screen>
+                        }
+                      />
+                    ))}
+                    <Route path="*" element={<Navigate to="/dashboard" replace />} />
+                  </Routes>
+                </ErrorBoundary>
+              </div>
             </div>
-          </div>
+          </Dock>
         </AppShell>
       </AssistantLauncher>
 

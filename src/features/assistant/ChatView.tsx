@@ -16,7 +16,7 @@ import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { say } from '@/lib/toast'
-import { useAssistant } from '@/lib/useAssistant'
+import { clearTheWay } from '@/lib/dock'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { SkeletonList } from '@/components/ui/skeleton'
@@ -55,7 +55,6 @@ interface Props {
 export function ChatView({ chatId, workId, onChatCreated, focus = null }: Props) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const assistant = useAssistant()
   const client = useQueryClient()
 
   const [draft, setDraft] = useState('')
@@ -181,7 +180,7 @@ export function ChatView({ chatId, workId, onChatCreated, focus = null }: Props)
                 <Button
                   size="xs"
                   onClick={() => {
-                    assistant.close()
+                    clearTheWay()
                     void navigate(`/proposals/${first.id}`)
                   }}
                 >

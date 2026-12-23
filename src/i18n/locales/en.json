@@ -3410,7 +3410,8 @@
       "stressVowel": "Mark the stress on the vowel clicked; again takes it off, and е turns to Е, ё and back",
       "stressCaret": "Mark the stress on the vowel at the caret",
       "saveProfile": "Save the profile’s changes",
-      "recent": "Works opened lately"
+      "recent": "Works opened lately",
+      "dock": "The dock: open or put away"
     },
     "typing": "Letter shortcuts stand aside while you are typing; the ones with a modifier keep working — except Ctrl+Z, which belongs to the field you are in.",
     "click": "Click"
@@ -9396,5 +9397,11 @@
     "failed": "kilna was not updated. {{cause}}",
     "going_one": "{{count}} thing is going on, and will be stopped.",
     "going_other": "{{count}} things are going on, and will be stopped."
+  },
+  "dock": {
+    "tools": "Tools",
+    "close": "Close the dock",
+    "resize": "Width of the dock",
+    "resizeHint": "Drag to resize, double-click for the usual width"
   }
 }

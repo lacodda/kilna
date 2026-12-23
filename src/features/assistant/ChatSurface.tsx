@@ -1,11 +1,11 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Star } from 'lucide-react'
 import { shownChat } from '@/lib/chat'
 import { formatCost } from '@/lib/format'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
-import { Frame, ListDetail } from '@/components/ui/frame'
+import { Frame, ListDetail, ListDetailBack } from '@/components/ui/frame'
 import { ActionBar } from '@/features/assistant/ActionBar'
 import { ChatChips, ChatRows, type ChatListProps } from '@/features/assistant/ChatList'
 import { ChatView } from '@/features/assistant/ChatView'
@@ -19,16 +19,12 @@ interface Props {
   /**
    * How the chats are drawn beside the conversation. `header` - chips across
    * the top, the card's tab as the mockup draws it (`#p-asst`). `side` - rows
-   * down the side, for the drawer, which holds every chat of the profile and
+   * down the side, for the dock, which holds every chat of the profile and
    * needs the room to say what each is about.
    */
   list: 'header' | 'side'
-  /** A chat to open on, rather than the latest. */
-  initialChat?: string | null
-  /** The heading, in place of the caption: the drawer names itself with it. */
-  title?: ReactNode
-  /** At the far end of the head: the drawer's close button. */
-  end?: ReactNode
+  /** A chat asked for by name, rather than the latest. */
+  asked?: { chatId: string } | null
   /** Go to the card of a chat's work. Where it is given, a chat about a work
    * offers the way there in its menu. */
   onOpenWork?: (workId: string) => void
@@ -39,8 +35,8 @@ interface Props {
  * open chat has cost and what the runs have cost today and this week, the
  * chats, and the open conversation.
  *
- * The drawer from the window's bar and the card's Assistant tab are this
- * component with the list drawn two ways. Until v0.81 each laid out its own
+ * The dock's assistant and the card's Assistant tab are this component with
+ * the list drawn two ways. Until v0.81 each laid out its own
  * list, its own rename and delete, and its own frame around `ChatView` -
  * about a hundred and fifty lines written twice, which had already drifted
  * apart: the drawer hid the conversation behind a back arrow, the tab could
@@ -53,13 +49,13 @@ interface Props {
  * A work can carry several chats — one per question worth keeping apart — and
  * none until something is actually asked: the first message creates the chat.
  */
-export function ChatSurface({ workId, list, initialChat = null, title, end, onOpenWork }: Props) {
+export function ChatSurface({ workId, list, asked = null, onOpenWork }: Props) {
   const { t } = useTranslation()
   // The chat chosen by hand, and the one this surface made last - the list is
   // refetched after the write, and until then only this knows it exists. A
   // chat named by the opening (a toast's "open") is trusted the same way.
-  const [chosen, setChosen] = useState<string | null>(initialChat)
-  const [made, setMade] = useState<string | null>(initialChat)
+  const [chosen, setChosen] = useState<string | null>(asked?.chatId ?? null)
+  const [made, setMade] = useState<string | null>(asked?.chatId ?? null)
   const chats = useChats(workId, {
     onCreated: (chat) => {
       setMade(chat.id)
@@ -75,6 +71,29 @@ export function ChatSurface({ workId, list, initialChat = null, title, end, onOp
   // of them opened the conversation on.
   const [starred, setStarred] = useState(false)
   const [focus, setFocus] = useState<string | null>(null)
+  // In a dock with room for one of the two, the list rather than the chat.
+  const [listing, setListing] = useState(false)
+  // Asked for while it is on screen: the chat changes, and what was typed in
+  // the one it already shows stays.
+  const [heard, setHeard] = useState(asked)
+  if (heard !== asked) {
+    setHeard(asked)
+    if (asked !== null) {
+      setChosen(asked.chatId)
+      setMade(asked.chatId)
+      setStarred(false)
+      setFocus(null)
+      setListing(false)
+    }
+  }
+
+  // The dock opened on chats still being read gave the hand to itself: there
+  // was no box to write in yet. Now there is one.
+  const conversationBox = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (chats.pending || document.activeElement?.hasAttribute('data-dock') !== true) return
+    conversationBox.current?.querySelector('textarea')?.focus()
+  }, [chats.pending])
 
   const open = shownChat(chats.chats, chosen, made)
   const current = chats.chats.find((chat) => chat.id === open)
@@ -86,7 +105,8 @@ export function ChatSurface({ workId, list, initialChat = null, title, end, onOp
 
   const head = (
     <>
-      {title ?? <h2 className="caption">{t('assistant.title')}</h2>}
+      {/* The dock names its tool itself. */}
+      {list === 'header' && <h2 className="caption">{t('assistant.title')}</h2>}
       {chats.status?.version != null && (
         <span className="font-mono text-xs text-faint">{chats.status.version}</span>
       )}
@@ -105,6 +125,7 @@ export function ChatSurface({ workId, list, initialChat = null, title, end, onOp
           title={t('assistant.starredTitle')}
           onClick={() => {
             setStarred((was) => !was)
+            setListing(!starred)
           }}
         >
           <Star aria-hidden className={starred ? 'fill-current text-accent' : undefined} />
@@ -117,7 +138,6 @@ export function ChatSurface({ workId, list, initialChat = null, title, end, onOp
         {/* What the runs have cost today and this week, against the week's
             budget - every chat's together (v0.107). */}
         <SpendMeter />
-        {end}
       </span>
     </>
   )
@@ -143,8 +163,10 @@ export function ChatSurface({ workId, list, initialChat = null, title, end, onOp
     onOpen: (chatId) => {
       setChosen(chatId)
       setFocus(null)
+      setListing(false)
     },
     onCreate: () => {
+      setListing(false)
       chats.create.mutate()
     },
     creating: chats.create.isPending,
@@ -175,6 +197,7 @@ export function ChatSurface({ workId, list, initialChat = null, title, end, onOp
       onOpen={(answer) => {
         setChosen(answer.chat_id)
         setFocus(answer.message_id)
+        setListing(false)
         // The tab has room for one of the two: the list gives way to the
         // conversation it opened. The drawer keeps both side by side.
         if (list === 'header') setStarred(false)
@@ -197,9 +220,18 @@ export function ChatSurface({ workId, list, initialChat = null, title, end, onOp
         </div>
       ) : (
         <ListDetail
-          open={open !== null}
+          open={!listing}
           list={starred ? starredList : <ChatRows {...listProps} />}
-          detail={conversation}
+          detail={
+            <div ref={conversationBox} className="flex min-h-0 flex-1 flex-col gap-2">
+              <ListDetailBack
+                label={t('assistant.chats')}
+                className="self-start"
+                onClick={() => setListing(true)}
+              />
+              {!chats.pending && conversation}
+            </div>
+          }
         />
       )}
       {dialogs}

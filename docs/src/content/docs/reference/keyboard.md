@@ -44,6 +44,7 @@ or the key goes nowhere, the sequence is dropped and nothing happens — a forgo
 | `Ctrl+K` / `⌘K` | Find anything: works, drafts, notes, comments, assistant replies. A note opens on the Notes screen, a comment on the Comments screen |
 | `Alt+←` | Back |
 | `Alt+→` | Forward |
+| `Ctrl+J` / `⌘J` | [The dock](/kilna/concepts/the-interface/#the-dock) of tools: open it or put it away. Works while you type |
 | `Ctrl+Tab` | The works opened lately: the arrows choose, `Enter` opens |
 | `Alt+PageUp` | On a work's card: the work before it in the list it was opened from |
 | `Alt+PageDown` | On a work's card: the work after it in that list |

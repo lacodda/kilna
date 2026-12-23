@@ -7,8 +7,7 @@ import { answersFor, IDS, NOW, studio } from '@/test/workspace'
 import en from '@/i18n/locales/en.json'
 
 /*
- * The assistant as one surface (v0.81): the card's tab and the drawer from the
- * window's bar draw the same chats and the same conversation, a proposal is
+ * The assistant as one surface (v0.81): the card's tab and the dock draw the same chats and the same conversation, a proposal is
  * answered from its card - applied or turned down - and what can be done with
  * an answer is in its menu rather than a row of buttons under it.
  */
@@ -390,34 +389,33 @@ describe('without the CLI', () => {
   })
 })
 
-describe('the drawer', () => {
+describe('the dock', () => {
   it('lists every chat beside the open one, and leads to the work a chat is about', async () => {
     const { client } = renderApp('/dashboard')
     await settled(client)
 
     fireEvent.click(await screen.findByRole('button', { name: en.assistant.open }))
-    const drawer = await screen.findByRole('dialog')
+    const dock = await screen.findByRole('complementary', { name: en.assistant.title })
     await settled(client)
 
     // The latest chat is open beside the list, not behind a back arrow.
-    const row = await within(drawer).findByRole('button', { name: /Tighten the chorus/ })
+    const row = await within(dock).findByRole('button', { name: /Tighten the chorus/ })
     expect(row).toHaveAttribute('aria-current', 'true')
     expect(
-      await within(drawer).findByText('Cut the second line; the hook lands sooner.'),
+      await within(dock).findByText('Cut the second line; the hook lands sooner.'),
     ).toBeInTheDocument()
 
-    fireEvent.click(within(drawer).getByRole('button', { name: en.assistant.chatMenu }))
+    fireEvent.click(within(dock).getByRole('button', { name: en.assistant.chatMenu }))
     const menu = await screen.findByRole('menu')
     await act(async () =>
       fireEvent.click(within(menu).getByRole('menuitem', { name: en.assistant.openWork })),
     )
     await settled(client)
 
-    // The same conversation, now on the card's tab, with the drawer gone.
-    expect(screen.queryByRole('dialog')).toBeNull()
-    expect(
-      await screen.findByRole('button', { name: /Tighten the chorus/, pressed: true }),
-    ).toBeInTheDocument()
+    // The card beside the chat, which stays.
+    expect(await screen.findByRole('heading', { name: 'Paper Lanterns' })).toBeVisible()
+    expect(dock).toBeVisible()
+    expect(within(dock).getByText('Cut the second line; the hook lands sooner.')).toBeVisible()
     expect(backend.unanswered).toEqual([])
   })
 })
@@ -450,28 +448,26 @@ describe('a long list of chats', () => {
     const { client } = renderApp('/dashboard')
     await settled(client)
     fireEvent.click(await screen.findByRole('button', { name: en.assistant.open }))
-    const drawer = await screen.findByRole('dialog')
+    const dock = await screen.findByRole('complementary', { name: en.assistant.title })
     await settled(client)
 
     // Named by the work, with the agent under it - not "agent-x" over it.
-    const agents = await within(drawer).findByRole('button', { name: /^Paper Lanterns/ })
+    const agents = await within(dock).findByRole('button', { name: /^Paper Lanterns/ })
     expect(agents).toHaveTextContent('agent-x')
-    expect(within(drawer).queryByRole('button', { name: /^agent-x/ })).toBeNull()
+    expect(within(dock).queryByRole('button', { name: /^agent-x/ })).toBeNull()
 
-    fireEvent.change(within(drawer).getByRole('textbox', { name: en.assistant.findChat }), {
+    fireEvent.change(within(dock).getByRole('textbox', { name: en.assistant.findChat }), {
       target: { value: 'number 7' },
     })
     await vi.waitFor(() =>
-      expect(within(drawer).queryByRole('button', { name: /Question number 3/ })).toBeNull(),
+      expect(within(dock).queryByRole('button', { name: /Question number 3/ })).toBeNull(),
     )
-    expect(within(drawer).getByRole('button', { name: /Question number 7/ })).toBeInTheDocument()
+    expect(within(dock).getByRole('button', { name: /Question number 7/ })).toBeInTheDocument()
 
-    fireEvent.change(within(drawer).getByRole('textbox', { name: en.assistant.findChat }), {
+    fireEvent.change(within(dock).getByRole('textbox', { name: en.assistant.findChat }), {
       target: { value: 'agent-x' },
     })
-    expect(
-      await within(drawer).findByRole('button', { name: /^Paper Lanterns/ }),
-    ).toBeInTheDocument()
-    expect(within(drawer).queryByRole('button', { name: /Question number 7/ })).toBeNull()
+    expect(await within(dock).findByRole('button', { name: /^Paper Lanterns/ })).toBeInTheDocument()
+    expect(within(dock).queryByRole('button', { name: /Question number 7/ })).toBeNull()
   })
 })

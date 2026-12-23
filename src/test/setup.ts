@@ -3,6 +3,7 @@ import { afterEach, beforeEach } from 'vitest'
 import { cleanup, configure } from '@testing-library/react'
 import { clearMocks } from '@tauri-apps/api/mocks'
 import i18n from '@/i18n'
+import { forgetDock } from '@/lib/dock'
 import { forgetSpace } from '@/lib/spaceStore'
 import { forgetTrail } from '@/lib/trail'
 
@@ -67,6 +68,7 @@ afterEach(async () => {
   await new Promise((resolve) => setTimeout(resolve, 0))
   clearMocks()
   localStorage.clear()
+  forgetDock()
   // Every test's window starts a session and a history of its own (v0.194,
   // v0.195).
   sessionStorage.clear()

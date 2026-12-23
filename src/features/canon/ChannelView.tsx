@@ -79,16 +79,18 @@ export function ChannelView({ view, lens, onOpen, onGone }: Props) {
   const main = kept.filter((one) => one.advanced !== true)
   const advanced = kept.filter((one) => one.advanced === true)
   const board = (list: typeof sections) => (
-    <div className="grid grid-cols-2 items-start gap-2.5 max-[1100px]:grid-cols-1">
-      {list.map((section) => (
-        <div
-          key={section.key}
-          className={cn(wide(section.shape) && 'col-span-2 max-[1100px]:col-span-1')}
-        >
-          <SectionBlock view={view} section={section} lens={lens} onOpen={onOpen} panel />
-          {section.shape === 'marks' && <PromptBox view={view} describing={false} />}
-        </div>
-      ))}
+    <div className="@container">
+      <div className="grid grid-cols-2 items-start gap-2.5 @max-[800px]:grid-cols-1">
+        {list.map((section) => (
+          <div
+            key={section.key}
+            className={cn(wide(section.shape) && 'col-span-2 @max-[800px]:col-span-1')}
+          >
+            <SectionBlock view={view} section={section} lens={lens} onOpen={onOpen} panel />
+            {section.shape === 'marks' && <PromptBox view={view} describing={false} />}
+          </div>
+        ))}
+      </div>
     </div>
   )
 

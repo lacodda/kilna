@@ -64,7 +64,7 @@ export function SceneFraming({ scene, onPatch }: Props) {
   return (
     <section
       aria-label={t('scenes.framing.title')}
-      className="flex flex-col gap-2.5 rounded-md border border-line bg-raise p-3"
+      className="@container flex flex-col gap-2.5 rounded-md border border-line bg-raise p-3"
     >
       <header className="flex flex-wrap items-center gap-2">
         <b className="text-sm font-semibold">{t('scenes.framing.title')}</b>
@@ -82,7 +82,7 @@ export function SceneFraming({ scene, onPatch }: Props) {
       {data?.block === null && (
         <p className="text-xs text-faint">{t('scenes.framing.noPictureBlock')}</p>
       )}
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+      <div className="grid gap-3 @min-[30rem]:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-2.5">
           {/* What the shot is of, before the frame that places it: the
               frame's words follow it. */}

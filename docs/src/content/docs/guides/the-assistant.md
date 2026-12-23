@@ -124,7 +124,7 @@ until you answer or dismiss it, because it is asking for a decision and a
 notification that fades is not. **Answer** opens the chat; **Nothing is needed**
 clears it. Saying anything in that chat clears it too: replying *is* the answer.
 
-The chat lists mark a waiting chat as well, in the card and in the drawer.
+The chat lists mark a waiting chat as well, in the card and in the dock.
 
 kilna works this out two ways. Every action asks the assistant to end with a
 marker when it needs you, and — because an instruction can be ignored — the last
@@ -320,7 +320,7 @@ asks first.
 A chat does not exist until something is asked in it: the first message
 creates it, and an unnamed chat borrows its first question as its name.
 
-The drawer lists every chat of the profile. An agent's chat on a work - the
+The dock lists every chat of the space. An agent's chat on a work - the
 one its proposals land in - is named there by the work, with the agent under
 it; on the work's own card it keeps the agent's name. Past a dozen chats a box
 at the top of the list finds one by its name, its work, its first question or
@@ -368,9 +368,9 @@ To have every line open, turn on *Always show prompts and tool steps* in
 The star at the foot of an answer marks it as one to come back to; press it
 again to take the star off. The star beside the cost in the panel's header
 swaps the chats for the starred answers, newest star first, each with the chat
-it was said in — and in the drawer, the work. Choosing one opens its chat on
+it was said in — and in the dock, the work. Choosing one opens its chat on
 that answer, ringed. On a card the list holds the answers of the card's own
-chats; the drawer holds every chat's.
+chats; the dock holds every chat's.
 
 ## What the runs cost
 
@@ -396,17 +396,17 @@ it again is said again; the same crossing noticed by the next run is not.
 ## From anywhere
 
 The assistant's button in the title bar, beside the bell, carries a badge
-while runs are in flight, and opens a drawer with every chat of the profile — the ones about
+while runs are in flight, and opens the assistant in
+[the dock](/kilna/concepts/the-interface/#the-dock) (v1.29) with every chat of the space - the ones about
 works and the ones about nothing in particular. **New chat** there starts a
 conversation that belongs to no work; a chat about a work links back to its
-card. Ask something, close the drawer, keep working: the badge says when the
+card. Ask something and go on working beside it, or put it away: the badge says when the
 answer has landed.
 
-The drawer is closed by its cross, by `Escape` and by a click beside it -
-not by dragging it. A pointer pressed inside it is yours: the bar of a long
-conversation is dragged like any other, and text in an answer is selected
-(until v0.118 a press anywhere in the panel was taken as the start of a swipe
-to close it, and the bar could not be moved).
+The conversation stays as you go from screen to screen. In a narrow dock the
+list of chats and the open chat take turns: **Chats** over the conversation
+leads back to the list. The same button, `Ctrl+J` or the cross puts the dock
+away.
 
 It is also what tells you an action from a card has finished, and the **Open**
 on that message takes you straight into the chat holding the answer.

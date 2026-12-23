@@ -207,79 +207,83 @@ export function CanonView() {
           onOpen={open}
         />
       ) : (
-        <div className="grid min-h-0 flex-1 grid-cols-[232px_minmax(0,1fr)_296px] gap-2.5 max-[1100px]:grid-cols-[208px_minmax(0,1fr)]">
-          <CardList
-            query={cards}
-            total={everything.data?.length ?? 0}
-            text={text}
-            onText={setText}
-            status={status}
-            onStatus={setStatus}
-            openId={cardId ?? null}
-            onOpen={open}
-          />
-          {timeline ? (
-            <CanonTimeline lens={lens} onOpen={open} />
-          ) : cardId === undefined ? (
-            // The quick start (v0.141, FR-18 18.1) while the canon holds no
-            // card but its passport: fill the passport, make the first card,
-            // or talk it through with the assistant.
-            (everything.data ?? []).every((one) => passportKind === one.kind) ? (
-              <EmptyState
-                className="flex-1"
-                title={t('canon.quickStart')}
-                body={t('canon.quickStartBody')}
-                action={
-                  <div className="flex flex-wrap justify-center gap-2">
-                    {(passport !== undefined || offersPassport) && (
-                      <Button
-                        variant="primary"
-                        disabled={makePassport.isPending}
-                        onClick={() =>
-                          passport !== undefined ? open(passport.id) : makePassport.mutate()
-                        }
-                      >
-                        <IdCard aria-hidden />
-                        {t('canon.fillPassport')}
-                      </Button>
-                    )}
-                    <Button
-                      variant={passport === undefined && !offersPassport ? 'primary' : 'ghost'}
-                      onClick={() => setCreating(true)}
-                    >
-                      <Plus aria-hidden />
-                      {t('canon.firstCard')}
-                    </Button>
-                    <Button onClick={() => setUp.mutate()} disabled={setUp.isPending}>
-                      <Sparkles aria-hidden />
-                      {t('canon.setUpWithAi')}
-                    </Button>
-                  </div>
-                }
-              />
-            ) : (
-              <EmptyState className="flex-1" title={t('canon.pick')} />
-            )
-          ) : card.data !== undefined ? (
-            <CardDetail
-              key={card.data.card.id}
-              view={card.data}
-              lens={lens}
+        // By the room the screen has, not the window's: the dock may stand
+        // beside it (v1.29).
+        <div className="@container flex min-h-0 flex-1 flex-col">
+          <div className="grid min-h-0 flex-1 grid-cols-[232px_minmax(0,1fr)_296px] gap-2.5 @max-[850px]:grid-cols-[208px_minmax(0,1fr)]">
+            <CardList
+              query={cards}
+              total={everything.data?.length ?? 0}
+              text={text}
+              onText={setText}
+              status={status}
+              onStatus={setStatus}
+              openId={cardId ?? null}
               onOpen={open}
-              onGone={() => open(null)}
             />
-          ) : card.isError ? (
-            <EmptyState className="flex-1" title={t('canon.gone')} body={t('canon.goneBody')} />
-          ) : (
-            <Skeleton className="flex-1 rounded-lg" />
-          )}
-          {card.data !== undefined && cardId !== undefined ? (
-            <div className="flex min-h-0 flex-col max-[1100px]:hidden">
-              <CardSide view={card.data} lens={lens} onOpen={open} />
-            </div>
-          ) : (
-            <div className="max-[1100px]:hidden" />
-          )}
+            {timeline ? (
+              <CanonTimeline lens={lens} onOpen={open} />
+            ) : cardId === undefined ? (
+              // The quick start (v0.141, FR-18 18.1) while the canon holds no
+              // card but its passport: fill the passport, make the first card,
+              // or talk it through with the assistant.
+              (everything.data ?? []).every((one) => passportKind === one.kind) ? (
+                <EmptyState
+                  className="flex-1"
+                  title={t('canon.quickStart')}
+                  body={t('canon.quickStartBody')}
+                  action={
+                    <div className="flex flex-wrap justify-center gap-2">
+                      {(passport !== undefined || offersPassport) && (
+                        <Button
+                          variant="primary"
+                          disabled={makePassport.isPending}
+                          onClick={() =>
+                            passport !== undefined ? open(passport.id) : makePassport.mutate()
+                          }
+                        >
+                          <IdCard aria-hidden />
+                          {t('canon.fillPassport')}
+                        </Button>
+                      )}
+                      <Button
+                        variant={passport === undefined && !offersPassport ? 'primary' : 'ghost'}
+                        onClick={() => setCreating(true)}
+                      >
+                        <Plus aria-hidden />
+                        {t('canon.firstCard')}
+                      </Button>
+                      <Button onClick={() => setUp.mutate()} disabled={setUp.isPending}>
+                        <Sparkles aria-hidden />
+                        {t('canon.setUpWithAi')}
+                      </Button>
+                    </div>
+                  }
+                />
+              ) : (
+                <EmptyState className="flex-1" title={t('canon.pick')} />
+              )
+            ) : card.data !== undefined ? (
+              <CardDetail
+                key={card.data.card.id}
+                view={card.data}
+                lens={lens}
+                onOpen={open}
+                onGone={() => open(null)}
+              />
+            ) : card.isError ? (
+              <EmptyState className="flex-1" title={t('canon.gone')} body={t('canon.goneBody')} />
+            ) : (
+              <Skeleton className="flex-1 rounded-lg" />
+            )}
+            {card.data !== undefined && cardId !== undefined ? (
+              <div className="flex min-h-0 flex-col @max-[850px]:hidden">
+                <CardSide view={card.data} lens={lens} onOpen={open} />
+              </div>
+            ) : (
+              <div className="@max-[850px]:hidden" />
+            )}
+          </div>
         </div>
       )}
 
