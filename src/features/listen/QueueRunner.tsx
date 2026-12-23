@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { closePlayer, playTrack, readPlaying, seekTo, whenEnded } from '@/lib/player'
 import { openQueue, readQueue, stepQueue, useQueue } from '@/lib/queue'
 import { say } from '@/lib/toast'
-import { soundOf } from '@/features/listen/sound'
+import { playableOf } from '@/features/listen/playable'
 
 /**
  * What makes the queue play (v1.34): finds the sound of the work whose turn it
@@ -54,7 +54,7 @@ export function QueueRunner({ space }: { space: string | undefined }) {
         if (readPlaying().track?.turn !== undefined) closePlayer()
       }
     }
-    soundOf(client, one).then(
+    playableOf(client, one).then(
       (sound) => {
         if (late()) return
         if (sound === undefined) {

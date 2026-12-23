@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { CloudMark, WorkFile } from '@/lib/api/types'
+import { playTrack } from '@/lib/player'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, IDS, NOW, studio } from '@/test/workspace'
@@ -155,5 +156,44 @@ describe('the window player', () => {
     fireEvent.click(await screen.findByRole('button', { name: play('far.wav') }))
     expect(await screen.findByText(say(en.player.notBack, { name: 'far.wav' }))).toBeVisible()
     expect(noBar()).toBeNull()
+  })
+
+  it('shows a clip over the screen, folds it into the bar and brings it back', async () => {
+    files = [sound('take.mp4')]
+    const { client } = renderApp(`/works/${IDS.song}/text`)
+    await settled(client)
+    act(() =>
+      playTrack({
+        path: `${FOLDER}/take.mp4`,
+        name: 'take.mp4',
+        where: '',
+        clip: true,
+        about: { title: 'Harbour lights', to: `/works/${IDS.song}` },
+      }),
+    )
+    const clip = await screen.findByRole('region', { name: en.clip.title })
+    fireEvent.keyDown(within(clip).getByRole('button', { name: en.clip.move }), {
+      key: 'ArrowLeft',
+    })
+    const kept = JSON.parse(localStorage.getItem('kilna.clipWindow')!) as { x: number }
+    fireEvent.keyDown(within(clip).getByRole('button', { name: en.clip.move }), {
+      key: 'ArrowLeft',
+    })
+    expect(JSON.parse(localStorage.getItem('kilna.clipWindow')!)).toMatchObject({
+      x: kept.x - 24,
+    })
+
+    fireEvent.click(within(clip).getByRole('button', { name: en.clip.fold }))
+    expect(screen.queryByRole('region', { name: en.clip.title })).toBeNull()
+    expect(paused).toBe(false)
+    fireEvent.click(within(await bar()).getByRole('button', { name: en.clip.show }))
+    expect(screen.getByRole('region', { name: en.clip.title })).toBeVisible()
+  })
+
+  it('draws no window for a sound', async () => {
+    renderApp(`/works/${IDS.song}/text`)
+    fireEvent.click(await screen.findByRole('button', { name: play('mix.wav') }))
+    await bar()
+    expect(screen.queryByRole('region', { name: en.clip.title })).toBeNull()
   })
 })

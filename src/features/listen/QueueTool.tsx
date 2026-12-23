@@ -123,6 +123,7 @@ export function QueueTool() {
                 item={one}
                 title={titles.get(one.workId) ?? one.title}
                 current={one.key === at}
+                sounds={nowPlaying}
                 heard={index < here}
                 row={order.rowProps(one.key)}
                 grip={order.gripProps(one.key)}
@@ -156,6 +157,7 @@ function Row({
   item,
   title,
   current,
+  sounds,
   heard,
   row,
   grip,
@@ -164,6 +166,8 @@ function Row({
   item: QueueItem
   title: string
   current: boolean
+  /** Whether the one whose turn it is is in the player now. */
+  sounds: boolean
   heard: boolean
   row: ReturnType<ReturnType<typeof useReorder<string>>['rowProps']>
   grip: React.HTMLAttributes<HTMLElement>
@@ -197,7 +201,7 @@ function Row({
           <span className="max-w-full truncate text-xs text-faint">{item.file}</span>
         )}
       </Button>
-      {current && <Volume2 aria-hidden className="size-3.5 shrink-0 text-accent" />}
+      {current && sounds && <Volume2 aria-hidden className="size-3.5 shrink-0 text-accent" />}
       <Button
         size="icon-sm"
         variant="icon"

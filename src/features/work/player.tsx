@@ -36,9 +36,12 @@ export function soundsOf(
   files: WorkFiles | undefined,
   labels: { top: string; media: string },
   cloud?: WorkCloud,
+  /** The clips instead, for what is watched (v1.35). */
+  kind: 'sound' | 'clip' = 'sound',
 ): Track[] {
+  const clip = kind === 'clip' ? { clip: true } : {}
   const away = (cloud?.marks ?? []).filter(
-    (mark) => mark.standing === 'onlyThere' && mediaKindOf(mark.relative) === 'sound',
+    (mark) => mark.standing === 'onlyThere' && mediaKindOf(mark.relative) === kind,
   )
   const freed = new Set(away.map((mark) => placeKey(mark.path)))
   const found: Dated[] = []
@@ -47,7 +50,7 @@ export function soundsOf(
     // A copy kilna keeps is read by the name it arrived under: the name it
     // is stored as is the workspace's own, and may have no ending.
     const read = file.lies === 'media' ? (file.asset?.original_name ?? file.path) : file.path
-    if (mediaKindOf(read) !== 'sound') continue
+    if (mediaKindOf(read) !== kind) continue
     const relative = file.relative ?? ''
     const cut = relative.lastIndexOf('/')
     found.push({
@@ -68,7 +71,7 @@ export function soundsOf(
   // system said no time goes last.
   found.sort((a, b) => b.at.localeCompare(a.at))
   return [
-    ...found.map(({ path, name, where }) => ({ path, name, where })),
+    ...found.map(({ path, name, where }) => ({ path, name, where, ...clip })),
     ...away.map(({ path, relative }) => {
       const cut = relative.lastIndexOf('/')
       return {
@@ -76,6 +79,7 @@ export function soundsOf(
         name: relative.slice(cut + 1),
         where: cut === -1 ? labels.top : relative.slice(0, cut),
         away: true,
+        ...clip,
       }
     }),
   ]

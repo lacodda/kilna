@@ -12,8 +12,9 @@ word "playlist" is taken by the playlists of a channel, "collection" by albums.
 ## Decision
 
 1. An item is a work, with the name of a sound when one was chosen. Which file
-   plays is found when its turn comes: the chosen one, else the newest. A moved
-   folder or a new take does not break a queue.
+   plays is found when its turn comes: the chosen one, else the one the work is
+   finished as, the newest sound, the newest clip (v1.35). A moved folder or a
+   new take does not break a queue.
 2. The queue is a habit of this desk: it is kept in the window's storage, one
    per space, and is no part of the space's history.
 3. What is kept under a name is a **mixtape**, a row of the space: journalled,

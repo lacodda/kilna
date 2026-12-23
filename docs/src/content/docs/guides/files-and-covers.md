@@ -1245,8 +1245,8 @@ kilna plays MP3, WAV, FLAC, M4A/AAC, Ogg and Opus.
 Works can be heard one after another (v1.34). **Play next** and **Add to the
 player's queue** stand in the menu of a work's row in the catalogue, of a chip
 in the calendar, of the card itself and of a sound on its **Files** tab; the
-bar of the catalogue puts all the ticked works in at once. A work with no sound
-is not put there, and kilna says so.
+bar of the catalogue puts all the ticked works in at once. A work with nothing
+to play is not put there, and kilna says so.
 
 The queue is a tool of [the dock](/kilna/concepts/the-interface/#the-dock); the
 player bar has a button for it, and the ways to the next work and the one
@@ -1258,13 +1258,26 @@ before. There you can:
 - shuffle what is still ahead. The rows themselves move, so the list always
   says what plays next.
 
-The queue holds works, not files: when a work's turn comes, kilna plays the
-newest sound it has then. A sound you queued from the **Files** tab is
-remembered by its name and plays while it is there. Each space has a queue of
+The queue holds works, not files: when a work's turn comes, kilna plays the file
+the work is finished as, or else its newest sound, or else its newest clip. A
+file you queued from the **Files** tab is remembered by its name and plays while
+it is there. Each space has a queue of
 its own, and it is there after a restart.
 
 A sound you start by itself does not go on into the queue; the queue waits
 where you left it.
+
+### A clip in a window
+
+A clip in the queue plays in a small window over whatever screen is open
+(v1.35), and so does one you start with **Watch in a window** from its menu on
+the **Files** tab. Drag the window by its head and size it by its corner; with
+the keyboard, use the arrows on the _Move_ button and on the corner. kilna
+remembers where you left it. A press on the picture pauses, a double press fills
+the screen.
+
+The minus folds the window into the player bar: the clip goes on, heard and not
+seen, until you press _Show the clip_ there. The cross stops it.
 
 ### Mixtapes
 

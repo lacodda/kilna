@@ -28,6 +28,8 @@ export interface Track {
   where: string
   /** Only the cloud holds it: it comes back before it plays. */
   away?: boolean
+  /** It has a picture, drawn in a window over the screen (v1.35). */
+  clip?: boolean
 }
 
 export interface Playing extends Track {
@@ -49,6 +51,8 @@ export interface PlayerState {
   /** From 0 to 1. */
   volume: number
   muted: boolean
+  /** Whether a clip's picture is put away, and it is only heard. */
+  folded: boolean
 }
 
 const STORAGE_KEY = 'kilna.player.volume'
@@ -74,6 +78,7 @@ const silent = (): PlayerState => ({
   waiting: false,
   broken: false,
   length: 0,
+  folded: false,
   ...heard(),
 })
 
@@ -148,7 +153,10 @@ export function playTrack(track: Playing, at?: number): void {
   startAt = at ?? 0
   tick(startAt)
   const waiting = track.away === true
-  change({ track, waiting, playing: false, broken: false, length: 0 })
+  // Asked for by itself, a clip is to be seen; the queue leaves the window
+  // folded if that is how it was left.
+  const folded = track.turn !== undefined && now.folded
+  change({ track, waiting, playing: false, broken: false, length: 0, folded })
   if (!waiting) load(track)
 }
 
@@ -267,6 +275,9 @@ function quietOthers(element: HTMLMediaElement): void {
     if (one !== element && !one.muted && !one.paused) one.pause()
   }
 }
+
+/** Put a clip's picture away into the bar, or bring it back. */
+export const foldClip = (folded: boolean): void => change({ folded })
 
 /** For the tests: as a start of the window finds it. */
 export const forgetPlayer = (): void => {

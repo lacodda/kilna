@@ -6,7 +6,7 @@ import { readPlaying } from '@/lib/player'
 import { enqueue, startAt, type Queued } from '@/lib/queue'
 import { say } from '@/lib/toast'
 import type { RowAction } from '@/components/RowMenu'
-import { soundOf } from '@/features/listen/sound'
+import { playableOf } from '@/features/listen/playable'
 
 /**
  * Putting works in the player's queue, from wherever they stand (v1.34). A
@@ -26,7 +26,7 @@ export function useListening() {
       const silent: Queued[] = []
       try {
         for (const one of works) {
-          ;((await soundOf(client, one)) === undefined ? silent : heard).push(one)
+          ;((await playableOf(client, one)) === undefined ? silent : heard).push(one)
         }
       } catch (cause) {
         say.failedTo(t('listen.failed'), cause)

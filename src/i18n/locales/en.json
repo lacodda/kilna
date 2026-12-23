@@ -1972,9 +1972,9 @@
     "putLast": "“{{title}}” is in the queue.",
     "putMany_one": "{{count}} work is in the queue.",
     "putMany_other": "{{count}} works are in the queue.",
-    "silent": "“{{title}}” has no sound to play.",
-    "silentMany_one": "{{count}} work has no sound to play.",
-    "silentMany_other": "{{count}} works have no sound to play.",
+    "silent": "“{{title}}” has nothing to play.",
+    "silentMany_one": "{{count}} work has nothing to play.",
+    "silentMany_other": "{{count}} works have nothing to play.",
     "failed": "Could not find what to play.",
     "count_one": "{{count}} work",
     "count_other": "{{count}} works",
@@ -2005,6 +2005,15 @@
     "removed": "Mixtape “{{name}}” is gone.",
     "removeFailed": "Could not delete the mixtape.",
     "cleared": "The queue is empty."
+  },
+  "clip": {
+    "title": "The clip that plays",
+    "move": "Move the window: drag it, or use the arrows",
+    "resize": "Resize the window: drag it, or use the arrows",
+    "full": "Full screen",
+    "fold": "Fold into the player bar",
+    "show": "Show the clip",
+    "watch": "Watch in a window"
   },
   "notes": {
     "pictureAdding": "Adding the picture…",

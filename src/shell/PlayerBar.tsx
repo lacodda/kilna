@@ -2,12 +2,23 @@ import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { ListMusic, Pause, Play, SkipBack, SkipForward, Volume2, VolumeX, X } from 'lucide-react'
+import {
+  ListMusic,
+  Pause,
+  PictureInPicture2,
+  Play,
+  SkipBack,
+  SkipForward,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react'
 import { cloudFetch } from '@/lib/api/cloud'
 import { clearTheWay, toggleTool, useDock } from '@/lib/dock'
 import { placeKey } from '@/lib/cloud'
 import {
   closePlayer,
+  foldClip,
   pausePlaying,
   playTrack,
   readPlayingTime,
@@ -30,6 +41,7 @@ import { Button } from '@/components/ui/button'
 import { useCommands } from '@/components/ui/commands'
 import { isTypingTarget } from '@/components/ui/shortcut'
 import { Slider } from '@/components/ui/slider'
+import { ClipWindow } from '@/shell/ClipWindow'
 import { QueueRunner } from '@/features/listen/QueueRunner'
 
 /** The queue's name among the dock's tools. */
@@ -53,7 +65,7 @@ const TAKES_SPACE =
  * last is put away with it.
  */
 export function PlayerBar({ space }: { space: string | undefined }) {
-  const element = useRef<HTMLAudioElement>(null)
+  const element = useRef<HTMLVideoElement>(null)
   const { track } = usePlaying()
 
   useEffect(() => {
@@ -64,7 +76,7 @@ export function PlayerBar({ space }: { space: string | undefined }) {
 
   return (
     <>
-      <audio ref={element} preload="auto" />
+      <ClipWindow element={element} />
       <QueueRunner space={space} />
       {track !== null && <Bar track={track} />}
     </>
@@ -80,7 +92,7 @@ const before = (): void => {
 
 function Bar({ track }: { track: Playing }) {
   const { t } = useTranslation()
-  const { playing, waiting, broken, length, volume, muted } = usePlaying()
+  const { playing, waiting, broken, length, volume, muted, folded } = usePlaying()
   const { about } = track
   const queue = useQueue()
   const { open, tool } = useDock()
@@ -171,6 +183,17 @@ function Bar({ track }: { track: Playing }) {
         </span>
       ) : (
         <Scrubber loaded length={length} onSeek={seekTo} />
+      )}
+      {track.clip === true && folded && (
+        <Button
+          size="icon-sm"
+          variant="icon"
+          aria-label={t('clip.show')}
+          title={t('clip.show')}
+          onClick={() => foldClip(false)}
+        >
+          <PictureInPicture2 aria-hidden />
+        </Button>
       )}
       <Button
         size="icon-sm"

@@ -22,6 +22,7 @@ import {
   Image as ImageIcon,
   Paperclip,
   Pencil,
+  PictureInPicture2,
   RotateCw,
   Search,
   TextCursorInput,
@@ -882,7 +883,20 @@ export function FilesTab({ work }: Props) {
         label: entry.category === 'audio' ? t('files.menu.play') : t('files.menu.view'),
         onSelect: () => openEntry(entry),
       },
-      ...(entry.category === 'audio'
+      ...optional(entry.category === 'video', {
+        key: 'watch',
+        icon: PictureInPicture2,
+        label: t('clip.watch'),
+        onSelect: () =>
+          playTrack({
+            path: entry.path,
+            name: entry.name,
+            where: whereOf(entry),
+            clip: true,
+            about: aboutWork(work),
+          }),
+      }),
+      ...(entry.category === 'audio' || entry.category === 'video'
         ? listening.actions({ workId: work.id, title: work.title, file: entry.name })
         : []),
       ...optional(copiesAsPicture(entry), {

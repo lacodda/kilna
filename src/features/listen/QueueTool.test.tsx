@@ -40,7 +40,7 @@ const say = (text: string, values: Record<string, string>) =>
   Object.entries(values).reduce((said, [key, value]) => said.replace(`{{${key}}}`, value), text)
 const heard = () => readPlaying().track?.name
 const end = () =>
-  act(() => void document.querySelector('audio[preload="auto"]')!.dispatchEvent(new Event('ended')))
+  act(() => void document.querySelector('video[data-player]')!.dispatchEvent(new Event('ended')))
 const queue = () => screen.findByRole('complementary', { name: en.listen.title })
 
 beforeEach(() => {
@@ -107,6 +107,18 @@ describe('the queue', () => {
     act(() => replaceQueue([VIDEO, { ...SONG, file: 'gone.wav' }]))
     await waitFor(() => expect(heard()).toBe('new.wav'))
     expect(screen.getByText(say(en.listen.silent, { title: VIDEO.title }))).toBeVisible()
+  })
+
+  it('plays the finished file first, and a clip where a work has no sound', async () => {
+    files[IDS.song]![0]!.roles = ['finished']
+    files[IDS.video] = [sound('take.mp4')]
+    const { client } = renderApp('/calendar')
+    await settled(client)
+    act(() => replaceQueue([SONG, VIDEO]))
+    await waitFor(() => expect(heard()).toBe('old.wav'))
+    end()
+    await waitFor(() => expect(heard()).toBe('take.mp4'))
+    expect(screen.getByRole('region', { name: en.clip.title })).toBeVisible()
   })
 
   it('does not go round for ever when nothing in it has a sound', async () => {
