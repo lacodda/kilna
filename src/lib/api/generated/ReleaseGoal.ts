@@ -3,8 +3,8 @@
 /**
  * How many releases of one sort a month should hold.
  */
-export type MonthlyGoal = { 
+export type ReleaseGoal = { 
 /**
- * How many a month, at least one.
+ * How many in its span, a month or a week; at least one.
  */
 count: number, } & ({ "tier": string } | { "kind": string });

@@ -300,11 +300,11 @@ fn a_monthly_goal_counts_a_tier_or_a_kind_the_profile_has() {
     assert_eq!(
         rhythm.monthly,
         vec![
-            MonthlyGoal {
+            ReleaseGoal {
                 of: GoalOf::Tier("clip".into()),
                 count: 4
             },
-            MonthlyGoal {
+            ReleaseGoal {
                 of: GoalOf::Kind("short".into()),
                 count: 8
             },
@@ -316,23 +316,37 @@ fn a_monthly_goal_counts_a_tier_or_a_kind_the_profile_has() {
         json!([{ "tier": "clip", "count": 4 }, { "kind": "short", "count": 8 }])
     );
     // Neither, and both, are not goals.
-    assert!(serde_json::from_value::<MonthlyGoal>(json!({ "count": 4 })).is_err());
+    assert!(serde_json::from_value::<ReleaseGoal>(json!({ "count": 4 })).is_err());
 
     let mut config = config();
     let tier = config.work_kinds[0].tiers[0].key.clone();
     let kind = config.work_kinds[0].key.clone();
-    let goal = |of: GoalOf, count: u32| MonthlyGoal { of, count };
+    let goal = |of: GoalOf, count: u32| ReleaseGoal { of, count };
     config.rhythm = Some(Rhythm {
         every_days: 2,
         monthly: vec![
             goal(GoalOf::Tier(tier.clone()), 4),
             goal(GoalOf::Kind(kind.clone()), 8),
         ],
+        // The same kind held to a week as well: two spans, no clash (v1.36).
+        weekly: vec![goal(GoalOf::Kind(kind.clone()), 2)],
         plan_lead_days: 7,
         plan_match_window_days: 7,
         ..Default::default()
     });
     assert_eq!(config.validate(), Vec::<String>::new());
+
+    // A week's goals are held to what a month's are.
+    let mut weekly = config.clone();
+    if let Some(rhythm) = weekly.rhythm.as_mut() {
+        rhythm.weekly = vec![
+            goal(GoalOf::Kind("no-such-kind".into()), 1),
+            goal(GoalOf::Kind(kind.clone()), 1),
+            goal(GoalOf::Kind(kind.clone()), 2),
+        ];
+    }
+    let problems = weekly.validate();
+    assert_eq!(problems.len(), 2, "{problems:?}");
 
     config.rhythm = Some(Rhythm {
         every_days: 2,

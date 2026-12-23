@@ -1191,6 +1191,7 @@ The pace releases go out at:
 | `every_days` | number | Days the [auto-layout](/kilna/guides/planning-a-release/#the-rhythm-and-the-auto-layout) keeps between releases. `1` is daily. |
 | `hours` | list, optional | The usual hours (v0.182): rules a planned release that names no hour of its own goes out by. Each has a `time` (`HH:MM`), and optionally a work `kind` and `days` of the week (`mon` to `sun`); no kind is every kind, no days is every day. |
 | `monthly` | list, optional | What a month should hold (v0.111): each entry counts releases of one `tier`, or of works of one `kind`, and asks for `count` of them a month. |
+| `weekly` | list, optional | What a week should hold, Monday to Sunday (v1.36), written as `monthly` is. A month and a week may each hold a goal for the same thing. |
 | `plan_lead_days` | number, optional | How many days before a [planned slot's](/kilna/guides/planning-a-release/#planned-slots) day it starts to remind; at least one, a week when absent. Added in v0.138; set in the window since v0.169. |
 | `plan_match_window_days` | number, optional | How near a planned slot's day something made from its work must be booked to close it, in days either side; a week when absent. |
 | `weekdays` | list, optional | The days of the week a release goes out on (v0.150): `mon` to `sun`, each once. When any are named, the auto-layout keeps to the month's grid of those days, one release a day, and `every_days` is not read. |
@@ -1199,11 +1200,11 @@ The pace releases go out at:
 | `shortage` | string, optional | A month with fewer: `keep_grid` (the default) or `add_floating_peak` - a floating slot for each one short, in the middle of the widest gap, where the month's peak can go. |
 | `timezone` | string, optional | The channel's time zone by its IANA name - `America/Asuncion`, `Europe/Berlin`: the hour a release goes out is that zone's, summer time and all. A name the zone database does not know is refused. |
 
-A monthly goal names a tier **or** a kind, never both: a tier some kind of
+A goal names a tier **or** a kind, never both: a tier some kind of
 work has, or a kind the profile has, and a `count` of at least one. A month
-has one goal for each thing counted. A release counts by the tier it carries -
+has one goal for each thing counted, and so has a week. A release counts by the tier it carries -
 its song's, for a clip, a short and an audio release - and by the kind of its
-work; the dashboard says which goal a month falls short of. The auto-layout
+work; the dashboard says which goal a month or a week falls short of. The auto-layout
 does not read the goals: it keeps the pace, and the goals say what the pace
 should be made of.
 

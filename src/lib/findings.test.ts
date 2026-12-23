@@ -564,6 +564,26 @@ describe('a month short of its goals (v0.111)', () => {
     expect(rhythmGoals([], { work_kinds: CONFIG.work_kinds, rhythm: null }, TODAY)).toEqual([])
   })
 
+  it('holds this week and the next to goals of their own, Monday to Sunday (v1.36)', () => {
+    // TODAY is Friday, 28 August 2026: its week began on the 24th.
+    const calendar = [
+      release({ id: 'sun-before', scheduled_at: '2026-08-23', work_kind: 'short' }),
+      release({ id: 'mon', scheduled_at: '2026-08-24', status: 'released', work_kind: 'short' }),
+      release({ id: 'sun', scheduled_at: '2026-08-30', work_kind: 'short' }),
+      release({ id: 'next', scheduled_at: '2026-08-31', work_kind: 'short' }),
+    ]
+    const held = config([])
+    const found = rhythmGoals(
+      calendar,
+      { ...held, rhythm: { ...held.rhythm, weekly: [{ kind: 'short', count: 3 }] } },
+      TODAY,
+    )
+    expect(found.map((f) => [f.complaint, f.params?.count, f.params?.context, f.to?.day])).toEqual([
+      ['rhythm-goal:week-2026-08-24:kind:short:1', 1, 'week_kind', '2026-08-24'],
+      ['rhythm-goal:week-2026-08-31:kind:short:2', 2, 'week_kind', '2026-08-31'],
+    ])
+  })
+
   it('names a goal by its key once the profile has lost the word for it', () => {
     const [found] = rhythmGoals([], config([{ tier: 'gone', count: 1 }]), TODAY)
     expect(found!.params?.of).toBe('gone')

@@ -1,17 +1,17 @@
-import type { Hour, MonthlyGoal, ProfileConfig, Release, Rhythm, UsualHour } from '@/lib/api/types'
+import type { Hour, ReleaseGoal, ProfileConfig, Release, Rhythm, UsualHour } from '@/lib/api/types'
 import type { Weekday } from '@/lib/api/generated/Weekday'
 import { say } from '@/lib/useProfile'
 
 /**
- * What a monthly goal counts, as one string - `tier:clip`, `kind:short`: a
+ * What a goal counts, as one string - `tier:clip`, `kind:short`: a
  * value for a select, and a goal's name in a complaint.
  */
-export function goalKey(goal: MonthlyGoal): string {
+export function goalKey(goal: ReleaseGoal): string {
   return 'tier' in goal ? `tier:${goal.tier}` : `kind:${goal.kind}`
 }
 
-/** The goal a key names, asking for `count` a month. */
-export function goalOf(key: string, count: number): MonthlyGoal {
+/** The goal a key names, asking for `count` in its span. */
+export function goalOf(key: string, count: number): ReleaseGoal {
   const name = key.slice(key.indexOf(':') + 1)
   return key.startsWith('tier:') ? { tier: name, count } : { kind: name, count }
 }

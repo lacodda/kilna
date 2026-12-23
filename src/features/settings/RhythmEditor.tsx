@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Plus, X } from 'lucide-react'
-import type { MonthlyGoal, ProfileConfig, Rhythm, UsualHour } from '@/lib/api/types'
+import type { ReleaseGoal, ProfileConfig, Rhythm, UsualHour } from '@/lib/api/types'
 import type { Weekday } from '@/lib/api/generated/Weekday'
 import { WEEKDAYS, clashes, goalChoices, goalKey, goalOf } from '@/lib/rhythm'
 import { say } from '@/lib/useProfile'
@@ -14,11 +14,11 @@ import { NumberField } from '@/components/ui/number-field'
 
 /**
  * How often releases go out, at what hours by kind and day (v0.182), and what
- * a month should hold (v0.111).
+ * a month (v0.111) and a week (v1.36) should hold.
  *
  * The pace is one number and says nothing of what goes out at it; the goals
- * under it say what a month is held to - so many of a tier, so many of a kind
- * of work - and the dashboard says which one a month falls short of. They
+ * under it say what a month or a week is held to - so many of a tier, so many of a kind
+ * of work - and the dashboard says which one is not met. They
  * belong to the rhythm and stand only while there is one: a profile with no
  * pace sets no goals for it.
  */
@@ -31,20 +31,6 @@ export function RhythmEditor({
 }) {
   const { t } = useTranslation()
   const rhythm = config.rhythm
-  const goals = rhythm?.monthly ?? []
-  const choices = goalChoices(config)
-  const said = (choice: { what: 'tier' | 'kind'; label: string }) =>
-    t(choice.what === 'tier' ? 'editor.rhythmGoalTier' : 'editor.rhythmGoalKind', {
-      label: choice.label,
-    })
-  // What no goal counts yet: a month has one goal for each thing counted.
-  const taken = new Set(goals.map(goalKey))
-  const free = choices.filter((choice) => !taken.has(choice.key))
-
-  const setGoals = (monthly: MonthlyGoal[]) => {
-    if (rhythm != null) onChange({ ...rhythm, monthly })
-  }
-
   return (
     <>
       <FieldGroup label={t('editor.rhythm')} help={t('editor.rhythmHint')}>
@@ -202,70 +188,116 @@ export function RhythmEditor({
       )}
 
       {rhythm != null && (
-        <FieldGroup label={t('editor.rhythmMonthly')} help={t('editor.rhythmMonthlyHint')}>
-          <div className="flex flex-col items-start gap-1.5">
-            {goals.map((goal, index) => {
-              const key = goalKey(goal)
-              return (
-                <div key={key} className="flex items-center gap-2">
-                  <Select
-                    className="w-56"
-                    value={key}
-                    aria-label={t('editor.rhythmGoalOf')}
-                    onChange={(next) =>
-                      setGoals(
-                        goals.map((held, at) => (at === index ? goalOf(next, held.count) : held)),
-                      )
-                    }
-                    // Its own, and what no other goal counts: two goals of
-                    // one thing is not a profile the backend keeps.
-                    options={choices
-                      .filter((choice) => choice.key === key || !taken.has(choice.key))
-                      .map((choice) => ({ value: choice.key, label: said(choice) }))}
-                  />
-                  <NumberField
-                    className="w-36"
-                    min={1}
-                    step={1}
-                    value={goal.count}
-                    unit={t('editor.rhythmGoalUnit')}
-                    aria-label={t('editor.rhythmGoalCount')}
-                    onValueChange={(count) =>
-                      setGoals(
-                        goals.map((held, at) =>
-                          at === index ? goalOf(key, Math.max(1, Math.trunc(count ?? 1))) : held,
-                        ),
-                      )
-                    }
-                  />
-                  <Button
-                    variant="icon"
-                    size="icon-sm"
-                    title={t('editor.rhythmGoalRemove')}
-                    aria-label={t('editor.rhythmGoalRemove')}
-                    onClick={() => setGoals(goals.filter((_, at) => at !== index))}
-                  >
-                    <X aria-hidden />
-                  </Button>
-                </div>
-              )
-            })}
-            <Button
-              size="sm"
-              variant="ghost"
-              disabled={free.length === 0}
-              onClick={() => {
-                const first = free[0]
-                if (first !== undefined) setGoals([...goals, goalOf(first.key, 1)])
-              }}
-            >
-              <Plus aria-hidden />
-              {t('editor.rhythmGoalAdd')}
-            </Button>
-          </div>
-        </FieldGroup>
+        <>
+          <Goals
+            config={config}
+            span="month"
+            goals={rhythm.monthly}
+            onChange={(monthly) => onChange({ ...rhythm, monthly })}
+          />
+          <Goals
+            config={config}
+            span="week"
+            goals={rhythm.weekly ?? []}
+            onChange={(weekly) =>
+              onChange({ ...rhythm, weekly: weekly.length === 0 ? undefined : weekly })
+            }
+          />
+        </>
       )}
     </>
+  )
+}
+
+/** What a month (v0.111) or a week (v1.36) is held to: one row a goal - a
+ *  tier or a kind of work, and how many releases of it. */
+function Goals({
+  config,
+  span,
+  goals,
+  onChange,
+}: {
+  config: Pick<ProfileConfig, 'work_kinds'>
+  span: 'month' | 'week'
+  goals: ReleaseGoal[]
+  onChange: (goals: ReleaseGoal[]) => void
+}) {
+  const { t } = useTranslation()
+  const choices = goalChoices(config)
+  const said = (choice: { what: 'tier' | 'kind'; label: string }) =>
+    t(choice.what === 'tier' ? 'editor.rhythmGoalTier' : 'editor.rhythmGoalKind', {
+      label: choice.label,
+    })
+  // What no goal counts yet: a span has one goal for each thing counted.
+  const taken = new Set(goals.map(goalKey))
+  const free = choices.filter((choice) => !taken.has(choice.key))
+  const week = span === 'week'
+  return (
+    <FieldGroup
+      label={t(week ? 'editor.rhythmWeekly' : 'editor.rhythmMonthly')}
+      help={t(week ? 'editor.rhythmWeeklyHint' : 'editor.rhythmMonthlyHint')}
+    >
+      <div className="flex flex-col items-start gap-1.5">
+        {goals.map((goal, index) => {
+          const key = goalKey(goal)
+          return (
+            <div key={key} className="flex items-center gap-2">
+              <Select
+                className="w-56"
+                value={key}
+                aria-label={t('editor.rhythmGoalOf')}
+                onChange={(next) =>
+                  onChange(
+                    goals.map((held, at) => (at === index ? goalOf(next, held.count) : held)),
+                  )
+                }
+                // Its own, and what no other goal counts: two goals of
+                // one thing is not a profile the backend keeps.
+                options={choices
+                  .filter((choice) => choice.key === key || !taken.has(choice.key))
+                  .map((choice) => ({ value: choice.key, label: said(choice) }))}
+              />
+              <NumberField
+                className="w-36"
+                min={1}
+                step={1}
+                value={goal.count}
+                unit={t(week ? 'editor.rhythmGoalUnitWeek' : 'editor.rhythmGoalUnit')}
+                aria-label={t(week ? 'editor.rhythmGoalCountWeek' : 'editor.rhythmGoalCount')}
+                onValueChange={(count) =>
+                  onChange(
+                    goals.map((held, at) =>
+                      at === index ? goalOf(key, Math.max(1, Math.trunc(count ?? 1))) : held,
+                    ),
+                  )
+                }
+              />
+              <Button
+                variant="icon"
+                size="icon-sm"
+                title={t('editor.rhythmGoalRemove')}
+                aria-label={t('editor.rhythmGoalRemove')}
+                onClick={() => onChange(goals.filter((_, at) => at !== index))}
+              >
+                <X aria-hidden />
+              </Button>
+            </div>
+          )
+        })}
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={free.length === 0}
+          onClick={() => {
+            const first = free[0]
+            if (first !== undefined) onChange([...goals, goalOf(first.key, 1)])
+          }}
+        >
+          <Plus aria-hidden />
+          {t('editor.rhythmGoalAdd')}
+        </Button>
+      </div>
+    </FieldGroup>
   )
 }
 

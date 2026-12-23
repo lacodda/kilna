@@ -1,4 +1,4 @@
-//! How often a kind is meant to go out: the rhythm and its monthly goals.
+//! How often a kind is meant to go out: the rhythm and its goals.
 
 use serde::{Deserialize, Serialize};
 
@@ -30,7 +30,13 @@ pub struct Rhythm {
     /// the pace on shorts alone. The window says which goal a month falls
     /// short of, and by how many. Empty for a profile that sets none.
     #[serde(default)]
-    pub monthly: Vec<MonthlyGoal>,
+    pub monthly: Vec<ReleaseGoal>,
+    /// What a week should hold, Monday to Sunday (v1.36): "eight shorts a
+    /// week". Shorts go out at a pace a month's count says nothing of - thirty
+    /// in its last ten days meet a goal of thirty. Read as `monthly` is.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<ReleaseGoal>>")]
+    pub weekly: Vec<ReleaseGoal>,
     /// How many days before a planned slot's day it starts to remind
     /// (v0.138, FR-11), at least one.
     #[serde(default = "seven", skip_serializing_if = "is_seven")]
@@ -74,6 +80,7 @@ impl Default for Rhythm {
             hours: Vec::new(),
             time_before_v0182: None,
             monthly: Vec::new(),
+            weekly: Vec::new(),
             plan_lead_days: 7,
             plan_match_window_days: 7,
             weekdays: Vec::new(),
@@ -353,15 +360,15 @@ fn is_seven(days: &u32) -> bool {
 
 /// How many releases of one sort a month should hold.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
-pub struct MonthlyGoal {
+pub struct ReleaseGoal {
     /// What is counted.
     #[serde(flatten)]
     pub of: GoalOf,
-    /// How many a month, at least one.
+    /// How many in its span, a month or a week; at least one.
     pub count: u32,
 }
 
-/// What a monthly goal counts: one or the other, never both and never
+/// What a goal counts: one or the other, never both and never
 /// neither - a goal "of the top tier and of shorts" is two goals, and a goal
 /// of nothing counts nothing.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]

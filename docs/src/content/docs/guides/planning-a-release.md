@@ -185,7 +185,8 @@ month is held to: so many releases of a tier, so many of a kind of work
 counts by the tier it carries and by the kind of its work, planned or already
 out, and the whole month is counted, the days gone by with it: _November: 2
 releases of the tier "Strong" short of the month's goal_. This month and the
-next are looked at.
+next are looked at. Since v1.36 a week can be held to goals of its own, from
+Monday to Sunday, under **Weekly goals**: this week and the next are looked at.
 
 ### A plan from a spreadsheet
 

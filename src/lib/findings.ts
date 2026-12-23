@@ -8,6 +8,7 @@ import type {
   ScoredWork,
   Tier,
 } from '@/lib/api/types'
+import { weekStart } from '@/lib/calendarPeriod'
 import { formatDay, formatMonth } from '@/lib/format'
 import { goalChoices, goalKey } from '@/lib/rhythm'
 import { addDays, daysInMonth, monthKey, monthOf, shiftMonth } from '@/lib/month'
@@ -501,7 +502,8 @@ export function rhythmGaps(
 /**
  * The months that hold fewer releases of a tier, or of a kind of work, than
  * the profile asks of a month (`rhythm.monthly`, v0.111): this one, whole,
- * and the next.
+ * and the next. The weeks are held to theirs the same way (`rhythm.weekly`,
+ * v1.36), Monday to Sunday.
  *
  * The rhythm paces the whole output and says nothing of what it is made of:
  * a month can keep "every two days" on shorts alone. A goal is what the owner
@@ -520,16 +522,40 @@ export function rhythmGoals(
   config: Pick<ProfileConfig, 'work_kinds' | 'rhythm'>,
   today: string,
 ): Finding[] {
-  const goals = config.rhythm?.monthly ?? []
-  if (goals.length === 0) return []
+  const monthly = config.rhythm?.monthly ?? []
+  const weekly = config.rhythm?.weekly ?? []
+  if (monthly.length === 0 && weekly.length === 0) return []
   const choices = new Map(goalChoices(config).map((choice) => [choice.key, choice]))
   const now = monthOf(today)
-  const found: Finding[] = []
-  for (const real of [now, shiftMonth(now, 1)]) {
+  const months = [now, shiftMonth(now, 1)].map((real) => {
     const key = `${real.year}-${String(real.month).padStart(2, '0')}`
-    const inMonth = calendar.filter((entry) => entry.scheduled_at?.startsWith(key) === true)
+    const last = String(daysInMonth(real)).padStart(2, '0')
+    return {
+      goals: monthly,
+      key,
+      from: `${key}-01`,
+      to: `${key}-${last}`,
+      name: formatMonth(real.year, real.month),
+      week: false,
+    }
+  })
+  const monday = weekStart(today)
+  const weeks = [monday, addDays(monday, 7)].map((from) => ({
+    goals: weekly,
+    key: `week-${from}`,
+    from,
+    to: addDays(from, 6),
+    name: formatDay(from),
+    week: true,
+  }))
+  const found: Finding[] = []
+  for (const { goals, key, from, to, name: span, week } of [...weeks, ...months]) {
+    const within = calendar.filter((entry) => {
+      const day = entry.scheduled_at?.slice(0, 10)
+      return day !== undefined && day >= from && day <= to
+    })
     for (const goal of goals) {
-      const held = inMonth.filter((entry) =>
+      const held = within.filter((entry) =>
         'tier' in goal ? entry.tier === goal.tier : entry.work_kind === goal.kind,
       ).length
       const missing = goal.count - held
@@ -539,18 +565,18 @@ export function rhythmGoals(
       found.push({
         kind: 'rhythm-goal',
         workId: '',
-        title: formatMonth(real.year, real.month),
+        title: span,
         complaint: `rhythm-goal:${key}:${name}:${missing}`,
         params: {
-          month: formatMonth(real.year, real.month),
+          span,
           count: missing,
           // The profile's word for the tier or the kind; its key when the
           // profile has since lost it, said rather than left blank.
           of: choice?.label ?? name.slice(name.indexOf(':') + 1),
-          // Which of the two sentences says it (i18next's context).
-          context: 'tier' in goal ? 'tier' : 'kind',
+          // Which of the sentences says it (i18next's context).
+          context: `${week ? 'week_' : ''}${'tier' in goal ? 'tier' : 'kind'}`,
         },
-        to: { path: '/calendar', day: `${key}-01` },
+        to: { path: '/calendar', day: from },
       })
     }
   }

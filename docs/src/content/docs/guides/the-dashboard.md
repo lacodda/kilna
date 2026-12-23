@@ -126,7 +126,8 @@ makes room for, with how many wait in the queue; pressing it opens the
 calendar on the month. Since v0.111, a month that holds fewer releases of a
 tier or of a kind of work than the profile's
 [monthly goals](/kilna/guides/planning-a-release/#the-rhythm-and-the-auto-layout)
-ask - *November: 2 releases of the tier "Strong" short of the month's goal*.
+ask - *November: 2 releases of the tier "Strong" short of the month's goal* - and, since v1.36, this week and the next against
+the weekly ones.
 Since v0.105, one of [your own lines](#your-own-lines) whose day has come. And
 since v0.252 what is wrong with a [playlist](/kilna/guides/playlists/#what-kilna-checks) -
 releases in it nobody can open, shorts, nothing at all, a season come or gone -

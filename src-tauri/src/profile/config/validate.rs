@@ -333,9 +333,15 @@ impl ProfileConfig {
                 }
             }
             // A goal names a tier or a kind the profile has: one that names
-            // neither would stand unmet every month and say so every month.
-            let mut counted: Vec<&GoalOf> = Vec::new();
-            for goal in &rhythm.monthly {
+            // neither would stand unmet for good and say so every time.
+            // A month's and a week's goal may count the same thing.
+            let spans = [&rhythm.monthly, &rhythm.weekly];
+            let mut counted: Vec<(usize, &GoalOf)> = Vec::new();
+            for (span, goal) in spans
+                .into_iter()
+                .enumerate()
+                .flat_map(|(span, goals)| goals.iter().map(move |goal| (span, goal)))
+            {
                 match &goal.of {
                     GoalOf::Tier(key) => {
                         let known = self
@@ -357,10 +363,10 @@ impl ProfileConfig {
                 if goal.count == 0 {
                     problems.push(Reason::of("problem.goalCount"));
                 }
-                if counted.contains(&&goal.of) {
+                if counted.contains(&(span, &goal.of)) {
                     problems.push(Reason::of("problem.goalTwice"));
                 }
-                counted.push(&goal.of);
+                counted.push((span, &goal.of));
             }
         }
 
