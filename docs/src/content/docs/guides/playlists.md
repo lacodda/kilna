@@ -163,7 +163,7 @@ Two buttons settle it, each with what it does beside it:
 
 - **To YouTube** brings the channel's playlist to what stands here. A playlist
   the channel does not have is made, public. What it takes of the day's quota is
-  said first, and viewers see it at once. Since v1.9.3 **Put it back** brings
+  said first, and viewers see it at once. Since v1.10.0 **Put it back** brings
   the ones just changed to how they stood there before. It costs quota as any
   change does, and is offered until kilna is closed or another space is opened.
   A playlist made there is asked about first: it is deleted only on YouTube.

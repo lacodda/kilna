@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.10.0] - 2026-12-23
+
+### Features
+- Add five packs of letterings
+
 ## [1.9.3] - 2026-12-23
 
 ### Bug Fixes
