@@ -300,6 +300,10 @@ mod tests {
             kind: "made",
         };
         add(&app, built, &found("w1")).unwrap();
+        // Built a while ago: seen and built again within one millisecond would
+        // read as seen.
+        app.execute("UPDATE news SET at = '2026-05-01T10:00:00.000Z'", [])
+            .unwrap();
         let read = || notices::told(&app, notices(&app, &[HERE]).unwrap()).unwrap();
         let line = &read()[0];
         assert_eq!(line.work_id.as_deref(), Some("w1"));
@@ -313,8 +317,6 @@ mod tests {
         .unwrap();
         assert!(read().is_empty());
 
-        app.execute("UPDATE news SET at = '2026-05-01T10:00:00.000Z'", [])
-            .unwrap();
         renew(&app, built, &found("w1")).unwrap();
         assert_eq!(read().len(), 1, "built again, it is news again");
     }
