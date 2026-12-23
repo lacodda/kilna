@@ -7880,7 +7880,16 @@
       "blur": "Whole, over its blur",
       "crop": "Cropped to fill"
     },
-    "fadeValue": "{{seconds}} s"
+    "fadeValue": "{{seconds}} s",
+    "presets": {
+      "title": "Templates",
+      "keep": "Keep these settings as a template…",
+      "name": "Name",
+      "confirm": "Keep",
+      "kept": "“{{name}}” is kept",
+      "remove": "Remove a template",
+      "removed": "“{{name}}” is removed"
+    }
   },
   "quota": {
     "summary": "Rules checked: {{rules}} · works: {{works}} · breaches: {{count}}",

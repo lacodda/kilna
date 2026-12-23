@@ -3,6 +3,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, simpleVideoPlugin, studio } from '@/test/workspace'
+import { keepTimeline, laid, type TimelinePreset } from '@/features/work/tabs/build/presets'
 import en from '@/i18n/locales/en.json'
 
 vi.mock('@tauri-apps/plugin-dialog', () => ({
@@ -90,6 +91,37 @@ describe('the simple video from files', () => {
         into: { kind: 'file', path: 'C:/out/Mix.mp4' },
       },
     })
+  })
+})
+
+describe('a timeline kept as a template (v1.36)', () => {
+  it('lays the frame, the holds and the fades, and leaves the trim and the gain', () => {
+    keepTimeline('Tall loop', {
+      aspect: '9:16',
+      fit: 'blur',
+      tail: 2,
+      trim_start: 12,
+      gain_db: -3,
+    })
+    const [kept] = JSON.parse(localStorage.getItem('kilna.timelinePresets')!) as TimelinePreset[]
+    expect(kept).toEqual({ name: 'Tall loop', line: { aspect: '9:16', fit: 'blur', tail: 2 } })
+    // A fade set by hand goes back to the settings; the trim is the track's.
+    expect({ trim_start: 5, video_fade_in: 4, ...laid(kept!) }).toEqual({
+      trim_start: 5,
+      video_fade_in: undefined,
+      aspect: '9:16',
+      fit: 'blur',
+      tail: 2,
+    })
+  })
+
+  it('is offered by name in the editor', async () => {
+    keepTimeline('Tall loop', { aspect: '9:16', fit: 'blur' })
+    const { client } = renderApp('/tools')
+    await settled(client)
+    fireEvent.click(await screen.findByRole('button', { name: en.build.presets.title }))
+    fireEvent.click((await screen.findAllByRole('menuitem', { name: 'Tall loop' }))[0]!)
+    await waitFor(() => expect(screen.getByRole('radio', { name: '9:16' })).toBeChecked())
   })
 })
 

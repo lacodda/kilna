@@ -27,6 +27,7 @@ import {
   type Timeline,
 } from '@/features/work/tabs/build/timeline'
 import { FadeHandles } from '@/features/work/tabs/build/FadeHandles'
+import { PresetMenu } from '@/features/work/tabs/build/PresetMenu'
 import { useDecoded, type Decoded } from '@/features/work/tabs/build/useBuild'
 
 /** What a simple video is built from, as the editor draws it. */
@@ -140,7 +141,10 @@ export function VideoEditor({
               : (sources.pictureName ?? (sources.looped ? t('build.loop') : t('build.still')))}
           </span>
           {pictureAction}
-          <span className="ml-auto font-mono text-xs text-dim">{formatSeconds(plan.total)}</span>
+          <span className="ml-auto flex items-center gap-2">
+            <PresetMenu line={line} onChange={onChange} />
+            <span className="font-mono text-xs text-dim">{formatSeconds(plan.total)}</span>
+          </span>
         </header>
         <VideoBar plan={plan} onChange={onChange} />
         <div className="flex flex-wrap items-end gap-3">

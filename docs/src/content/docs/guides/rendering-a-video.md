@@ -137,6 +137,16 @@ render, with its progress and **Stop**.
 Settings as **for many works at once**: a render that needs nothing but the
 preset, or each work's own timeline.
 
+### Templates
+
+The same loop under many tracks wants the same frame, fades and holds each
+time. Since v1.36 **Templates**, at the top of the picture's track, keeps them:
+**Keep these settings as a template…** gives what is set now a name, and a
+press on the name lays it over another video, here and on the Tools screen. The
+trim and the gain belong to one track and are not in a template. What a
+template does not set goes back to the plugin's settings. Templates are kept on
+this computer.
+
 ## From files on disk: the Tools screen
 
 Not every video belongs to a work. **Tools → Simple video** (v0.176), in the
@@ -159,7 +169,8 @@ disk:
 
 What is set here is kept while the window is open, so a look at another
 screen loses nothing, and nowhere after: a simple video from files is a
-one-off. To keep a timeline, render from a work's Build tab.
+one-off. To keep a timeline, render from a
+work's Build tab, or keep its settings as a [template](#templates).
 
 ## In your language
 
