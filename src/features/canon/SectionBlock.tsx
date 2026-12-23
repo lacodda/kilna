@@ -4,7 +4,14 @@ import { useTranslation } from 'react-i18next'
 import { ChevronDown, ChevronRight, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { reorderFacts, settleSection, unrelateCards } from '@/lib/api/canon'
-import type { BankState, CanonSection, CardView, ReadFact, Relation, SectionShape } from '@/lib/api/types'
+import type {
+  BankState,
+  CanonSection,
+  CardView,
+  ReadFact,
+  Relation,
+  SectionShape,
+} from '@/lib/api/types'
 import { bankState } from '@/lib/bank'
 import { factsIn, seenThrough, type LensChoice } from '@/lib/canon'
 import { announceEdited } from '@/lib/edited'

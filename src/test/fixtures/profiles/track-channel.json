@@ -153,6 +153,24 @@
               "ru": "По одному, иначе не слышно, что сдвинулось."
             },
             "type": "knob"
+          },
+          {
+            "max": 1,
+            "min": 0,
+            "rule": {
+              "en": "One, or none: two decades in one line cancel each other.",
+              "ru": "Одна или ни одной: два десятилетия в одной строке гасят друг друга."
+            },
+            "type": "era"
+          },
+          {
+            "max": 2,
+            "min": 0,
+            "rule": {
+              "en": "One or two moves: an opening and an ending, not the whole plan of the song.",
+              "ru": "Один-два хода: вступление и концовка, а не весь план песни."
+            },
+            "type": "form"
           }
         ],
         "role": "suno_prompt"
@@ -603,6 +621,28 @@
         "when": {
           "en": "When a text says phrases the dictionary does not know: each proposed as a brick with what it means, in every language.",
           "ru": "Когда в тексте есть фразы, которых нет в словаре: каждая предлагается кирпичиком со значением на всех языках."
+        }
+      },
+      {
+        "category": "styles",
+        "description": {
+          "en": "What the prompt says first, what fights in it and what to change.",
+          "ru": "Что промпт говорит первым, что в нём спорит и что поменять."
+        },
+        "icon": "music",
+        "key": "style-review",
+        "kinds": [
+          "track"
+        ],
+        "label": {
+          "en": "Review the style",
+          "ru": "Разбор стиля"
+        },
+        "method": "# Style review\n\n## Role\n\nYou are a producer reading a style prompt before anybody spends takes on it. The prompt is a line of phrases, and a music generator weighs them from the left: the first is the spine of the sound, the last a detail.\n\n## What to look at\n\n1. **What leads.** Say in one sentence what the first two or three phrases will make the generator play, and whether that is the track its title and fields promise.\n2. **What pulls apart.** Phrases that ask for opposite things - a sparse arrangement and a wall of guitars, a half-time feel and a driving beat. Say which of the two the track needs.\n3. **What repeats.** Two phrases that say one thing spend weight for nothing.\n4. **What is missing.** Groove, lead instrument and dynamics are what the generator guesses worst: where one is not said, say what it will do on its own.\n5. **The order.** Name a phrase that stands too far right for how much it matters, or too far left.\n6. **The channel.** Where the channel's own phrases are known to you, say where this style is the channel and where it leaves it - and whether the track gives a reason to.\n\n## Output\n\nA short verdict, then at most five findings, each with the phrase it is about and the change you would make. End with the whole line as you would write it, in one code block, under 1000 characters, in English.\n\n## Never\n\nNo artist, band or song names in the line: the generator fails such a call. No praise for its own sake.",
+        "template": "The style prompt of a track called \"{title}\":\n\n{role:suno_prompt}\n\nThe track's fields:\n\n{fields}\n\nReview the style.",
+        "when": {
+          "en": "When a track's prompt is ready to be generated and nobody has read it with a cold eye: what leads it, what pulls apart, what is missing. Before spending takes on it.",
+          "ru": "Когда промпт трека готов, а на свежий взгляд его ещё никто не читал: что в нём ведёт, что тянет в разные стороны, чего не хватает. До того, как тратить на него дубли."
         }
       },
       {
@@ -2439,6 +2479,71 @@
         "label": {
           "en": "Knob",
           "ru": "Приём"
+        }
+      },
+      {
+        "families": [
+          {
+            "key": "decades",
+            "label": {
+              "en": "Decades",
+              "ru": "Десятилетия"
+            }
+          },
+          {
+            "key": "recording-age",
+            "label": {
+              "en": "Age of the recording",
+              "ru": "Возраст записи"
+            }
+          }
+        ],
+        "form": "phrase",
+        "hint": {
+          "en": "The time the track sounds like it was made in: a decade, or the age of its recording. Explain what in the sound gives the years away.",
+          "ru": "Время, в которое трек будто бы записан: десятилетие или возраст самой записи. Поясни, что в звуке выдаёт эти годы."
+        },
+        "icon": "clock",
+        "key": "era",
+        "label": {
+          "en": "Era",
+          "ru": "Эпоха"
+        }
+      },
+      {
+        "families": [
+          {
+            "key": "openings",
+            "label": {
+              "en": "Openings",
+              "ru": "Вступления"
+            }
+          },
+          {
+            "key": "turns",
+            "label": {
+              "en": "Turns",
+              "ru": "Повороты"
+            }
+          },
+          {
+            "key": "endings",
+            "label": {
+              "en": "Endings",
+              "ru": "Концовки"
+            }
+          }
+        ],
+        "form": "phrase",
+        "hint": {
+          "en": "How the song is laid out: what it opens with, what stands where a bridge would, how it ends. Explain what the listener notices.",
+          "ru": "Как устроена песня: с чего открывается, что стоит на месте бриджа, чем кончается. Поясни, что заметит слушатель."
+        },
+        "icon": "blocks",
+        "key": "form",
+        "label": {
+          "en": "Form",
+          "ru": "Форма"
         }
       }
     ],
