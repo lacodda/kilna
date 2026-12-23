@@ -44,7 +44,8 @@ references),
 **[Register](/kilna/guides/the-register/)** (what the works have spent),
 **[Comments](/kilna/guides/comments/)**, **[Styles](/kilna/guides/styles/)**,
 **[Style editor](/kilna/guides/the-sound/#the-style-editor)** (a song's style,
-phrase by phrase),
+phrase by phrase), **[Laboratory](/kilna/guides/the-lab/)** (the experiments,
+where the profile has a kind for them),
 **History** (what has happened, newest first) and **Trash** (everything you
 deleted, and the way back). **Settings** (data in and out, the profile
 editor) stands at the foot.

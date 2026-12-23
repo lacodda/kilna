@@ -1,5 +1,5 @@
 import type { MarkState } from '@/components/MarkMenuItems'
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Collection, Label } from '@/lib/api/types'
@@ -32,6 +32,7 @@ import {
   type SortColumn,
 } from '@/lib/catalogue'
 import { loadLook, saveLook, type Look } from '@/lib/catalogueLook'
+import { labKind } from '@/lib/lab'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
@@ -76,6 +77,8 @@ import { useEntryState } from '@/lib/trail'
 interface Props {
   /** Opens a work, optionally straight onto one of its tabs. */
   onSelect: (workId: string, tab?: Tab) => void
+  /** The laboratory: only the experiments, under filters of their own. */
+  lab?: boolean
 }
 
 /**
@@ -91,9 +94,13 @@ interface Props {
  * actions stands at the foot while anything is ticked. This file holds the
  * state and the writes; what is drawn is in the files beside it.
  */
-export function Catalogue({ onSelect }: Props) {
+export function Catalogue({ onSelect, lab = false }: Props) {
   const { t } = useTranslation()
   const profile = useProfile()
+  // The laboratory is this list of one kind only (v1.36), whatever it is
+  // narrowed by.
+  const only = lab ? labKind(profile.config) : undefined
+  const of = lab ? 'lab' : 'catalogue'
   const client = useQueryClient()
   // The kind the new-work dialog opens on, or null while it is closed.
   const [adding, setAdding] = useState<string | null>(null)
@@ -103,19 +110,21 @@ export function Catalogue({ onSelect }: Props) {
   // Kept for the space rather than for the moment: leaving for a card and
   // coming back is the commonest thing anyone does here, and a filter that
   // does not survive it makes the catalogue hostile to its own use.
-  const [filter, setFilterState] = useState<CatalogueFilter>(loadFilter)
+  const [filter, setFilterState] = useState<CatalogueFilter>(() => loadFilter(of))
 
   const setFilter = (next: CatalogueFilter) => {
     setFilterState(next)
-    saveFilter(next)
+    saveFilter(next, of)
   }
   // The header funnels: the same lifetime as the query filter, and beside it
   // rather than inside it, because the box writes the filter as one line and
   // a set of ticked stages has no place in the line.
-  const [columnFilters, setColumnFiltersState] = useState<ColumnFilters>(loadColumnFilters)
+  const [columnFilters, setColumnFiltersState] = useState<ColumnFilters>(() =>
+    loadColumnFilters(of),
+  )
   const setColumnFilters = (next: ColumnFilters) => {
     setColumnFiltersState(next)
-    saveColumnFilters(next)
+    saveColumnFilters(next, of)
   }
   const [sort, setSort] = useState<Sort>(loadSort)
   // Which columns are shown is a fact about the craft, kept on the profile
@@ -129,10 +138,10 @@ export function Catalogue({ onSelect }: Props) {
   // Whether the columns v0.79 added may still be shown to a list stored
   // before them - see `withIntroduced`.
   const [columnsChosen, setColumnsChosen] = useState(loadColumnsChosen)
-  const kindKey = filter.kind ?? ''
+  const kind = only ?? filter.kind
+  const kindKey = kind ?? ''
   const columns =
-    chosenColumns[kindKey] ??
-    withIntroduced(columnsForKind(profile.config, filter.kind), columnsChosen)
+    chosenColumns[kindKey] ?? withIntroduced(columnsForKind(profile.config, kind), columnsChosen)
 
   const keepColumns = useAppMutation({
     mutationFn: ({ kind, next }: { kind: string | undefined; next: ColumnId[] }) =>
@@ -148,7 +157,7 @@ export function Catalogue({ onSelect }: Props) {
     setChosenColumns((current) => ({ ...current, [kindKey]: next }))
     setColumnsChosen(true)
     saveColumnsChosen()
-    keepColumns.mutate({ kind: filter.kind, next })
+    keepColumns.mutate({ kind, next })
   }
 
   // Grouping is deliberately of the moment, like the filter and unlike the
@@ -185,7 +194,11 @@ export function Catalogue({ onSelect }: Props) {
   // Every work's mark of the guard of repeats: what the slice by repeats
   // narrows to, and what its chips count.
   const repeats = useRepeatMarks()
-  const shown = useShownRows(rows.data, releases.data, filter, columnFilters, sort, repeats)
+  const works = useMemo(
+    () => (only === undefined ? rows.data : rows.data?.filter((row) => row.kind === only)),
+    [rows.data, only],
+  )
+  const shown = useShownRows(works, releases.data, filter, columnFilters, sort, repeats)
   // What works can be put in, and the names `collection:` reads and writes.
   const collections = useQuery(queries.collections())
   const gestures = useCollectionGestures()
@@ -193,7 +206,7 @@ export function Catalogue({ onSelect }: Props) {
   const [makingFor, setMakingFor] = useState<string[] | null>(null)
 
   const kindCounts = new Map<string, number>()
-  for (const row of rows.data ?? []) kindCounts.set(row.kind, (kindCounts.get(row.kind) ?? 0) + 1)
+  for (const row of works ?? []) kindCounts.set(row.kind, (kindCounts.get(row.kind) ?? 0) + 1)
 
   // Deliberately not remembered across a restart, unlike the sort: a selection
   // is about the click you are about to make, and finding rows still ticked
@@ -425,8 +438,10 @@ export function Catalogue({ onSelect }: Props) {
   const shape: ViewShape = { filter, sort, groupBy, look }
 
   const openView = (view: SavedView) => {
-    setFilter(view.filter)
-    setQuery(formatQuery(view.filter, vocabulary))
+    // A view of the songs, opened among the experiments, would show nothing.
+    const its = only === undefined ? view.filter : { ...view.filter, kind: undefined }
+    setFilter(its)
+    setQuery(formatQuery(its, vocabulary))
     setUnknown([])
     setSort(view.sort)
     saveSort(view.sort)
@@ -481,10 +496,11 @@ export function Catalogue({ onSelect }: Props) {
           onGroupBy={setGroupBy}
           look={look}
           onLook={setLook}
+          kinds={only === undefined}
           kindCounts={kindCounts}
           // Of the rows with their releases: one slice is about those.
           gapCounts={shown === undefined ? undefined : countGaps(shown.all, shown.media)}
-          repeatCounts={rows.data === undefined ? undefined : countRepeats(rows.data, repeats)}
+          repeatCounts={works === undefined ? undefined : countRepeats(works, repeats)}
           shown={shown?.visible.length}
           total={shown?.all.length}
           narrowed={isNarrowed(filter, columnFilters)}
@@ -533,18 +549,18 @@ export function Catalogue({ onSelect }: Props) {
         query={rows}
         fill
         skeleton={<SkeletonList rows={6} />}
-        isEmpty={(data) => data.length === 0}
+        isEmpty={() => works?.length === 0}
         emptyState={
           <EmptyState
-            title={t('empty.worksTitle')}
-            body={t('empty.worksBody')}
+            title={t(lab ? 'empty.labTitle' : 'empty.worksTitle')}
+            body={t(lab ? 'empty.labBody' : 'empty.worksBody')}
             action={
               <Button
                 variant="primary"
                 size="sm"
-                onClick={() => setAdding(profile.config.work_kinds[0]?.key ?? null)}
+                onClick={() => setAdding(only ?? profile.config.work_kinds[0]?.key ?? null)}
               >
-                {t('empty.worksAction')}
+                {t(lab ? 'empty.labAction' : 'empty.worksAction')}
               </Button>
             }
             className="flex-1"
@@ -568,7 +584,7 @@ export function Catalogue({ onSelect }: Props) {
               if (!next.delete(key)) next.add(key)
               setCollapsed(next)
             },
-            kindNarrowed: filter.kind !== undefined,
+            kindNarrowed: kind !== undefined,
             selected,
             onSelectionChange: setSelected,
             onSelect: open,

@@ -18,6 +18,10 @@ kind a lab and name what its trials go into.
 
 ## An experiment
 
+The experiments have a screen of their own in the sidebar, **Laboratory**: the
+catalogue held to them, with the same search, columns and bulk actions, and
+filters that are not the catalogue's.
+
 Make one from the catalogue's **New work** with the kind *Experiment*, or
 from a song's card: **Make an experiment from this** - a rework of the song's
 style, which then stands on the board as its first trial (see

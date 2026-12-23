@@ -711,15 +711,21 @@ export function feels(shown: Vibe | undefined, ticks: ReadonlySet<string>): bool
   })
 }
 
+/** The screens that draw the list of works: all of them, or the experiments
+ *  (v1.36). What one is narrowed by is not the other's. */
+export type ListOf = 'catalogue' | 'lab'
+
+const keyOf = (key: string, of: ListOf) => (of === 'catalogue' ? key : `${key}.${of}`)
+
 const COLUMN_FILTERS = 'catalogue.columnFilters'
 
 /** The column filters last as long as the query filter does, beside it. */
-export function loadColumnFilters(): ColumnFilters {
-  return fromSpace(COLUMN_FILTERS, isColumnFilters) ?? {}
+export function loadColumnFilters(of: ListOf = 'catalogue'): ColumnFilters {
+  return fromSpace(keyOf(COLUMN_FILTERS, of), isColumnFilters) ?? {}
 }
 
-export function saveColumnFilters(filters: ColumnFilters): void {
-  keepInSpace(COLUMN_FILTERS, filters)
+export function saveColumnFilters(filters: ColumnFilters, of: ListOf = 'catalogue'): void {
+  keepInSpace(keyOf(COLUMN_FILTERS, of), filters)
 }
 
 /** Only the shape is checked, as with `isFilter`: a stage or a tier the
@@ -941,12 +947,12 @@ const FILTER = 'catalogue.filter'
  * A value of the wrong shape shows everything, which is the safe way to be
  * wrong.
  */
-export function loadFilter(): CatalogueFilter {
-  return fromSpace(FILTER, isFilter) ?? {}
+export function loadFilter(of: ListOf = 'catalogue'): CatalogueFilter {
+  return fromSpace(keyOf(FILTER, of), isFilter) ?? {}
 }
 
-export function saveFilter(filter: CatalogueFilter): void {
-  keepInSpace(FILTER, filter)
+export function saveFilter(filter: CatalogueFilter, of: ListOf = 'catalogue'): void {
+  keepInSpace(keyOf(FILTER, of), filter)
 }
 
 /**

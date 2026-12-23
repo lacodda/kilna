@@ -66,6 +66,21 @@ async function open() {
 }
 
 describe('the catalogue', () => {
+  it('is the laboratory when held to the experiments, whatever clears its filters', async () => {
+    const { client } = renderApp('/lab')
+    await settled(client)
+    const main = await screen.findByRole('main')
+    await within(main).findByText('Breaks under guitars', { exact: true })
+    expect(within(main).queryByText('Harbour Lights', { exact: true })).toBeNull()
+    const box = within(main).getByRole('textbox', { name: en.works.search })
+    fireEvent.change(box, { target: { value: 'harbour' } })
+    await settled(client)
+    expect(within(main).queryByText('Harbour Lights', { exact: true })).toBeNull()
+    cleanup()
+    // What the laboratory was narrowed by is not the catalogue's.
+    await open()
+  })
+
   it('narrows by status and tier without a dropdown for either', async () => {
     const { main } = await open()
 

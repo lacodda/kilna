@@ -5,6 +5,7 @@ import {
   Cloud,
   Disc,
   FileText,
+  FlaskConical,
   History,
   LayoutDashboard,
   List,
@@ -25,6 +26,7 @@ import type { ProfileConfig } from '@/lib/api/types'
 import { cloudPlaced } from '@/lib/cloud'
 import { hasCanon } from '@/lib/canon'
 import { hasCharacters } from '@/lib/characters'
+import { hasLab } from '@/lib/lab'
 import { hasPlaylists } from '@/lib/playlists'
 import { styleTypesOf } from '@/lib/useProfile'
 import { Catalogue } from '@/features/catalogue/Catalogue'
@@ -113,7 +115,7 @@ export const SCREENS: readonly ScreenSpec[] = [
     nav: 'nav.catalogue',
     rail: { group: 'work', icon: List },
     jump: 'c',
-    render: (open) => <Catalogue onSelect={open} />,
+    render: (open) => <Catalogue key="catalogue" onSelect={open} />,
   },
   {
     // An open work is named after the catalogue when it was opened from
@@ -256,6 +258,16 @@ export const SCREENS: readonly ScreenSpec[] = [
       when: (config) => (config.compose ?? []).length > 0,
     },
     render: () => <StyleSection />,
+  },
+  {
+    // The experiments (v1.36): the catalogue held to their kind, with
+    // filters of its own, and only where the craft has a kind for them.
+    key: 'lab',
+    path: '/lab',
+    nav: 'nav.lab',
+    rail: { group: 'library', icon: FlaskConical, when: hasLab },
+    jump: 'l',
+    render: (open) => <Catalogue key="lab" lab onSelect={open} />,
   },
   {
     key: 'journal',

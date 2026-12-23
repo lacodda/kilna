@@ -51,6 +51,8 @@ interface Props {
   /** What the table shows, and of how many; undefined while it loads. */
   shown: number | undefined
   total: number | undefined
+  /** Whether the works are of several kinds to choose between. */
+  kinds: boolean
   narrowed: boolean
   chosen: number
   onClearFilters: () => void
@@ -156,7 +158,7 @@ export function CatalogueToolbar(props: Props) {
             One at a time, and the chip that is on turns off: the group then
             holds nothing, which is every kind again, without a separate
             control for it. */}
-        {profile.config.work_kinds.length > 1 && (
+        {props.kinds && profile.config.work_kinds.length > 1 && (
           <ChipGroup
             aria-label={t('works.kind')}
             value={[filter.kind ?? ANY_KIND]}
