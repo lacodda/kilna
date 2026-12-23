@@ -86,7 +86,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // No working directory here: the example runs from wherever it was invoked.
     let runs = Arc::new(Runs::new());
     let chosen = assistant::settings::AssistantSettings::default();
-    let (started, stream) = run::start(&conn, &chosen, &runs, &chat.id, &prompt, None)?;
+    let (started, stream) = run::start(
+        &conn,
+        &chosen,
+        &runs,
+        &chat.id,
+        &prompt,
+        None,
+        run::Asked::Prepared(template.key.clone()),
+        &[],
+    )?;
     let sink: Arc<dyn Sink> = Arc::new(Printed);
     let reopen = path.clone();
     run::pump(&runs, &sink, &started, &stream, move || {
