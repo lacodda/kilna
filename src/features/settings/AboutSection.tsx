@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { checkUpdate, diagnostics, diagnosticsText } from '@/lib/api/diagnostics'
@@ -6,6 +7,7 @@ import { queries } from '@/lib/query/queries'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { say } from '@/lib/toast'
 import { Button } from '@/components/ui/button'
+import { UpdateDialog } from '@/components/UpdateDialog'
 import { FieldGroup } from '@/components/ui/field'
 
 /** Where a problem is told: the project's issues. */
@@ -22,6 +24,8 @@ const ISSUES = 'https://github.com/lacodda/kilna/issues/new'
 export function AboutSection() {
   const { t } = useTranslation()
   const found = useQuery({ queryKey: ['diagnostics'], queryFn: diagnostics })
+
+  const [updating, setUpdating] = useState(false)
 
   const check = useAppMutation({
     mutationFn: checkUpdate,
@@ -44,8 +48,7 @@ export function AboutSection() {
   // What the daily look found stands here without a press (v1.12).
   const known = useQuery(queries.updates()).data?.find((one) => one.name === 'kilna')
   const update =
-    check.data ??
-    (known === undefined ? undefined : { newer: true, latest: known.version, url: known.url })
+    check.data ?? (known === undefined ? undefined : { newer: true, latest: known.version })
   return (
     <section className="flex max-w-105 flex-col gap-4">
       <h3 className="caption">{t('about.title')}</h3>
@@ -69,12 +72,13 @@ export function AboutSection() {
         <Button size="sm" disabled={check.isPending} onClick={() => check.mutate()}>
           {t('about.check')}
         </Button>
-        {update?.newer === true && update.url !== null && (
-          <Button size="sm" variant="primary" onClick={() => void openExternal(update.url!)}>
-            {t('about.download', { version: update.latest })}
+        {update?.newer === true && (
+          <Button size="sm" variant="primary" onClick={() => setUpdating(true)}>
+            {t('update.see', { version: update.latest })}
           </Button>
         )}
       </div>
+      <UpdateDialog open={updating} onOpenChange={setUpdating} />
       <FieldGroup label={t('about.problem')} help={t('about.problemHint')}>
         <div className="flex flex-wrap gap-2">
           <Button size="sm" disabled={copy.isPending} onClick={() => copy.mutate()}>

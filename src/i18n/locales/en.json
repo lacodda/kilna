@@ -5630,6 +5630,13 @@
       "autostart": "The system did not let kilna change what starts with it: {{cause}}.",
       "badEvery": "Comments are read every {{least}} to {{most}} minutes, or never.",
       "badQuiet": "Quiet hours begin at one time and end at another."
+    },
+    "update": {
+      "noAnswer": "The page of the releases does not answer: {{cause}}",
+      "notSigned": "The update is not signed by kilna’s own key, and was not installed.",
+      "failed": "The update could not be installed: {{cause}}",
+      "notInstalled": "This copy of kilna was not put here by its installer, so it does not replace itself.",
+      "none": "This is the latest version already."
     }
   },
   "proposalBody": {
@@ -9377,5 +9384,17 @@
     "describeAgain": "Write again from the facts",
     "inWorks_one": "{{count}} work",
     "inWorks_other": "{{count}} works"
+  },
+  "update": {
+    "see": "What’s new in {{version}}",
+    "heading": "A newer kilna",
+    "title": "kilna {{version}}",
+    "how": "A copy of the open space is taken first. Then kilna closes, updates and opens again.",
+    "byHand": "This copy of kilna was not put here by its installer, so it does not replace itself. Download the new one from its page.",
+    "install": "Update and restart",
+    "updating": "Updating…",
+    "failed": "kilna was not updated. {{cause}}",
+    "going_one": "{{count}} thing is going on, and will be stopped.",
+    "going_other": "{{count}} things are going on, and will be stopped."
   }
 }

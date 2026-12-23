@@ -426,6 +426,7 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::analytics::AnalyticsRow,
         kilna_lib::diagnostics::Diagnostics,
         kilna_lib::diagnostics::UpdateCheck,
+        kilna_lib::commands::self_update::NewKilna,
         kilna_lib::commands::updates::Update,
         kilna_lib::analytics::AnalyticsImport,
         kilna_lib::analytics::WhatWorked,

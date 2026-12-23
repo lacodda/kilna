@@ -90,7 +90,7 @@ import {
 } from '@/lib/api/upkeep'
 import { listJournal, sinceVisit } from '@/lib/api/journal'
 import { backgroundSettings, pinsByThemselves } from '@/lib/api/background'
-import { listUpdates } from '@/lib/api/diagnostics'
+import { listUpdates, newKilna } from '@/lib/api/diagnostics'
 import { listNotices, quietedNotices } from '@/lib/api/notices'
 import { listLinks, listPublications, resolveLinks } from '@/lib/api/links'
 import { listCharacters, listGroups } from '@/lib/api/characters'
@@ -587,6 +587,14 @@ export const queries = {
       queryFn: () => pinsByThemselves(executable),
     }),
   updates: () => queryOptions({ queryKey: keys.updates, queryFn: listUpdates }),
+  newKilna: () =>
+    queryOptions({
+      queryKey: keys.newKilna,
+      queryFn: newKilna,
+      retry: false,
+      staleTime: 60_000,
+      refetchOnWindowFocus: false,
+    }),
   quietedNotices: () => queryOptions({ queryKey: keys.quietedNotices, queryFn: quietedNotices }),
   deletions: () => queryOptions({ queryKey: keys.deletions, queryFn: listDeletions }),
   heldOriginals: () => queryOptions({ queryKey: keys.heldOriginals, queryFn: heldOriginals }),

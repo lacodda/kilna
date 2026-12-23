@@ -42,4 +42,6 @@ assets = [
     "kilna-{version}-1.x86_64.rpm",
     "kilna_{version}_aarch64.dmg",
     "kilna_{version}_aarch64.app.tar.gz",
+    # What an installed kilna learns of the update from (ADR 0185).
+    "latest.json",
 ]

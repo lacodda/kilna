@@ -34,6 +34,10 @@
     }
   },
   "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDgxRjFCRUJDNzQzQTRDRDQKUldUVVREcDB2TDd4Z2Q1b1R3Yk42cVJTN1VhSFJxOUhjdUIxVmM5Q09xM0JjNFlTejdxOExuSTYK",
+      "endpoints": ["https://github.com/lacodda/kilna/releases/latest/download/latest.json"]
+    },
     "deep-link": {
       "desktop": {
         "schemes": ["kilna"]

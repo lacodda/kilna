@@ -46,10 +46,15 @@ fn commands_in(sources: &[Source]) -> Vec<Command> {
     for file in sources {
         let code = &file.code;
         for (start, _) in code.match_indices(marker) {
-            let Some(at) = code[start..].find("pub fn ").map(|at| start + at) else {
+            // An `async` one is a command all the same (v1.28).
+            let Some((at, sign)) = ["pub fn ", "pub async fn "]
+                .into_iter()
+                .filter_map(|sign| code[start..].find(sign).map(|at| (start + at, sign)))
+                .min()
+            else {
                 continue;
             };
-            let name_start = at + "pub fn ".len();
+            let name_start = at + sign.len();
             let Some(open_paren) = code[name_start..].find('(').map(|at| name_start + at) else {
                 continue;
             };

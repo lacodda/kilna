@@ -1,5 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
-import type { Diagnostics, UpdateCheck, Update } from '@/lib/api/types'
+import { listen, type UnlistenFn } from '@tauri-apps/api/event'
+import type { Diagnostics, NewKilna, UpdateCheck, Update } from '@/lib/api/types'
 
 // What to send when something went wrong, and whether a newer kilna is out
 // (v0.162).
@@ -9,7 +10,15 @@ export const diagnostics = () => invoke<Diagnostics>('diagnostics')
 /** The report as text to paste into an issue. */
 export const diagnosticsText = () => invoke<string>('diagnostics_text')
 
-/** Ask the project's releases whether a newer kilna is out. */
 /** The newer releases the last look found: kilna's and its plugins'. */
 export const listUpdates = () => invoke<Update[]>('list_updates')
+/** Ask the project's releases whether a newer kilna is out. */
 export const checkUpdate = () => invoke<UpdateCheck>('check_update')
+
+/** The newer kilna with what it brings; null when this is the newest (v1.28). */
+export const newKilna = () => invoke<NewKilna | null>('new_kilna')
+/** Bring the newer kilna down and install it: this one ends. */
+export const updateKilna = () => invoke<void>('update_kilna')
+/** Hear how far the download is, from 0 to 1. */
+export const onUpdateProgress = (handler: (share: number) => void): Promise<UnlistenFn> =>
+  listen<number>('app:update-progress', (event) => handler(event.payload))

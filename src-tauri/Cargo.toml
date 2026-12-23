@@ -38,6 +38,9 @@ tauri-plugin-opener = "2.7"
 # The window comes back the size and place it was closed at: a maximised
 # window opens maximised, a 1200x1200 one opens at 1200x1200.
 tauri-plugin-window-state = "2.5"
+# kilna brings the next one down, holds it to its signature and installs it, on
+# a press (v1.28, ADR 0185).
+tauri-plugin-updater = "2.14"
 # Starting with the system, behind the tray (v1.13): the registry on Windows,
 # a launch agent on macOS, a desktop entry on Linux.
 tauri-plugin-autostart = "2.7"

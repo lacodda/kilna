@@ -69,7 +69,7 @@ describe('about kilna', () => {
     )
   })
 
-  it('offers a newer version to download when one is out', async () => {
+  it('leads to what a newer version brings when one is out', async () => {
     mount({
       current: '0.162.0',
       latest: '0.163.0',
@@ -78,7 +78,10 @@ describe('about kilna', () => {
     })
     fireEvent.click(await screen.findByRole('button', { name: 'Check for updates' }))
     await waitFor(() => expect(backend.argsOf('check_update')).toHaveLength(1))
-    expect(await screen.findByRole('button', { name: 'Download 0.163.0' })).toBeInTheDocument()
+    backend.answer('new_kilna', () => ({ version: '0.163.0', notes: 'Mended.', installs: true }))
+    backend.answer('activity', () => ({ running: 0, queued: 0 }))
+    fireEvent.click(await screen.findByRole('button', { name: 'What’s new in 0.163.0' }))
+    expect(await screen.findByText('Mended.')).toBeInTheDocument()
   })
 
   it('writes a crash’s issue with no home folder in it', () => {

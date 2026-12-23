@@ -421,6 +421,21 @@ pub fn before_open(folder: &Path, database: &Path, now: &str) -> Result<Option<P
     write_database(&source, &free_path(folder, &stem)).map(Some)
 }
 
+/// The copy taken before kilna is replaced by a newer one (v1.28), whether or
+/// not that one changes the database's shape: what it does to a space is not
+/// known here.
+pub fn before_update(conn: &Connection, folder: &Path, now: &str) -> Result<PathBuf> {
+    let schema = crate::db::migrations::current_version(conn)?;
+    let stem = format!(
+        "{}v{schema}-{}",
+        BackupKind::BeforeUpgrade.prefix(),
+        stamp(now)
+    );
+    let copy = write_database(conn, &free_path(folder, &stem))?;
+    rotate(folder)?;
+    Ok(copy)
+}
+
 /// What a file has to be for kilna to put it back over a space.
 ///
 /// Checked before anything is touched: that it is a database, that it is a

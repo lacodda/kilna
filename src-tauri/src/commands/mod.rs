@@ -49,6 +49,7 @@ pub mod releases;
 pub mod scenes;
 pub mod scores;
 pub mod search;
+pub mod self_update;
 pub mod spaces;
 pub mod studio;
 pub mod styles;

@@ -432,6 +432,7 @@ function dialogParts(text: string): { line: string; index: number }[][] {
 describe('every write offers itself back', () => {
   it('goes through `useAppMutation`, or says why not', () => {
     const own: Record<string, string> = {
+      'src/components/UpdateDialog.tsx': 'installs a newer kilna, and says a failure in place',
       'src/features/assistant/BudgetForm.tsx': 'a setting of the machine, not of the log',
       'src/features/assistant/ChatView.tsx': 'several gestures at once, each with its own undo',
       'src/features/assistant/Composer.tsx': 'reads: fills the box and writes nothing',

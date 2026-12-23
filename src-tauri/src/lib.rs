@@ -192,6 +192,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
         // Needed by the data screen to pick a directory or a file.
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         // Size, position and whether it was maximised come back on the next
         // start. Visibility is left out on purpose: the window is created
         // hidden and shown by the page once it has painted, and a restored
@@ -777,6 +778,8 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
             commands::journal::mark_journal_read,
             commands::notices::list_notices,
             commands::updates::list_updates,
+            commands::self_update::new_kilna,
+            commands::self_update::update_kilna,
             commands::notices::see_notices,
             commands::notices::quiet_notices,
             commands::notices::quieted_notices,
@@ -948,18 +951,24 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
                 tray::show_main(app);
             }
             if matches!(event, tauri::RunEvent::ExitRequested { .. }) {
-                // The space is let go, so another machine need not wait for
-                // the hold to go stale.
-                app.state::<state::AppState>().release();
-                let stopped = app.state::<state::AppState>().runs().stop_all();
-                if stopped > 0 {
-                    log::info(
-                        "assistant",
-                        &format!("stopped {stopped} run(s) still going at exit"),
-                    );
-                }
+                leave(app);
             }
         });
+}
+
+/// What is put right as kilna ends, whoever ends it.
+pub(crate) fn leave(app: &tauri::AppHandle) {
+    // The space is let go, so another machine need not wait for the hold to
+    // go stale.
+    let state = app.state::<state::AppState>();
+    state.release();
+    let stopped = state.runs().stop_all();
+    if stopped > 0 {
+        log::info(
+            "assistant",
+            &format!("stopped {stopped} run(s) still going at exit"),
+        );
+    }
 }
 
 #[cfg(test)]

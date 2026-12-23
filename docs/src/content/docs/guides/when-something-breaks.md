@@ -27,9 +27,22 @@ can.
 
 ## Is a newer kilna out?
 
-**Check for updates** on the same page asks the project's public releases and
-nothing else. Since v1.12 kilna also asks by itself once a day and says so in
-[the bell](/kilna/guides/the-history/#the-bell), whose settings switch that
-off. When a newer version is out, **Download**
-opens its page; when it cannot tell - offline, or the page is down - it says
-so rather than guessing.
+kilna asks its public releases once a day and nothing else of anyone (v1.12),
+and says so in [the bell](/kilna/guides/the-history/#the-bell), whose settings
+switch that off. The newer version then also stands beside this one's in the
+title bar (v1.28). **Check for updates** on the page About kilna asks at once;
+when it cannot tell - offline, or the page is down - it says so rather than
+guessing.
+
+Pressed, the newer version shows what it brings since the one you have, and
+**Update and restart** (v1.28): the open space is copied first - it stands in
+**Settings → Data** as *before an upgrade* - then kilna closes, is replaced and
+opens again. Nothing is installed without that press. What is going on - a
+run, a build, a transfer - is named before it, since it would be stopped.
+
+- An update is taken only with the signature of kilna's own key on it. One
+  that is not signed so is refused.
+- A portable copy, or one you built yourself, does not replace itself: it
+  shows what is new and leads to the page to download it from.
+- An agent that talks to kilna over MCP has to start its connection again
+  after an update.

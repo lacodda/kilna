@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUp,
   FileText,
   PanelLeftClose,
   PanelLeftOpen,
@@ -24,6 +25,7 @@ import { Kbd } from '@/components/ui/kbd'
 import { ProductMark } from '@/components/ui/product-mark'
 import { useCommand } from '@/components/ui/commands'
 import { TitleBar } from '@/components/ui/window-frame'
+import { UpdateDialog } from '@/components/UpdateDialog'
 import { NewWorkDialog } from '@/components/NewWorkDialog'
 import { IntakeDialog } from '@/features/intake/IntakeDialog'
 import { AssistantButton } from '@/features/assistant/AssistantDrawer'
@@ -93,12 +95,33 @@ function Trail() {
  * bar goes at the same width, for the same reason. */
 function Brand() {
   const { t } = useTranslation()
+  // What the daily look found, quietly beside the version it replaces
+  // (v1.28): the bell has said it once already.
+  const known = useQuery(queries.updates()).data?.find((one) => one.name === 'kilna')
+  const [updating, setUpdating] = useState(false)
   return (
-    <div className="flex shrink-0 items-center gap-2 pr-1.5">
-      <ProductMark product="kilna" size={20} />
-      <b className="text-base font-semibold max-[1000px]:hidden">{t('app.name')}</b>
-      <small className="font-mono text-2xs text-faint max-[1000px]:hidden">{__APP_VERSION__}</small>
-    </div>
+    <>
+      <div className="flex shrink-0 items-center gap-2 pr-1.5">
+        <ProductMark product="kilna" size={20} />
+        <b className="text-base font-semibold max-[1000px]:hidden">{t('app.name')}</b>
+        <small className="font-mono text-2xs text-faint max-[1000px]:hidden">
+          {__APP_VERSION__}
+        </small>
+        {known !== undefined && (
+          <Button
+            size="xs"
+            variant="link"
+            className="font-mono text-2xs"
+            title={t('about.newer', { version: known.version })}
+            onClick={() => setUpdating(true)}
+          >
+            <ArrowUp aria-hidden />
+            {known.version}
+          </Button>
+        )}
+      </div>
+      <UpdateDialog open={updating} onOpenChange={setUpdating} />
+    </>
   )
 }
 

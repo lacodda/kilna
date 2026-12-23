@@ -100,6 +100,8 @@ jobs:
         with:
           releaseId: ${{ needs.draft.outputs.release_id }}
           args: --target ${{ matrix.target }}
+          # Written by the last job, once every platform's bundles are signed.
+          uploadUpdaterJson: false
 
   publish:
     name: publish
@@ -107,6 +109,25 @@ jobs:
     needs: [draft, bundle]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
+      # An installed kilna takes an update only with this signature on it. Made
+      # here and not by the bundler: the key is in one job, and a build needs
+      # none (ADR 0185).
+      - name: Sign the updates and say where they are
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          mkdir updates
+          gh release download "$GITHUB_REF_NAME" --dir updates \
+            --pattern '*-setup.exe' --pattern '*.AppImage' --pattern '*.deb' \
+            --pattern '*.rpm' --pattern '*.app.tar.gz'
+          for file in updates/*; do
+            npx --yes @tauri-apps/cli@2 signer sign "$file" > /dev/null
+          done
+          node tools/latest-json.mjs "${GITHUB_REF_NAME#v}" updates
+          gh release upload "$GITHUB_REF_NAME" updates/latest.json updates/*.sig
       - uses: actions/github-script@v9
         with:
           script: |
