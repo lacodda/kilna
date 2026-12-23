@@ -119,6 +119,40 @@ pub struct Read {
     pub dropped: Vec<Dropped>,
 }
 
+impl Read {
+    /// Hold the proofs to the pages the run opened (v1.36): one it never
+    /// opened is no proof, whatever the answer says, and its quote reads as
+    /// one from memory. The addresses taken off, in the cards' order.
+    pub fn hold_to(&mut self, board: &Board, pages: &[String]) -> Vec<String> {
+        let mut unopened = Vec::new();
+        for card in &mut self.cards {
+            let Some(proof) = board.card(&card.kind).and_then(|kind| kind.proof()) else {
+                continue;
+            };
+            let opened = card
+                .fields
+                .get(&proof.key)
+                .is_none_or(|link| pages.iter().any(|page| address(page) == address(link)));
+            if !opened && let Some(link) = card.fields.remove(&proof.key) {
+                unopened.push(link);
+            }
+        }
+        unopened
+    }
+}
+
+/// An address as pages are compared: without the scheme, `www.`, the place on
+/// the page and the slash at the end.
+fn address(url: &str) -> &str {
+    let url = url.trim();
+    let url = url
+        .strip_prefix("https://")
+        .or_else(|| url.strip_prefix("http://"))
+        .unwrap_or(url);
+    let url = url.strip_prefix("www.").unwrap_or(url);
+    url.split('#').next().unwrap_or(url).trim_end_matches('/')
+}
+
 /// The work of culture a card names under `entry`, read against the library:
 /// none without a title; a medium the library does not name is left out and
 /// said.
@@ -776,6 +810,29 @@ mod tests {
             }),
             ..card("c", None)
         }
+    }
+
+    #[test]
+    fn a_proof_is_a_page_the_run_opened() {
+        let research = research();
+        let library = library();
+        let film = |proof: &str| {
+            serde_json::json!({"kind": "work", "entry": {"title": "Old Joy", "medium": "film"},
+                "fields": {"quote": "Worn-out joy", "proof": proof}})
+        };
+        let raw = serde_json::json!({ "cards": [
+            film("http://example.org/joy/#line-4"),
+            film("https://example.org/elsewhere"),
+        ]});
+        let mut read = read(&research, Some(&library), &raw, None).unwrap();
+        let unopened = read.hold_to(&research, &["https://www.example.org/joy".to_owned()]);
+        assert_eq!(unopened, ["https://example.org/elsewhere"]);
+        assert!(read.cards[0].fields.contains_key("proof"));
+        assert!(!read.cards[1].fields.contains_key("proof"));
+        assert!(
+            read.cards[1].fields.contains_key("quote"),
+            "from memory now"
+        );
     }
 
     /// A card of the library names its work of culture under `entry`, or is

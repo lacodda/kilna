@@ -7616,7 +7616,10 @@
     "relinkFailed": "Could not put the card on another entry",
     "quoteToPhrases": "Keep the quote in the work's phrases, signed with its source",
     "quoteNeedsProof": "Give the link it was checked at first: a phrase is handed to a writer word for word",
-    "quoteFailed": "Could not keep the quote as a phrase"
+    "quoteFailed": "Could not keep the quote as a phrase",
+    "pages_one": "The run opened {{count}} page",
+    "pages_other": "The run opened {{count}} pages",
+    "unopened": "Never opened, so its quote is from memory: {{url}}"
   },
   "library": {
     "author": "Author",

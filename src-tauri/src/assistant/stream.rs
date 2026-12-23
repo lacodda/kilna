@@ -117,6 +117,12 @@ fn tool_detail(input: Option<&Value>) -> String {
         return String::new();
     };
 
+    // An address is what a run opened (v1.36): a card's proof is held to it,
+    // so it is kept whole.
+    if let Some(url) = input.get("url").and_then(Value::as_str) {
+        return url.trim().to_owned();
+    }
+
     let Some(raw) = KEYS
         .iter()
         .find_map(|key| input.get(*key).and_then(Value::as_str))
@@ -573,6 +579,23 @@ mod tests {
         // 80 kept plus the ellipsis.
         assert_eq!(detail.chars().count(), 81);
         assert!(detail.ends_with('…'));
+    }
+
+    #[test]
+    fn a_page_opened_keeps_its_whole_address() {
+        let url = format!("https://example.org/{}", "a".repeat(200));
+        let block = serde_json::json!({
+            "type": "assistant",
+            "message": {"content": [{"type": "tool_use", "name": "WebFetch",
+                "input": {"url": url, "prompt": "the words"}}]}
+        });
+        assert_eq!(
+            parse_line(&block.to_string()),
+            Some(Event::Tool {
+                name: "WebFetch".into(),
+                detail: url
+            })
+        );
     }
 
     #[test]

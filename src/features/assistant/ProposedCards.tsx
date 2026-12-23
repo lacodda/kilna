@@ -25,6 +25,7 @@ interface Props {
 export function ProposedCards({ messageId, proposal, applied, dismissed }: Props) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const { pages = [], unopened = [] } = proposal
   const apply = useApplyProposal({
     messageId,
     message: t('board.putDone', { count: proposal.cards.length }),
@@ -61,6 +62,37 @@ export function ProposedCards({ messageId, proposal, applied, dismissed }: Props
           {t('board.openBoard')}
         </Button>
       }
-    />
+    >
+      {pages.length + unopened.length > 0 ? (
+        <>
+          {unopened.map((url) => (
+            <p key={url} className="break-all text-warn">
+              {t('board.unopened', { url })}
+            </p>
+          ))}
+          {pages.length > 0 && (
+            <details>
+              <summary className="cursor-pointer">
+                {t('board.pages', { count: pages.length })}
+              </summary>
+              <ul className="mt-1 flex flex-col gap-0.5">
+                {pages.map((url) => (
+                  <li key={url}>
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="break-all text-info hover:underline"
+                    >
+                      {url}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </>
+      ) : undefined}
+    </ProposalCard>
   )
 }

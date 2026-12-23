@@ -101,7 +101,9 @@ first. It holds four kinds of card:
 **Research** in the board's composer runs the assistant with a web search:
 it checks each quote against a page that holds those very words and gives
 that page as the card's proof. A quote with a proof is marked **checked** and
-links to it; one the assistant could not find is **from memory**. A run that
+links to it; one the assistant could not find is **from memory**. kilna holds
+the answer to that: a proof on a page the run never opened is taken off, and
+the chat says so, with the list of the pages it did open. A run that
 reads the web has the two tools for it and nothing else - no files, no shell,
 none of your other assistant tools - because a page is a stranger's words.
 

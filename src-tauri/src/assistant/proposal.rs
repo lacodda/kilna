@@ -382,6 +382,13 @@ pub enum Proposal {
         /// its card and said rather than dropped silently.
         #[serde(default, skip_serializing_if = "Vec::is_empty")]
         dropped: Vec<crate::board::answer::Dropped>,
+        /// The pages the run opened on the way (v1.36). None for an agent's
+        /// proposal: what it read is not kilna's to know.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        pages: Vec<String>,
+        /// Proofs taken off the cards: the run never opened them.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        unopened: Vec<String>,
     },
     /// A month's drafts written in one pass (v0.153, FR-20 20.4): for each
     /// work its title, its fields and its texts, and the items of the bank

@@ -196,6 +196,8 @@ pub(super) fn propose_cards(call: &Call) -> Result<String> {
         cards: read.cards,
         directions: read.directions,
         dropped: read.dropped,
+        pages: Vec::new(),
+        unopened: Vec::new(),
     };
     deliver(
         conn,

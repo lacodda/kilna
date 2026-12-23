@@ -753,6 +753,38 @@ fn reads_the_web(conn: &Connection, action: &str) -> bool {
         })
 }
 
+/// The pages the runs of a chat opened, each once and in the order they were:
+/// a second turn may stand on what the first one read. None when a page was
+/// opened and its address is not known, so nothing can be held to the list.
+fn pages_opened(conn: &Connection, chat_id: &str) -> Option<Vec<String>> {
+    let runs = {
+        let mut statement = conn
+            .prepare("SELECT id FROM chat_run WHERE chat_id = ?1 ORDER BY started_at, rowid")
+            .ok()?;
+        statement
+            .query_map([chat_id], |row| row.get::<_, String>(0))
+            .ok()?
+            .collect::<rusqlite::Result<Vec<_>>>()
+            .ok()?
+    };
+    let mut pages: Vec<String> = Vec::new();
+    for id in runs {
+        for event in get(conn, &id).ok()??.events {
+            if let Event::Tool { name, detail } = event
+                && name == "WebFetch"
+            {
+                if detail.is_empty() {
+                    return None;
+                }
+                if !pages.contains(&detail) {
+                    pages.push(detail);
+                }
+            }
+        }
+    }
+    Some(pages)
+}
+
 /// What reading an answer for a proposal came to.
 enum Read {
     /// Nothing to act on: prose, or a typed prompt.
@@ -1048,13 +1080,24 @@ fn proposed(conn: &Connection, run: &Run, body: &str) -> Read {
             };
             match crate::board::answer::read(board, profile.config.library(), &raw, Some(&request))
             {
-                Ok(read) => value(super::proposal::Proposal::Cards {
-                    work_id,
-                    board: board_key,
-                    cards: read.cards,
-                    directions: read.directions,
-                    dropped: read.dropped,
-                }),
+                Ok(mut read) => {
+                    let opened = pages_opened(conn, &run.chat_id);
+                    let web =
+                        super::task::action_of_key(conn, task_key).is_some_and(|action| action.web);
+                    let unopened = match &opened {
+                        Some(pages) if web => read.hold_to(board, pages),
+                        _ => Vec::new(),
+                    };
+                    value(super::proposal::Proposal::Cards {
+                        work_id,
+                        board: board_key,
+                        cards: read.cards,
+                        directions: read.directions,
+                        dropped: read.dropped,
+                        pages: opened.unwrap_or_default(),
+                        unopened,
+                    })
+                }
                 Err(error) => Read::Refused(error.to_string()),
             }
         }
@@ -3428,6 +3471,41 @@ The second verse is the weak one."
             .filter_map(|one| one["part"].as_str())
             .collect();
         assert_eq!(parts, ["field", "kind"]);
+        drop(dir);
+    }
+
+    #[test]
+    fn the_pages_of_a_chat_are_those_every_turn_of_it_opened() {
+        let (dir, _path, conn, profile_id) = on_disk();
+        let chat_id = chat(&conn, &profile_id);
+        let page = |url: &str| Event::Tool {
+            name: "WebFetch".into(),
+            detail: url.into(),
+        };
+        let first = record(&conn, &chat_id, "done");
+        store_events(
+            &conn,
+            &first,
+            &[
+                page("https://example.org/a"),
+                Event::Tool {
+                    name: "WebSearch".into(),
+                    detail: "old maps".into(),
+                },
+                page("https://example.org/a"),
+            ],
+        )
+        .unwrap();
+        let second = record(&conn, &chat_id, "running");
+        store_events(&conn, &second, &[page("https://example.org/b")]).unwrap();
+        assert_eq!(
+            pages_opened(&conn, &chat_id).unwrap(),
+            ["https://example.org/a", "https://example.org/b"]
+        );
+
+        // A run stored before addresses were kept says nothing of its pages.
+        store_events(&conn, &second, &[page("")]).unwrap();
+        assert_eq!(pages_opened(&conn, &chat_id), None);
         drop(dir);
     }
 
