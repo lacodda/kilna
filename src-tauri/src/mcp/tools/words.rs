@@ -123,6 +123,38 @@ pub(super) fn register(call: &Call) -> Result<String> {
     }
 }
 
+/// What a client is told of `timing`.
+pub(super) fn timing_told() -> Told {
+    Told::new(
+        "When each line of a song is sung (v1.36): `lines`, each with its number, its text and \
+         the seconds it starts and ends at. Ask it of the work you are cutting from - the \
+         song, its clip, its audio release - and the seconds are on that work's own clock. \
+         They come from the word alignment laid as `*.alignment.json` in the work's folder \
+         or its song's, matched to the song's current text. `offset` is how far the \
+         recording runs ahead of the work, taken off already; null means the file does not \
+         say, and a video that opens later than its track is out by that much. The numbers \
+         are what `lines` of a stretch in `propose_work` takes.",
+        json!({ "work": text_arg("The work, by id or exact title") }),
+        &["work"],
+    )
+}
+
+/// `timing`: the lines of a song with the seconds they are sung at.
+pub(super) fn timing(call: &Call) -> Result<String> {
+    let Call {
+        conn,
+        profile,
+        config,
+        args,
+        ..
+    } = *call;
+    let named = crate::mcp::call::required(args, "work")?;
+    let work = find_work(conn, &profile.id, named)?;
+    compact(&serde_json::to_value(super::cuts::sung(
+        conn, config, &work,
+    )?)?)
+}
+
 /// What a client is told of `propose_words`.
 pub(super) fn propose_words_told() -> Told {
     Told::new(

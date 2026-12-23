@@ -874,6 +874,7 @@ pub(super) fn propose_work_told() -> Told {
                                 "cut": { "description": "The stretch: its id, or its number in the splice from 1", "anyOf": [{ "type": "string" }, { "type": "integer" }] },
                                 "starts_at": { "type": "number", "description": "Seconds from the source's start" },
                                 "ends_at": { "type": "number", "description": "Seconds from the source's start" },
+                                "lines": { "description": "The sung lines it runs over, instead of seconds: a number of `timing`, or the first and the last as [3, 6]; an end said in seconds as well is taken as said", "anyOf": [{ "type": "integer" }, { "type": "array", "items": { "type": "integer" } }] },
                                 "label": { "type": ["string", "null"], "description": "What the stretch is; null takes it off" },
                             }, "required": ["cut"] },
                         },

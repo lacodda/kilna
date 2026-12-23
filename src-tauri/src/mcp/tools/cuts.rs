@@ -9,6 +9,7 @@ use crate::assistant::proposal::{PackagedCut, PackagedFrom};
 use crate::error::{Error, Reason, Result};
 use crate::link;
 use crate::mcp::call::{arg, find_work};
+use crate::short::{SungLines, WordsState};
 
 /// A change of a splice, or why one said was left out.
 type Change = std::result::Result<PropertyChange, Reason>;
@@ -86,9 +87,19 @@ pub(super) fn stretches(
                     .param("key", key.to_owned())
             })
         };
-        let (starts_at, ends_at) = (seconds("starts_at")?, seconds("ends_at")?);
         let work = crate::work::get(conn, &source.0)?
             .ok_or_else(|| Error::not_found("work", &source.0))?;
+        // An end said in seconds is the end, whatever the lines are: a
+        // stretch often opens a breath before its first word.
+        let (starts_at, ends_at) = match by_lines(conn, &work, item, index)? {
+            Some((from, to)) => (
+                item.get("starts_at")
+                    .and_then(Value::as_f64)
+                    .unwrap_or(from),
+                item.get("ends_at").and_then(Value::as_f64).unwrap_or(to),
+            ),
+            None => (seconds("starts_at")?, seconds("ends_at")?),
+        };
         crate::cut::check(&work, starts_at, ends_at)?;
         cuts.push(PackagedCut {
             source_id: source.0,
@@ -102,6 +113,59 @@ pub(super) fn stretches(
         });
     }
     Ok(cuts)
+}
+
+/// The sung lines of a work, or why it has none.
+pub(super) fn sung(
+    conn: &rusqlite::Connection,
+    config: &crate::profile::config::ProfileConfig,
+    work: &crate::work::Work,
+) -> Result<SungLines> {
+    crate::short::sung_lines(conn, config, work)?.map_err(|state| {
+        let title = work.title.clone();
+        match state {
+            WordsState::Unreadable { file } => Error::refused("mcp.timingUnreadable")
+                .param("title", title)
+                .param("file", file),
+            WordsState::NoText => Error::refused("mcp.timingNoText").param("title", title),
+            _ => Error::refused("mcp.timingNone").param("title", title),
+        }
+    })
+}
+
+/// The seconds of a stretch said by the lines sung in it (v1.36): `lines`, a
+/// number of `timing` or the first and the last. None when it says none.
+fn by_lines(
+    conn: &rusqlite::Connection,
+    source: &crate::work::Work,
+    said: &Map<String, Value>,
+    index: usize,
+) -> Result<Option<(f64, f64)>> {
+    let Some(raw) = said.get("lines").filter(|raw| !raw.is_null()) else {
+        return Ok(None);
+    };
+    let number = |raw: &Value| raw.as_u64().and_then(|n| usize::try_from(n).ok());
+    let ends = match raw {
+        Value::Array(ends) => match ends.as_slice() {
+            [only] => number(only).map(|n| (n, n)),
+            [first, last] => number(first).zip(number(last)),
+            _ => None,
+        },
+        one => number(one).map(|n| (n, n)),
+    };
+    let (first, last) = ends
+        .filter(|(first, last)| *first >= 1 && first <= last)
+        .ok_or_else(|| Error::refused("mcp.cutLines").param("index", index + 1))?;
+    let config = crate::profile::config_for(conn, &source.profile_id)?;
+    let told = sung(conn, &config, source)?;
+    let line = |n: usize| told.lines.iter().find(|line| line.line == n);
+    match (line(first), line(last)) {
+        (Some(from), Some(to)) => Ok(Some((from.starts_at, to.ends_at))),
+        _ => Err(Error::refused("mcp.cutNoSuchLine")
+            .param("index", index + 1)
+            .param("title", source.title.clone())
+            .param("count", told.lines.len())),
+    }
 }
 
 /// A work that is there made from another (v1.22): the change, with its
@@ -258,6 +322,14 @@ fn revised(
     };
     let was = property::stretch(cut);
     let mut becomes = was.clone();
+    if said.get("lines").is_some_and(|raw| !raw.is_null()) {
+        let source = crate::work::get(conn, &cut.source_id)?
+            .ok_or_else(|| Error::not_found("work", &cut.source_id))?;
+        if let Some((from, to)) = by_lines(conn, &source, said, index)? {
+            becomes.starts_at = from;
+            becomes.ends_at = to;
+        }
+    }
     for (key, end) in [
         ("starts_at", &mut becomes.starts_at),
         ("ends_at", &mut becomes.ends_at),

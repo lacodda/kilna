@@ -343,6 +343,13 @@ pub fn read(path: &Path) -> Result<Alignment> {
         .map_err(|cause| unreadable(cause.to_string()))
 }
 
+/// Whether a file is a recording by its ending.
+pub fn is_sound(path: &Path) -> bool {
+    path.extension()
+        .map(|ending| ending.to_string_lossy().to_lowercase())
+        .is_some_and(|ending| matches!(ending.as_str(), "wav" | "flac" | "mp3" | "m4a" | "aiff"))
+}
+
 /// The recording a file of timings is of: the one it names, or else the
 /// newest recording beside it. None when there is none - the times are then
 /// taken to be of the sound of the video itself.
@@ -361,15 +368,7 @@ pub fn recording(file: &Path, alignment: &Alignment) -> Option<PathBuf> {
         .ok()?
         .flatten()
         .map(|entry| entry.path())
-        .filter(|path| {
-            path.is_file()
-                && path
-                    .extension()
-                    .map(|ending| ending.to_string_lossy().to_lowercase())
-                    .is_some_and(|ending| {
-                        matches!(ending.as_str(), "wav" | "flac" | "mp3" | "m4a" | "aiff")
-                    })
-        })
+        .filter(|path| path.is_file() && is_sound(path))
         .max_by_key(|path| {
             std::fs::metadata(path)
                 .and_then(|metadata| metadata.modified())

@@ -108,6 +108,11 @@ otherwise than the text writes it: `{ "Again»": "again»" }`.
 
 With no alignment the short is built without words, and the tab says so.
 
+Since v1.36 an agent reads the same lines with their seconds (`timing`) and can
+cut a short by them: *lines 5 to 8 of the clip* rather than seconds it has to
+work out. Say `offset` in the file for a video that opens later than its track:
+without it the seconds are the recording's.
+
 ## Through an agent
 
 An [agent outside the window](/kilna/reference/mcp/) reads a short with

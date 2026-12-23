@@ -442,3 +442,76 @@ fn a_source_gone_before_keeping_refuses_the_package() {
     assert!(said.contains("proposal.sourceGone"), "{said}");
     assert!(said.contains("Harbour lights — the clip"), "{said}");
 }
+
+/// A stretch said by the lines sung in it (v1.36): the seconds are the ones
+/// `timing` tells of the same work, and an end said in seconds stands.
+#[test]
+fn a_stretch_is_said_by_the_lines_sung_in_it() {
+    let (conn, _) = workspace();
+    let profile_id = profile_id(&conn);
+    let song = fixtures::song(&conn, &profile_id, "Tide");
+    let clip = crate::actions::work::derive(&conn, &song.id, "video", None, None, None)
+        .unwrap()
+        .work;
+    let ask = |tool: &str, said: Value| run_tool(&conn, &claude(), tool, &args(said));
+    let refused = |tool: &str, said: Value| ask(tool, said).unwrap_err().refusal().unwrap().code;
+    let cut_by = |lines: Value| json!({ "kind": "short", "from": clip.id, "cuts": [lines] });
+
+    assert_eq!(
+        refused("timing", json!({ "work": clip.id })),
+        "mcp.timingNone"
+    );
+    let root = tempfile::tempdir().unwrap();
+    crate::folder::set_root(
+        &conn,
+        &profile_id,
+        Some(&root.path().to_string_lossy()),
+        "2026-10-26T00:00:00.000Z",
+    )
+    .unwrap();
+    let config = profile::config_for(&conn, &profile_id).unwrap();
+    let folder = crate::folder::locate(&conn, &config, &song)
+        .unwrap()
+        .path
+        .unwrap();
+    std::fs::create_dir_all(&folder).unwrap();
+    std::fs::write(
+        std::path::Path::new(&folder).join("tide.alignment.json"),
+        r#"{"offset": 2, "words": [
+            {"word": "Low", "start_s": 12, "end_s": 13}, {"word": "water", "start_s": 13, "end_s": 14},
+            {"word": "Salt", "start_s": 15, "end_s": 16}, {"word": "Lamps", "start_s": 18, "end_s": 20}]}"#,
+    )
+    .unwrap();
+    fixtures::version(&conn, &song.id, "lyrics", "Low water\nSalt\nLamps\n");
+
+    let told: Value =
+        serde_json::from_str(&ask("timing", json!({ "work": clip.id })).unwrap()).unwrap();
+    assert_eq!(told["offset"], 2.0);
+    assert_eq!(told["lines"][1]["text"], "Salt");
+    assert_eq!(told["lines"][1]["starts_at"], 13.0);
+
+    for (lines, code) in [
+        (json!({ "lines": [2, 1] }), "mcp.cutLines"),
+        (json!({ "lines": 0 }), "mcp.cutLines"),
+        (json!({ "lines": [1, 4] }), "mcp.cutNoSuchLine"),
+    ] {
+        assert_eq!(refused("propose_work", cut_by(lines)), code);
+    }
+
+    ask(
+        "propose_work",
+        cut_by(json!({ "lines": [1, 2], "ends_at": 14.5 })),
+    )
+    .unwrap();
+    let meta: String = conn
+        .query_row(
+            "SELECT meta FROM chat_message WHERE meta LIKE '%\"cuts\"%' ORDER BY rowid DESC LIMIT 1",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    let meta: Value = serde_json::from_str(&meta).unwrap();
+    let cut = &meta["proposal"]["cuts"][0];
+    assert_eq!(cut["starts_at"], 10.0, "{meta}");
+    assert_eq!(cut["ends_at"], 14.5);
+}

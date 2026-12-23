@@ -279,7 +279,7 @@ struct Words {
     offset: Option<f64>,
 }
 
-/// Find and match the words, or say why there are none.
+/// The words of a short, unless its look shows none.
 fn words_of(
     conn: &Connection,
     config: &ProfileConfig,
@@ -289,6 +289,86 @@ fn words_of(
     if !style.karaoke.on {
         return Ok(Err(WordsState::Off));
     }
+    matched(conn, config, work)
+}
+
+/// One sung line of a song, in the seconds of the work it was asked of.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct SungLine {
+    /// Its number, from 1: what a stretch cut by lines names.
+    pub line: usize,
+    pub text: String,
+    pub starts_at: f64,
+    pub ends_at: f64,
+}
+
+/// The sung lines of a work - a song, or what was made of it - and where
+/// their times are from.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct SungLines {
+    pub file: String,
+    /// The recording the file of timings is of, when it is known.
+    pub recording: Option<String>,
+    /// Seconds of the recording before the work's own first second, taken
+    /// off every line. None where the file does not say it: a video that
+    /// opens later than its track is then that much out.
+    pub offset: Option<f64>,
+    pub lines: Vec<SungLine>,
+}
+
+/// When each line of `work` is sung, on the work's own clock (v1.36): the
+/// recording's, less what the timings say comes before a video's first
+/// second. A work whose file is a sound is the recording itself.
+pub fn sung_lines(
+    conn: &Connection,
+    config: &ProfileConfig,
+    work: &Work,
+) -> Result<std::result::Result<SungLines, WordsState>> {
+    let words = match matched(conn, config, work)? {
+        Ok(words) => words,
+        Err(state) => return Ok(Err(state)),
+    };
+    let sound = crate::folder::locate(conn, config, work)?
+        .file
+        .path
+        .is_some_and(|path| karaoke::is_sound(Path::new(&path)));
+    let offset = if sound { Some(0.0) } else { words.offset };
+    let on_work = |second: f64| {
+        let second = (second - offset.unwrap_or(0.0)).max(0.0);
+        (second * 100.0).round() / 100.0
+    };
+    let lines = words
+        .lines
+        .iter()
+        .enumerate()
+        .filter_map(|(at, line)| {
+            Some(SungLine {
+                line: at + 1,
+                text: line
+                    .iter()
+                    .map(|word| word.word.as_str())
+                    .collect::<Vec<_>>()
+                    .join(" "),
+                starts_at: on_work(line.first()?.at),
+                ends_at: on_work(line.last()?.end),
+            })
+        })
+        .collect();
+    Ok(Ok(SungLines {
+        file: words.file.to_string_lossy().into_owned(),
+        recording: words.audio.map(|path| path.to_string_lossy().into_owned()),
+        offset,
+        lines,
+    }))
+}
+
+/// Find the words of `work` and match them to their timings, or say why
+/// there are none.
+fn matched(
+    conn: &Connection,
+    config: &ProfileConfig,
+    work: &Work,
+) -> Result<std::result::Result<Words, WordsState>> {
     let Some(file) = karaoke::find(&timing_folders(conn, config, work)?) else {
         return Ok(Err(WordsState::NoTimings));
     };
@@ -957,6 +1037,60 @@ mod tests {
         assert_eq!(one.goes_out.as_deref(), Some("2026-11-26"));
         assert_ne!(one.round, next.round);
         assert_eq!(next.variant.unwrap().key, other);
+    }
+
+    /// The lines on the clock of the work asked of: the song's own seconds,
+    /// and a video's less what the timings say comes before it.
+    #[test]
+    fn lines_are_told_on_the_clock_of_the_work() {
+        let (conn, _, root, song, clip, _) = a_family();
+        let config = crate::profile::config_for(&conn, &song.profile_id).unwrap();
+        assert_eq!(
+            sung_lines(&conn, &config, &clip).unwrap(),
+            Err(WordsState::NoTimings)
+        );
+        let folder = root.path().join("songs").join(&song.id);
+        std::fs::create_dir_all(&folder).unwrap();
+        std::fs::write(folder.join("tide.wav"), b"RIFF").unwrap();
+        let timings = |offset: &str| {
+            std::fs::write(
+                folder.join("tide.alignment.json"),
+                format!(
+                    r#"{{"words": [{{"word": "The", "start_s": 12.5, "end_s": 13.0}},
+                        {{"word": " tide", "start_s": 13.0, "end_s": 14.0}},
+                        {{"word": " Comes", "start_s": 15.0, "end_s": 15.5}},
+                        {{"word": " in", "start_s": 15.5, "end_s": 16.0}}]{offset}}}"#
+                ),
+            )
+            .unwrap();
+        };
+        timings(r#", "offset": 1.5"#);
+        fixtures::version(&conn, &song.id, "lyrics", "[Verse]\nThe tide\nComes in\n");
+
+        let told = sung_lines(&conn, &config, &clip).unwrap().unwrap();
+        assert_eq!(told.offset, Some(1.5));
+        assert_eq!(
+            told.lines,
+            vec![
+                SungLine {
+                    line: 1,
+                    text: "The tide".into(),
+                    starts_at: 11.0,
+                    ends_at: 12.5
+                },
+                SungLine {
+                    line: 2,
+                    text: "Comes in".into(),
+                    starts_at: 13.5,
+                    ends_at: 14.5
+                },
+            ]
+        );
+
+        // Nothing said of the video: the recording's seconds, and said so.
+        timings("");
+        let told = sung_lines(&conn, &config, &clip).unwrap().unwrap();
+        assert_eq!((told.offset, told.lines[0].starts_at), (None, 12.5));
     }
 
     /// The words are the song's text, timed by the file laid beside the song;

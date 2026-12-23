@@ -66,11 +66,12 @@ pub(in crate::mcp) fn stretches_arg(about: &str) -> Value {
         "type": "array",
         "description": about,
         "items": { "type": "object", "properties": {
-            "starts_at": { "type": "number", "description": "Seconds from the source's start" },
+            "starts_at": { "type": "number", "description": "Seconds from the source's start; needed, as `ends_at` is, unless `lines` says them" },
             "ends_at": { "type": "number", "description": "Seconds from the source's start, after `starts_at`" },
+            "lines": { "description": "The sung lines it runs over, instead of seconds: a number of `timing`, or the first and the last as [3, 6]; an end said in seconds as well is taken as said", "anyOf": [{ "type": "integer" }, { "type": "array", "items": { "type": "integer" } }] },
             "label": text_arg("What the stretch is, a few words, optional"),
             "source": text_arg("The work it is of, by id or exact title, when the work is made from several"),
-        }, "required": ["starts_at", "ends_at"] },
+        } },
     })
 }
 
