@@ -3,4 +3,4 @@ import type { PlaylistKind } from "./PlaylistKind";
 import type { PlaylistOrder } from "./PlaylistOrder";
 import type { PlaylistSeason } from "./PlaylistSeason";
 
-export type PlaylistPatch = { title?: string | null, kind?: PlaylistKind | null, topic?: string | null | null, rule?: string | null | null, description?: string | null | null, hashtags?: Array<string> | null, season?: PlaylistSeason | null | null, ordering?: PlaylistOrder | null, url?: string | null | null, aside?: boolean | null, };
+export type PlaylistPatch = { title?: string | null, kind?: PlaylistKind | null, topic?: string | null | null, rule?: string | null | null, description?: string | null | null, hashtags?: Array<string> | null, season?: PlaylistSeason | null | null, ordering?: PlaylistOrder | null, url?: string | null | null, aside?: boolean | null, one_of_topic?: boolean | null, };

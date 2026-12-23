@@ -90,6 +90,7 @@ impl Bench {
                     })
                     .collect(),
             ),
+            featured: None,
         }
     }
 

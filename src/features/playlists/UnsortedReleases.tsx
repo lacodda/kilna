@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { ListPlus } from 'lucide-react'
-import type { PlaylistItem } from '@/lib/api/types'
+import type { PlaylistItem, UnsortedRelease } from '@/lib/api/types'
 import { holding } from '@/lib/playlists'
 import { queries } from '@/lib/query/queries'
 import { useListOrder } from '@/lib/trail'
@@ -23,9 +23,10 @@ import { ReleaseFace, ReleaseFacts } from './ReleaseLine'
 import { PlaylistChips } from './ReleasePlaylists'
 
 /**
- * The releases no playlist by subject holds (v0.252, ADR 0147): the ones out,
- * which a viewer comes to by no list, and the ones with a day ahead, which
- * can be sorted before it.
+ * The releases left to sort (v0.252, ADR 0147): in no playlist by subject, or
+ * in none - or several - of a topic each stands in one of (v1.24). The ones
+ * out, which a viewer comes to by no list, and the ones with a day ahead,
+ * which can be sorted before it.
  *
  * One put in a playlist here stays where it stood, with the playlist's name
  * on it, until the list is left: a release goes in two or three, and a row
@@ -127,6 +128,10 @@ export function UnsortedReleases() {
   )
 }
 
+/** Whether a topic asks something of a release. */
+const asks = (left: UnsortedRelease | undefined) =>
+  left !== undefined && (left.missing.length > 0 || left.twice.length > 0)
+
 /** One half of the list, under its name and how many there are. */
 function Part({
   name,
@@ -174,6 +179,10 @@ function Row({
   const { t } = useTranslation()
   const navigate = useNavigate()
   const playlists = useQuery(queries.playlists())
+  // What is left to say of it now; nothing once it is sorted.
+  const left = useQuery(queries.unsortedReleases()).data?.find(
+    (one) => one.release_id === item.release_id,
+  )
   const stands = holding(playlists.data ?? [], item.release_id).length > 0
   return (
     <li
@@ -209,9 +218,19 @@ function Row({
           <ListPlus aria-hidden />
         </PlaylistMenu>
       </div>
-      {stands && (
+      {(stands || asks(left)) && (
         <div className="flex flex-wrap items-center gap-1.5 pl-14">
           <PlaylistChips releaseId={item.release_id} />
+          {left !== undefined && left.missing.length > 0 && (
+            <span className="text-xs text-warn">
+              {t('playlists.missing', { topics: left.missing.join(', ') })}
+            </span>
+          )}
+          {left !== undefined && left.twice.length > 0 && (
+            <span className="text-xs text-warn">
+              {t('playlists.twice', { topics: left.twice.join(', ') })}
+            </span>
+          )}
         </div>
       )}
     </li>

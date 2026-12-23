@@ -349,6 +349,10 @@ pub struct ChannelPlaylist {
     /// The one of kilna's it is, by its id, when its page says so.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub playlist: Option<String>,
+    /// Whether it stands on the channel's front page (v1.24); none when the
+    /// plugin did not look.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub featured: Option<bool>,
     /// What is in it, in its order; none when the plugin did not read it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub items: Option<Vec<ChannelItem>>,

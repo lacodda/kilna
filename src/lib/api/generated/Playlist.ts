@@ -38,5 +38,7 @@ url: string | null,
 aside: boolean, 
 /**
  * Where it stands among the playlists, from 0.
+ * A release stands in one playlist of its topic and no more (v1.24): the
+ * same on every playlist of the topic.
  */
-position: number, created_at: string, updated_at: string, };
+one_of_topic: boolean, position: number, created_at: string, updated_at: string, };

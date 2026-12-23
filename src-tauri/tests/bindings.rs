@@ -154,6 +154,7 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::playlist::NewPlaylist,
         kilna_lib::playlist::PlaylistPatch,
         kilna_lib::commands::playlists::CheckedPlaylist,
+        kilna_lib::playlist::UnsortedRelease,
         // register.rs
         kilna_lib::register::RegisterEntry,
         kilna_lib::register::Term,

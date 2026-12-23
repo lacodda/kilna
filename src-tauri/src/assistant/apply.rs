@@ -1386,6 +1386,14 @@ pub fn said_of_playlist(
         };
         out.push(("playlists.standing", speech.say(standing)));
     }
+    if let Some(one) = said.one_of_topic {
+        let how = if one {
+            "playlists.oneOfTopic"
+        } else {
+            "playlists.anyOfTopic"
+        };
+        out.push(("playlists.perTopic", speech.say(how)));
+    }
     out.into_iter()
         .map(|(label, text)| (speech.say(label), text))
         .collect()

@@ -226,6 +226,7 @@ export function playlist(
     ordering: 'oldest',
     url: null,
     aside: false,
+    one_of_topic: false,
     position: 0,
     items: [],
     checks: [],
@@ -1274,6 +1275,7 @@ export function answersFor(studio: Studio): Record<string, Handler> {
         : studio.releases
             .map((row) => listed(studio.works, row))
             .filter((item) => item.day !== null && !held.has(item.release_id))
+            .map((item) => ({ ...item, missing: [], twice: [] }))
     },
     list_covers: () => [],
 

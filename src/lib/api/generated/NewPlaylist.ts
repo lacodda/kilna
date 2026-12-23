@@ -6,4 +6,4 @@ import type { PlaylistSeason } from "./PlaylistSeason";
 /**
  * A playlist about to be made. Only the name is needed.
  */
-export type NewPlaylist = { title: string, kind?: PlaylistKind, topic?: string, rule?: string, description?: string, hashtags?: Array<string>, season?: PlaylistSeason, ordering?: PlaylistOrder, url?: string, aside?: boolean, };
+export type NewPlaylist = { title: string, kind?: PlaylistKind, topic?: string, rule?: string, description?: string, hashtags?: Array<string>, season?: PlaylistSeason, ordering?: PlaylistOrder, url?: string, aside?: boolean, one_of_topic?: boolean, };

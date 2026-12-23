@@ -100,6 +100,10 @@ pub fn learn(
     for one in said {
         let mut next = one.clone();
         let place = reading.playlists.iter().position(|old| old.id == one.id);
+        // Not looked for again by a change of the playlist: as it was read.
+        if next.featured.is_none() {
+            next.featured = place.and_then(|at| reading.playlists[at].featured);
+        }
         if next.items.is_none() {
             let mut items = place
                 .and_then(|at| reading.playlists[at].items.clone())
@@ -338,6 +342,25 @@ pub fn pairs(views: &[PlaylistView], seen: &[ChannelPlaylist]) -> HashMap<String
         }
     }
     paired
+}
+
+/// Whether each playlist stands on its channel's front page, as it was last
+/// read there (v1.24): by its id, and only the ones a plugin looked for.
+pub fn featured(
+    conn: &Connection,
+    profile_id: &str,
+    views: &[PlaylistView],
+) -> Result<HashMap<String, bool>> {
+    let mut out: HashMap<String, bool> = HashMap::new();
+    for reading in readings(conn, profile_id)? {
+        for (id, at) in pairs(views, &reading.playlists) {
+            if let Some(there) = reading.playlists[at].featured {
+                // On the page of one of two channels is on a page.
+                *out.entry(id).or_default() |= there;
+            }
+        }
+    }
+    Ok(out)
 }
 
 /// The releases of the space in a playlist of the channel, in its order, each

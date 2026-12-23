@@ -238,3 +238,50 @@ fn an_order_by_hand_puts_the_named_ones_first() {
     keep(&conn, package, None).unwrap();
     assert_eq!(inside(&conn, &quiet.id), ["Two", "One"]);
 }
+
+/// Put in another playlist of a topic a release stands in one of, it is said
+/// to leave the first (v1.24), and does.
+#[test]
+fn a_release_moved_within_its_topic_is_said_to_leave() {
+    let (conn, space) = fixtures::workspace();
+    let made = |title: &str| {
+        actions::playlist::create(
+            &conn,
+            NewPlaylist {
+                title: title.into(),
+                topic: Some("Region".into()),
+                one_of_topic: Some(true),
+                ..NewPlaylist::default()
+            },
+        )
+        .unwrap()
+    };
+    let coast = made("Coast");
+    made("Hills");
+    let clip = fixtures::video(&conn, &space, "One");
+    let release = fixtures::release(&conn, &clip.id, "youtube", Some("2026-01-05"));
+    actions::playlist::add(&conn, &coast.id, &release.id).unwrap();
+
+    let package = read(
+        &conn,
+        &space,
+        &serde_json::json!([
+            { "playlist": "Hills", "add": [release.id] },
+        ]),
+    )
+    .unwrap();
+    let said: Vec<(&str, usize, usize)> = package
+        .playlists
+        .iter()
+        .map(|one| (one.title.as_str(), one.add.len(), one.remove.len()))
+        .collect();
+    assert_eq!(said, [("Hills", 1, 0), ("Coast", 0, 1)]);
+
+    keep(&conn, package, None).unwrap();
+    let stands: Vec<String> = crate::playlist::of_release(&conn, &release.id)
+        .unwrap()
+        .into_iter()
+        .map(|one| one.title)
+        .collect();
+    assert_eq!(stands, ["Hills"]);
+}

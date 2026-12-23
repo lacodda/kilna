@@ -117,6 +117,7 @@ struct Said {
     #[serde(deserialize_with = "crate::reversal::nullable")]
     url: Option<Option<String>>,
     aside: Option<bool>,
+    one_of_topic: Option<bool>,
     add: Option<Vec<String>>,
     remove: Option<Vec<String>>,
     by_hand: Option<Vec<String>>,
@@ -238,6 +239,7 @@ pub fn read(conn: &Connection, profile_id: &str, value: &Value) -> Result<Playli
             ),
         }
     }
+    reading.leave_the_others()?;
     Ok(reading.package)
 }
 
@@ -286,6 +288,63 @@ impl Reading<'_> {
         }
     }
 
+    /// A release put in one playlist of a topic it stands in one of leaves the
+    /// other (v1.24): the card says so, rather than the playlist losing it
+    /// unsaid.
+    fn leave_the_others(&mut self) -> Result<()> {
+        let mut leaves: Vec<(Playlist, ProposedPlace)> = Vec::new();
+        for one in &self.package.playlists {
+            if one.add.is_empty() {
+                continue;
+            }
+            let stands = one
+                .playlist_id
+                .as_ref()
+                .and_then(|id| self.known.iter().find(|known| &known.id == id).cloned())
+                .unwrap_or_else(|| blank(self.profile_id));
+            let mut next = super::edited(&stands, one.becomes.clone().unwrap_or_default())?;
+            if let Some(topic) = &next.topic
+                && super::is_one_of_topic(&self.known, topic) == Some(true)
+            {
+                next.one_of_topic = true;
+            }
+            for other in super::beside(&self.known, &next) {
+                let held = super::order_of(self.conn, &other.id)?;
+                leaves.extend(
+                    one.add
+                        .iter()
+                        .filter(|place| held.contains(&place.release_id))
+                        .map(|place| (other.clone(), place.clone())),
+                );
+            }
+        }
+        for (from, place) in leaves {
+            let entry = self
+                .package
+                .playlists
+                .iter_mut()
+                .find(|one| one.playlist_id.as_ref() == Some(&from.id));
+            match entry {
+                Some(entry) => {
+                    let said = entry.remove.iter().chain(&entry.add);
+                    if !said
+                        .into_iter()
+                        .any(|one| one.release_id == place.release_id)
+                    {
+                        entry.remove.push(place);
+                    }
+                }
+                None => self.package.playlists.push(ProposedPlaylist {
+                    playlist_id: Some(from.id.clone()),
+                    title: from.title.clone(),
+                    remove: vec![place],
+                    ..ProposedPlaylist::default()
+                }),
+            }
+        }
+        Ok(())
+    }
+
     /// The releases a list names, each once, and the names of none said.
     fn places(&mut self, called: &str, named: Option<Vec<String>>) -> Vec<ProposedPlace> {
         let mut out: Vec<ProposedPlace> = Vec::new();
@@ -329,6 +388,7 @@ impl Reading<'_> {
             ordering: said.order,
             url: said.url,
             aside: said.aside,
+            one_of_topic: said.one_of_topic,
         };
         let stands = found.clone().unwrap_or_else(|| blank(self.profile_id));
         let next = super::edited(&stands, patch).and_then(|next| {
@@ -426,6 +486,7 @@ fn blank(profile_id: &str) -> Playlist {
         ordering: PlaylistOrder::default(),
         url: None,
         aside: false,
+        one_of_topic: false,
         position: 0,
         created_at: String::new(),
         updated_at: String::new(),
@@ -450,6 +511,7 @@ fn differences(was: &Playlist, next: &Playlist) -> (Option<PlaylistPatch>, Optio
             ordering: differ(&of.ordering, &was.ordering, &next.ordering),
             url: differ(&of.url, &was.url, &next.url),
             aside: differ(&of.aside, &was.aside, &next.aside),
+            one_of_topic: differ(&of.one_of_topic, &was.one_of_topic, &next.one_of_topic),
         }
     };
     let (before, after) = (side(was), side(next));
@@ -572,6 +634,7 @@ pub fn keep(
                     ordering: said.ordering,
                     url: said.url.flatten(),
                     aside: said.aside,
+                    one_of_topic: said.one_of_topic,
                 };
                 actions::playlist::create(conn, new)?.id
             }

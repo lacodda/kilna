@@ -70,6 +70,18 @@ describe('the list of playlists', () => {
     expect(within(main).getByText('Old Days')).toBeInTheDocument()
   })
 
+  it('asks one playlist of a topic for each release, and says it does', async () => {
+    const { client, main } = await opened('/playlists')
+    expect(within(main).queryByText(en.playlists.oneEach)).toBeNull()
+    fireEvent.click(within(main).getByRole('button', { name: 'Topic By mood: actions' }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: en.playlists.askOne }))
+    await settled(client)
+    expect(backend.argsOf('update_playlist')).toEqual([
+      { id: IDS.playlist, patch: { one_of_topic: true } },
+    ])
+    expect(within(main).getByText(en.playlists.oneEach)).toBeInTheDocument()
+  })
+
   it('finds one by what goes in it, one set aside among them', async () => {
     workspace.playlists.push(
       playlist({ id: 'pl-old', title: 'Old Days', rule: 'Before dark.', aside: true }),
@@ -278,6 +290,16 @@ describe('the releases in no playlist by theme', () => {
     await settled(client)
     const [asked] = backend.argsOf('add_to_playlist') as { releaseIds: string[] }[]
     expect(new Set(asked!.releaseIds)).toEqual(new Set([IDS.youtube, IDS.audioRelease]))
+  })
+
+  it('say which topic asks for one of its playlists', async () => {
+    const [row] = workspace.releases
+    backend.answer('list_unsorted_releases', () => [
+      { ...listed(workspace.works, row!), missing: ['Region'], twice: ['Sound'] },
+    ])
+    const { main } = await opened('/playlists/unsorted')
+    expect(within(main).getByText('none in Region')).toBeInTheDocument()
+    expect(within(main).getByText('several in Sound')).toBeInTheDocument()
   })
 
   it('are no row of the list when every release is sorted', async () => {

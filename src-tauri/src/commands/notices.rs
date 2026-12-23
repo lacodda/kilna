@@ -254,6 +254,7 @@ fn findings(
         playlist::unsorted(conn, &profile_id).map(|items| {
             items
                 .into_iter()
+                .map(|one| one.item)
                 .filter(|item| item.status == crate::release::RELEASED)
                 .map(|item| Found::new(item.release_id, Some(Label::One(item.title))))
                 .collect()
@@ -271,8 +272,11 @@ fn to_put_right(conn: &rusqlite::Connection, profile_id: &str, today: &str) -> R
     let config = crate::profile::config_for(conn, profile_id)?;
     let excerpts = checks::excerpts(&config);
     let mut found = Vec::new();
-    for view in playlist::views(conn, profile_id)? {
-        for check in checks::checks_of(&view, &excerpts, today) {
+    let views = playlist::views(conn, profile_id)?;
+    let featured = playlist::channel::featured(conn, profile_id, &views)?;
+    for view in views {
+        let shown = featured.get(&view.playlist.id).copied();
+        for check in checks::checks_of(&view, &excerpts, today, shown) {
             found.push(Found::new(
                 format!("{}:{}", view.playlist.id, check.complaint()),
                 Some(Label::One(view.playlist.title.clone())),

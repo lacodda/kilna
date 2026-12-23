@@ -142,6 +142,9 @@ pub struct Playlist {
     /// nothing new.
     pub aside: bool,
     /// Where it stands among the playlists, from 0.
+    /// A release stands in one playlist of its topic and no more (v1.24): the
+    /// same on every playlist of the topic.
+    pub one_of_topic: bool,
     pub position: i64,
     pub created_at: String,
     pub updated_at: String,
@@ -205,6 +208,9 @@ pub struct NewPlaylist {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub aside: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub one_of_topic: Option<bool>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
@@ -249,6 +255,8 @@ pub struct PlaylistPatch {
     pub url: Option<Option<String>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub aside: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub one_of_topic: Option<bool>,
 }
 
 /// A release in a playlist, or one that could be put in it, as a list of
@@ -308,7 +316,7 @@ pub struct PlaylistView {
 }
 
 const SELECT: &str = "SELECT id, profile_id, title, kind, topic, rule, description, hashtags, \
-     season, ordering, url, aside, position, created_at, updated_at FROM playlist";
+     season, ordering, url, aside, position, created_at, updated_at, one_of_topic FROM playlist";
 
 /// A row before its words are read: the closure `query_map` takes can only
 /// fail with the database's own errors.
@@ -343,6 +351,7 @@ impl Stored {
                 position: row.get(12)?,
                 created_at: row.get(13)?,
                 updated_at: row.get(14)?,
+                one_of_topic: row.get(15)?,
             },
         })
     }
@@ -463,18 +472,21 @@ pub fn create_minted(
     refuse_twin(conn, profile_id, &title, None)?;
     let url = linked(new.url)?;
     let season = seasoned(new.season)?;
+    let topic = words(new.topic);
+    let one_of_topic = topic.is_some() && new.one_of_topic.unwrap_or_default();
     conn.execute(
         "INSERT INTO playlist (id, profile_id, title, kind, topic, rule, description, hashtags,
-                               season, ordering, url, aside, position, created_at, updated_at)
+                               season, ordering, url, aside, position, created_at, updated_at,
+                               one_of_topic)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12,
                  (SELECT coalesce(max(position) + 1, 0) FROM playlist WHERE profile_id = ?2),
-                 ?13, ?13)",
+                 ?13, ?13, ?14)",
         params![
             minted.id(),
             profile_id,
             title,
             new.kind.unwrap_or_default().as_str(),
-            words(new.topic),
+            topic,
             words(new.rule),
             words(new.description),
             serde_json::to_string(&tagged(new.hashtags.unwrap_or_default()))?,
@@ -482,7 +494,8 @@ pub fn create_minted(
             new.ordering.unwrap_or_default().as_str(),
             url,
             new.aside.unwrap_or_default(),
-            minted.at()
+            minted.at(),
+            one_of_topic
         ],
     )?;
     require(conn, minted.id())
@@ -641,34 +654,111 @@ pub fn can_hold(conn: &Connection, profile_id: &str) -> Result<Vec<PlaylistItem>
 /// playlists of everything, of where to start and of a season gather by
 /// something else, and being in one of those is not being sorted.
 ///
+/// Where a release stands in one playlist of a topic (v1.24), one in none of
+/// that topic's, or in two, is left to sort as well, and the topic is said.
+///
 /// Nothing in a space with no playlist by subject: there is nowhere to sort
 /// into. An excerpt - a short - is none of them, since no playlist is where
 /// it is watched from.
-pub fn unsorted(conn: &Connection, profile_id: &str) -> Result<Vec<PlaylistItem>> {
-    let by_subject = kept(conn, profile_id)?
-        .iter()
-        .any(|one| one.kind == PlaylistKind::Theme);
-    if !by_subject {
+pub fn unsorted(conn: &Connection, profile_id: &str) -> Result<Vec<UnsortedRelease>> {
+    let by_subject: Vec<Playlist> = kept(conn, profile_id)?
+        .into_iter()
+        .filter(|one| one.kind == PlaylistKind::Theme)
+        .collect();
+    if by_subject.is_empty() {
         return Ok(Vec::new());
     }
     let mut statement = conn.prepare(
-        "SELECT DISTINCT i.release_id FROM playlist_item i JOIN playlist p ON p.id = i.playlist_id
+        "SELECT i.release_id, i.playlist_id FROM playlist_item i
+           JOIN playlist p ON p.id = i.playlist_id
           WHERE p.profile_id = ?1 AND NOT p.aside AND p.kind = ?2",
     )?;
-    let sorted = statement
-        .query_map(params![profile_id, PlaylistKind::Theme.as_str()], |row| {
-            row.get(0)
-        })?
-        .collect::<rusqlite::Result<HashSet<String>>>()?;
+    let mut stands: HashMap<String, HashSet<String>> = HashMap::new();
+    for row in statement.query_map(params![profile_id, PlaylistKind::Theme.as_str()], |row| {
+        Ok((row.get(0)?, row.get(1)?))
+    })? {
+        let (release_id, playlist_id): (String, String) = row?;
+        stands.entry(release_id).or_default().insert(playlist_id);
+    }
+    // The topics a release stands in one of, in the playlists' order, with
+    // the playlists of each.
+    let mut topics: Vec<(&str, Vec<&str>)> = Vec::new();
+    for one in by_subject.iter().filter(|one| one.one_of_topic) {
+        let Some(topic) = one.topic.as_deref() else {
+            continue;
+        };
+        match topics.iter_mut().find(|(known, _)| *known == topic) {
+            Some((_, playlists)) => playlists.push(&one.id),
+            None => topics.push((topic, vec![&one.id])),
+        }
+    }
     let config = crate::profile::config_for(conn, profile_id)?;
     let mut items = can_hold(conn, profile_id)?;
     items.retain(|item| {
         item.availability.is_none()
             && (item.status == RELEASED || item.day.is_some())
-            && !sorted.contains(&item.release_id)
             && !config.vocabulary(&item.work_kind).excerpt
     });
-    Ok(items)
+    let nowhere = HashSet::new();
+    Ok(items
+        .into_iter()
+        .filter_map(|item| {
+            let held = stands.get(&item.release_id).unwrap_or(&nowhere);
+            let of = |wanted: fn(usize) -> bool| -> Vec<String> {
+                topics
+                    .iter()
+                    .filter(|(_, playlists)| {
+                        wanted(playlists.iter().filter(|id| held.contains(**id)).count())
+                    })
+                    .map(|(topic, _)| (*topic).to_owned())
+                    .collect()
+            };
+            let (missing, twice) = (of(|count| count == 0), of(|count| count > 1));
+            (held.is_empty() || !missing.is_empty() || !twice.is_empty()).then_some(
+                UnsortedRelease {
+                    item,
+                    missing,
+                    twice,
+                },
+            )
+        })
+        .collect())
+}
+
+/// A release left to sort, and by what.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
+pub struct UnsortedRelease {
+    #[serde(flatten)]
+    pub item: PlaylistItem,
+    /// The topics it stands in no playlist of and should in one (v1.24).
+    pub missing: Vec<String>,
+    /// The ones it stands in several playlists of, and should in one.
+    pub twice: Vec<String>,
+}
+
+/// The playlists a release cannot stand in beside `playlist`: the others of
+/// its topic, where a release stands in one of a topic (v1.24). None beside
+/// one set aside, which holds what it held.
+pub fn beside<'a>(
+    known: &'a [Playlist],
+    playlist: &'a Playlist,
+) -> impl Iterator<Item = &'a Playlist> {
+    let counts = |one: &Playlist| {
+        one.one_of_topic && one.topic.is_some() && one.kind == PlaylistKind::Theme && !one.aside
+    };
+    known.iter().filter(move |one| {
+        counts(playlist) && counts(one) && one.id != playlist.id && one.topic == playlist.topic
+    })
+}
+
+/// Whether a release stands in one playlist of `topic`, as the playlists there
+/// are say; nothing for a topic none has.
+pub fn is_one_of_topic(known: &[Playlist], topic: &str) -> Option<bool> {
+    let mut of = known
+        .iter()
+        .filter(|one| one.topic.as_deref() == Some(topic.trim()));
+    let first = of.next()?;
+    Some(first.one_of_topic || of.any(|one| one.one_of_topic))
 }
 
 /// The releases of a playlist, by id, in the order it is read in.
@@ -785,13 +875,16 @@ pub fn read(known: &[Playlist], said: &Value) -> (Vec<Playlist>, Vec<String>) {
 /// What a playlist becomes by a patch, each thing said as it is kept; what
 /// cannot be kept refused.
 fn edited(found: &Playlist, patch: PlaylistPatch) -> Result<Playlist> {
+    let topic = patch.topic.map_or_else(|| found.topic.clone(), words);
     Ok(Playlist {
+        // Of no topic, there is none to stand in one of.
+        one_of_topic: topic.is_some() && patch.one_of_topic.unwrap_or(found.one_of_topic),
         title: match patch.title {
             Some(title) => titled(&title)?,
             None => found.title.clone(),
         },
         kind: patch.kind.unwrap_or(found.kind),
-        topic: patch.topic.map_or_else(|| found.topic.clone(), words),
+        topic,
         rule: patch.rule.map_or_else(|| found.rule.clone(), words),
         description: patch
             .description
@@ -825,7 +918,8 @@ pub fn update_at(conn: &Connection, id: &str, patch: PlaylistPatch, at: &str) ->
     }
     conn.execute(
         "UPDATE playlist SET title = ?2, kind = ?3, topic = ?4, rule = ?5, description = ?6,
-                hashtags = ?7, season = ?8, ordering = ?9, url = ?10, aside = ?11, updated_at = ?12
+                hashtags = ?7, season = ?8, ordering = ?9, url = ?10, aside = ?11, updated_at = ?12,
+                one_of_topic = ?13
           WHERE id = ?1",
         params![
             id,
@@ -842,7 +936,8 @@ pub fn update_at(conn: &Connection, id: &str, patch: PlaylistPatch, at: &str) ->
             next.ordering.as_str(),
             next.url,
             next.aside,
-            at
+            at,
+            next.one_of_topic
         ],
     )?;
     require(conn, id)

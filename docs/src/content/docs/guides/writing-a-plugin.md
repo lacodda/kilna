@@ -915,6 +915,7 @@ name. Leave `items` out of a playlist you could not read, and name it under
       "description": "Songs for a road after dark.",
       "state": "open",
       "playlist": "…",
+      "featured": true,
       "items": [
         { "url": "https://youtu.be/abc123", "title": "Dusk", "release": "…" },
         { "url": "https://youtu.be/def456", "title": "A video from before" },
@@ -925,7 +926,10 @@ name. Leave `items` out of a playlist you could not read, and name it under
 }
 ```
 
-`state` is `open`, `unlisted` or `private`. `prices` says what each change costs
+`state` is `open`, `unlisted` or `private`. `featured` says whether the
+playlist stands on the channel's front page (v1.24): kilna then stops asking to
+bring a seasonal one forward there. Leave it out when you did not look.
+`prices` says what each change costs
 of the platform's allowance, in the `unit` of your `quota`; kilna adds them up
 and says the sum before a person presses. Leave it out where changes are free.
 

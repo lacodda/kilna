@@ -11,6 +11,7 @@ import type {
   PlaylistPatch,
   PlaylistSettled,
   PlaylistView,
+  UnsortedRelease,
 } from '@/lib/api/types'
 
 // Playlists: what a channel gathers its releases into (ADR 0146).
@@ -20,8 +21,9 @@ import type {
 export const listPlaylists = () => invoke<PlaylistView[]>('list_playlists', { today: today() })
 /** The releases that can stand in one, the latest first. */
 export const listPlaylistReleases = () => invoke<PlaylistItem[]>('list_playlist_releases')
-/** The ones no playlist by subject holds: what is left to sort (v0.252). */
-export const listUnsortedReleases = () => invoke<PlaylistItem[]>('list_unsorted_releases')
+/** What is left to sort (v0.252): in no playlist by subject, or not in the one
+ *  a topic asks for (v1.24). */
+export const listUnsortedReleases = () => invoke<UnsortedRelease[]>('list_unsorted_releases')
 export const createPlaylist = (playlist: NewPlaylist) =>
   invoke<Playlist>('create_playlist', { playlist })
 export const updatePlaylist = (id: string, patch: PlaylistPatch) =>

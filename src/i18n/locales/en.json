@@ -8942,9 +8942,9 @@
     "standing": "Use",
     "inUse": "In use",
     "unsorted": "Unsorted",
-    "unsortedHelp": "In no playlist by theme",
+    "unsortedHelp": "In no playlist by theme, or missing from a topic that asks for one",
     "allSorted": "Everything is sorted",
-    "allSortedBody": "Every release that is out or has a day stands in a playlist by theme.",
+    "allSortedBody": "Every release that is out or has a day stands in every playlist by theme it should.",
     "tickAll": "Tick every release",
     "tickRelease": "Tick “{{title}}”",
     "sortTicked": "What to do with the ticked releases",
@@ -9068,7 +9068,19 @@
       "sureShort": "That is more than was left: the plugin stops when the allowance runs out, and the rest stays in the list for another day.",
       "notDone_one": "{{count}} not done",
       "notDone_other": "{{count}} not done"
-    }
+    },
+    "perTopic": "In its topic",
+    "oneOfTopic": "one playlist per release",
+    "anyOfTopic": "any number of playlists",
+    "topicMenu": "Topic {{topic}}: actions",
+    "askOne": "One playlist per release",
+    "askAny": "Any number of playlists per release",
+    "oneEach": "one each",
+    "oneEachHelp": "A release stands in one of these: put in another, it leaves the first. One in none of them is left to sort.",
+    "nowOne": "“{{topic}}”: one playlist per release",
+    "nowAny": "“{{topic}}”: any number of playlists",
+    "missing": "none in {{topics}}",
+    "twice": "several in {{topics}}"
   },
   "cloudBar": {
     "title": "Cloud",

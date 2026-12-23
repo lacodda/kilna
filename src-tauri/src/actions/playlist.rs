@@ -5,13 +5,35 @@
 use rusqlite::Connection;
 use serde_json::Value;
 
-use super::{count, gesture};
+use super::{active_profile_id, count, gesture};
 use crate::error::{Error, Result};
 use crate::playlist::channel::{self, Reading, Settled, Space, Taken};
 use crate::playlist::{self, NewPlaylist, Playlist, PlaylistOrder, PlaylistPatch};
 
-/// Make a playlist, last in the order.
-pub fn create(conn: &Connection, new: NewPlaylist) -> Result<Playlist> {
+/// Make a playlist, last in the order. One made under a topic goes by what the
+/// topic's others say of it.
+pub fn create(conn: &Connection, mut new: NewPlaylist) -> Result<Playlist> {
+    let known = playlist::list(conn, &active_profile_id(conn)?)?;
+    let of_topic = new
+        .topic
+        .as_deref()
+        .and_then(|topic| playlist::is_one_of_topic(&known, topic));
+    if new.one_of_topic.is_none() {
+        new.one_of_topic = of_topic.filter(|one| *one);
+    }
+    match (new.one_of_topic, of_topic) {
+        (Some(said), Some(stands)) if said != stands => {}
+        _ => return make(conn, new),
+    }
+    // Said otherwise than the topic stands, it is said of all of it.
+    crate::db::unit::named(conn, "playlist.create", |conn| {
+        let made = make(conn, new)?;
+        agree(conn, &made)?;
+        Ok(made)
+    })
+}
+
+fn make(conn: &Connection, new: NewPlaylist) -> Result<Playlist> {
     gesture(conn, "playlist.create", |act| {
         act.json("playlist", &new)?;
         let minted = act.mint();
@@ -22,7 +44,51 @@ pub fn create(conn: &Connection, new: NewPlaylist) -> Result<Playlist> {
 /// Edit a playlist. Put in order by hand from an order by day, it starts from
 /// the order it was read in: the rows a person sees are the rows they go on
 /// to move.
-pub fn update(conn: &Connection, id: &str, patch: PlaylistPatch) -> Result<Playlist> {
+///
+/// That a release stands in one of its topic is said of the topic: every
+/// playlist of it is told, and one put under another topic goes by that one.
+pub fn update(conn: &Connection, id: &str, mut patch: PlaylistPatch) -> Result<Playlist> {
+    let before = playlist::require(conn, id)?;
+    if patch.one_of_topic.is_none()
+        && let Some(topic) = &patch.topic
+        && topic != &before.topic
+    {
+        let known = playlist::list(conn, &before.profile_id)?;
+        let stands = topic
+            .as_deref()
+            .and_then(|topic| playlist::is_one_of_topic(&known, topic))
+            // A topic none has yet is this one, renamed.
+            .unwrap_or(before.one_of_topic && topic.is_some());
+        patch.one_of_topic = (stands != before.one_of_topic).then_some(stands);
+    }
+    if patch.one_of_topic.is_some() {
+        return crate::db::unit::named(conn, "playlist.update", |conn| {
+            let updated = write(conn, id, patch)?;
+            agree(conn, &updated)?;
+            Ok(updated)
+        });
+    }
+    write(conn, id, patch)
+}
+
+/// Have every playlist of a topic say what `playlist` says of it.
+fn agree(conn: &Connection, playlist: &Playlist) -> Result<()> {
+    for one in playlist::list(conn, &playlist.profile_id)? {
+        if playlist.topic.is_some()
+            && one.topic == playlist.topic
+            && one.one_of_topic != playlist.one_of_topic
+        {
+            let patch = PlaylistPatch {
+                one_of_topic: Some(playlist.one_of_topic),
+                ..PlaylistPatch::default()
+            };
+            edit(conn, &one.id, patch)?;
+        }
+    }
+    Ok(())
+}
+
+fn write(conn: &Connection, id: &str, patch: PlaylistPatch) -> Result<Playlist> {
     let before = playlist::require(conn, id)?;
     let to_hand =
         patch.ordering == Some(PlaylistOrder::Hand) && before.ordering != PlaylistOrder::Hand;
@@ -69,8 +135,32 @@ pub fn move_to(conn: &Connection, id: &str, index: usize) -> Result<()> {
 }
 
 /// Put a release in a playlist. Already there, it changes nothing and records
-/// nothing.
+/// nothing. Where a release stands in one playlist of a topic, it leaves the
+/// one it stood in: that is what choosing another means (v1.24).
 pub fn add(conn: &Connection, playlist_id: &str, release_id: &str) -> Result<()> {
+    let playlist = playlist::require(conn, playlist_id)?;
+    let mut leaves = Vec::new();
+    if playlist.one_of_topic && !playlist::holds(conn, playlist_id, release_id)? {
+        let known = playlist::kept(conn, &playlist.profile_id)?;
+        for one in playlist::beside(&known, &playlist) {
+            if playlist::holds(conn, &one.id, release_id)? {
+                leaves.push(one.id.clone());
+            }
+        }
+    }
+    if leaves.is_empty() {
+        return put(conn, playlist_id, release_id);
+    }
+    crate::db::unit::named(conn, "placeRelease", |conn| {
+        crate::db::unit::describe(conn, "title", title_of(conn, release_id));
+        for id in &leaves {
+            remove(conn, id, release_id)?;
+        }
+        put(conn, playlist_id, release_id)
+    })
+}
+
+fn put(conn: &Connection, playlist_id: &str, release_id: &str) -> Result<()> {
     gesture(conn, "playlist.add", |act| {
         if playlist::holds(act, playlist_id, release_id)? {
             act.unchanged();
@@ -230,7 +320,17 @@ pub fn place(conn: &Connection, release_id: &str, said: &Value) -> Result<Vec<St
         |row| row.get(0),
     )?;
     let known = playlist::kept(conn, &profile_id)?;
-    let (named, unknown) = playlist::read(&known, said);
+    let (mut named, unknown) = playlist::read(&known, said);
+    // Named beside another of a topic a release stands in one of, the one it
+    // was not in yet is the choice.
+    for new in named.clone() {
+        if !playlist::holds(conn, &new.id, release_id)? {
+            let gone: Vec<String> = playlist::beside(&known, &new)
+                .map(|one| one.id.clone())
+                .collect();
+            named.retain(|one| !gone.contains(&one.id));
+        }
+    }
     crate::db::unit::named(conn, "placeRelease", |conn| {
         crate::db::unit::describe(conn, "title", title_of(conn, release_id));
         for one in &known {

@@ -8,7 +8,9 @@ use super::active;
 use crate::actions;
 use crate::error::Result;
 use crate::playlist::checks::{self, PlaylistCheck};
-use crate::playlist::{self, NewPlaylist, Playlist, PlaylistItem, PlaylistPatch, PlaylistView};
+use crate::playlist::{
+    self, NewPlaylist, Playlist, PlaylistItem, PlaylistPatch, PlaylistView, UnsortedRelease,
+};
 use crate::state::AppState;
 use crate::trash::Entity;
 
@@ -28,10 +30,17 @@ pub fn list_playlists(state: State<'_, AppState>, today: String) -> Result<Vec<C
     let profile_id = active(&conn)?;
     let config = crate::profile::config_for(&conn, &profile_id)?;
     let excerpts = checks::excerpts(&config);
-    Ok(playlist::views(&conn, &profile_id)?
+    let views = playlist::views(&conn, &profile_id)?;
+    let featured = playlist::channel::featured(&conn, &profile_id, &views)?;
+    Ok(views
         .into_iter()
         .map(|view| CheckedPlaylist {
-            checks: checks::checks_of(&view, &excerpts, &today),
+            checks: checks::checks_of(
+                &view,
+                &excerpts,
+                &today,
+                featured.get(&view.playlist.id).copied(),
+            ),
             view,
         })
         .collect())
@@ -45,10 +54,10 @@ pub fn list_playlist_releases(state: State<'_, AppState>) -> Result<Vec<Playlist
     playlist::can_hold(&conn, &active(&conn)?)
 }
 
-/// The releases no playlist by subject holds, the latest first (v0.252): what
-/// is left to sort.
+/// The releases left to sort, the latest first (v0.252): in no playlist by
+/// subject, or in none - or in two - of a topic each stands in one of.
 #[tauri::command]
-pub fn list_unsorted_releases(state: State<'_, AppState>) -> Result<Vec<PlaylistItem>> {
+pub fn list_unsorted_releases(state: State<'_, AppState>) -> Result<Vec<UnsortedRelease>> {
     let conn = state.conn();
     playlist::unsorted(&conn, &active(&conn)?)
 }

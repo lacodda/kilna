@@ -21,12 +21,15 @@ pub(super) fn playlists_told() -> Told {
          argument, each one it keeps, in the owner's order - its name as the platform shows \
          it, what it is for (`kind`: `theme` gathers by a subject, `season` for a part of \
          the year, `everything` holds every release, `start` is where a newcomer begins), \
-         the topic it stands under, `rule` - what goes in it, in the owner's words - the \
+         the topic it stands under, `one_of_topic` when a release stands in one playlist \
+         of that topic and no more, `rule` - what goes in it, in the owner's words - the \
          text it has on the platform, its page, the order it is read in, how many \
          `releases` are in it and how many of those are `closed`, so that nobody can watch \
          them; with `unsorted`, how many releases no playlist by theme holds, and \
          `set_aside`, how many playlists are out of use. `playlist` reads one with its \
-         releases in order; `unsorted: true` the releases still to sort, the latest first; \
+         releases in order; `unsorted: true` the releases still to sort, the latest first - in none by theme, or \
+         with `missing` and `twice`, the topics they stand in one playlist of and are in none, \
+         or in several; \
          `aside: true` the playlists out of use; `channel: true` where they differ from the \
          playlists on the platform, as it was last read in the window: words, releases only \
          here or only there, the order, playlists one side alone has - the person settles \
@@ -36,7 +39,7 @@ pub(super) fn playlists_told() -> Told {
             "playlist": text_arg("One playlist, by id or name: read with the releases in it"),
             "unsorted": {
                 "type": "boolean",
-                "description": "The releases in no playlist by theme, instead of the playlists: out and open to everyone, or with a day to go out on"
+                "description": "The releases left to sort, instead of the playlists: out and open to everyone, or with a day to go out on"
             },
             "aside": {
                 "type": "boolean",
@@ -82,7 +85,19 @@ pub(super) fn playlists(call: &Call) -> Result<String> {
 
     let unsorted = playlist::unsorted(conn, &profile.id)?;
     if flag("unsorted") {
-        return compact(&Page::of(args, 200).cut("releases", places(&unsorted)));
+        let left: Vec<Value> = unsorted
+            .iter()
+            .map(|one| {
+                let mut said = place(&one.item);
+                for (key, topics) in [("missing", &one.missing), ("twice", &one.twice)] {
+                    if !topics.is_empty() {
+                        said[key] = json!(topics);
+                    }
+                }
+                said
+            })
+            .collect();
+        return compact(&Page::of(args, 200).cut("releases", left));
     }
 
     if flag("channel") {
@@ -168,6 +183,9 @@ fn told(view: &PlaylistView) -> Value {
     if one.aside {
         told["aside"] = json!(true);
     }
+    if one.one_of_topic {
+        told["one_of_topic"] = json!(true);
+    }
     told
 }
 
@@ -180,21 +198,20 @@ fn shut(item: &PlaylistItem) -> bool {
 }
 
 fn places(items: &[PlaylistItem]) -> Vec<Value> {
-    items
-        .iter()
-        .map(|item| {
-            lean(json!({
-                "release": item.release_id,
-                "work": item.work_id,
-                "title": item.title,
-                "kind": item.work_kind,
-                "door": item.door,
-                "status": item.status,
-                "day": item.day,
-                "availability": item.availability,
-            }))
-        })
-        .collect()
+    items.iter().map(place).collect()
+}
+
+fn place(item: &PlaylistItem) -> Value {
+    lean(json!({
+        "release": item.release_id,
+        "work": item.work_id,
+        "title": item.title,
+        "kind": item.work_kind,
+        "door": item.door,
+        "status": item.status,
+        "day": item.day,
+        "availability": item.availability,
+    }))
 }
 
 /// What a client is told of `propose_playlists`.
@@ -208,7 +225,9 @@ pub(super) fn propose_playlists_told() -> Told {
          it, it is never sent out), `description` (the text under it on the platform), \
          `hashtags`, `season` ({from, to} as `MM-DD`, both days in it, over the new year \
          when the end comes first), `order` (oldest, newest, hand), `url`, `aside` (out of \
-         use: offered to no release) - null clears a text. `add` and `remove` are lists of \
+         use: offered to no release), `one_of_topic` (a release stands in one playlist of its \
+         topic and no more: said of the whole topic, and one put in another then leaves the \
+         first) - null clears a text. `add` and `remove` are lists of \
          releases, each by its id or its work's id or exact title; `by_hand` puts the \
          playlist in order by hand with these releases first. What stands so already is \
          dropped, what names nothing the space has is left out and said in `left_out`. To \
@@ -217,7 +236,7 @@ pub(super) fn propose_playlists_told() -> Told {
         json!({
             "playlists": {
                 "type": "array",
-                "description": "The playlists: {playlist?, title?, kind?, topic?, rule?, description?, hashtags?, season?, order?, url?, aside?, add?, remove?, by_hand?}",
+                "description": "The playlists: {playlist?, title?, kind?, topic?, rule?, description?, hashtags?, season?, order?, url?, aside?, one_of_topic?, add?, remove?, by_hand?}",
                 "items": {}
             },
             "note": text_arg("One sentence on what was proposed and why, optional"),

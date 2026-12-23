@@ -130,8 +130,15 @@ pub fn excerpts(config: &ProfileConfig) -> HashSet<&str> {
 }
 
 /// What there is to put right about a playlist: nothing for one set aside,
-/// which is out of use as it stands.
-pub fn checks_of(view: &PlaylistView, excerpts: &HashSet<&str>, today: &str) -> Vec<PlaylistCheck> {
+/// which is out of use as it stands. `featured` is whether it stands on the
+/// channel's front page, when that is known: a season brought forward already,
+/// or already taken off, asks for nothing.
+pub fn checks_of(
+    view: &PlaylistView,
+    excerpts: &HashSet<&str>,
+    today: &str,
+    featured: Option<bool>,
+) -> Vec<PlaylistCheck> {
     let (playlist, items) = (&view.playlist, &view.items);
     if playlist.aside {
         return Vec::new();
@@ -167,6 +174,7 @@ pub fn checks_of(view: &PlaylistView, excerpts: &HashSet<&str>, today: &str) -> 
     // Gone before the playlist was made, a season was never on the page.
     if let Some((phase, day)) = phase
         && !(phase == SeasonPhase::Over && day.as_str() < made)
+        && featured != Some(phase != SeasonPhase::Over)
     {
         found.push(PlaylistCheck::Season { phase, day });
     }
@@ -222,6 +230,7 @@ mod tests {
             ordering: PlaylistOrder::Oldest,
             url: None,
             aside: false,
+            one_of_topic: false,
             position: 0,
             created_at: "2026-01-05T10:00:00Z".to_owned(),
             updated_at: "2026-01-05T10:00:00Z".to_owned(),
@@ -231,7 +240,7 @@ mod tests {
     }
 
     fn checks(view: &PlaylistView) -> Vec<PlaylistCheck> {
-        checks_of(view, &HashSet::from(["short"]), TODAY)
+        checks_of(view, &HashSet::from(["short"]), TODAY, None)
     }
 
     fn complaints(view: &PlaylistView) -> Vec<String> {
@@ -342,5 +351,25 @@ mod tests {
             one.season = Some(season("12-01", "02-28"));
         });
         assert!(checks(&themed).is_empty());
+    }
+
+    /// What the channel's front page shows answers the season (v1.24): one
+    /// brought forward is not asked for again, nor one taken off after.
+    #[test]
+    fn a_season_on_the_front_page_asks_for_nothing() {
+        let asks = |from: &str, to: &str, featured: Option<bool>| {
+            let one = view(vec![item("a")], |playlist| {
+                playlist.kind = PlaylistKind::Season;
+                playlist.season = Some(season(from, to));
+            });
+            checks_of(&one, &HashSet::new(), TODAY, featured)
+                .iter()
+                .any(|check| matches!(check, PlaylistCheck::Season { .. }))
+        };
+        for (from, to, wanted) in [("12-01", "12-31", true), ("11-01", "12-05", false)] {
+            assert!(asks(from, to, None), "not looked for, it is said");
+            assert!(asks(from, to, Some(!wanted)));
+            assert!(!asks(from, to, Some(wanted)));
+        }
     }
 }

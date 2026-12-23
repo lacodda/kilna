@@ -465,7 +465,7 @@ fn a_release_is_unsorted_until_a_playlist_by_subject_holds_it() {
         unsorted(conn, &space)
             .unwrap()
             .into_iter()
-            .map(|item| item.title)
+            .map(|one| one.item.title)
             .collect()
     };
     let one = clip(&conn, &space, "One", Some("2026-01-05"));
@@ -516,4 +516,161 @@ fn a_release_is_unsorted_until_a_playlist_by_subject_holds_it() {
     };
     actions::playlist::update(&conn, &quiet.id, aside).unwrap();
     assert_eq!(left(&conn), ["Two", "One"]);
+}
+
+/// A playlist by subject under `topic`.
+fn under(conn: &Connection, title: &str, topic: &str) -> Playlist {
+    actions::playlist::create(
+        conn,
+        NewPlaylist {
+            title: title.into(),
+            topic: Some(topic.into()),
+            ..NewPlaylist::default()
+        },
+    )
+    .unwrap()
+}
+
+fn stands_in(conn: &Connection, release_id: &str) -> Vec<String> {
+    of_release(conn, release_id)
+        .unwrap()
+        .into_iter()
+        .map(|one| one.title)
+        .collect()
+}
+
+/// Where a release stands in one playlist of a topic (v1.24), it is said of
+/// the whole topic: by one, by a playlist made under it later, and by one put
+/// under it from another.
+#[test]
+fn a_topic_says_the_same_on_each_of_its_playlists() {
+    let (conn, space) = fixtures::workspace();
+    let coast = under(&conn, "Coast", "Region");
+    under(&conn, "Hills", "Region");
+    let slow = under(&conn, "Slow", "Sound");
+    let flags = |conn: &Connection| -> Vec<(String, bool)> {
+        list(conn, &space)
+            .unwrap()
+            .into_iter()
+            .map(|one| (one.title, one.one_of_topic))
+            .collect()
+    };
+    let patch = |one: PlaylistPatch, id: &str| {
+        actions::playlist::update(&conn, id, one).unwrap();
+    };
+    patch(
+        PlaylistPatch {
+            one_of_topic: Some(true),
+            ..PlaylistPatch::default()
+        },
+        &coast.id,
+    );
+    let said = |rows: &[(&str, bool)]| -> Vec<(String, bool)> {
+        rows.iter()
+            .map(|(title, one)| ((*title).to_owned(), *one))
+            .collect()
+    };
+    assert_eq!(
+        flags(&conn),
+        said(&[("Coast", true), ("Hills", true), ("Slow", false)])
+    );
+    undo(&conn);
+    assert!(flags(&conn).iter().all(|(_, one)| !one), "one undo");
+
+    patch(
+        PlaylistPatch {
+            one_of_topic: Some(true),
+            ..PlaylistPatch::default()
+        },
+        &coast.id,
+    );
+    assert!(under(&conn, "Islands", "Region").one_of_topic);
+    patch(
+        PlaylistPatch {
+            topic: Some(Some("Region".into())),
+            ..PlaylistPatch::default()
+        },
+        &slow.id,
+    );
+    assert!(require(&conn, &slow.id).unwrap().one_of_topic);
+    patch(
+        PlaylistPatch {
+            topic: Some(None),
+            ..PlaylistPatch::default()
+        },
+        &slow.id,
+    );
+    assert!(!require(&conn, &slow.id).unwrap().one_of_topic);
+}
+
+/// Put in another playlist of such a topic, a release leaves the first -
+/// by hand and by the names in its field - and one undo puts it back.
+#[test]
+fn a_release_stands_in_one_playlist_of_such_a_topic() {
+    let (conn, space) = fixtures::workspace();
+    let coast = under(&conn, "Coast", "Region");
+    let hills = under(&conn, "Hills", "Region");
+    let slow = under(&conn, "Slow", "Sound");
+    actions::playlist::update(
+        &conn,
+        &coast.id,
+        PlaylistPatch {
+            one_of_topic: Some(true),
+            ..PlaylistPatch::default()
+        },
+    )
+    .unwrap();
+    let one = clip(&conn, &space, "One", Some("2026-01-05"));
+    actions::playlist::add(&conn, &coast.id, &one.id).unwrap();
+    actions::playlist::add(&conn, &slow.id, &one.id).unwrap();
+    actions::playlist::add(&conn, &hills.id, &one.id).unwrap();
+    assert_eq!(stands_in(&conn, &one.id), ["Hills", "Slow"]);
+    undo(&conn);
+    assert_eq!(stands_in(&conn, &one.id), ["Coast", "Slow"]);
+
+    for named in ["Coast, Hills, Slow", "Hills, Coast, Slow"] {
+        actions::playlist::place(&conn, &one.id, &json!(named)).unwrap();
+        assert_eq!(stands_in(&conn, &one.id), ["Hills", "Slow"], "{named}");
+        actions::playlist::place(&conn, &one.id, &json!("Coast, Slow")).unwrap();
+        assert_eq!(stands_in(&conn, &one.id), ["Coast", "Slow"]);
+    }
+}
+
+/// One in none of a topic's playlists is left to sort, whatever else holds it,
+/// and so is one that stood in two before the topic asked for one.
+#[test]
+fn a_release_is_left_to_sort_by_each_topic_that_asks_for_one() {
+    let (conn, space) = fixtures::workspace();
+    let coast = under(&conn, "Coast", "Region");
+    let hills = under(&conn, "Hills", "Region");
+    let slow = under(&conn, "Slow", "Sound");
+    let one = clip(&conn, &space, "One", Some("2026-01-05"));
+    let two = clip(&conn, &space, "Two", Some("2026-02-05"));
+    actions::playlist::add(&conn, &slow.id, &one.id).unwrap();
+    actions::playlist::add(&conn, &coast.id, &two.id).unwrap();
+    actions::playlist::add(&conn, &hills.id, &two.id).unwrap();
+    assert!(unsorted(&conn, &space).unwrap().is_empty());
+
+    actions::playlist::update(
+        &conn,
+        &coast.id,
+        PlaylistPatch {
+            one_of_topic: Some(true),
+            ..PlaylistPatch::default()
+        },
+    )
+    .unwrap();
+    let left: Vec<(String, Vec<String>, Vec<String>)> = unsorted(&conn, &space)
+        .unwrap()
+        .into_iter()
+        .map(|one| (one.item.title, one.missing, one.twice))
+        .collect();
+    let region = vec!["Region".to_owned()];
+    assert_eq!(
+        left,
+        [
+            ("Two".to_owned(), Vec::new(), region.clone()),
+            ("One".to_owned(), region, Vec::new()),
+        ]
+    );
 }

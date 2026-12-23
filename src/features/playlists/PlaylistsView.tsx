@@ -11,6 +11,8 @@ import {
   ChevronDown,
   ChevronRight,
   Inbox,
+  ListChecks,
+  ListOrdered,
   Plus,
   Trash2,
 } from 'lucide-react'
@@ -170,6 +172,7 @@ export function PlaylistsView() {
                       key={group.topic ?? ''}
                       // The first ones need no heading to say they have no
                       // topic: a list of none but them is one plain list.
+                      topic={group.topic}
                       heading={group.topic ?? (at === 0 ? null : t('playlists.noTopic'))}
                       playlists={group.playlists}
                       all={kept.map((one) => one.id)}
@@ -241,6 +244,8 @@ export function PlaylistsView() {
 }
 
 interface TopicProps {
+  /** The topic, when these are of one: what is said of it is said here. */
+  topic?: string | null
   /** The topic's name, over its playlists. */
   heading: string | null
   playlists: PlaylistView[]
@@ -253,9 +258,11 @@ interface TopicProps {
 }
 
 /** The playlists of one topic, put in order among themselves by their grips. */
-function Topic({ heading, playlists, all, still, openId, onOpen }: TopicProps) {
+function Topic({ topic = null, heading, playlists, all, still, openId, onOpen }: TopicProps) {
   const { t } = useTranslation()
-  const { move, setAside, discard } = usePlaylistGestures()
+  const { move, setAside, askOne, discard } = usePlaylistGestures()
+  const [first] = playlists
+  const one = first?.one_of_topic === true
   const ids = playlists.map((one) => one.id)
   const put = (id: string, to: number) => move.mutate({ id, index: placeAmong(all, ids, id, to) })
   const moves = !still && playlists.length > 1
@@ -263,7 +270,29 @@ function Topic({ heading, playlists, all, still, openId, onOpen }: TopicProps) {
 
   return (
     <>
-      {heading !== null && <Divider spacing="sm" label={heading} decorative />}
+      {heading !== null && (
+        <div className="flex items-center gap-1">
+          <Divider spacing="sm" label={heading} decorative className="min-w-0 flex-1" />
+          {one && (
+            <span className="shrink-0 text-xs text-dim" title={t('playlists.oneEachHelp')}>
+              {t('playlists.oneEach')}
+            </span>
+          )}
+          {topic !== null && first !== undefined && (
+            <RowMenu
+              label={t('playlists.topicMenu', { topic })}
+              actions={[
+                {
+                  key: 'one',
+                  icon: one ? ListOrdered : ListChecks,
+                  label: t(one ? 'playlists.askAny' : 'playlists.askOne'),
+                  onSelect: () => askOne(first, topic, !one),
+                },
+              ]}
+            />
+          )}
+        </div>
+      )}
       <div {...reorder.listProps} className="relative">
         <ul aria-label={heading ?? t('nav.playlists')} className="flex flex-col gap-0.5">
           {playlists.map((playlist, at) => {

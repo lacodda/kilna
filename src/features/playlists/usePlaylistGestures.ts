@@ -79,6 +79,21 @@ export function usePlaylistGestures() {
       },
     )
 
+  /** Have each release stand in one playlist of a topic, or in as many as it
+   *  goes in: said on any of them, it is said of the topic (v1.24). */
+  const askOne = (playlist: Named, topic: string, one: boolean) =>
+    edit.mutate(
+      { id: playlist.id, patch: { one_of_topic: one } },
+      {
+        onSuccess: () =>
+          announceEdited({
+            client,
+            message: t(one ? 'playlists.nowOne' : 'playlists.nowAny', { topic }),
+            refresh: refresh.playlist,
+          }),
+      },
+    )
+
   const move = useAppMutation({
     mutationFn: ({ id, index }: { id: string; index: number }) => movePlaylist(id, index),
     failure: 'toast.playlistSaveFailed',
@@ -97,5 +112,5 @@ export function usePlaylistGestures() {
       }),
   })
 
-  return { add, remove, edit, setAside, move, discard }
+  return { add, remove, edit, setAside, askOne, move, discard }
 }

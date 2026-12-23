@@ -28,6 +28,14 @@ name, its topic, its hashtags or the rule of what goes in it. Put them in the
 order you want by the grip at a row's edge, or with `Alt` and an arrow on the
 row; a playlist is moved within its topic.
 
+Some topics are a question each release answers once: a song is from one
+region, and has one sound. **One playlist per release**, in the menu by the
+topic's name, says so (v1.24, [ADR
+0182](https://github.com/lacodda/kilna/blob/main/docs/adr/0182-a-topic-may-ask-one-playlist-of-each-release.md)).
+A release put in another playlist of that topic then leaves the one it was in,
+and one in none of them is [left to sort](#releases-in-no-playlist). *One each*
+by the name shows which topics ask it.
+
 **New playlist** takes a name and what it is for:
 
 - **By theme** - gathers by a subject, a mood or a sound.
@@ -89,6 +97,11 @@ A release you have put somewhere stays where it stood, with the playlist's
 name under it, until you leave the list: it usually goes in two or three. The
 number counts what is left.
 
+Where a topic asks [one playlist of each release](#the-screen), a release in
+none of its playlists is not sorted either, whatever else holds it, and its
+row says which topic is missing: *none in Region*. One that stood in two before
+the topic asked for one is here too - take it out of either.
+
 A space with no playlist by theme has nothing to sort by, and no such list.
 
 ## What kilna checks
@@ -106,7 +119,10 @@ What it finds is a mark on the playlist's row, a line over its releases, and a
   feed of their own.
 - **The season** of a seasonal playlist: a week before it, that it is time to
   bring the playlist forward on the channel's page; while it runs, that it
-  belongs there; for two weeks after it, that it is time to take it off.
+  belongs there; for two weeks after it, that it is time to take it off. Once
+  the [channel is read](#against-the-channel) by a plugin that looks at its
+  front page - the YouTube one does since its 0.9 - kilna knows whether the
+  playlist is there and says nothing when all is as it should be (v1.24).
 - **Nothing in it** - on the dashboard, once a playlist has stood empty for
   two weeks, or as soon as its season has come.
 

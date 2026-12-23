@@ -95,6 +95,14 @@ export function saidOf(entry: ProposedPlaylist, t: TFunction): SaidOfPlaylist[] 
       say: (of) =>
         of.aside === undefined ? null : t(of.aside ? 'playlists.aside' : 'playlists.inUse'),
     },
+    {
+      key: 'one_of_topic',
+      label: t('playlists.perTopic'),
+      say: (of) =>
+        of.one_of_topic === undefined
+          ? null
+          : t(of.one_of_topic ? 'playlists.oneOfTopic' : 'playlists.anyOfTopic'),
+    },
   ]
   return read
     .filter(({ key }) => key in becomes && !(key === 'title' && entry.playlist_id === undefined))
