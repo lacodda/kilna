@@ -30,6 +30,7 @@ import { NewWorkDialog } from '@/components/NewWorkDialog'
 import { IntakeDialog } from '@/features/intake/IntakeDialog'
 import { AssistantButton } from '@/features/assistant/AssistantDrawer'
 import { Bell } from '@/shell/Bell'
+import { PinnedCommands } from '@/shell/PinnedCommands'
 import { CloudIndicator } from '@/shell/CloudIndicator'
 import { RecentMenu } from '@/shell/RecentMenu'
 import { CommandPalette } from '@/shell/CommandPalette'
@@ -300,6 +301,7 @@ export function Titlebar({ works, compact, onToggleRail }: Props) {
             <p className="pr-1.5 text-sm whitespace-nowrap text-dim max-[1000px]:hidden">
               {t('status.works')} <span className="font-mono text-text">{works}</span>
             </p>
+            <PinnedCommands />
             <NewButton onPress={newWork} />
             <AssistantButton />
             <CloudIndicator />

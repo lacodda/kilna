@@ -9403,5 +9403,14 @@
     "close": "Close the dock",
     "resize": "Width of the dock",
     "resizeHint": "Drag to resize, double-click for the usual width"
+  },
+  "pinned": {
+    "label": "Pinned commands",
+    "pin": "Pin to the title bar",
+    "unpin": "Unpin",
+    "left": "Move left",
+    "right": "Move right",
+    "key": "Ctrl+P pin",
+    "full": "The title bar holds {{count}} commands. Unpin one first."
   }
 }

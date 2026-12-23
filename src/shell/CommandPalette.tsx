@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState, type SyntheticEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
+import { Pin, PinOff } from 'lucide-react'
 import type { Hit, HitKind } from '@/lib/api/types'
 import { coverStyle } from '@/lib/cover'
 import { cardKindsOf } from '@/lib/canon'
@@ -10,6 +11,8 @@ import { useProfile } from '@/lib/useProfile'
 import { hitWords } from '@/lib/keysInWords'
 import { useCovers } from '@/lib/useCovers'
 import { useDebounced } from '@/lib/useDebounced'
+import { PINNED_MOST, togglePinned, usePinned } from '@/lib/pinned'
+import { say } from '@/lib/toast'
 import { queries } from '@/lib/query/queries'
 import { loadRecent } from '@/lib/recent'
 import { strictnessStatus } from '@/lib/register'
@@ -32,6 +35,7 @@ import {
   useCommandList,
   type ListedCommand,
 } from '@/components/ui/commands'
+import { Button } from '@/components/ui/button'
 import { Kbd } from '@/components/ui/kbd'
 import { StatusDot } from '@/components/ui/status-dot'
 import { JUMP } from '@/lib/trail'
@@ -198,6 +202,14 @@ function Contents({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
     else entry.command.run?.()
   }
 
+  const pinned = usePinned()
+  // The row the arrows stand on, for the key that pins it: the palette keeps
+  // the highlight to itself.
+  const lit = useRef<Entry | undefined>(undefined)
+  const pin = (id: string) => {
+    if (!togglePinned(id)) say.info(t('pinned.full', { count: PINNED_MOST }))
+  }
+
   // What is shown while there is nothing to show: the wait, then the miss.
   // One line, because `Empty` must stay mounted for its announcement to fire
   // rather than be swapped in and out. An empty box always has actions and
@@ -224,6 +236,9 @@ function Contents({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
       onOpenChange={(next) => {
         if (!next) onOpenChange(false)
       }}
+      onItemHighlighted={(entry: Entry | undefined) => {
+        lit.current = entry
+      }}
       onValueChange={(entry: Entry | null) => {
         if (entry !== null) run(entry)
       }}
@@ -245,6 +260,13 @@ function Contents({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
           placeholder={t('search.placeholder')}
           aria-label={t('search.title')}
           hint="Escape"
+          onKeyDown={(event) => {
+            // By the place of the key, so it is the same on any layout.
+            const asked = event.code === 'KeyP' && (event.ctrlKey || event.metaKey)
+            if (!asked || lit.current?.type !== 'command') return
+            event.preventDefault()
+            pin(lit.current.command.id)
+          }}
         />
 
         <CommandPaletteEmpty className="px-4 py-6 text-center text-xs text-faint">
@@ -273,13 +295,17 @@ function Contents({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
                   value={entry}
                   className={cn(
                     commandPaletteItemVariants(),
-                    'mx-1.5 pr-3 data-[highlighted]:bg-accent-soft',
+                    'group/row mx-1.5 pr-3 data-[highlighted]:bg-accent-soft',
                   )}
                 >
                   {entry.type === 'hit' ? (
                     <HitRow hit={entry.hit} cover={covers.get(entry.hit.work_id ?? '')} />
                   ) : (
-                    <CommandRow command={entry.command} />
+                    <CommandRow
+                      command={entry.command}
+                      pinned={pinned.includes(entry.command.id)}
+                      onPin={() => pin(entry.command.id)}
+                    />
                   )}
                 </CommandPaletteItem>
               ))}
@@ -291,6 +317,7 @@ function Contents({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
           <span>{t('search.navigate')}</span>
           <span>{t('search.openHit')}</span>
           <span>{t('search.close')}</span>
+          <span className="ml-auto">{t('pinned.key')}</span>
         </div>
       </CommandPalettePopup>
     </Palette>
@@ -349,8 +376,21 @@ function HitRow({ hit, cover }: { hit: Hit; cover: string | undefined }) {
   )
 }
 
-/** A thing to do: its glyph where a hit has its cover, and its keys. */
-function CommandRow({ command }: { command: ListedCommand }) {
+/** A press that is the pin's, and does not run the row it is on. */
+const apart = (event: SyntheticEvent) => event.stopPropagation()
+
+/** A thing to do: its glyph where a hit has its cover, its keys, and the pin
+ *  that keeps it in the title bar (v1.30). */
+function CommandRow({
+  command,
+  pinned,
+  onPin,
+}: {
+  command: ListedCommand
+  pinned: boolean
+  onPin: () => void
+}) {
+  const { t } = useTranslation()
   const keys = command.keys[0]
   return (
     <CommandPaletteRow
@@ -362,7 +402,34 @@ function CommandRow({ command }: { command: ListedCommand }) {
           {command.icon}
         </span>
       }
-      hint={keys === undefined ? undefined : <Kbd keys={keys} aria-hidden />}
+      hint={
+        <span className="flex items-center gap-2">
+          {keys !== undefined && <Kbd keys={keys} aria-hidden />}
+          <Button
+            variant="icon"
+            size="icon-sm"
+            // The arrows walk the rows, and the row's pin has its key.
+            tabIndex={-1}
+            aria-pressed={pinned}
+            aria-label={t(pinned ? 'pinned.unpin' : 'pinned.pin')}
+            title={t(pinned ? 'pinned.unpin' : 'pinned.pin')}
+            className={cn(!pinned && 'opacity-0 group-hover/row:opacity-100')}
+            onPointerDown={apart}
+            onMouseDown={(event) => {
+              apart(event)
+              // The hand stays in the box.
+              event.preventDefault()
+            }}
+            onMouseUp={apart}
+            onClick={(event) => {
+              apart(event)
+              onPin()
+            }}
+          >
+            {pinned ? <PinOff aria-hidden /> : <Pin aria-hidden />}
+          </Button>
+        </span>
+      }
     >
       <span className="block truncate text-sm">{command.label}</span>
     </CommandPaletteRow>

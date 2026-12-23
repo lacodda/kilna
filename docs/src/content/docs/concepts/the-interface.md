@@ -117,6 +117,14 @@ screens, `Alt+←` or the mouse's back button walks back the way a browser does,
 and `?` shows the list from
 wherever you are — see [Keyboard](/kilna/reference/keyboard/).
 
+## Commands at hand
+
+Any command of the search box (`Ctrl+K`) can stand in the title bar as a
+button (v1.30): point at its row and press the pin, or press `Ctrl+P` on it. A
+right click on the button moves it left or right or unpins it. There is room
+for six; they are remembered on this computer, for every space. A command that
+needs an open work - *Score*, *Release* - stands there while one is open.
+
 ## The dock
 
 A column at the right of every screen holds the tools that belong to none of
