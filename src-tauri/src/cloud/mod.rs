@@ -13,6 +13,7 @@ pub mod due;
 pub mod follow;
 pub mod marks;
 pub mod pictures;
+pub mod place;
 pub mod queue;
 pub mod record;
 pub mod send_new;

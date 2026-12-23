@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
-import { CloudDownload, CloudUpload, FolderOpen } from 'lucide-react'
-import { cloudSendEverything, cloudTakeStock } from '@/lib/api/cloud'
-import type { CloudConfig, CopiesConfig, Freed, Stock } from '@/lib/api/types'
+import { CloudDownload, CloudUpload, FolderOpen, PlugZap } from 'lucide-react'
+import { cloudCheck, cloudSendEverything, cloudTakeStock } from '@/lib/api/cloud'
+import type { CloudConfig, CopiesConfig, Freed, Stock, StorageOffer } from '@/lib/api/types'
 import i18n from '@/i18n'
 import { formatBytes } from '@/lib/format'
+import { openExternal } from '@/lib/link'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { useAppMutation } from '@/lib/query/useAppMutation'
@@ -75,6 +76,9 @@ export function CloudSection({
   if (cloud === undefined) return null
   const change = (patch: Partial<CloudConfig>) => onChange({ ...cloud, ...patch })
   const known = storages.some((one) => one.executable === cloud.plugin)
+  const chosen = storages.find(
+    (one) => one.executable === cloud.plugin && one.usable && one.enabled,
+  )
 
   return (
     <Section id="files.cloud" title={t('cloudSettings.title')} hint={t('cloudSettings.hint')}>
@@ -107,7 +111,7 @@ export function CloudSection({
           onChange={(next) => change({ plugin: next === NONE ? undefined : next })}
         />
       </Row>
-      {storages.length === 0 && <p className="text-xs text-dim">{t('cloudSettings.noPlugin')}</p>}
+      <OtherStorages installed={storages.map((one) => one.executable)} />
       <Row label={t('cloudSettings.folder')}>
         <Input
           aria-label={t('cloudSettings.folder')}
@@ -118,6 +122,14 @@ export function CloudSection({
         />
       </Row>
       <p className="text-xs text-dim">{t('cloudSettings.folderHint')}</p>
+      {chosen !== undefined && (
+        <CloudCheck
+          key={`${chosen.executable} ${cloud.folder}`}
+          storage={chosen}
+          folder={cloud.folder}
+        />
+      )}
+      {saved?.plugin !== undefined && !samePlace(saved, cloud) && <LeftBehind />}
       <p className="pt-2 text-xs text-dim">{t('cloudSettings.freed')}</p>
       <RadioGroup
         aria-label={t('cloudSettings.freed')}
@@ -178,6 +190,91 @@ export function CloudSection({
   )
 }
 
+/** The storage plugins kilna's own authors keep, offered to a machine that
+ *  lacks them (v1.26). Any other is found once it is put beside kilna. */
+const STORAGES = [
+  { executable: 'kilna-plugin-mega', service: 'MEGA' },
+  { executable: 'kilna-plugin-s3', service: 'S3' },
+  { executable: 'kilna-plugin-webdav', service: 'WebDAV' },
+] as const
+
+/** Where else files can be kept: what is not on this machine yet, each with
+ *  what it is and the page it is installed from. */
+function OtherStorages({ installed }: { installed: string[] }) {
+  const { t } = useTranslation()
+  const others = STORAGES.filter((one) => !installed.includes(one.executable))
+  if (others.length === 0) return null
+  return (
+    <div className="flex flex-col items-start gap-1 text-xs text-dim">
+      <p>{t(installed.length === 0 ? 'cloudSettings.noPlugin' : 'cloudSettings.morePlugins')}</p>
+      <ul className="flex flex-col gap-1">
+        {others.map(({ executable, service }) => (
+          <li key={executable} className="flex flex-wrap items-baseline gap-x-2">
+            <Button
+              size="xs"
+              variant="link"
+              onClick={() => void openExternal(`https://github.com/lacodda/${executable}`)}
+            >
+              {service}
+            </Button>
+            <span>{t(`cloudSettings.storages.${executable}`)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** Asks the chosen storage for the folder as it is typed, so that a wrong key
+ *  or address shows here and not by the first file sent (v1.26). */
+function CloudCheck({ storage, folder }: { storage: StorageOffer; folder: string }) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const { service } = storage
+  const [there, setThere] = useState<boolean | null>(null)
+  const check = useAppMutation({
+    mutationFn: () => cloudCheck(storage.executable, folder, i18n.language),
+    failure: 'cloudSettings.checkFailed',
+    onSuccess: setThere,
+  })
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-xs">
+      <Button
+        size="sm"
+        disabled={check.isPending}
+        onClick={() => {
+          setThere(null)
+          check.mutate()
+        }}
+      >
+        <PlugZap aria-hidden />
+        {check.isPending ? t('cloudSettings.checking') : t('cloudSettings.check')}
+      </Button>
+      <Button size="sm" variant="ghost" onClick={() => void navigate('/settings/plugins')}>
+        {t('cloudSettings.pluginSettings', { service })}
+      </Button>
+      {there !== null && (
+        <p role="status" className="text-text">
+          {t(there ? 'cloudSettings.answersThere' : 'cloudSettings.answersNew', { service })}
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** Said before the space is set to another cloud: what only the present one
+ *  holds stays there, and kilna carries nothing between them (v1.26). */
+function LeftBehind() {
+  const { t } = useTranslation()
+  const count = useQuery(queries.cloudOnlyThere()).data ?? 0
+  if (count === 0) return null
+  return (
+    <p role="status" className="text-xs text-warn">
+      {t('cloudSettings.leftBehind', { count })}
+    </p>
+  )
+}
+
 /** How many days the cloud may keep a copy, offered; 0 keeps every one. */
 const COPY_DAYS = [7, 30, 90, 365, 0]
 
@@ -230,13 +327,14 @@ function CopiesKept({
   )
 }
 
+/** Whether two settings name one storage and one folder in it. */
+function samePlace(a: CloudConfig | undefined, b: CloudConfig | undefined): boolean {
+  return (a?.plugin ?? NONE) === (b?.plugin ?? NONE) && (a?.folder ?? '') === (b?.folder ?? '')
+}
+
 /** Whether the place typed is the place saved. */
 function sameCloud(a: CloudConfig | undefined, b: CloudConfig | undefined): boolean {
-  return (
-    (a?.plugin ?? NONE) === (b?.plugin ?? NONE) &&
-    (a?.folder ?? '') === (b?.folder ?? '') &&
-    a?.freed === b?.freed
-  )
+  return samePlace(a, b) && a?.freed === b?.freed
 }
 
 /** What taking the cloud's files found: matched, only there, changed, and

@@ -7,6 +7,7 @@ import { listReleaseAssets, listWorkAssets, listCovers } from '@/lib/api/assets'
 import {
   cloudOutsideWorks,
   cloudPicture,
+  cloudOnlyThere,
   cloudStorages,
   cloudTransfers,
   cloudStatus,
@@ -308,6 +309,7 @@ export const queries = {
       retry: false,
     }),
   cloudStorages: () => queryOptions({ queryKey: keys.cloudStorages, queryFn: cloudStorages }),
+  cloudOnlyThere: () => queryOptions({ queryKey: keys.cloudOnlyThere, queryFn: cloudOnlyThere }),
   fileStorage: () =>
     queryOptions({
       queryKey: keys.fileStorage,

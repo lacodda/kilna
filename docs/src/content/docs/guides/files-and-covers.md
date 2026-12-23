@@ -693,7 +693,10 @@ any [plugin](/kilna/guides/writing-a-plugin/#keeping-files-in-a-cloud):
   them in MEGA;
 - [`kilna-plugin-s3`](https://github.com/lacodda/kilna-plugin-s3) keeps them
   in any S3-compatible storage: Backblaze B2, Cloudflare R2, Amazon S3, Yandex
-  Object Storage, or a server of your own (v1.25).
+  Object Storage, or a server of your own (v1.25);
+- [`kilna-plugin-webdav`](https://github.com/lacodda/kilna-plugin-webdav)
+  keeps them on any WebDAV server: Nextcloud, ownCloud, Yandex Disk, a NAS
+  (v1.26).
 
 **Settings → Files → Cloud** names the plugin, the folder in the cloud and
 what a freed file becomes: it goes to the recycle bin by default, so the
@@ -701,7 +704,10 @@ space comes back once the bin is emptied, or it is deleted at once. A file
 goes to the same place under the cloud folder as it has under the media
 folder: `C:\Channels\Dusk\2026-12\take.wav` with the folder `/Channels/Dusk`
 lands at `/Channels/Dusk/2026-12/take.wav`, and the cloud reads like the disk
-without kilna. Once the profile is saved:
+without kilna. The storages kilna knows of that this machine lacks are listed
+there too, each with the page it is installed from (v1.26). **Check** asks
+the chosen one for the folder before anything is saved: a wrong key or a
+service that does not answer says so there. Once the profile is saved:
 
 - **Take what is there** reads the cloud folder and marks every file the disk
   has at the same size as already in the cloud. Nothing is sent: a cloud
@@ -719,6 +725,16 @@ without kilna. Once the profile is saved:
   disk this way. A file written in the last two minutes, or one named the
   way downloads name unfinished files (`.part`, `.crdownload`), waits for
   the next look. A transfer that failed waits for **Try again**.
+
+A space can be set to another storage, or another folder, at any time (v1.26).
+Its files are then not in the cloud until they are sent there: **Send
+everything** sends them, and what waited to go up goes to the new place.
+kilna carries nothing from one cloud to another, so before you save it says
+how many files only the present one holds - bring them back to the disk
+first, or copy the cloud's folder yourself and **Take what is there**. Set
+back, the space knows the first cloud's files again. An account or a bucket
+changed in a plugin's own settings is not noticed: press **Take what is
+there** after it.
 
 The queue can be held still with **Pause**, even across restarts. The file
 in hand stops and goes first again on **Go on**; a move under way finishes.

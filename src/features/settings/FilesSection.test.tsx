@@ -240,6 +240,10 @@ describe("the space's cloud (v0.193)", () => {
     await open()
     const cloud = screen.getByRole('region', { name: en.cloudSettings.title })
     expect(within(cloud).getByText(en.cloudSettings.noPlugin)).toBeVisible()
+    for (const service of ['MEGA', 'S3', 'WebDAV']) {
+      expect(within(cloud).getByRole('button', { name: service })).toBeVisible()
+    }
+    expect(within(cloud).queryByRole('button', { name: en.cloudSettings.check })).toBeNull()
     // Nothing to send to: no way to send.
     expect(within(cloud).queryByRole('button', { name: en.cloudSettings.everything })).toBeNull()
   })
@@ -296,6 +300,51 @@ describe("the space's cloud (v0.193)", () => {
     })
   })
 
+  it('asks the chosen storage before it is saved, and says why it cannot be used', async () => {
+    let answers = false
+    backend = mockBackend({
+      ...answersFor(workspace),
+      cloud_storages: () => [MEGA],
+      cloud_check: () => {
+        if (answers) return false
+        throw {
+          kind: 'refused',
+          code: 'plugin.reported',
+          message: 'MEGAcmd is not logged in',
+          params: { message: 'MEGAcmd is not logged in' },
+        }
+      },
+    })
+    await open()
+    const cloud = screen.getByRole('region', { name: en.cloudSettings.title })
+    // What is here already is not offered again.
+    expect(await within(cloud).findByText(en.cloudSettings.morePlugins)).toBeVisible()
+    expect(within(cloud).queryByRole('button', { name: 'MEGA' })).toBeNull()
+
+    fireEvent.click(within(cloud).getByRole('combobox', { name: en.cloudSettings.plugin }))
+    const mega = await screen.findByRole('option', { name: 'MEGA' })
+    fireEvent.pointerDown(mega, { pointerType: 'mouse' })
+    fireEvent.click(mega)
+    fireEvent.change(within(cloud).getByRole('textbox', { name: en.cloudSettings.folder }), {
+      target: { value: '/kilna/Dusk' },
+    })
+    const check = () => within(cloud).getByRole('button', { name: en.cloudSettings.check })
+    fireEvent.click(check())
+    expect(await screen.findByText(/MEGAcmd is not logged in/)).toBeVisible()
+
+    answers = true
+    await waitFor(() => expect(check()).toBeEnabled())
+    fireEvent.click(check())
+    expect(
+      await within(cloud).findByText(en.cloudSettings.answersNew.replace('{{service}}', 'MEGA')),
+    ).toBeVisible()
+    expect(backend.argsOf('cloud_check').at(-1)).toEqual({
+      plugin: 'kilna-plugin-mega',
+      folder: '/kilna/Dusk',
+      language: 'en',
+    })
+  })
+
   it('takes what the cloud holds, and shows what waits and what failed', async () => {
     workspace.profile.config = {
       ...workspace.profile.config,
@@ -323,6 +372,7 @@ describe("the space's cloud (v0.193)", () => {
         tidied: 2,
       }),
       cloud_retry: () => 1,
+      cloud_only_there: () => 3,
       update_profile_config: ({ config }) => {
         saved.push(config as ProfileConfig)
         workspace.profile.config = config as ProfileConfig
@@ -361,6 +411,15 @@ describe("the space's cloud (v0.193)", () => {
       within(cloud).getByText(en.cloudSettings.stockTidied_other.replace('{{count}}', '2')),
     ).toBeVisible()
     expect(backend.argsOf('cloud_take_stock')).toEqual([{ language: 'en' }])
+
+    // Another folder typed (v1.26): what only this one holds stays behind.
+    const leftBehind = en.cloudSettings.leftBehind_other.replace('{{count}}', '3')
+    const folder = within(cloud).getByRole('textbox', { name: en.cloudSettings.folder })
+    expect(within(cloud).queryByText(leftBehind)).toBeNull()
+    fireEvent.change(folder, { target: { value: '/kilna/Dusk' } })
+    expect(await within(cloud).findByText(leftBehind)).toBeVisible()
+    fireEvent.change(folder, { target: { value: '/kilna/Dawn Chorus' } })
+    expect(within(cloud).queryByText(leftBehind)).toBeNull()
 
     // A failure says why, in the window's words, and is tried again.
     const queue = within(cloud).getByRole('list', { name: en.cloudSettings.queueLabel })

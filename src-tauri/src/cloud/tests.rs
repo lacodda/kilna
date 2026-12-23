@@ -515,6 +515,7 @@ fn taking_stock_marks_what_is_there_without_sending_it() {
 mod copies;
 mod follow;
 mod pictures;
+mod place;
 mod storage;
 mod tidy;
 

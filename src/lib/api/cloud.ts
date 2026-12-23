@@ -54,6 +54,12 @@ export const cloudPicturesFirst = (paths: string[]) =>
  *  files; null when the cloud keeps none of it (v0.221). */
 export const cloudPicture = (path: string, language: string) =>
   invoke<string | null>('cloud_picture', { path, language })
+/** Ask a storage plugin for a folder before it is saved: whether it is there
+ *  (v1.26). */
+export const cloudCheck = (plugin: string, folder: string, language: string) =>
+  invoke<boolean>('cloud_check', { plugin, folder, language })
+/** How many files only the cloud set now holds (v1.26). */
+export const cloudOnlyThere = () => invoke<number>('cloud_only_there')
 /** Read what the cloud folder holds and take it, sending nothing. */
 export const cloudTakeStock = (language: string) => invoke<Stock>('cloud_take_stock', { language })
 /** The transfers of the open space, in the order they go. */

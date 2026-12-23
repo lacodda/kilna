@@ -735,6 +735,8 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
             commands::cloud::cloud_fetch,
             commands::cloud::cloud_send_everything,
             commands::cloud::cloud_take_stock,
+            commands::cloud::cloud_check,
+            commands::cloud::cloud_only_there,
             commands::cloud::cloud_transfers,
             commands::cloud::storage_summary,
             commands::cloud::cloud_cancel,

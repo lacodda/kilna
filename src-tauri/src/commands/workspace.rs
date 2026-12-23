@@ -19,7 +19,11 @@ pub fn update_profile_config(
     id: String,
     config: profile::config::ProfileConfig,
 ) -> Result<Profile> {
-    actions::profile::update_config(&state.conn(), &id, &config)
+    let conn = state.conn();
+    let updated = actions::profile::update_config(&conn, &id, &config)?;
+    // Another cloud may be named now: the files' marks speak of it at once.
+    crate::cloud::place::settle(&conn, &id, &updated.config)?;
+    Ok(updated)
 }
 
 /// Whether works of a kind are reminded of a need (v0.268).

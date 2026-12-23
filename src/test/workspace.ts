@@ -1374,6 +1374,7 @@ export function answersFor(studio: Studio): Record<string, Handler> {
       }
     },
     cloud_storages: () => [],
+    cloud_only_there: () => 0,
     // What a space's files take (v0.201): nothing, until a test says.
     storage_summary: () => ({
       root: true,

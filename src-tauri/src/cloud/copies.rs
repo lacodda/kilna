@@ -128,6 +128,25 @@ pub fn sent(folder: &Path) -> Vec<Sent> {
         .unwrap_or_default()
 }
 
+/// The space is set to another cloud (v1.26, ADR 0184): what is known of its
+/// copies in the place `before` is put aside, and what was known of `now` put
+/// back. A list that cannot be moved is no more than asked of the cloud again.
+pub fn settle(folder: &Path, before: &str, now: &str) {
+    let _one = writing();
+    let kept = |place: &str| {
+        let name: String = place
+            .chars()
+            .map(|c| if c.is_alphanumeric() { c } else { '-' })
+            .collect();
+        folder.join(KEPT_DIR).join(format!("cloud-{name}.json"))
+    };
+    let current = sent_path(folder);
+    if current.is_file() && std::fs::rename(&current, kept(before)).is_err() {
+        let _ = std::fs::remove_file(&current);
+    }
+    let _ = std::fs::rename(kept(now), current);
+}
+
 /// Write down what the cloud holds, whole or not at all.
 fn write_sent(folder: &Path, copies: Vec<Sent>) -> Result<()> {
     let path = sent_path(folder);

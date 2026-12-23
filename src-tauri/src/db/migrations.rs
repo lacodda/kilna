@@ -555,6 +555,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0089_playlist_groups.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 90,
+        name: "cloud_place",
+        sql: include_str!("../../migrations/0090_cloud_place.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what

@@ -72,6 +72,9 @@ const NEW_EVERY: Duration = Duration::from_secs(3 * 60 * 60);
 /// batch of twenty is asked in one go.
 const BROUGHT_SETTLE: Duration = Duration::from_secs(20);
 
+/// How long a storage may take to answer when it is only being tried.
+const CHECKING: Duration = Duration::from_secs(60);
+
 /// When the space's files are next looked at whole, and whether it sent its
 /// new files when last looked: turned on, it looks at once.
 struct NewLook {
@@ -152,6 +155,8 @@ pub fn start(app: &AppHandle) {
 struct Taken {
     job: carry::Job,
     plugin: String,
+    /// The cloud it goes to, as the records name it.
+    place: String,
     freed: crate::profile::config::Freed,
     profile_id: String,
     space: PathBuf,
@@ -180,6 +185,13 @@ fn step(app: &AppHandle, woken: &mut Option<PathBuf>) -> Result<bool> {
             *woken = Some(space.clone());
         }
         let profile_id = active(&conn)?;
+        if crate::cloud::place::settle(
+            &conn,
+            &profile_id,
+            &crate::profile::config_for(&conn, &profile_id)?,
+        )? {
+            told(app);
+        }
         if ask_due(&state, &conn, &space, &profile_id) {
             told(app);
         }
@@ -233,6 +245,7 @@ fn step(app: &AppHandle, woken: &mut Option<PathBuf>) -> Result<bool> {
         Taken {
             job,
             plugin,
+            place: crate::cloud::place::name_of(&config),
             freed: cloud.freed,
             profile_id,
             space: space.clone(),
@@ -246,6 +259,15 @@ fn step(app: &AppHandle, woken: &mut Option<PathBuf>) -> Result<bool> {
     // Another space opened while it went: the transfer stays under way in
     // its own space, and is woken there and asked of the cloud again.
     if state.path() != taken.space {
+        return Ok(true);
+    }
+    // The space was set to another cloud meanwhile (v1.26): what was carried
+    // is no record of that one. Asked for still, it goes there from the start.
+    let config = crate::profile::config_for(&conn, &taken.profile_id)?;
+    if crate::cloud::place::name_of(&config) != taken.place {
+        queue::put_back(&conn, &id)?;
+        drop(conn);
+        told(app);
         return Ok(true);
     }
     let at = crate::time::now();
@@ -640,6 +662,7 @@ pub struct CloudAsked {
 pub(super) fn placed_space(conn: &rusqlite::Connection) -> Result<(String, PathBuf, String)> {
     let profile_id = active(conn)?;
     let config = crate::profile::config_for(conn, &profile_id)?;
+    crate::cloud::place::settle(conn, &profile_id, &config)?;
     let (_, folder) = config
         .files()
         .cloud
@@ -790,6 +813,41 @@ pub fn cloud_send_everything(
     nudge();
     told(&app);
     Ok(asked)
+}
+
+/// Ask the plugin `plugin` for the folder `folder`, as a place about to be
+/// saved: whether it is there (v1.26). A sign-in that is wrong, or a service
+/// that does not answer, is said now rather than by the first file sent.
+#[tauri::command(async)]
+pub fn cloud_check(
+    state: State<'_, AppState>,
+    plugin: String,
+    folder: String,
+    language: Option<String>,
+) -> Result<bool> {
+    let ready = keeper(&state, &plugin, "stat")?;
+    let keeper = Keeper {
+        path: &ready.path,
+        settings: &ready.settings,
+        language: language.as_deref(),
+    };
+    let there = keeper.stat(
+        &folder,
+        crate::plugin::Run {
+            limit: CHECKING,
+            cancel: &AtomicBool::new(false),
+            on_progress: &mut |_| {},
+        },
+    )?;
+    Ok(there.is_some())
+}
+
+/// How many files only the cloud set now holds (v1.26): said before the space
+/// is set to another.
+#[tauri::command]
+pub fn cloud_only_there(state: State<'_, AppState>) -> Result<usize> {
+    let conn = state.conn();
+    crate::cloud::place::only_there(&conn, &active(&conn)?)
 }
 
 /// Read what the cloud folder holds, and take it: files the disk has at the

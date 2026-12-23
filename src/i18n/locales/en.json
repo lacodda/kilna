@@ -8544,7 +8544,7 @@
     "unusable": "{{service}} (cannot be used)",
     "turnedOff": "{{service}} (turned off)",
     "missing": "{{plugin}} (not on this machine)",
-    "noPlugin": "No storage plugin is installed. Put one, such as kilna-plugin-mega, beside kilna, and it appears here and under Plugins.",
+    "noPlugin": "No storage plugin is installed. Each of these has a page that says how to put it beside kilna:",
     "folder": "Folder in the cloud",
     "folderPlaceholder": "/kilna/My space",
     "folderHint": "A file goes to the same place under this folder as it has under the media folder, so the cloud reads like the disk without kilna.",
@@ -8608,7 +8608,21 @@
     "cancelledAll_one": "{{count}} transfer called off.",
     "cancelledAll_other": "{{count}} transfers called off.",
     "sendNew": "Send new files by themselves",
-    "sendNewHint": "While the window is open, every file under the media folder the cloud does not hold yet goes up: soon after kilna brings one in, and every three hours for what came by other ways. Nothing leaves the disk by it. A file still being written waits for the next look."
+    "sendNewHint": "While the window is open, every file under the media folder the cloud does not hold yet goes up: soon after kilna brings one in, and every three hours for what came by other ways. Nothing leaves the disk by it. A file still being written waits for the next look.",
+    "morePlugins": "Files can be kept here too:",
+    "storages": {
+      "kilna-plugin-mega": "through MEGAcmd",
+      "kilna-plugin-s3": "Backblaze B2, Cloudflare R2, Amazon S3, Yandex Object Storage, a server of your own",
+      "kilna-plugin-webdav": "Nextcloud, Yandex Disk, a NAS, a server of your own"
+    },
+    "check": "Check",
+    "checking": "Asking…",
+    "checkFailed": "The storage cannot be used as it is set",
+    "pluginSettings": "Settings of {{service}}",
+    "answersThere": "{{service}} answers, and the folder is there",
+    "answersNew": "{{service}} answers. The folder is made with the first file",
+    "leftBehind_one": "Only the cloud set now holds {{count}} file. It stays there: bring it back to the disk first, or copy it to the new place yourself.",
+    "leftBehind_other": "Only the cloud set now holds {{count}} files. They stay there: bring them back to the disk first, or copy them to the new place yourself."
   },
   "storage": {
     "title": "Storage",

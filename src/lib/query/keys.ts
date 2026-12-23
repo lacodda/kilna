@@ -179,6 +179,8 @@ export const keys = {
   cloudPicture: (path: string) => ['cloudPicture', path] as const,
   /** The storage plugins on this machine. */
   cloudStorages: ['cloudStorages'] as const,
+  /** How many files only the cloud set now holds (v1.26). */
+  cloudOnlyThere: ['assets', 'cloudOnlyThere'] as const,
   /** What the space's files take, and what its rules would free (v0.201).
    *  Not under the assets: read again on asking, not on every transfer -
    *  reading it reads every work's folder. Not the upkeep's `storage`,
