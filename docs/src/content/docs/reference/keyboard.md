@@ -97,7 +97,7 @@ emptying the trash, deleting a chat, posting an answer on a platform.
 You will usually not need the key. Whatever you change puts a line at the
 corner of the screen naming it, with **Undo** beside it — the same bargain
 deleting has made since the beginning: nothing asks you to confirm beforehand,
-and one click takes it back afterwards. Since v1.9.1 that holds for every
+and one click takes it back afterwards. Since v1.9.2 that holds for every
 change that can be taken back: the edge of a stretch dragged, a scene retimed,
 an idea dropped, a verdict settled. Several quick edits share one line, which
 offers the last of them; `Ctrl+Z` walks through the rest. Text that saves

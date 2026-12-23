@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.9.2] - 2026-12-23
+
+### Bug Fixes
+- Leave no dead ends in the walk back
+
 ## [1.9.1] - 2026-12-22
 
 ### Bug Fixes
