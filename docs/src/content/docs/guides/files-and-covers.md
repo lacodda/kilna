@@ -117,7 +117,7 @@ and QuickTime, WAV, FLAC and MP3 - and runs no other program for them. For a
 clip in another container, the viewer says what the window learnt by opening
 it: its picture's size and its length.
 
-A sound is not looked at: it plays in the [player on the card](#the-player),
+A sound is not looked at: it plays in [the player](#the-player),
 and the file that is playing is marked among the rest.
 
 The viewer opens with the keyboard on its close button, so `Enter` or
@@ -1217,12 +1217,25 @@ in the chat is marked *Sorted in the matcher* and offers nothing more.
 
 A work with a sound - attached, or in its folder - gets a player at the top of
 its card, under the title: play and pause, the file's name, a bar to move
-along, and the time. It stays while you switch tabs, so a song plays while
-you read its text or give it a score.
+along, and the time. What you start goes on when you leave the card (v1.33):
+a bar at the foot of the window names the work and the file on every screen,
+and a press on the name takes you back to the card. The bar has the volume,
+which kilna remembers, and a cross that stops the sound and puts the bar away.
+
+`Space` plays and pauses from any screen, except where it types a space or
+presses the button that has the focus. The media keys of a keyboard, a
+headset's button and your system's own media panel work too.
+
+One thing sounds at a time: another sound, or a clip with its sound on, takes
+the place of what was playing. Opening another space stops the player.
 
 The newest sound comes first: the take finished last is usually the one you
 opened the card to hear. When there are several, the name opens a list of all
 of them, each with the folder it lies in. A sound's tile on the **Files** tab
 plays in the same player.
+
+A sound [only the cloud holds](#keeping-files-in-a-cloud) stands last in the list.
+Press it and kilna brings the file back to its place first; the bar says so,
+and the sound starts once the file is here.
 
 kilna plays MP3, WAV, FLAC, M4A/AAC, Ogg and Opus.

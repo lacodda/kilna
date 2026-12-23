@@ -5,6 +5,7 @@ import { clearMocks } from '@tauri-apps/api/mocks'
 import i18n from '@/i18n'
 import { forgetDock } from '@/lib/dock'
 import { forgetPinned } from '@/lib/pinned'
+import { forgetPlayer } from '@/lib/player'
 import { forgetSpace } from '@/lib/spaceStore'
 import { forgetTrail } from '@/lib/trail'
 
@@ -71,6 +72,7 @@ afterEach(async () => {
   localStorage.clear()
   forgetDock()
   forgetPinned()
+  forgetPlayer()
   // Every test's window starts a session and a history of its own (v0.194,
   // v0.195).
   sessionStorage.clear()

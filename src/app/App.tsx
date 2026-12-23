@@ -18,6 +18,7 @@ import { WelcomeDialog } from '@/features/spaces/WelcomeDialog'
 import { CoachMark } from '@/components/CoachMark'
 import { useOpenRequests } from '@/features/spaces/useOpenRequests'
 import { Dock } from '@/shell/Dock'
+import { PlayerBar } from '@/shell/PlayerBar'
 import { KeyboardSheet } from '@/shell/KeyboardSheet'
 import { useShellKeys } from '@/shell/useShellKeys'
 import { Outside } from '@/shell/Outside'
@@ -225,6 +226,7 @@ export default function App() {
               </div>
             </div>
           </Dock>
+          <PlayerBar space={space.data?.space.id} />
         </AppShell>
       </AssistantLauncher>
 

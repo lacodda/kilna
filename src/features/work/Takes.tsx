@@ -14,7 +14,9 @@ import { refresh as refreshing } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { say } from '@/lib/toast'
 import { cn } from '@/lib/utils'
-import { AudioPlayer, clock } from '@/components/AudioPlayer'
+import { clock, type About } from '@/lib/player'
+import { useAboutWork } from '@/features/work/player'
+import { AudioPlayer } from '@/components/AudioPlayer'
 import { Dialog } from '@/components/AppDialog'
 import { Button } from '@/components/ui/button'
 import { StatusDot } from '@/components/ui/status-dot'
@@ -39,27 +41,21 @@ function signed(seconds: number): string {
  */
 export function TakeList({
   takes,
+  about,
   length,
   refresh,
 }: {
   takes: readonly Take[]
+  /** Whose they are: what the player says while one sounds. */
+  about: About
   length: TargetLength | null
   /** What keeping or letting one go disturbs, besides the takes. */
   refresh: readonly QueryKey[]
 }) {
-  // One take at a time: starting one pauses whichever was playing, so two
-  // takes are never heard over each other.
   return (
-    <ul
-      className="flex flex-col gap-2"
-      onPlayCapture={(event) => {
-        for (const audio of event.currentTarget.querySelectorAll('audio')) {
-          if (audio !== event.target) audio.pause()
-        }
-      }}
-    >
+    <ul className="flex flex-col gap-2">
       {takes.map((take) => (
-        <TakeRow key={take.id} take={take} length={length} refresh={refresh} />
+        <TakeRow key={take.id} take={take} about={about} length={length} refresh={refresh} />
       ))}
     </ul>
   )
@@ -69,10 +65,12 @@ export function TakeList({
  *  sounds here, and the buttons that keep it or let it go. */
 function TakeRow({
   take,
+  about,
   length,
   refresh,
 }: {
   take: Take
+  about: About
   length: TargetLength | null
   refresh: readonly QueryKey[]
 }) {
@@ -177,7 +175,7 @@ function TakeRow({
         )}
       </div>
       {sounds.length > 0 && !kept && (
-        <AudioPlayer tracks={sounds} selected={selected} onSelect={setSelected} request={0} />
+        <AudioPlayer tracks={sounds} selected={selected} onSelect={setSelected} about={about} />
       )}
       {!kept && (
         <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -229,6 +227,7 @@ function movedOn(workId: string): readonly QueryKey[] {
 export function TakesDialog({ workId, onClose }: { workId: string; onClose: () => void }) {
   const { t } = useTranslation()
   const offered = useQuery(queries.workTakes(workId))
+  const about = useAboutWork(workId)
   const takes = offered.data?.takes ?? []
   const waiting = takes.filter((take) => take.kept_at === null).length
   return (
@@ -243,7 +242,12 @@ export function TakesDialog({ workId, onClose }: { workId: string; onClose: () =
       {takes.length === 0 ? (
         <p className="text-sm text-dim">{t('takes.none')}</p>
       ) : (
-        <TakeList takes={takes} length={offered.data?.length ?? null} refresh={movedOn(workId)} />
+        <TakeList
+          takes={takes}
+          about={about}
+          length={offered.data?.length ?? null}
+          refresh={movedOn(workId)}
+        />
       )}
     </Dialog>
   )

@@ -1,16 +1,19 @@
-import { createContext, use, useMemo, useState, type ReactNode } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import type { WorkFiles } from '@/lib/api/types'
+import type { Work, WorkCloud, WorkFiles } from '@/lib/api/types'
 import { mediaKindOf } from '@/lib/media'
 import { queries } from '@/lib/query/queries'
-import { AudioPlayer, type Track } from '@/components/AudioPlayer'
+import { placeKey } from '@/lib/cloud'
+import { playTrack, usePlaying, type About, type Track } from '@/lib/player'
+import { AudioPlayer } from '@/components/AudioPlayer'
 
 /*
  * The card's player (v0.93): the sounds of the work - the files attached to
  * it and the ones in its folder on disk - under one bar at the top of the
  * card, so that a song can be listened to while its text is read or its
- * score is given, on whichever tab that happens.
+ * score is given, on whichever tab that happens. What it starts sounds through
+ * the window's player (v1.33), and goes on when the card is left.
  *
  * Any work that has a sound gets the bar, whatever its craft: a podcast's
  * episode has a mix as surely as a song does, and a switch per profile would
@@ -26,15 +29,21 @@ interface Dated extends Track {
  * The sounds of a work, newest first: the take finished last is the one a
  * person opens the card to hear. Each says where it lies - the folder inside
  * the work's, or the space's own copies; a file whose record lost it is not
- * among them (v0.189), since there is nothing to play.
+ * among them (v0.189), since there is nothing to play. One only the cloud
+ * holds is, after the ones that are here: it comes back before it plays.
  */
 export function soundsOf(
   files: WorkFiles | undefined,
   labels: { top: string; media: string },
+  cloud?: WorkCloud,
 ): Track[] {
+  const away = (cloud?.marks ?? []).filter(
+    (mark) => mark.standing === 'onlyThere' && mediaKindOf(mark.relative) === 'sound',
+  )
+  const freed = new Set(away.map((mark) => placeKey(mark.path)))
   const found: Dated[] = []
   for (const file of files?.files ?? []) {
-    if (file.missing) continue
+    if (file.missing || freed.has(placeKey(file.path))) continue
     // A copy kilna keeps is read by the name it arrived under: the name it
     // is stored as is the workspace's own, and may have no ending.
     const read = file.lies === 'media' ? (file.asset?.original_name ?? file.path) : file.path
@@ -58,70 +67,60 @@ export function soundsOf(
   // RFC 3339 instants written by one clock compare as text; a file whose
   // system said no time goes last.
   found.sort((a, b) => b.at.localeCompare(a.at))
-  return found.map(({ path, name, where }) => ({ path, name, where }))
-}
-
-interface PlayerState {
-  /** The track chosen, by path; null for the newest. */
-  selected: string | null
-  /** Bumped to say "play it now". */
-  request: number
-  /** Choose a track and play it - from a file's tile, say. */
-  play: (path: string) => void
-  select: (path: string) => void
-}
-
-const PlayerContext = createContext<PlayerState | null>(null)
-
-/** Holds what the card's player plays, so a tab can ask it to play a file. */
-export function WorkPlayerProvider({ children }: { children: ReactNode }) {
-  const [selected, setSelected] = useState<string | null>(null)
-  const [request, setRequest] = useState(0)
-  const value = useMemo<PlayerState>(
-    () => ({
-      selected,
-      request,
-      play: (path) => {
-        setSelected(path)
-        setRequest((count) => count + 1)
-      },
-      select: setSelected,
+  return [
+    ...found.map(({ path, name, where }) => ({ path, name, where })),
+    ...away.map(({ path, relative }) => {
+      const cut = relative.lastIndexOf('/')
+      return {
+        path,
+        name: relative.slice(cut + 1),
+        where: cut === -1 ? labels.top : relative.slice(0, cut),
+        away: true,
+      }
     }),
-    [selected, request],
-  )
-  return <PlayerContext value={value}>{children}</PlayerContext>
+  ]
 }
 
-/** The card's player, for a tab that wants to start it; null outside a card. */
-export function usePlayer(): PlayerState | null {
-  return use(PlayerContext)
+/** What the player says of a work's sound, and where its name leads. */
+export const aboutWork = (work: Pick<Work, 'id' | 'title'>): About => ({
+  workId: work.id,
+  title: work.title,
+  to: `/works/${work.id}`,
+})
+
+/** The same for a tab of a work known by its id. */
+export function useAboutWork(workId: string, tab?: string): About {
+  const work = useQuery(queries.work(workId))
+  const about = aboutWork({ id: workId, title: work.data?.title ?? '' })
+  return tab === undefined ? about : { ...about, to: `${about.to}/${tab}` }
 }
 
 /** The bar itself: drawn only when the work has something to play. */
-export function WorkPlayer({ workId }: { workId: string }) {
+export function WorkPlayer({ work }: { work: Pick<Work, 'id' | 'title'> }) {
   const { t } = useTranslation()
-  const player = usePlayer()
-  const files = useQuery(queries.files(workId))
+  const { track } = usePlaying()
+  const files = useQuery(queries.files(work.id))
+  const cloud = useQuery(queries.workCloud(work.id))
   const tracks = useMemo(
-    () => soundsOf(files.data, { top: '', media: t('player.attached') }),
-    [files.data, t],
+    () => soundsOf(files.data, { top: '', media: t('player.attached') }, cloud.data),
+    [files.data, cloud.data, t],
   )
 
   const newest = tracks[0]
-  if (newest === undefined || player === null) return null
-  // The track chosen while it is still among them; the newest otherwise - a
-  // file chosen and then deleted on disk leaves the bar on what is there.
-  const selected =
-    player.selected !== null && tracks.some((track) => track.path === player.selected)
-      ? player.selected
-      : newest.path
+  if (newest === undefined) return null
+  const about = aboutWork(work)
+  // What the window plays while it is one of the work's; the newest otherwise.
+  const selected = tracks.find((one) => one.path === track?.path) ?? newest
 
   return (
     <AudioPlayer
       tracks={tracks}
-      selected={selected}
-      onSelect={player.select}
-      request={player.request}
+      about={about}
+      selected={selected.path}
+      onSelect={(path) => {
+        const chosen = tracks.find((one) => one.path === path)
+        if (chosen !== undefined) playTrack({ ...chosen, about })
+      }}
       className="mt-1.5"
     />
   )

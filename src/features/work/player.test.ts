@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Asset, WorkFile, WorkFiles } from '@/lib/api/types'
-import { clock } from '@/components/AudioPlayer'
+import { clock } from '@/lib/player'
 import { soundsOf } from '@/features/work/player'
 
 const ASSET: Asset = {
@@ -62,6 +62,29 @@ describe("the card's sounds", () => {
       { path: 'D:/s/take.flac', name: 'take.flac', where: '' },
     ])
     expect(soundsOf(undefined, { top: '', media: 'attached' })).toEqual([])
+  })
+
+  it('take in the ones only the cloud holds, after those that are here', () => {
+    const away = (path: string, relative: string) => ({
+      path,
+      relative,
+      size: 1,
+      standing: 'onlyThere' as const,
+    })
+    const cloud = {
+      on: true,
+      marks: [
+        // Attached once, its place freed since: not missing, but away.
+        away('d:\\s\\gone.wav', 'gone.wav'),
+        away('D:/s/mix/old.wav', 'mix/old.wav'),
+        away('D:/s/clip.mp4', 'clip.mp4'),
+        { ...away('D:/s/take.flac', 'take.flac'), standing: 'up' as const },
+      ],
+    }
+    expect(soundsOf(FILES, { top: '', media: 'attached' }, cloud).slice(3)).toEqual([
+      { path: 'd:\\s\\gone.wav', name: 'gone.wav', where: '', away: true },
+      { path: 'D:/s/mix/old.wav', name: 'old.wav', where: 'mix', away: true },
+    ])
   })
 
   it('tell the time the way a clock does', () => {

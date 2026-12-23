@@ -198,7 +198,7 @@ export function CardHeader({ work, tabs, counts, onDelete, folded = false, onUnf
             <MetaStrip work={work} />
           </div>
         </div>
-        <WorkPlayer workId={work.id} />
+        <WorkPlayer work={work} />
       </div>
 
       <div className="flex min-w-0">

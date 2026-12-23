@@ -1954,7 +1954,15 @@
     "broken": "This file cannot be played here.",
     "position": "Position",
     "at": "{{time}} of {{length}}",
-    "attached": "attached"
+    "attached": "attached",
+    "title": "Player",
+    "open": "Open “{{title}}”",
+    "waiting": "Coming back from the cloud, then it plays.",
+    "away": "Only in the cloud: it comes back first",
+    "notBack": "“{{name}}” did not come back from the cloud.",
+    "mute": "Mute",
+    "volume": "Volume",
+    "close": "Stop and put the player away"
   },
   "notes": {
     "pictureAdding": "Adding the picture…",
@@ -3413,7 +3421,8 @@
       "saveProfile": "Save the profile’s changes",
       "recent": "Works opened lately",
       "dock": "The dock: open or put away",
-      "styleEditor": "Style editor"
+      "styleEditor": "Style editor",
+      "playPause": "Play or pause"
     },
     "typing": "Letter shortcuts stand aside while you are typing; the ones with a modifier keep working — except Ctrl+Z, which belongs to the field you are in.",
     "click": "Click"

@@ -35,12 +35,14 @@ import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { InlineField } from '@/components/ui/inline-field'
 import { Textarea } from '@/components/ui/textarea'
 import { Pane } from '@/components/ui/frame'
+import type { About } from '@/lib/player'
 import { AudioPlayer } from '@/components/AudioPlayer'
 import { useDesktopDrop } from '@/components/useDesktopDrop'
 import { PhraseStrip } from '@/features/work/tabs/versions/PhraseStrip'
 import { PHRASE_MARK, replaceUnknown } from '@/lib/phrases'
 import type { LabRun } from '@/features/work/tabs/trials/useLabTask'
 import { PluginBar } from '@/features/work/PluginBar'
+import { useAboutWork } from '@/features/work/player'
 import { TakeList } from '@/features/work/Takes'
 
 interface Props {
@@ -88,6 +90,7 @@ export function TrialDetail({
   const { t } = useTranslation()
   const { trial } = card
   const refresh = [keys.trialBoard(trial.work_id)]
+  const about = useAboutWork(trial.work_id, 'trials')
 
   const patch = useAppMutation({
     mutationFn: (changes: TrialPatch) => updateTrial(trial.id, changes),
@@ -314,7 +317,7 @@ export function TrialDetail({
             </Button>
           </div>
           {card.takes.length > 0 ? (
-            <Takes card={card} />
+            <Takes card={card} about={about} />
           ) : (
             card.offered.length === 0 && <p className="text-xs text-faint">{t('trials.noTakes')}</p>
           )}
@@ -325,7 +328,7 @@ export function TrialDetail({
           {card.offered.length > 0 && (
             <div className="flex flex-col gap-1.5">
               <span className="caption">{t('takes.onTrial')}</span>
-              <TakeList takes={card.offered} length={null} refresh={refresh} />
+              <TakeList takes={card.offered} about={about} length={null} refresh={refresh} />
             </div>
           )}
         </section>
@@ -521,7 +524,7 @@ function Outcome({ outcome, onSave }: { outcome: string; onSave: (outcome: strin
 }
 
 /** The takes of a trial, one player for all of them. */
-function Takes({ card }: { card: TrialCard }) {
+function Takes({ card, about }: { card: TrialCard; about: About }) {
   const { t } = useTranslation()
   const tracks = card.takes.map((take, index) => ({
     path: take.path,
@@ -536,5 +539,5 @@ function Takes({ card }: { card: TrialCard }) {
     setKnown(tracks.length)
     if (tracks.length > known) setSelected(tracks.at(-1)!.path)
   }
-  return <AudioPlayer tracks={tracks} selected={selected} onSelect={setSelected} request={0} />
+  return <AudioPlayer tracks={tracks} selected={selected} onSelect={setSelected} about={about} />
 }

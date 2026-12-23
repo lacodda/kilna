@@ -42,6 +42,7 @@ import {
 import { moveWorkFiles, renameWorkFile, trashFolderFile } from '@/lib/api/folders'
 import { cloudCancel, cloudFetch, cloudRetry, cloudSend } from '@/lib/api/cloud'
 import i18n from '@/i18n'
+import { playTrack, usePlaying } from '@/lib/player'
 import { isGhost, isPending, previewsOf, withCloud } from '@/lib/cloud'
 import { formatBytes } from '@/lib/format'
 import type { Asset, Work, WorkFolder } from '@/lib/api/types'
@@ -63,7 +64,6 @@ import {
   MEDIA_PLACE,
   opensInSystem,
   saveLook,
-  sightOf,
 } from '@/lib/fileList'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
@@ -84,7 +84,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Frame } from '@/components/ui/frame'
 import { Scroll } from '@/components/Scroll'
 import { MediaPreview } from '@/components/MediaPreview'
-import { usePlayer } from '@/features/work/player'
+import { aboutWork } from '@/features/work/player'
 import { carryJustEnded, pressFile, useCarry } from '@/features/work/coverCarry'
 import type { RowAction } from '@/components/RowMenu'
 import { useBringing } from '@/components/useBringing'
@@ -159,7 +159,7 @@ export function FilesTab({ work }: Props) {
     saveLook(next, localStorage, next.view !== look.view)
     keepKindLook(work.kind, next)
   }
-  const player = usePlayer()
+  const playing = usePlaying().track?.path
   const gestures = useFileGestures()
   // The file open in the viewer, by its key.
   const [viewing, setViewing] = useState<string | null>(null)
@@ -772,34 +772,31 @@ export function FilesTab({ work }: Props) {
     if (entry !== undefined) setViewing(entry.key)
   }
 
-  // A sound is played here, in the card's player; a file that is not there
-  // is looked for; everything else is looked at in the viewer (FR-14) - a
+  // A sound is played, one only the cloud holds once it is back; a file that
+  // is not there is looked for; everything else is looked at in the viewer (FR-14) - a
   // file only the cloud holds too, by its cloud's picture, with the way to
   // bring it back (v0.221). A press that carried a picture onto the cover
   // opens nothing.
   const openEntry = (entry: FileEntry) => {
     if (carryJustEnded()) return
-    if (isGhost(entry)) {
-      setViewing(entry.key)
-      return
-    }
     if (entry.missing === true) {
       setFinding(entry)
       return
     }
-    if (sightOf(entry) === 'sound' && player !== null) {
-      player.play(entry.path)
+    if (entry.category === 'audio') {
+      const { path, name } = entry
+      playTrack({ path, name, where: whereOf(entry), away: isGhost(entry), about: aboutWork(work) })
       return
     }
     setViewing(entry.key)
   }
   const openLabel = (entry: FileEntry) =>
-    isGhost(entry)
-      ? t('cloud.viewNamed', { name: entry.name })
-      : entry.missing === true
-        ? t('files.missing.findNamed', { name: entry.name })
-        : sightOf(entry) === 'sound'
-          ? t('player.play', { name: entry.name })
+    entry.missing === true
+      ? t('files.missing.findNamed', { name: entry.name })
+      : entry.category === 'audio'
+        ? t('player.play', { name: entry.name })
+        : isGhost(entry)
+          ? t('cloud.viewNamed', { name: entry.name })
           : t('picture.look', { name: entry.name })
 
   // Where a file lies, in words: the folder inside the work's, the space's
@@ -880,7 +877,7 @@ export function FilesTab({ work }: Props) {
       {
         key: 'view',
         icon: Eye,
-        label: sightOf(entry) === 'sound' ? t('files.menu.play') : t('files.menu.view'),
+        label: entry.category === 'audio' ? t('files.menu.play') : t('files.menu.view'),
         onSelect: () => openEntry(entry),
       },
       ...optional(copiesAsPicture(entry), {
@@ -1251,7 +1248,7 @@ export function FilesTab({ work }: Props) {
               onOpen={openEntry}
               openLabel={openLabel}
               menu={menuOf}
-              playing={player?.selected}
+              playing={playing}
               whereOf={whereOf}
               actions={actionsOf}
               onPress={(entry, event) => {

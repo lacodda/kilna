@@ -46,6 +46,7 @@ or the key goes nowhere, the sequence is dropped and nothing happens — a forgo
 | `Alt+→` | Forward |
 | `Ctrl+P` / `⌘P` | In the box of `Ctrl+K`: pin the command under the arrows to the title bar, or unpin it |
 | `Ctrl+J` / `⌘J` | [The dock](/kilna/concepts/the-interface/#the-dock) of tools: open it or put it away. Works while you type |
+| `Space` | [The player](/kilna/guides/files-and-covers/#the-player): play or pause, while something is in it |
 | `Ctrl+Tab` | The works opened lately: the arrows choose, `Enter` opens |
 | `Alt+PageUp` | On a work's card: the work before it in the list it was opened from |
 | `Alt+PageDown` | On a work's card: the work after it in that list |

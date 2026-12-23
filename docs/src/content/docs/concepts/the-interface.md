@@ -148,6 +148,13 @@ editor** in the command palette opens it. The arrows beside its cross spread it
 over the whole screen; `Escape`, the arrows again, or going to another screen
 puts it back beside.
 
+## The player bar
+
+Whatever you play - a work's sound, a take, a trial's take - plays in one
+player for the whole window (v1.33). Its bar stands under every screen and says
+whose sound it is and which file; the name leads back to it. See
+[The player](/kilna/guides/files-and-covers/#the-player).
+
 ## Themes
 
 kilna is a studio tool, so it is dark by default — more precisely, it
@@ -274,8 +281,8 @@ reference you consult, not what you identify the card by. The fields there are
 read-only, and long ones are cut short with the whole value a hover away — you
 edit them on **Overview**, because a header you can type into is a header that
 shifts under the cursor while it saves. **A work with a sound** - attached, or in its
-folder on disk - has a player under its name, which keeps playing while you
-switch tabs (see [The player](/kilna/guides/files-and-covers/#the-player)). **The
+folder on disk - has a player under its name, which keeps playing when you
+leave the card (see [The player](/kilna/guides/files-and-covers/#the-player)). **The
 row of tabs ends with the song and what is made from it** (v0.246), the same
 on the card of each: hover one to see it large, press it to open it (see
 [A song's publications](/kilna/guides/made-from/#a-songs-publications)). **The row of craft fields is off unless

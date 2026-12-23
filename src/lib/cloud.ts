@@ -33,7 +33,7 @@ const DRAWN_TOGETHER = 4
 
 /** A path as one place: the same file however its separators run, and in
  *  any case on Windows, whose disks do not tell `A` from `a`. */
-function placeKey(path: string): string {
+export function placeKey(path: string): string {
   const forward = path.replaceAll('\\', '/')
   return /^[a-zA-Z]:\//.test(forward) ? forward.toLowerCase() : forward
 }

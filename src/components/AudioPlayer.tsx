@@ -1,204 +1,193 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronDown, Music, Pause, Play } from 'lucide-react'
+import { ChevronDown, CloudDownload, Music, Pause, Play } from 'lucide-react'
 import { fileSrc } from '@/lib/api/assets'
+import {
+  clock,
+  playTrack,
+  seekTo,
+  togglePlaying,
+  usePlaying,
+  usePlayingTime,
+  type About,
+  type Track,
+} from '@/lib/player'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Menu, MenuPopup, MenuTrigger } from '@/components/ui/menu'
 import { MenuAction } from '@/components/MenuAction'
 import { Slider } from '@/components/ui/slider'
 
-/** One thing the player can play: a file on disk and how it is named. */
-export interface Track {
-  /** Where it is, whole: what the window loads it by. */
-  path: string
-  /** What it is called on screen. */
-  name: string
-  /** Where it lies, said dim beside the name: a folder, or "attached". */
-  where: string
-}
-
 /**
- * A player for the sounds of one thing: a button, the name, a bar to scrub
- * along, and the time.
+ * The sounds of one thing - a take's files, a trial's takes: a button, the
+ * name, a bar to scrub along, and the time.
  *
- * The browser's own controls were the other way, and they draw in the
- * system's colours at a width of their own; this is the same `<audio>`
- * underneath with the line's tokens on top. The bar is dowel's slider, so
- * the arrows, Home and End and a press anywhere along it work as a slider's
- * do.
+ * It sounds through the window's one player (v1.33), so what is started here
+ * goes on when the screen is left, and is seen here as what it is: the bar
+ * moves only while it is this very file that is loaded. Until then the file
+ * itself is asked how long it is, and nothing more of it is read.
  *
  * `selected` and `onSelect` are the caller's, so that something else on the
- * screen - a file's tile - can choose what plays; `request` is a counter the
- * caller bumps to say "play it now", which a choice alone does not.
+ * screen can choose which of the sounds it is.
  */
 export function AudioPlayer({
   tracks,
+  about,
   selected,
   onSelect,
-  request,
   className,
 }: {
   tracks: Track[]
+  about: About
   selected: string
   onSelect: (path: string) => void
-  request: number
   className?: string
 }) {
   const { t } = useTranslation()
-  const audio = useRef<HTMLAudioElement>(null)
-  const [playing, setPlaying] = useState(false)
-  const [time, setTime] = useState(0)
-  const [duration, setDuration] = useState(0)
-  const [broken, setBroken] = useState(false)
-
+  const player = usePlaying()
   const track = tracks.find((one) => one.path === selected) ?? tracks[0]
-
-  const path = track?.path
-
-  // Asked to play: whatever is selected now, from where it stands. The
-  // request is a count rather than a flag so that asking twice for the same
-  // track plays it twice.
-  useEffect(() => {
-    if (request === 0) return
-    const element = audio.current
-    if (element === null) return
-    // Refused or interrupted - a new source loading under it. The state
-    // follows the element's own events, so nothing is claimed here.
-    start(element).catch(() => undefined)
-  }, [request, path])
-
+  const [known, setKnown] = useState({ path: '', length: 0, broken: false })
   if (track === undefined) return null
 
-  const toggle = () => {
-    const element = audio.current
-    if (element === null) return
-    if (element.paused) {
-      start(element).catch(() => setBroken(true))
-    } else {
-      element.pause()
-    }
-  }
+  const loaded = player.track?.path === track.path
+  const said = known.path === track.path ? known : { length: 0, broken: false }
+  const length = loaded && player.length > 0 ? player.length : said.length
+  const broken = loaded ? player.broken : said.broken
+  const playing = loaded && player.playing
+  const label = playing ? t('player.pause') : t('player.play', { name: track.name })
 
   return (
     <div className={cn('flex min-w-0 items-center gap-2', className)}>
-      <audio
-        ref={audio}
-        src={fileSrc(track.path)}
-        preload="metadata"
-        // A new track starts from its beginning and says nothing until it
-        // loads: the element announces the new source itself.
-        onLoadStart={() => {
-          setTime(0)
-          setDuration(0)
-          setBroken(false)
-        }}
-        onPlay={() => setPlaying(true)}
-        onPause={() => setPlaying(false)}
-        onEnded={() => setPlaying(false)}
-        onTimeUpdate={(event) => setTime(event.currentTarget.currentTime)}
-        onDurationChange={(event) => {
-          const length = event.currentTarget.duration
-          setDuration(Number.isFinite(length) ? length : 0)
-        }}
-        onError={() => {
-          setBroken(true)
-          setPlaying(false)
-        }}
-      />
-
+      {!loaded && track.away !== true && (
+        <audio
+          src={fileSrc(track.path)}
+          preload="metadata"
+          onDurationChange={(event) => {
+            const { duration } = event.currentTarget
+            setKnown({
+              path: track.path,
+              length: Number.isFinite(duration) ? duration : 0,
+              broken: false,
+            })
+          }}
+          onError={() => setKnown({ path: track.path, length: 0, broken: true })}
+        />
+      )}
       <Button
         size="icon-sm"
         variant={playing ? 'primary' : 'soft'}
-        aria-label={playing ? t('player.pause') : t('player.play', { name: track.name })}
-        title={playing ? t('player.pause') : t('player.play', { name: track.name })}
-        disabled={broken}
-        onClick={toggle}
+        aria-label={label}
+        title={label}
+        disabled={broken || (loaded && player.waiting)}
+        onClick={() => (loaded ? togglePlaying() : playTrack({ ...track, about }))}
       >
         {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
       </Button>
 
-      {tracks.length > 1 ? (
-        <Menu>
-          <MenuTrigger
-            render={
-              <Button
-                size="sm"
-                variant="icon"
-                className="max-w-64 min-w-0 text-text"
-                title={t('player.choose')}
-              />
-            }
-          >
-            <span className="truncate">{track.name}</span>
-            <ChevronDown aria-hidden />
-          </MenuTrigger>
-          <MenuPopup align="start">
-            {tracks.map((one) => (
-              <MenuAction icon={Music} key={one.path} onClick={() => onSelect(one.path)}>
-                <span className={cn('truncate', one.path === track.path && 'font-semibold')}>
-                  {one.name}
-                </span>
-                <span className="ml-auto truncate pl-3 text-xs text-faint">{one.where}</span>
-              </MenuAction>
-            ))}
-          </MenuPopup>
-        </Menu>
-      ) : (
-        <span className="max-w-64 min-w-0 truncate px-1 text-sm" title={track.where}>
-          {track.name}
-        </span>
-      )}
+      <TrackName tracks={tracks} track={track} onSelect={onSelect} />
 
       {broken ? (
         <span className="text-xs text-bad">{t('player.broken')}</span>
+      ) : loaded && player.waiting ? (
+        <span className="text-xs text-dim">{t('player.waiting')}</span>
       ) : (
-        <>
-          <Slider
-            value={time}
-            min={0}
-            max={duration > 0 ? duration : 1}
-            step={0.1}
-            disabled={duration === 0}
-            aria-label={t('player.position')}
-            getValueText={(_, value) =>
-              t('player.at', { time: clock(value), length: clock(duration) })
-            }
-            onValueChange={(next) => {
-              const element = audio.current
-              // One thumb, so one number; dowel's type allows a range too.
-              const at = typeof next === 'number' ? next : next[0]
-              if (element === null || at === undefined) return
-              element.currentTime = at
-              setTime(at)
-            }}
-            className="min-w-24 flex-1"
-          />
-          <span className="shrink-0 font-mono text-xs text-dim tabular-nums">
-            {clock(time)} / {duration > 0 ? clock(duration) : '–:––'}
-          </span>
-        </>
+        <Scrubber
+          loaded={loaded}
+          length={length}
+          // Pressed along a sound that is not on yet: it starts from there.
+          onSeek={(at) => (loaded ? seekTo(at) : playTrack({ ...track, about }, at))}
+        />
       )}
     </div>
   )
 }
 
-/** Start an element playing. `play()` answers with a promise in every
- *  browser kilna runs in, and with nothing in an older one - or in a test's
- *  document - so the answer is made a promise either way. */
-function start(element: HTMLMediaElement): Promise<void> {
-  try {
-    return Promise.resolve(element.play())
-  } catch (cause) {
-    return Promise.reject(cause instanceof Error ? cause : new Error(String(cause)))
+/** The name of what is chosen, and the others behind it when there are any. */
+function TrackName({
+  tracks,
+  track,
+  onSelect,
+}: {
+  tracks: readonly Track[]
+  track: Track
+  onSelect: (path: string) => void
+}) {
+  const { t } = useTranslation()
+  if (tracks.length < 2) {
+    return (
+      <span className="max-w-64 min-w-0 truncate px-1 text-sm" title={track.where}>
+        {track.name}
+      </span>
+    )
   }
+  return (
+    <Menu>
+      <MenuTrigger
+        render={
+          <Button
+            size="sm"
+            variant="icon"
+            className="max-w-64 min-w-0 text-text"
+            title={t('player.choose')}
+          />
+        }
+      >
+        <span className="truncate">{track.name}</span>
+        <ChevronDown aria-hidden />
+      </MenuTrigger>
+      <MenuPopup align="start">
+        {tracks.map((one) => (
+          <MenuAction
+            icon={one.away === true ? CloudDownload : Music}
+            key={one.path}
+            title={one.away === true ? t('player.away') : undefined}
+            onClick={() => onSelect(one.path)}
+          >
+            <span className={cn('truncate', one.path === track.path && 'font-semibold')}>
+              {one.name}
+            </span>
+            <span className="ml-auto truncate pl-3 text-xs text-faint">{one.where}</span>
+          </MenuAction>
+        ))}
+      </MenuPopup>
+    </Menu>
+  )
 }
 
-/** Seconds as a clock reads them: `3:07`, or `1:02:45` past the hour. */
-export function clock(seconds: number): string {
-  const whole = Math.max(0, Math.floor(seconds))
-  const hours = Math.floor(whole / 3600)
-  const minutes = Math.floor((whole % 3600) / 60)
-  const rest = String(whole % 60).padStart(2, '0')
-  return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${minutes}:${rest}`
+/** The bar and the time; dowel's slider, so the arrows, Home and End and a
+ *  press anywhere along it work as a slider's do. */
+export function Scrubber({
+  loaded,
+  length,
+  onSeek,
+}: {
+  loaded: boolean
+  length: number
+  onSeek: (at: number) => void
+}) {
+  const { t } = useTranslation()
+  const at = usePlayingTime()
+  const time = loaded ? at : 0
+  return (
+    <>
+      <Slider
+        value={time}
+        min={0}
+        max={length > 0 ? length : 1}
+        step={0.1}
+        disabled={length === 0}
+        aria-label={t('player.position')}
+        getValueText={(_, value) => t('player.at', { time: clock(value), length: clock(length) })}
+        onValueChange={(next) => {
+          // One thumb, so one number; dowel's type allows a range too.
+          const to = typeof next === 'number' ? next : next[0]
+          if (to !== undefined) onSeek(to)
+        }}
+        className="min-w-24 flex-1"
+      />
+      <span className="shrink-0 font-mono text-xs text-dim tabular-nums">
+        {clock(time)} / {length > 0 ? clock(length) : '–:––'}
+      </span>
+    </>
+  )
 }

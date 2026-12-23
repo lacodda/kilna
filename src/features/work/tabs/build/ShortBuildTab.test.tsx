@@ -235,19 +235,24 @@ describe("a short's Build tab", () => {
   })
 
   it('plays the newest build from its start on a press, and pauses on another', async () => {
-    let paused = true
-    vi.spyOn(HTMLMediaElement.prototype, 'paused', 'get').mockImplementation(() => paused)
+    // Each its own: the window's player stands on the page as well.
+    const going = new WeakSet<HTMLMediaElement>()
+    vi.spyOn(HTMLMediaElement.prototype, 'paused', 'get').mockImplementation(function (
+      this: HTMLMediaElement,
+    ) {
+      return !going.has(this)
+    })
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(function (
       this: HTMLMediaElement,
     ) {
-      paused = false
+      going.add(this)
       fireEvent.play(this)
       return Promise.resolve()
     })
     vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(function (
       this: HTMLMediaElement,
     ) {
-      paused = true
+      going.delete(this)
       fireEvent.pause(this)
     })
     vi.spyOn(HTMLMediaElement.prototype, 'duration', 'get').mockReturnValue(42)
@@ -264,7 +269,7 @@ describe("a short's Build tab", () => {
     fireEvent.click(screen.getByRole('button', { name: 'Play v2.mp4' }))
     expect(video.currentTime).toBe(0)
     fireEvent.click(screen.getByRole('button', { name: 'Pause v2.mp4' }))
-    expect(paused).toBe(true)
+    expect(video.paused).toBe(true)
 
     // Taken up where it was left, not from the start.
     video.currentTime = 7
