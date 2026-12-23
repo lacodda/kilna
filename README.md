@@ -89,7 +89,7 @@ press away, each a folder of its own. See
 
 ## Status
 
-v1.27.0, in daily use by its author: the loop from a version to a scored,
+v1.28.0, in daily use by its author: the loop from a version to a scored,
 scheduled and released work is closed, in English and Russian. A new version
 opens the workspace an older one left and carries it forward itself. What
 landed in each version:

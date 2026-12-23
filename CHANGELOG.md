@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.28.0] - 2026-12-23
+
+### Features
+- Update kilna from inside it
+
 ## [1.27.0] - 2026-12-23
 
 ### Features
