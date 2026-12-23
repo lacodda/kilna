@@ -8,6 +8,7 @@ import {
   phraseKey,
   rolled,
   sameLine,
+  shelved,
   toggled,
 } from '@/lib/styleLine'
 
@@ -116,6 +117,30 @@ describe('what a block offers', () => {
       ['basement folk', 3],
       ['dream pop', 2],
       ['hard techno', 0],
+    ])
+  })
+  it('puts the offers on shelves: the channel’s own, the families, the rest', () => {
+    const filed = (id: string, phrase: string, family: string | null) => ({
+      ...brick(id, phrase),
+      family,
+    })
+    const offers = offersOf(
+      [
+        filed('a', 'hard techno', 'electronic'),
+        filed('b', 'dream pop', 'dream'),
+        filed('c', 'shoegaze', 'dream'),
+        filed('d', 'harbour song', null),
+        filed('e', 'lost one', 'gone'),
+      ],
+      [own('dream pop', 'genre', 2, 'b')],
+      'genre',
+    )
+    const shelves = shelved(offers, [{ key: 'rock' }, { key: 'dream' }, { key: 'electronic' }])
+    expect(shelves.map((one) => [one.key, one.offers.map(({ text }) => text)])).toEqual([
+      ['dna', ['dream pop']],
+      ['family:dream', ['shoegaze']],
+      ['family:electronic', ['hard techno']],
+      ['unfiled', ['harbour song', 'lost one']],
     ])
   })
 })

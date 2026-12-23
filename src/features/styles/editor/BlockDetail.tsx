@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Dna, Plus, Star } from 'lucide-react'
 import type { CompositionPart, DnaPhrase, LinePick, StyleBrick, StyleType } from '@/lib/api/types'
 import { brickMatches } from '@/lib/phrases'
-import { offersOf, says } from '@/lib/styleLine'
+import { offersOf, says, shelved, type Offer } from '@/lib/styleLine'
 import { StyleIcon } from '@/lib/styleIcon'
 import { say as sayLabel } from '@/lib/useProfile'
 import { Button } from '@/components/ui/button'
@@ -39,6 +39,34 @@ export function BlockDetail({ type, part, bricks, dna, line, onToggle }: Props) 
         ? text.toLowerCase().includes(query.trim().toLowerCase())
         : brickMatches(brick, query)),
   )
+  const shelves = shelved(offers, type?.families ?? [])
+  const chip = ({ text, brick, works }: Offer) => (
+    <Chip
+      key={brick?.id ?? text}
+      pressed={says(line, text)}
+      onPressedChange={() => onToggle({ text, type_key: part.type })}
+      variant={works > 0 ? 'soft' : 'outline'}
+      count={works > 0 ? works : undefined}
+      className="max-w-full font-mono"
+      title={[
+        sayLabel(brick?.explanation),
+        brick?.when_to_use ?? '',
+        works > 0 ? `${t('styleEditor.inDna')}, ${t('styleEditor.inSongs', { count: works })}` : '',
+      ]
+        .filter((one) => one !== '')
+        .join(' · ')}
+    >
+      {brick?.favorite === true && (
+        <Star aria-hidden className="size-3 shrink-0 fill-current text-warn" />
+      )}
+      <span className="truncate">{text}</span>
+    </Chip>
+  )
+  const nameOf = (shelf: string) => {
+    if (shelf === 'dna') return t('styleEditor.dna')
+    const family = type?.families?.find((one) => `family:${one.key}` === shelf)
+    return family === undefined ? t('styleEditor.unfiled') : sayLabel(family.label)
+  }
   const addOwn = () => {
     const text = own.trim()
     if (text === '' || says(line, text)) return
@@ -92,32 +120,19 @@ export function BlockDetail({ type, part, bricks, dna, line, onToggle }: Props) 
       {offers.length === 0 ? (
         <p className="text-sm text-dim">{t('styleEditor.nothingHere')}</p>
       ) : (
-        <div className="flex flex-wrap gap-1.5">
-          {offers.map(({ text, brick, works }) => (
-            <Chip
-              key={brick?.id ?? text}
-              pressed={says(line, text)}
-              onPressedChange={() => onToggle({ text, type_key: part.type })}
-              variant={works > 0 ? 'soft' : 'outline'}
-              count={works > 0 ? works : undefined}
-              className="max-w-full font-mono"
-              title={[
-                sayLabel(brick?.explanation),
-                brick?.when_to_use ?? '',
-                works > 0
-                  ? `${t('styleEditor.inDna')}, ${t('styleEditor.inSongs', { count: works })}`
-                  : '',
-              ]
-                .filter((one) => one !== '')
-                .join(' · ')}
-            >
-              {brick?.favorite === true && (
-                <Star aria-hidden className="size-3 shrink-0 fill-current text-warn" />
-              )}
-              <span className="truncate">{text}</span>
-            </Chip>
-          ))}
-        </div>
+        shelves.map((shelf) =>
+          // One heading over everything says nothing.
+          shelves.length === 1 ? (
+            <div key={shelf.key} className="flex flex-wrap gap-1.5">
+              {shelf.offers.map(chip)}
+            </div>
+          ) : (
+            <section key={shelf.key} aria-label={nameOf(shelf.key)} className="flex flex-col gap-1">
+              <h5 className="caption">{nameOf(shelf.key)}</h5>
+              <div className="flex flex-wrap gap-1.5">{shelf.offers.map(chip)}</div>
+            </section>
+          ),
+        )
       )}
 
       <form

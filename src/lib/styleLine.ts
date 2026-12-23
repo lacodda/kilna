@@ -146,3 +146,28 @@ export function offersOf(
   }
   return offers.sort((a, b) => b.works - a.works)
 }
+
+/**
+ * The offers of a block on their shelves (v1.36): the channel's own, then the
+ * families of the type in the profile's order, and what is filed under none
+ * of them last. Seventy genres in one heap were read to the end or not at all.
+ */
+export function shelved(
+  offers: readonly Offer[],
+  families: readonly { key: string }[],
+): { key: 'dna' | 'unfiled' | `family:${string}`; offers: Offer[] }[] {
+  const known = new Set(families.map((one) => one.key))
+  const shelfOf = ({ brick, works }: Offer) => {
+    if (works > 0) return 'dna'
+    const family = brick?.family
+    return family != null && known.has(family) ? (`family:${family}` as const) : 'unfiled'
+  }
+  const order = [
+    'dna' as const,
+    ...families.map((one) => `family:${one.key}` as const),
+    'unfiled' as const,
+  ]
+  return order
+    .map((key) => ({ key, offers: offers.filter((one) => shelfOf(one) === key) }))
+    .filter((shelf) => shelf.offers.length > 0)
+}

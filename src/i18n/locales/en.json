@@ -22,7 +22,10 @@
     "journalClearTitle": "Nothing needs a look",
     "journalClearBody": "Warnings show up here. There are none right now.",
     "historyTitle": "No history yet",
-    "historyBody": "What you do to this work will be listed here."
+    "historyBody": "What you do to this work will be listed here.",
+    "labTitle": "No experiments yet",
+    "labBody": "An experiment is a board of trials: each one is heard, then kept or dropped.",
+    "labAction": "Start an experiment"
   },
   "works": {
     "add": "Add",
@@ -201,7 +204,8 @@
     "playlists": "Playlists",
     "proposals": "Proposals",
     "characters": "Characters",
-    "styleEditor": "Style editor"
+    "styleEditor": "Style editor",
+    "lab": "Laboratory"
   },
   "themeName": {
     "system": "System theme",
@@ -9583,6 +9587,7 @@
     "proseLeavesOut_one": "{{count}} phrase of your own stays out: the dictionary does not have it",
     "proseLeavesOut_other": "{{count}} phrases of your own stay out: the dictionary does not have them",
     "fieldSaid": "“{{phrase}}” is this work's {{field}}, and the field does not say so.",
-    "toField": "To the field"
+    "toField": "To the field",
+    "unfiled": "Not in a family"
   }
 }

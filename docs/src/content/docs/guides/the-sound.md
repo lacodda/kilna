@@ -81,7 +81,8 @@ Under the line is **what to look at**:
 
 **Build** is the blocks, all at once: what each holds and how many it takes.
 Press one for its rule and its phrases, the channel's own first, with the
-number of songs that say each. Search finds a phrase by its words, its name or
+number of songs that say each, then the rest by the families of the block - the
+genres by rock, dream, electronic. Search finds a phrase by its words, its name or
 its meaning, in either language; two buttons beside it leave only the channel's
 own phrases, or only the starred. A phrase of your own goes into the block that
 is open, and the version remembers which block that was.
