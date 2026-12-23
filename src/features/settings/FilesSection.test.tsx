@@ -240,7 +240,7 @@ describe("the space's cloud (v0.193)", () => {
     await open()
     const cloud = screen.getByRole('region', { name: en.cloudSettings.title })
     expect(within(cloud).getByText(en.cloudSettings.noPlugin)).toBeVisible()
-    for (const service of ['MEGA', 'S3', 'WebDAV']) {
+    for (const service of ['MEGA', 'S3', 'WebDAV', 'rclone']) {
       expect(within(cloud).getByRole('button', { name: service })).toBeVisible()
     }
     expect(within(cloud).queryByRole('button', { name: en.cloudSettings.check })).toBeNull()

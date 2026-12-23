@@ -696,7 +696,10 @@ any [plugin](/kilna/guides/writing-a-plugin/#keeping-files-in-a-cloud):
   Object Storage, or a server of your own (v1.25);
 - [`kilna-plugin-webdav`](https://github.com/lacodda/kilna-plugin-webdav)
   keeps them on any WebDAV server: Nextcloud, ownCloud, Yandex Disk, a NAS
-  (v1.26).
+  (v1.26);
+- [`kilna-plugin-rclone`](https://github.com/lacodda/kilna-plugin-rclone)
+  hands them to [rclone](https://rclone.org) on this computer: Google Drive,
+  Dropbox, OneDrive and the rest of what it knows (v1.27).
 
 **Settings → Files → Cloud** names the plugin, the folder in the cloud and
 what a freed file becomes: it goes to the recycle bin by default, so the

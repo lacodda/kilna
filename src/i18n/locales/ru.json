@@ -5287,7 +5287,8 @@
       "badSetting": "Такого значения настройка «{{key}}» плагина «{{plugin}}» принять не может.",
       "noKnownAxes": "Плагин «{{plugin}}» оценил не по осям этого вида ({{kind}}): {{known}}.",
       "quotaSpent": "{{message}}",
-      "signedOut": "{{message}}"
+      "signedOut": "{{message}}",
+      "unreachable": "{{message}}"
     },
     "comment": {
       "clipboardEmpty": "В буфере обмена нет картинки.",
@@ -9303,7 +9304,8 @@
     "storages": {
       "kilna-plugin-mega": "через MEGAcmd",
       "kilna-plugin-s3": "Backblaze B2, Cloudflare R2, Amazon S3, Yandex Object Storage, свой сервер",
-      "kilna-plugin-webdav": "Nextcloud, Яндекс Диск, домашнее хранилище, свой сервер"
+      "kilna-plugin-webdav": "Nextcloud, Яндекс Диск, домашнее хранилище, свой сервер",
+      "kilna-plugin-rclone": "Google Drive, Dropbox, OneDrive и всё, что умеет rclone"
     },
     "check": "Проверить",
     "checking": "Спрашиваю…",

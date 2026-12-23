@@ -4895,7 +4895,8 @@
       "badSetting": "That is not a value “{{key}}” of the plugin “{{plugin}}” can hold.",
       "noKnownAxes": "The plugin “{{plugin}}” judged along none of the axes of a {{kind}}: {{known}}.",
       "quotaSpent": "{{message}}",
-      "signedOut": "{{message}}"
+      "signedOut": "{{message}}",
+      "unreachable": "{{message}}"
     },
     "comment": {
       "clipboardEmpty": "The clipboard held no picture.",
@@ -8613,7 +8614,8 @@
     "storages": {
       "kilna-plugin-mega": "through MEGAcmd",
       "kilna-plugin-s3": "Backblaze B2, Cloudflare R2, Amazon S3, Yandex Object Storage, a server of your own",
-      "kilna-plugin-webdav": "Nextcloud, Yandex Disk, a NAS, a server of your own"
+      "kilna-plugin-webdav": "Nextcloud, Yandex Disk, a NAS, a server of your own",
+      "kilna-plugin-rclone": "Google Drive, Dropbox, OneDrive and everything else rclone knows"
     },
     "check": "Check",
     "checking": "Asking…",

@@ -530,6 +530,13 @@ the uplink is slow. Say how far along you are on stderr as any command does
   a file again that it already has, and should replace it only when asked to
   `remove` first.
 
+**Say when no other file would go either** (v1.27). Beside `error`, name the
+`stop`: `signed_out` - the settings do not open the storage, whatever is wrong
+with them; `quota` - there is no room left; `unreachable` - nothing answers.
+kilna then says so in the title bar and rests the queue, trying again by
+itself every five minutes. Without it the file is marked failed, and the next
+one is sent to the same failure.
+
 **A stopped transfer is called off with you.** When kilna stops a `put` or a
 `get` - the person pressed Stop, or the clock ran out - it ends your process
 and then runs you once more with `cancel`, handing over the command it

@@ -287,11 +287,14 @@ pub struct Outcome {
     /// platform, in the plugin's words: `Demo Channel (@demo)`.
     #[serde(default)]
     pub account: Option<String>,
-    /// Why a publishing plugin stopped, with `error` (v0.226): `quota` -
-    /// the platform's allowance is spent for now - or `signed_out` - the
-    /// space is not signed in, or its sign-in was withdrawn. Either way the
-    /// release can still go out by hand, and the window offers that. A word
-    /// kilna does not know is read as the error alone.
+    /// Why a plugin stopped, with `error`. Of a publishing plugin (v0.226):
+    /// `quota`, when the platform's allowance is spent for now, or
+    /// `signed_out`, when the space is not signed in or its sign-in was
+    /// withdrawn. Either way the release can still go out by hand, and the
+    /// window offers that. Of a storage plugin (v1.27) the same two, and
+    /// `unreachable`, when nothing answers: no file would pass, and the
+    /// cloud's queue rests. A word kilna
+    /// does not know is read as the error alone.
     #[serde(default)]
     pub stop: Option<String>,
     /// The releases a publishing plugin found on its platform, as `links`
@@ -662,6 +665,7 @@ fn reported(message: String, stop: Option<&str>) -> Error {
     match stop {
         Some("quota") => Error::refused("plugin.quotaSpent").param("message", message),
         Some("signed_out") => Error::refused("plugin.signedOut").param("message", message),
+        Some("unreachable") => Error::refused("plugin.unreachable").param("message", message),
         _ => Error::refused("plugin.reported").param("message", message),
     }
 }
@@ -784,6 +788,7 @@ mod tests {
         };
         assert_eq!(code(Some("quota")), "plugin.quotaSpent");
         assert_eq!(code(Some("signed_out")), "plugin.signedOut");
+        assert_eq!(code(Some("unreachable")), "plugin.unreachable");
         assert_eq!(code(Some("tomorrow")), "plugin.reported");
         assert_eq!(code(None), "plugin.reported");
         let outcome: Outcome =

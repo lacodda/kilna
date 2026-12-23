@@ -782,6 +782,7 @@ fn a_failure_no_file_could_pass_stalls_the_queue_instead_of_failing_the_file() {
     assert!(stall::the_carriers(&Error::refused("plugin.notInstalled")));
     assert!(stall::the_carriers(&Error::refused("plugin.turnedOff")));
     assert!(stall::the_carriers(&Error::refused("plugin.quotaSpent")));
+    assert!(stall::the_carriers(&Error::refused("plugin.unreachable")));
     assert!(stall::the_carriers(&Error::refused("cloud.noPlace")));
     // A file's own failures stay the file's: it is marked failed, and the
     // queue goes on with the next.

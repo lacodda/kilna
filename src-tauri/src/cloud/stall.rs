@@ -25,13 +25,14 @@ pub const RETRY: Duration = Duration::from_secs(5 * 60);
 
 /// The refusals no file of the queue could pass: they say the carrier is
 /// missing or cannot work, not that one file cannot go.
-const THE_CARRIERS: [&str; 8] = [
+const THE_CARRIERS: [&str; 9] = [
     "plugin.notInstalled",
     "plugin.turnedOff",
     "plugin.unusable",
     "plugin.spawnFailed",
     "plugin.signedOut",
     "plugin.quotaSpent",
+    "plugin.unreachable",
     "cloud.noPlace",
     "folder.noRoot",
 ];

@@ -196,6 +196,7 @@ const STORAGES = [
   { executable: 'kilna-plugin-mega', service: 'MEGA' },
   { executable: 'kilna-plugin-s3', service: 'S3' },
   { executable: 'kilna-plugin-webdav', service: 'WebDAV' },
+  { executable: 'kilna-plugin-rclone', service: 'rclone' },
 ] as const
 
 /** Where else files can be kept: what is not on this machine yet, each with
