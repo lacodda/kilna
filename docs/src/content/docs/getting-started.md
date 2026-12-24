@@ -22,7 +22,7 @@ pnpm tauri dev
 ```
 
 `pnpm tauri dev` compiles the Rust backend and opens the app window. The first
-build takes a while; later ones are incremental.
+build takes a while; later ones reuse the compiled dependencies.
 
 Development builds show one extra sidebar entry, **Styleguide** — the living
 inventory of the design system. Screens take their controls from that page and

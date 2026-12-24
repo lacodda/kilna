@@ -137,6 +137,10 @@ all = { level = "deny", priority = -1 }
 # that dominates target/debug. Full debug info is a one-line revert when needed.
 [profile.dev]
 debug = 1
+# The incremental cache is kept per crate and per test binary and is never
+# trimmed to a size: it reached 146 GB in six days. Without it the crate itself
+# is compiled whole after an edit; dependencies stay cached either way.
+incremental = false
 
 # Decoding a picture unoptimised takes seconds where it takes a tenth of one:
 # the decoders and the encoder of the small pictures are built for speed in
