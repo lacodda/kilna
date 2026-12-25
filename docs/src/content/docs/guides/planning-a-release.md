@@ -411,8 +411,9 @@ due inside the coming week that is not ready writes a warning to
 startup and after every calendar change.
 
 **The day before the slot it is said again, out loud.** A release due
-tomorrow that is still not ready writes a second line, and kilna tells you
-with what it still lacks: a message in the window, or a notification when the
+tomorrow that is still not ready writes a second line, which takes the place
+of the first in the bell (since v1.37), and kilna tells you with what it still
+lacks: a message in the window, or a notification when the
 window is not in front, whose click opens the work. Once, like the first
 warning; a window left open overnight, or waiting behind the tray, notices it
 when the day turns. Since v1.13 the week is looked over in every space of this
