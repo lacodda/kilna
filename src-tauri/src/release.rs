@@ -1322,7 +1322,7 @@ fn read_scheduled_where(
     let up = crate::link::ancestors_by_work(conn, profile_id)?;
     let tier_of = |work_id: &str, own: Option<String>| -> Option<String> {
         up.get(work_id)
-            .and_then(|chain| chain.iter().rev().find_map(|id| tiers.get(id)))
+            .and_then(|chain| tiers.get(crate::score::origin_of(chain, &tiers)?))
             .or_else(|| tiers.get(work_id))
             .cloned()
             .or(own)
@@ -2196,6 +2196,27 @@ mod tests {
             "through the clip, to the song"
         );
         assert_eq!(tier_of(&alone.id), alone_tier);
+
+        // The catalogue says the same beside the short's empty verdict. A clip
+        // judged itself keeps its own, and one made from nothing borrows none.
+        let rows = crate::score::catalogue(&conn, &profile_id).unwrap();
+        let origin_of = |work_id: &str| {
+            let row = rows.iter().find(|row| row.work_id == work_id).unwrap();
+            (row.tier.is_some(), row.origin.clone())
+        };
+        assert_eq!(
+            origin_of(&short.work_id),
+            (
+                false,
+                Some(crate::score::OriginTier {
+                    title: "Harbour lights".into(),
+                    kind: "song".into(),
+                    tier: song_tier.clone(),
+                })
+            )
+        );
+        assert_eq!(origin_of(&clip.work_id), (true, None));
+        assert_eq!(origin_of(&alone.work_id), (true, None));
 
         // The tier the person holds the song at is the one its releases carry.
         let held = crate::profile::config_for(&conn, &profile_id)

@@ -52,6 +52,16 @@ fn parse_string_list(raw: &str) -> Vec<String> {
     serde_json::from_str(raw).unwrap_or_default()
 }
 
+/// The verdict of the work a publication was made from (v1.37): the tier its
+/// releases are planned by, for the row of a clip nobody judged.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
+pub struct OriginTier {
+    pub title: String,
+    /// Its kind, whose tiers the key is one of.
+    pub kind: String,
+    pub tier: String,
+}
+
 /// A work with its most recent score, for the catalogue.
 #[derive(Debug, Clone, Serialize, ts_rs::TS)]
 pub struct ScoredWork {
@@ -125,6 +135,13 @@ pub struct ScoredWork {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub cover_at: Option<String>,
+    /// What the work it was made from stands at, for a publication with no
+    /// tier of its own (v1.37) - the tier the calendar plans its releases by.
+    /// Beside `tier`, never in it: a filter, a group and a finding read the
+    /// verdict on the work itself.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub origin: Option<OriginTier>,
 }
 
 /// The score that speaks for a work, as a subquery returning one `work_score.id`.
@@ -179,6 +196,20 @@ pub fn tiers(
     ))?;
     let rows = statement.query_map(params![profile_id], |row| Ok((row.get(0)?, row.get(1)?)))?;
     Ok(rows.collect::<rusqlite::Result<_>>()?)
+}
+
+/// The work whose tier a publication goes by, up the chain it was made from:
+/// the furthest that stands at one - the song, past the clip a short was cut
+/// from. None for a work made from nothing, or from nothing judged.
+pub fn origin_of<'a>(
+    chain: &'a [String],
+    tiers: &std::collections::HashMap<String, String>,
+) -> Option<&'a str> {
+    chain
+        .iter()
+        .rev()
+        .find(|id| tiers.contains_key(*id))
+        .map(String::as_str)
 }
 
 /// Record a score for a work.
@@ -440,6 +471,7 @@ pub fn catalogue(conn: &Connection, profile_id: &str) -> Result<Vec<ScoredWork>>
             publications: Vec::new(),
             views: None,
             cover_at: None,
+            origin: None,
         })
     })?;
 
@@ -453,6 +485,25 @@ pub fn catalogue(conn: &Connection, profile_id: &str) -> Result<Vec<ScoredWork>>
     let mut covers = crate::asset::covers_changed(conn, profile_id)?;
     for row in &mut rows {
         row.cover_at = covers.remove(&row.work_id);
+    }
+    // What a publication nobody judged goes by: its song's tier, as the
+    // calendar reads it (`release::calendar`).
+    let tiers = tiers(conn, profile_id)?;
+    let up = crate::link::ancestors_by_work(conn, profile_id)?;
+    let named: std::collections::HashMap<String, (String, String)> = rows
+        .iter()
+        .map(|row| (row.work_id.clone(), (row.title.clone(), row.kind.clone())))
+        .collect();
+    for row in rows.iter_mut().filter(|row| row.tier.is_none()) {
+        row.origin = up
+            .get(&row.work_id)
+            .and_then(|chain| origin_of(chain, &tiers))
+            .and_then(|id| Some((named.get(id)?, tiers.get(id)?)))
+            .map(|((title, kind), tier)| OriginTier {
+                title: title.clone(),
+                kind: kind.clone(),
+                tier: tier.clone(),
+            });
     }
     // What each release was watched, as the last export read said (v0.160).
     {

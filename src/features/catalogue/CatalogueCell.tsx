@@ -350,6 +350,9 @@ function ReleaseCell({ row }: { row: CatalogueRow }) {
  * the number, a turned arrow where the work was rewritten after its score,
  * a pin where the tier is held by hand. The tier's word, the day it was
  * scored and the distance to the next tier are on hover.
+ *
+ * A clip nobody judged shows its song's letter, quiet (v1.37): the calendar
+ * plans its releases by that tier, and the row beside them said nothing.
  */
 function TotalCell({ row }: { row: CatalogueRow }) {
   const { t } = useTranslation()
@@ -358,8 +361,22 @@ function TotalCell({ row }: { row: CatalogueRow }) {
   const ranked = tierRanges(tiers).find((one) => one.tier.key === row.tier)
   // How far the next tier is, when the row has been judged at all.
   const ahead = row.total === null || row.tier_pinned ? undefined : nextTier(tiers, row.total)
+  const { origin } = row
+  const lent =
+    ranked !== undefined || origin === undefined
+      ? undefined
+      : tierRanges(vocabularyOf(profile.config, origin.kind).tiers).find(
+          (one) => one.tier.key === origin.tier,
+        )
   const hint = [
     ranked === undefined ? undefined : `${ranked.letter} · ${sayLabel(ranked.tier.label)}`,
+    lent === undefined || origin === undefined
+      ? undefined
+      : t('catalogue.originTier', {
+          letter: lent.letter,
+          tier: sayLabel(lent.tier.label),
+          title: origin.title,
+        }),
     row.scored_at === null
       ? undefined
       : t('catalogue.scoredOn', { date: formatDay(row.scored_at) }),
@@ -391,6 +408,11 @@ function TotalCell({ row }: { row: CatalogueRow }) {
             aria-label={sayLabel(ranked.tier.label)}
           >
             {ranked.letter}
+          </Badge>
+        )}
+        {lent !== undefined && (
+          <Badge className="px-1.5 font-sans" aria-label={sayLabel(lent.tier.label)}>
+            {lent.letter}
           </Badge>
         )}
         <span>{row.total === null ? '—' : formatNumber(row.total)}</span>

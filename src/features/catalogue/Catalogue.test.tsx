@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
-import type { RepeatMark } from '@/lib/api/types'
+import type { RepeatMark, ScoredWork } from '@/lib/api/types'
+import { say as sayLabel } from '@/lib/useProfile'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, IDS, NOW, studio } from '@/test/workspace'
@@ -104,6 +105,34 @@ describe('the catalogue', () => {
         en.catalogue.column.release,
         en.catalogue.total,
       ]),
+    )
+  })
+
+  it('shows a clip nobody judged the tier of its song, quietly (v1.37)', async () => {
+    const shown = studio()
+    const answers = answersFor(shown)
+    const origin = { title: 'Paper Lanterns', kind: 'song', tier: 'picture' }
+    backend = mockBackend({
+      ...answers,
+      catalogue: () =>
+        (answers.catalogue as () => ScoredWork[])().map((row) =>
+          row.title === 'Paper Lanterns (clip)' ? { ...row, total: null, tier: null, origin } : row,
+        ),
+    })
+    const { rowOf } = await open()
+    const word = sayLabel(
+      shown.profile.config.work_kinds
+        .find((kind) => kind.key === 'song')!
+        .tiers.find((tier) => tier.key === 'picture')!.label,
+    )
+
+    const own = within(rowOf('Paper Lanterns')).getByLabelText(word)
+    const lent = within(rowOf('Paper Lanterns (clip)')).getByLabelText(word)
+    expect(lent).toHaveTextContent(own.textContent!)
+    expect(lent.className).not.toBe(own.className)
+    expect(lent.closest('td')).toHaveAttribute(
+      'title',
+      expect.stringContaining('“Paper Lanterns”') as string,
     )
   })
 

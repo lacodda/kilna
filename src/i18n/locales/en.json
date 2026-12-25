@@ -1074,6 +1074,7 @@
     "plan": "plan",
     "planHint": "Planned for {{date}}: a slot, not a release yet",
     "scoredOn": "scored {{date}}",
+    "originTier": "{{letter}} · {{tier}} - the tier of “{{title}}”, which this is made from",
     "moreTags_one": "{{count}} more tag",
     "moreTags_other": "{{count}} more tags",
     "openMade": "Open “{{title}}”",

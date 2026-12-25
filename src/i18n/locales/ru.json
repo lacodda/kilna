@@ -1188,6 +1188,7 @@
     "plan": "план",
     "planHint": "Запланировано на {{date}}: слот, ещё не выпуск",
     "scoredOn": "оценено {{date}}",
+    "originTier": "{{letter}} · {{tier}} - тир работы «{{title}}», из которой это сделано",
     "moreTags_one": "ещё {{count}} тег",
     "moreTags_few": "ещё {{count}} тега",
     "moreTags_many": "ещё {{count}} тегов",

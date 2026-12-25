@@ -22,7 +22,7 @@ more:
 | Column | What it says |
 | --- | --- |
 | ID | The work's identifier, shortened — what a plugin or the assistant calls it. A press copies the whole id |
-| Total | The score and the tier it earned, as the tier's letter by rank - S for the highest, then A, B, C. The tier's word, the day it was scored and how far the next tier is are on hover; a turned arrow says the work was edited after its score, a pin that the tier is held by hand |
+| Total | The score and the tier it earned, as the tier's letter by rank - S for the highest, then A, B, C. The tier's word, the day it was scored and how far the next tier is are on hover; a turned arrow says the work was edited after its score, a pin that the tier is held by hand. A clip, an audio or a short nobody judged shows its song's letter without colour (since v1.37) - the tier the calendar plans it by; `tier:`, the grouping and the sort read the work's own |
 | Next release | The day of the next booking, after a dot that says whether it can go out: green when it can, amber while something is missing, red once the day is close - what is missing is on hover. With nothing booked, the work's [planned slot](/kilna/guides/planning-a-release/#planned-slots), dashed and marked *plan* |
 | Versions | How many versions the work holds, across every role; a quiet dash for a kind that keeps none |
 | Released | The last day the work went out, and how many more there were; every day is on hover. A song answers for what was made from it: its audio, clips and shorts |
