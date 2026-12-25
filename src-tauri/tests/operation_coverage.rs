@@ -260,12 +260,7 @@ fn through_an_action(path: &str) -> bool {
 /// Each entry is a promise that replaying the log without its write still
 /// produces the right database, and says why. Anything not on this list that
 /// writes has to hand the write to an action.
-const WRITES_PAST_THE_ACTIONS: [(&str, &str); 30] = [
-    (
-        "recount_gathered",
-        "what the register gathered is a reading of the texts (ADR 0196), counted again whenever \
-         they change: a replay counts it from the texts it rebuilt",
-    ),
+const WRITES_PAST_THE_ACTIONS: [(&str, &str); 29] = [
     (
         "create_space",
         "a space is a folder of its own with a database of its own (ADR 0077): making one \
