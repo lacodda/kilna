@@ -202,8 +202,10 @@ means, and a word the list does not hold may be grouped with a neighbour it
 does not belong to. It is a prompt to look, not a verdict.
 
 Function words — *и*, *the*, *не* — are left out, as is anything inside
-square brackets: `[Verse 2]` names a section and repeats by design. Nothing is
-drawn when nothing repeats.
+square brackets: `[Verse 2]` names a section and repeats by design. So does a
+refrain: a line sung again word for word is counted once (since v1.38), and its
+words are tinted in every place only when the text leans on them elsewhere too.
+Nothing is drawn when nothing repeats.
 
 The same reading of the text checks it against the
 [register of repeats](/kilna/guides/the-register/): a second strip lists the
