@@ -7,8 +7,11 @@
 // version was committed since. So a fix pushed over a red release commit goes
 // out under the same number, and work on what comes next never does.
 //
-// In CI the answer goes to the job's outputs too: `due`, `version`, and `os`,
-// the systems to check and build on.
+// Each line has its branch (v1.38, ADR 0192): an early build of the next major,
+// `2.0.0-alpha.3`, goes out from `next` alone, a stable version from `main`.
+//
+// In CI the answer goes to the job's outputs too: `due`, `version`, `early`,
+// and `os`, the systems to check and build on - no macOS for an early build.
 
 import { execFileSync } from 'node:child_process'
 import { appendFileSync, readFileSync } from 'node:fs'
@@ -21,9 +24,15 @@ const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
 const versionIn = (file) => JSON.parse(readFileSync(file, 'utf8')).version
 const version = versionIn('package.json')
 const tag = `v${version}`
+const early = version.includes('-')
+
+/** The branch CI is on; none at a desk, where nothing is put out. */
+const branch = process.env.GITHUB_REF_NAME
 
 /** Why there is nothing to put out; none when there is. */
 function held() {
+  const home = early ? 'next' : 'main'
+  if (branch && branch !== home) return `${tag} goes out from ${home}, not from ${branch}`
   if (git('ls-remote', '--tags', 'origin', `refs/tags/${tag}`) !== '') return `${tag} is out`
   const release = git(
     'log',
@@ -51,6 +60,9 @@ if (due) {
 console.log(due ? `${tag} goes out from this commit` : `nothing to put out: ${why}`)
 
 if (process.env.GITHUB_OUTPUT) {
-  const os = JSON.stringify(due ? RELEASE : EVERY_PUSH)
-  appendFileSync(process.env.GITHUB_OUTPUT, `due=${due}\nversion=${version}\nos=${os}\n`)
+  const os = JSON.stringify(due && !early ? RELEASE : EVERY_PUSH)
+  appendFileSync(
+    process.env.GITHUB_OUTPUT,
+    `due=${due}\nversion=${version}\nearly=${early}\nos=${os}\n`,
+  )
 }

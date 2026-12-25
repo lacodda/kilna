@@ -31,12 +31,12 @@ function number(version: string, bundled = version) {
   git('add', '.')
 }
 
-function asked() {
+function asked(branch = 'main') {
   const outputs = join(dir, 'outputs')
   writeFileSync(outputs, '')
   execFileSync('node', [SCRIPT], {
     cwd: repo,
-    env: { ...process.env, GITHUB_OUTPUT: outputs },
+    env: { ...process.env, GITHUB_OUTPUT: outputs, GITHUB_REF_NAME: branch },
     stdio: ['ignore', 'pipe', 'pipe'],
   })
   return Object.fromEntries(
@@ -75,6 +75,7 @@ describe('a release CI puts out', () => {
     expect(asked()).toEqual({
       due: 'true',
       version: '1.1.0',
+      early: 'false',
       os: '["ubuntu-latest","windows-latest","macos-latest"]',
     })
 
@@ -87,6 +88,7 @@ describe('a release CI puts out', () => {
     expect(asked()).toEqual({
       due: 'false',
       version: '1.0.0',
+      early: 'false',
       os: '["ubuntu-latest","windows-latest"]',
     })
 
@@ -104,5 +106,53 @@ describe('a release CI puts out', () => {
     number('1.1.0', '1.0.0')
     commit('chore(release): v1.1.0')
     expect(() => asked()).toThrow(/tauri\.conf\.json 1\.0\.0/)
+  })
+
+  it('puts an early build out from its own branch, and never on macOS', () => {
+    number('2.0.0-alpha.1')
+    commit('chore(release): v2.0.0-alpha.1')
+    expect(asked('next')).toEqual({
+      due: 'true',
+      version: '2.0.0-alpha.1',
+      early: 'true',
+      os: '["ubuntu-latest","windows-latest"]',
+    })
+    // Merged by mistake, it goes to nobody; nor does a stable one from `next`.
+    expect(asked('main').due).toBe('false')
+    number('2.0.0')
+    commit('chore(release): v2.0.0')
+    expect(asked('next').due).toBe('false')
+    expect(asked('main').due).toBe('true')
+  })
+
+  it('says what a release brings, an early build without the bundle it has not', () => {
+    const page = join(repo, 'page')
+    mkdirSync(page)
+    const feed = (version: string, files: string[]) => {
+      writeFileSync(join(repo, 'CHANGELOG.md'), `# Changelog\n\n## [${version}]\n- New\n`)
+      for (const file of files) writeFileSync(join(page, `${file}.sig`), 'signed\n')
+      execFileSync('node', [resolve('tools/latest-json.mjs'), version, 'page'], {
+        cwd: repo,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      })
+      return JSON.parse(readFileSync(join(page, 'latest.json'), 'utf8')) as {
+        version: string
+        platforms: Record<string, { url: string }>
+      }
+    }
+    const three = (version: string) => [
+      `kilna_${version}_x64-setup.exe`,
+      `kilna_${version}_amd64.AppImage`,
+      `kilna_${version}_amd64.deb`,
+      `kilna-${version}-1.x86_64.rpm`,
+    ]
+    const early = feed('2.0.0-alpha.1', three('2.0.0-alpha.1'))
+    expect(early.version).toBe('2.0.0-alpha.1')
+    expect(Object.keys(early.platforms)).toHaveLength(4)
+    expect(early.platforms['windows-x86_64']?.url).toBe(
+      'https://github.com/lacodda/kilna/releases/download/v2.0.0-alpha.1/kilna_2.0.0-alpha.1_x64-setup.exe',
+    )
+    // A stable one with no bundle for macOS is not a release.
+    expect(() => feed('2.0.0', three('2.0.0'))).toThrow(/no signature for .*app\.tar\.gz/)
   })
 })
