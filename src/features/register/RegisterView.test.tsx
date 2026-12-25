@@ -60,6 +60,7 @@ beforeEach(() => {
     marks: [{ start: at, end: at + 'Lanterns'.length, term: 0 }],
     stress: [],
     accents: [],
+    syllables: [],
     phrases: [],
     unknown: [],
   }

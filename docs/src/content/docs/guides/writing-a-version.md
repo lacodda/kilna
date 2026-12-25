@@ -55,6 +55,24 @@ Each pane has two ways of showing the text, as icons in its corner:
 - **Edit** is the same text in a box, in place, for the small fix that does
   not need the room.
 
+### The bar over the text
+
+Everything a text can be asked is one row of icons (since v1.38): what changed,
+the comparison, the assistant's actions; reading and writing; then the checks,
+each with how many it found; then what is done with the whole text - copying it,
+giving it the whole window. In a narrow pane the end of the row folds into **…**.
+
+A check is opened by a press and stays open for the next text you read:
+
+- **Notes** - [what you noted at the lines](#notes-in-the-margin). Open from the
+  start.
+- **Register** - the terms of the [register of repeats](/kilna/guides/the-register/)
+  the text takes.
+- **Phrases** - of a text written out of the [dictionary](/kilna/guides/styles/),
+  the phrases it says and the ones the dictionary does not know.
+- **Stresses** and **Syllables** - of a [sung text](/kilna/guides/singing-a-text/).
+- **Repeats** - [the words the text leans on](#repeated-words).
+
 ### What changed, without a press
 
 Every version shows what it changed since the version it was written from —
@@ -151,15 +169,36 @@ Once saved, the new version opens and the list scrolls to it. A version made
 anywhere else — from the assistant's *insert as version*, say — does the
 same: the tab opens on it, so a version is never only a toast.
 
+## Notes in the margin
+
+Select lines of a text you are reading and a small bar appears under them.
+**Note** - or the `N` key - writes a note at those lines: it stands beside them,
+level with the first, and a yellow bar in the margin marks what it is about. A
+note is a word to yourself, *this image is borrowed*, *too many syllables*; it
+is not part of the text and no copy takes it.
+
+A note follows its lines. Rewrite the text around them and it stays where they
+went; open the next version and it is there too, with the revision it was
+written on. When a line it is about has changed since, the note says *lines
+changed*, and hovering it shows what they said. When the lines are gone it
+waits under the text, with the words it was about.
+
+**Done** takes a note off the margin. **Hand to AI** starts a chat about the
+work with those lines and the note in it, and asks for two or three ways to
+settle it. Every one of these is taken back with `Ctrl+Z`.
+
+The same bar hands the selected lines to the [canon](/kilna/guides/the-canon/)
+and enters a word into the [register of repeats](/kilna/guides/the-register/);
+that last one is there while you write too.
+
 ## Comparing two versions
 
-**Compare with v2** in the version's bar puts another version of the same
-role on the right of the text — by default the version the open one was
-written from, or, where that is not known, the revision immediately before
-it: *what moved since last time* is the question asked most often of a
-history, and it should not cost a hunt through the list. The arrow beside it
-lists every other version by name, that one first, marked *written from* or
-*previous*. The **±** on any row of the list does the same for that row.
+The green and red count in the version's bar, `+4 −1`, puts the version the open
+one was written from on the right of the text, or, where that is not known, the
+revision immediately before it: *what moved since last time* is the question
+asked most often of a history. The **±** beside it lists every other version of
+the role by name, that one first, marked *written from* or *previous*. The **±**
+on any row of the list does the same for that row.
 
 The comparison is a second column, not a third way of reading. On the left
 the open text stays as it was — read as its role reads, or edited — with the
@@ -181,14 +220,16 @@ taken from the right column can be pasted into the text on the left as it
 stands. Typing into a version that is not the newest starts the next revision
 from it, and the text and the caret stay where they were while it is saved.
 
-Press **±** again, or the cross on the right column, to stop comparing.
-Opening the version you were comparing with clears it too.
+The cross on the right column stops comparing. Opening the version you were
+comparing with clears it too.
 
 ## Repeated words
 
 While you edit, words the text uses more than once are tinted — the same tint
-for the same word wherever it appears — and a strip under the toolbar counts
-them: *лестница ×3*. Forms of a word count together: *лестница*, *лестницы*
+for the same word wherever it appears — and **Repeats** in the bar counts them.
+Open it and they are tinted while you read, too, each with its count: *лестница
+×3*. Press one to go to the first place it stands, and walk the rest with the
+arrows beside it. Forms of a word count together: *лестница*, *лестницы*
 and *лестницей* are one word leaned on three times, *ladder* and *ladders*
 likewise. Most words are matched by their endings. The forms an ending does not
 give away - *шёл* and *иду*, *сна* and *сон*, *went* and *go* - are matched by a
@@ -211,11 +252,11 @@ text that names no chorus it is the lines sung again word for word. Nothing is
 drawn when nothing repeats.
 
 The same reading of the text checks it against the
-[register of repeats](/kilna/guides/the-register/): a second strip lists the
-terms of the register the text takes — reading or writing — and each is
+[register of repeats](/kilna/guides/the-register/): **Register** in the bar lists
+the terms of the register the text takes — reading or writing — and each is
 underlined where it stands, by how strictly it is spent. Both come from one
-analyser, so a word the strip counts is the word the register counts.
-**To the register** in the toolbar enters the selected word as a term.
+analyser, so a word counted here is the word the register counts. Select a word
+and **To the register** enters it as a term.
 
 ## The tree of versions
 

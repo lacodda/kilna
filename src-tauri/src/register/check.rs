@@ -31,11 +31,23 @@ pub struct TextCheck {
     /// Where each word's stressed vowel stands, in UTF-16 units: what "show
     /// the stresses" draws. Empty for a text that is not sung.
     pub accents: Vec<usize>,
+    /// What each line of the text is sung in, a place for every line (v1.38).
+    /// Empty for a text that is not sung.
+    pub syllables: Vec<LineSyllables>,
     /// The phrases of the dictionary a text of a composed role says, in the
     /// order first said (v0.94). Empty for any other text.
     pub phrases: Vec<crate::phrase::PhraseHit>,
     /// The tags it says that the dictionary does not know.
     pub unknown: Vec<crate::phrase::UnknownPhrase>,
+}
+
+/// How many syllables a line is sung in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, ts_rs::TS)]
+pub struct LineSyllables {
+    /// None for a line that is not sung: a blank one, the name of a part.
+    pub count: Option<usize>,
+    /// How many the tune asks for, where this one is off by two or more.
+    pub expected: Option<usize>,
 }
 
 /// A term of the register a text takes.
@@ -143,6 +155,18 @@ pub fn text(
         .map(|(index, note)| (note.start, note.end, index))
         .collect();
 
+    let syllables = if sung {
+        crate::words::syllables::lines(text)
+            .into_iter()
+            .map(|line| LineSyllables {
+                count: line.syllables,
+                expected: line.expected,
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
+
     let marks = cut(&found.places, &spans, &terms_out, &notes);
     Ok(TextCheck {
         repeats: found.groups,
@@ -150,6 +174,7 @@ pub fn text(
         marks,
         stress: stressed.notes,
         accents: stressed.accents,
+        syllables,
         phrases: Vec::new(),
         unknown: Vec::new(),
     })

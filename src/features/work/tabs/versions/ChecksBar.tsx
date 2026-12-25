@@ -1,95 +1,119 @@
 import { useState, type ReactNode } from 'react'
-import { ChevronDown } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import type { LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 /** One of the readings of a text the bar holds: the register, the phrases of
- *  the dictionary, the stresses, the repeated words. */
+ *  the dictionary, the stresses, the syllables, the repeated words, the notes. */
 export interface Check {
   key: string
+  icon: LucideIcon
   label: string
+  /** What it shows, for whoever holds the pointer over it. */
+  hint: string
   /** How many it found: what the bar says while it is closed. */
   count: number
-  /** What it found, drawn under the bar while it is open. */
-  body: ReactNode
+  /** What it found, drawn under the bar while it is open. None for one that
+   *  is drawn in the text or beside it alone. */
+  body?: ReactNode
 }
 
 const KEPT = 'kilna.versions.checks'
+/** Open until it is closed: a note is written to be seen. What is kept of it
+ *  is that it was closed. */
+const OPEN_FIRST: ReadonlySet<string> = new Set(['notes'])
 
-function readOpen(): Set<string> {
+function readKept(): Set<string> {
   try {
     const raw = localStorage.getItem(KEPT)
     const parsed: unknown = raw === null ? [] : JSON.parse(raw)
     return new Set(Array.isArray(parsed) ? parsed.filter((key) => typeof key === 'string') : [])
   } catch {
-    // Storage unavailable or a slot written by something else: all closed.
+    // Storage unavailable or a slot written by something else: as at first.
     return new Set()
   }
 }
 
-function keepOpen(open: Set<string>): void {
+function keep(kept: Set<string>): void {
   try {
-    localStorage.setItem(KEPT, JSON.stringify([...open]))
+    localStorage.setItem(KEPT, JSON.stringify([...kept]))
   } catch {
     // The choice is lost on the next opening, and nothing else is.
   }
 }
 
+/** Which checks are open, a choice kept for every text after. */
+export function useOpenChecks(): {
+  isOpen: (key: string) => boolean
+  toggle: (key: string) => void
+} {
+  // The keys turned away from what they start as.
+  const [turned, setTurned] = useState(readKept)
+  return {
+    isOpen: (key) => turned.has(key) !== OPEN_FIRST.has(key),
+    toggle: (key) =>
+      setTurned((before) => {
+        const next = new Set(before)
+        if (next.has(key)) next.delete(key)
+        else next.add(key)
+        keep(next)
+        return next
+      }),
+  }
+}
+
 /**
- * What the checks of a text found, on one line above it (v0.199): each check
- * a button with its count, opened under the bar by a press, and the choice
- * kept for every text after.
+ * The checks of a text, in the bar beside the ways of reading it (v1.38): each
+ * an icon with how many it found, opened by a press.
  *
- * Each check had a strip of its own, every chip drawn and wrapped: a song with
- * 31 terms of the register and 13 stresses to answer started its first line at
- * 700 pixels of 800. The words they are about are marked in the text itself,
- * so a closed check loses the place of nothing - only the list of it.
+ * They had a line of their own under the bar, and before that (v0.199) a strip
+ * each, drawn open: a song with 31 terms of the register and 13 stresses to
+ * answer started its first line at 700 pixels of 800. The words they are about
+ * are marked in the text itself, so a closed check loses the place of nothing -
+ * only the list of it.
  */
-export function ChecksBar({ checks }: { checks: readonly Check[] }) {
-  const [open, setOpen] = useState(readOpen)
-  if (checks.length === 0) return null
+export function CheckButtons({
+  checks,
+  isOpen,
+  onToggle,
+}: {
+  checks: readonly Check[]
+  isOpen: (key: string) => boolean
+  onToggle: (key: string) => void
+}) {
+  return checks.map(({ key, icon: Icon, label, hint, count }) => {
+    const open = isOpen(key)
+    return (
+      <Button
+        key={key}
+        variant={open ? 'soft' : 'icon'}
+        size="sm"
+        className="shrink-0 gap-1 px-1.5"
+        title={`${label} - ${hint}`}
+        aria-label={count === 0 ? label : `${label} ${count}`}
+        aria-expanded={open}
+        aria-controls={`check-${key}`}
+        onClick={() => onToggle(key)}
+      >
+        <Icon aria-hidden />
+        {count > 0 && <span className="font-mono tabular-nums">{count}</span>}
+      </Button>
+    )
+  })
+}
 
-  const toggle = (key: string) =>
-    setOpen((before) => {
-      const next = new Set(before)
-      if (next.has(key)) next.delete(key)
-      else next.add(key)
-      keepOpen(next)
-      return next
-    })
-
-  return (
-    <div className="shrink-0">
-      <div className="flex items-center gap-1 overflow-x-auto border-b border-line px-2.5 py-1">
-        {checks.map((check) => {
-          const shown = open.has(check.key)
-          return (
-            <Button
-              key={check.key}
-              variant={shown ? 'soft' : 'ghost'}
-              size="xs"
-              className="shrink-0"
-              aria-expanded={shown}
-              aria-controls={`check-${check.key}`}
-              onClick={() => toggle(check.key)}
-            >
-              {check.label}
-              <span className="font-mono text-faint tabular-nums">{check.count}</span>
-              <ChevronDown
-                aria-hidden
-                className={cn('size-3 text-faint transition-transform', shown && 'rotate-180')}
-              />
-            </Button>
-          )
-        })}
+/** What the open checks found, under the bar. */
+export function CheckStrips({
+  checks,
+  isOpen,
+}: {
+  checks: readonly Check[]
+  isOpen: (key: string) => boolean
+}) {
+  return checks
+    .filter((check) => check.body !== undefined && isOpen(check.key))
+    .map((check) => (
+      <div key={check.key} id={`check-${check.key}`} className="shrink-0">
+        {check.body}
       </div>
-      {checks
-        .filter((check) => open.has(check.key))
-        .map((check) => (
-          <div key={check.key} id={`check-${check.key}`}>
-            {check.body}
-          </div>
-        ))}
-    </div>
-  )
+    ))
 }

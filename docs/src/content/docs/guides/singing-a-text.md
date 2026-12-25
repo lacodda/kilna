@@ -21,11 +21,11 @@ prompt, a plot or a review is not checked. See `sung` in
 
 ## The stresses strip
 
-Under a sung version's toolbar, one line of checks counts what each found -
-*Stresses 13*, *In the register 31*. They wait closed so the text starts near
-the top; press one to open its chips, and the ones you keep open stay open
-the next time. **Stresses** lists what the singer could get wrong, in the
-order it stands in the text:
+The microphone in a sung version's bar counts the words the singer could get
+wrong. Press it and the text is drawn the way it will be sung - an accent over
+every stressed vowel, the marked ones and the ones the dictionary is sure of,
+drawn and never written in - and a strip lists those words in the order they
+stand in the text. It stays open for the next text. The strip has:
 
 - **needs ё** - written with *е* where the word has *ё*: *еще*, *ждет*,
   *звезд*. One click writes the ё.
@@ -62,10 +62,24 @@ because a capital there would read as the start of a line. A word with two
 capitals past its first letter is an abbreviation or a shout, and is never
 read as a mark.
 
-**Show the stresses** in the toolbar draws an accent over every word's
-stressed vowel - the one you marked, or the dictionary's when it knows only
-one - without moving a letter. Homographs are marked in the text only while
-it is on.
+With **Stresses** open an accent stands over every word's stressed vowel - the
+one you marked, or the dictionary's when it knows only one - without moving a
+letter. Homographs are marked in the text only while it is open.
+
+## Syllables
+
+A verse is sung to the tune of the verse before it, so a line with three more
+syllables than its pair will not fit. **Syllables** in the bar puts at the left
+of every sung line how many it has (since v1.38), and lists the lines that are
+off by two or more. One syllable is not called off - a held note or a pickup
+takes it.
+
+A line is held to the line at its place in the first part of the same name:
+`[Verse 2]` to `[Verse 1]`. A part with no such pair, or one written to another
+tune, is held to itself, and only where the rest of it agrees: a short last line
+of a chorus is a device, not a slip. Names of parts and blank lines are not
+counted. Russian is counted by its vowels; English by a rule that can be a
+syllable out.
 
 ## Ways of singing
 
@@ -81,7 +95,7 @@ proposes the ones you already use.
 
 What the audience reads has no marks for a singer:
 
-- **Copy without the singer's marks** in the toolbar puts the lyric on the
+- **Copy without the singer's marks** in the bar puts the lyric on the
   clipboard with every capital-vowel stress lowered, every accent dropped and
   every respelling you keep put back - *В МарсЭль, где пульсАр* becomes *В
   Марсель, где пульсар*. Latin words keep their capitals: *LinkedIn* is not a

@@ -240,8 +240,9 @@ export function ActionBar({
         }
       >
         <Sparkles aria-hidden className="size-3.5" />
-        {t('assistant.actions')}
-        <ChevronDown aria-hidden className="size-3.5 opacity-60" />
+        {/* The mark alone where the pane has no room for the words. */}
+        <span className="@max-3xl:hidden">{t('assistant.actions')}</span>
+        <ChevronDown aria-hidden className="size-3.5 opacity-60 @max-3xl:hidden" />
       </MenuTrigger>
 
       <MenuPopup align="end">

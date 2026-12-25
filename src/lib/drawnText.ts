@@ -19,11 +19,15 @@ const drawn = new WeakMap<Element, string>()
 const DRAWN = 'data-drawn-text'
 
 /**
- * What `range` takes of `text`, drawn inside `root` as one `[data-line]`
- * block per line. An end that falls before the text is its start, one that
- * falls after is its end.
+ * Which characters `range` takes of `text`, drawn inside `root` as one
+ * `[data-line]` block per line. An end that falls before the text is its start,
+ * one that falls after is its end.
  */
-export function selectedSlice(root: Element, text: string, range: Range): string {
+export function selectedSpan(
+  root: Element,
+  text: string,
+  range: Range,
+): { start: number; end: number } {
   const lines = text.split('\n')
   const starts: number[] = []
   let offset = 0
@@ -60,7 +64,13 @@ export function selectedSlice(root: Element, text: string, range: Range): string
 
   const start = at(range.startContainer, range.startOffset)
   const end = at(range.endContainer, range.endOffset)
-  return text.slice(start, Math.max(start, end))
+  return { start, end: Math.max(start, end) }
+}
+
+/** Those characters themselves. */
+export function selectedSlice(root: Element, text: string, range: Range): string {
+  const { start, end } = selectedSpan(root, text, range)
+  return text.slice(start, end)
 }
 
 /**

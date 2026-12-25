@@ -32,6 +32,7 @@ pub mod folders;
 pub mod ideas;
 pub mod journal;
 pub mod links;
+pub mod margin;
 pub mod matcher;
 pub mod messages;
 pub mod mixtapes;

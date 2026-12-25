@@ -25,8 +25,6 @@ import { Skeleton, SkeletonList } from '@/components/ui/skeleton'
 import { ListDetail, Pane } from '@/components/ui/frame'
 import { Loaded } from '@/components/Loaded'
 import { ActionBar } from '@/features/assistant/ActionBar'
-import { ToCanonButton } from '@/features/canon/ToCanonButton'
-import { ToRegisterButton } from '@/features/register/ToRegisterButton'
 import { BodyPane, type Reading } from '@/features/work/tabs/versions/BodyPane'
 import { Commentary } from '@/features/work/tabs/versions/Commentary'
 import { CompareControl } from '@/features/work/tabs/versions/CompareControl'
@@ -476,7 +474,7 @@ export function VersionPanel({ workId }: Props) {
                 onClick={() => goTo(subject)}
               >
                 <CornerUpLeft aria-hidden />
-                <span className="@max-2xl:sr-only">
+                <span className="@max-3xl:sr-only">
                   {labelOf(roles, subject.role)} · v{subject.revision}
                 </span>
               </Button>
@@ -503,7 +501,7 @@ export function VersionPanel({ workId }: Props) {
                 onClick={() => makeCurrent.mutate(openSummary.id)}
               >
                 <BadgeCheck aria-hidden />
-                <span className="@max-2xl:sr-only">{t('versions.setCurrent')}</span>
+                <span className="@max-3xl:sr-only">{t('versions.setCurrent')}</span>
               </Button>
             )}
             {mainLane && openSummary !== null && !openSummary.is_main && (
@@ -515,21 +513,13 @@ export function VersionPanel({ workId }: Props) {
                 onClick={() => makeMain.mutate(openSummary.id)}
               >
                 <BadgeCheck aria-hidden />
-                <span className="@max-2xl:sr-only">{t('versions.setMain')}</span>
+                <span className="@max-3xl:sr-only">{t('versions.setMain')}</span>
               </Button>
             )}
             {/* The profile's actions, on this very revision: a critique or a
                 score started here reads the text and comes back bound to it.
                 Not while it is being written: the revision the action would
                 read is the one the typing is replacing. */}
-            {/* Selected lines, handed to the canon: a fact read off the very
-                line it came from, with this version as its source. */}
-            {!commentaryLane && reading !== 'edit' && (
-              <ToCanonButton workId={workId} versionId={shown.id} />
-            )}
-            {/* A selected word, into the register of repeats - while reading
-                or while writing, where a word leaned on again is noticed. */}
-            {!commentaryLane && <ToRegisterButton />}
             {!commentaryLane && reading !== 'edit' && (
               <ActionBar
                 workId={workId}
@@ -582,6 +572,16 @@ export function VersionPanel({ workId }: Props) {
             : null
         }
         repeats={!commentaryLane}
+        margin={
+          commentaryLane
+            ? null
+            : {
+                workId,
+                versionId: shown.id,
+                revision: shown.revision,
+                name: `${labelOf(roles, shown.role)} v${String(shown.revision)}`,
+              }
+        }
         // The role says whether its text is sung (ADR 0053): a lyric is, a
         // style prompt in the lane beside it is not.
         sung={roles.find((r) => r.key === shown.role)?.sung === true}

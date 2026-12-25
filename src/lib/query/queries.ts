@@ -121,6 +121,7 @@ import {
   releasesForWork,
   type Landing,
 } from '@/lib/api/releases'
+import { listMarginNotes } from '@/lib/api/margin'
 import { listMixtapes } from '@/lib/api/mixtapes'
 import { listTimeOff } from '@/lib/api/timeOff'
 import { listSceneFrames, listSceneNotes, listScenes, sceneFrameView } from '@/lib/api/scenes'
@@ -415,6 +416,11 @@ export const queries = {
   releaseQueue: () => queryOptions({ queryKey: keys.releaseQueue, queryFn: releaseQueue }),
   timeOff: () => queryOptions({ queryKey: keys.timeOff, queryFn: listTimeOff }),
   mixtapes: () => queryOptions({ queryKey: keys.mixtapes, queryFn: listMixtapes }),
+  marginNotes: (versionId: string) =>
+    queryOptions({
+      queryKey: keys.marginOf(versionId),
+      queryFn: () => listMarginNotes(versionId),
+    }),
   releasesForWork: (workId: string) =>
     queryOptions({
       queryKey: keys.releasesForWork(workId),

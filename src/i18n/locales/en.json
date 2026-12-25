@@ -164,7 +164,7 @@
       "find": "Show it in the text",
       "applyAll": "Apply all ({{count}})",
       "applyAllHint": "Write in every answer that leaves nothing to choose: the ё spellings, the dictionary stresses, your own respellings. Homographs wait for you.",
-      "show": "Show the stresses: an accent over every stressed vowel, and the words that read two ways underlined",
+      "show": "an accent over every stressed vowel, and the words the singer may get wrong",
       "copyClean": "Copy without the singer's marks",
       "cleanCopied": "Copied without the singer's marks.",
       "homographs": "Homographs · {{count}}",
@@ -177,7 +177,43 @@
     "writtenFrom": "Written from {{name}}",
     "parent": "written from",
     "since": "since {{name}}",
-    "sinceHint": "Lines in and out since {{name}} - the bars in the margin. Press to put {{name}} beside the text."
+    "sinceHint": "Lines in and out since {{name}} - the bars in the margin. Press to put {{name}} beside the text.",
+    "more": "More",
+    "picked": "The selected lines",
+    "repeatsHint": "the words the text leans on. What only the chorus says is not counted",
+    "repeatHint": "Show where “{{word}}” stands",
+    "previousPlace": "The place before",
+    "nextPlace": "The next place",
+    "placeOf": "{{place}} of {{count}}",
+    "showInText": "Show in the text",
+    "syllables": {
+      "title": "Syllables",
+      "hint": "how many each line is sung in, and the lines that will not fit the tune",
+      "even": "Every line fits the ones it is sung with.",
+      "off": "- {{count}} syllables, its pair has {{expected}}"
+    }
+  },
+  "margin": {
+    "title": "Notes",
+    "hint": "what you noted at the lines of the text and have not dealt with",
+    "add": "Note",
+    "addHint": "Write a note at the selected lines (N)",
+    "about_one": "A note at {{count}} line",
+    "about_other": "A note at {{count}} lines",
+    "save": "Save",
+    "done": "Done",
+    "doneHint": "The note is dealt with: it leaves the margin",
+    "hand": "Hand to AI",
+    "handHint": "Start a chat about these lines and what you noted",
+    "edit": "Say it otherwise",
+    "delete": "Delete the note",
+    "from": "from v{{number}}",
+    "changed": "lines changed",
+    "changedHint": "When it was written they read: {{lines}}",
+    "lost": "Lines gone",
+    "failed": "The note could not be saved.",
+    "chat": "A note in the margin",
+    "ask": "In {{name}} I noted something at these lines:\n\n{{lines}}\n\nThe note: {{note}}\n\nRead the whole text and offer how to settle it: two or three ways, each as the lines would read, with a word on what it changes."
   },
   "nav": {
     "catalogue": "Catalogue",
@@ -3587,6 +3623,8 @@
     "idea.update": "a change to an idea",
     "repeat.keep": "keeping a repeat",
     "repeat.unkeep": "counting a repeat again",
+    "gathered.dismiss": "a word said not to be a repeat",
+    "gathered.restore": "gathering a word again",
     "collection.setContents": "a change to a collection's works",
     "collection.add": "adding works to a collection",
     "trial.create": "putting a trial on the board",
@@ -3645,8 +3683,6 @@
       "putCard": "putting a card on the board",
       "keepChip": "keeping a chip as a phrase",
       "splitWord": "splitting a word of the register",
-    "gathered.dismiss": "a word said not to be a repeat",
-    "gathered.restore": "gathering a word again",
       "mergeWords": "making two words of the register one",
       "keepProposal": "keeping the assistant's proposal",
       "layOutPeriod": "laying a period out",
@@ -5422,6 +5458,9 @@
     "repeat": {
       "needsWord": "Say which word is kept."
     },
+    "gathered": {
+      "needsWord": "The register gathers single words: “not a repeat” is said of one."
+    },
     "compose": {
       "wrongKind": "“{{title}}” is a {{kind}}, which this composition does not write for.",
       "notOfComposition": "“{{name}}” is a {{type}}, which this text is not picked from.",
@@ -5480,9 +5519,6 @@
       "noSuchTopic": "The board has no topic “{{topic}}”.",
       "tooMany": "One run gives at most {{most}} cards.",
       "nothingAsked": "Ask for at least one card, or write your own to be worked out.",
-    "gathered": {
-      "needsWord": "The register gathers single words: “not a repeat” is said of one."
-    },
       "noCards": "The answer holds no card with words in it.",
       "needsEntry": "A card of the kind “{{kind}}” names a work of culture from the library.",
       "noEntryHere": "A card of the kind “{{kind}}” links to nothing in the library.",
@@ -6546,7 +6582,6 @@
       "delete": "taken away"
     },
     "toCanonHint": "Hand the selected lines to the canon: facts are proposed with this version as their source",
-    "selectFirst": "Select the lines first",
     "editRelation": "Change the relation",
     "removeRelation": "Remove the relation",
     "relationActions": "What can be done to the relation",
@@ -6801,6 +6836,7 @@
     "delete": "Delete the term",
     "deleted": "“{{word}}” taken out of the register.",
     "inText": "Register",
+    "inTextHint": "the words of the register this text takes",
     "chip": "{{word}}: ×{{count}} here, in {{uses}} works — open it in the register",
     "toRegister": "To the register",
     "toRegisterHint": "Enter the selected word into the register of repeats",
@@ -7227,6 +7263,7 @@
     "explainN_one": "{{label}} {{count}} phrase",
     "explainN_other": "{{label}} {{count}} phrases",
     "inText": "Phrases",
+    "inTextHint": "the phrases of the dictionary this text is written with, and the ones it does not know",
     "addTitle": "A phrase for the dictionary",
     "addBody": "Kept as one of your own bricks, ready at once: the phrase is what goes into a text.",
     "add": "Add to the dictionary",

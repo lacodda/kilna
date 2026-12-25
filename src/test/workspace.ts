@@ -1319,6 +1319,7 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     // No day is closed: a test about time off answers with the spans it needs.
     list_time_off: () => [],
     list_mixtapes: () => [],
+    list_margin_notes: () => [],
     releases_for_work: ({ workId }) =>
       studio.releases.filter((r) => r.work_id === workId).map((r) => scheduled(studio, r)),
     release_fields: () => [],
@@ -1472,6 +1473,7 @@ export function answersFor(studio: Studio): Record<string, Handler> {
       marks: [],
       stress: [],
       accents: [],
+      syllables: [],
       phrases: [],
       unknown: [],
     }),

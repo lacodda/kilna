@@ -115,6 +115,10 @@ export const keys = {
   timeOff: ['calendar', 'timeOff'] as const,
   /** The player's queues kept under a name (v1.34). */
   mixtapes: ['mixtapes'] as const,
+  /** The notes in the margins of every version (v1.38): what is written at one
+   *  is read at those that follow it. */
+  margin: ['margin'] as const,
+  marginOf: (versionId: string) => ['margin', versionId] as const,
   /** What a day holds for a release, or a work, being carried over it. */
   slotPreview: (what: 'release' | 'work', id: string, day: string) =>
     ['slotPreview', what, id, day] as const,

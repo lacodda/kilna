@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -11,17 +12,22 @@ import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import {
+  Blocks,
   Copy,
   Eye,
+  Highlighter,
+  ListOrdered,
   Maximize2,
+  MessageSquare,
   MicVocal,
   Minimize2,
   PenLine,
   RemoveFormatting,
+  Repeat,
   SlidersHorizontal,
 } from 'lucide-react'
 import { cleanText } from '@/lib/api/register'
-import type { Composition, StressNote, TextCheck } from '@/lib/api/types'
+import type { Composition, LineRun, StressNote, TextCheck } from '@/lib/api/types'
 import { PHRASE_MARK, phraseAt, replaceUnknown } from '@/lib/phrases'
 import { isTypingTarget } from '@/components/ui/shortcut'
 import { queries } from '@/lib/query/queries'
@@ -49,13 +55,33 @@ import { StatusDot } from '@/components/ui/status-dot'
 import { ColumnHead, CompareColumn } from '@/features/work/tabs/versions/CompareColumn'
 import { ReadingText } from '@/features/work/tabs/versions/ReadingText'
 import { StressStrip } from '@/features/work/tabs/versions/StressStrip'
-import { ChecksBar, type Check } from '@/features/work/tabs/versions/ChecksBar'
+import { BarTail, useNarrowBar, type BarItem } from '@/features/work/tabs/versions/BarTail'
+import {
+  CheckButtons,
+  CheckStrips,
+  useOpenChecks,
+  type Check,
+} from '@/features/work/tabs/versions/ChecksBar'
+import { LinesBar } from '@/features/work/tabs/versions/LinesBar'
+import {
+  LostNotes,
+  MarginNotes,
+  NOTED_LINE,
+  NOTING_LINE,
+  openNotes,
+  type MarginOf,
+} from '@/features/work/tabs/versions/MarginNotes'
 import { PhraseStrip } from '@/features/work/tabs/versions/PhraseStrip'
 import { PhraseTip } from '@/features/work/tabs/versions/PhraseTip'
+import { placesOf, RepeatStrip, type Walk } from '@/features/work/tabs/versions/RepeatStrip'
+import { linesOff, SyllableGutter, SyllableStrip } from '@/features/work/tabs/versions/Syllables'
+import { NewTermDialog } from '@/features/register/NewTermDialog'
+import { ToCanonButton } from '@/features/canon/ToCanonButton'
 import { TextScroll } from '@/components/TextScroll'
 import { CHANGED_LINE, REPEAT_TINTS, textMetrics } from '@/features/work/tabs/versions/metrics'
 import { charUnderPointer, revealIndex } from '@/features/work/tabs/versions/pointer'
-import { useShowStresses } from '@/features/work/tabs/versions/stressView'
+import { linesOf, useLineBoxes } from '@/features/work/tabs/versions/lineBoxes'
+import { usePickedLines } from '@/features/work/tabs/versions/pickedLines'
 import { useLineDiff } from '@/features/work/tabs/versions/useLineDiff'
 
 /**
@@ -84,15 +110,23 @@ interface Props {
   onReading: (mode: Reading) => void
   /** The version standing beside this one, when one was picked, and what
    *  this one is called over its own column. */
-  against?: { label: string; body: string; here: string; onClose: () => void } | null
+  against?: {
+    label: string
+    body: string
+    here: string
+    onClose: () => void
+  } | null
   /** The version this one is compared with by default - the one it was
    *  written from, or the revision below it (`lib/history`). While nothing
    *  stands beside the text, the lines changed since it are marked in the
    *  margin, and one press puts it beside the text. */
   previous?: { label: string; body: string; onCompare: () => void } | null
-  /** Whether the text is checked: its repeated words marked while it is
-   *  written, the register's terms marked always. */
+  /** Whether the text is checked: its repeated words, the register's terms.
+   *  A text that is, is also one whose lines are noted at, entered in the
+   *  register and handed to the canon; what is written about a text is not. */
   repeats?: boolean
+  /** The version the text is of, whose margin holds notes (ADR 0195). */
+  margin?: MarginOf | null
   /** Whether the text is sung - its role says (`VersionRole.sung`). A sung
    *  text is checked for its stresses too, takes the stress gesture, and can
    *  be copied without the singer's marks (ADR 0053). */
@@ -134,6 +168,7 @@ export function BodyPane({
   against = null,
   previous = null,
   repeats = false,
+  margin = null,
   sung = false,
   composition = null,
   about = null,
@@ -174,12 +209,60 @@ export function BodyPane({
   )
   // The phrase under the pointer while the text is read, with where it is.
   const [hovered, setHovered] = useState<{ index: number; box: DOMRect } | null>(null)
-  const [accents, setAccents] = useShowStresses()
+  const open = useOpenChecks()
+  // The stresses drawn over a sung text, to read it the way the singer will:
+  // an accent over every stressed vowel, the marked ones and the ones the
+  // dictionary is sure of. Drawn, never written in - and drawn with the
+  // questions about them, which are about the same letters (v1.38).
+  const accents = singing && open.isOpen('stress')
+  // Repeated words are tinted while the text is written, and read with them
+  // open; the one being walked through is outlined where it is.
+  const tinted = reading === 'edit' || open.isOpen('repeats')
+  const [walk, setWalk] = useState<Walk | null>(null)
   const marks = useMemo(() => {
     if (!current || check === undefined) return []
-    const runs = marksOf(check, reading === 'edit', accents)
-    return singing && accents ? withAccents(runs, check.accents, text) : runs
-  }, [check, current, reading, singing, accents, text])
+    const at = walk === null ? undefined : placesOf(check, walk.stem)[walk.place]?.start
+    const runs = marksOf(check, tinted, accents, at)
+    return accents ? withAccents(runs, check.accents, text) : runs
+  }, [check, current, tinted, accents, text, walk])
+
+  // The column the text is drawn in, the box it scrolls in, and where each of
+  // its lines stands: what the notes, the syllables and the bar over selected
+  // lines are placed by.
+  const pane = useRef<HTMLElement>(null)
+  const column = useRef<HTMLDivElement>(null)
+  const scroller = useRef<HTMLDivElement>(null)
+  const narrow = useNarrowBar(pane)
+  const noted = margin !== null && repeats && !markdown
+  const notes = useQuery({ ...queries.marginNotes(margin?.versionId ?? ''), enabled: noted })
+  const { placed, lost } = useMemo(() => openNotes(notes.data ?? []), [notes.data])
+  const [noting, setNoting] = useState<{ of: string; at: LineRun } | null>(null)
+  // A note begun on one version is not written on the next one opened.
+  const writing = noting !== null && noting.of === margin?.versionId ? noting.at : null
+  const shown = open.isOpen('notes')
+  const beside = against === null && (writing !== null || (shown && placed.length > 0))
+  const counted = singing && current && open.isOpen('syllables')
+  const picked = usePickedLines(column, text)
+  const boxes = useLineBoxes(column, text, beside || counted || picked !== null)
+  const [term, setTerm] = useState<string | null>(null)
+  const note = () => {
+    if (margin === null || picked === null || picked.writing) return
+    setNoting({ of: margin.versionId, at: { from: picked.from, to: picked.to } })
+    document.getSelection()?.removeAllRanges()
+  }
+
+  // The lines something is said about, with the bars of the notes at them.
+  const lineMarks = useMemo(() => {
+    const bars = new Map<number, string>()
+    const bar = (at: LineRun, className: string) => {
+      for (let line = at.from; line <= at.to; line += 1) bars.set(line, className)
+    }
+    if (shown) for (const one of placed) bar(one.at, NOTED_LINE)
+    if (writing !== null) bar(writing, NOTING_LINE)
+    const lines = new Map(added.map((mark) => [mark.line, mark.className]))
+    for (const [line, className] of bars) lines.set(line, cn(lines.get(line), className))
+    return [...lines].map(([line, className]) => ({ line, className }))
+  }, [added, placed, writing, shown])
 
   // The editor, for the edits made to it from outside the keyboard: the
   // stress gesture, an answer chosen in the strip. A controlled textarea
@@ -291,6 +374,36 @@ export function BodyPane({
     write()
   }
 
+  // A place in the text brought into view: selected where it is being written,
+  // the line itself where it is read.
+  const reveal = useCallback(
+    (start: number, end: number) => {
+      const field = box.current
+      if (reading === 'edit' && field !== null) {
+        field.setSelectionRange(start, end)
+        revealIndex(field, field.value, start)
+        return
+      }
+      const line = column.current?.querySelector(
+        `[data-line="${String(linesOf(text, start, end).from)}"]`,
+      )
+      line?.scrollIntoView({ block: 'center' })
+    },
+    [reading, text],
+  )
+
+  const walkTo = (next: Walk | null) => {
+    setWalk(next)
+    const at = next === null || check === undefined ? null : placesOf(check, next.stem)[next.place]
+    if (at != null) reveal(at.start, at.end)
+  }
+
+  const showLine = (line: number) => {
+    const before = text.split('\n').slice(0, line)
+    const start = before.reduce((sum, one) => sum + one.length + 1, 0)
+    reveal(start, start + (text.split('\n')[line]?.length ?? 0))
+  }
+
   // `E`, anywhere in the panel but a field, starts writing; so does Enter,
   // on the text rather than on a button (where Enter presses the button).
   // By the key's place rather than its letter, so it is the same key on a
@@ -298,6 +411,12 @@ export function BodyPane({
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (reading !== 'view' || body === null || event.defaultPrevented) return
     if (event.ctrlKey || event.metaKey || event.altKey || isTypingTarget(event.target)) return
+    // `N` with lines selected writes a note at them.
+    if (event.code === 'KeyN' && noted && picked !== null) {
+      event.preventDefault()
+      note()
+      return
+    }
     const onControl =
       event.target instanceof Element &&
       event.target.closest('button, a, [role="menuitem"]') !== null
@@ -307,6 +426,8 @@ export function BodyPane({
     }
   }
 
+  // Room for the syllables at the left of their lines.
+  const drawn = cn(metrics, counted && 'pl-15')
   const content =
     body === null ? (
       <div className="px-5.5 py-4">
@@ -354,8 +475,8 @@ export function BodyPane({
         }}
         aria-label={t('versions.edit')}
         marks={marks}
-        lineMarks={added}
-        className={cn('block w-full', metrics)}
+        lineMarks={lineMarks}
+        className={cn('block w-full', drawn)}
       />
     ) : (
       // A phrase is explained where it stands: the pointer over one names
@@ -374,23 +495,35 @@ export function BodyPane({
           ref={takeFocus}
           body={body}
           markdown={markdown}
-          added={added}
+          added={lineMarks}
           marks={marks}
-          metrics={metrics}
+          metrics={drawn}
         />
       </div>
     )
 
-  // What the register says of this text, read or written: the spent terms it
-  // takes, strictest first. What the dictionary says of a text written out
-  // of it (v0.94). What a sung text says about its stresses: the words the
-  // singer may get wrong, each with its answers. And while it is written,
-  // the words it leans on. A check that found nothing is not offered.
+  // The checks of this text, each an icon with what it found. The register:
+  // the spent terms it takes, strictest first. The dictionary, of a text
+  // written out of it (v0.94). The stresses of a sung text: the words the
+  // singer may get wrong, each with its answers. Its syllables, and the words
+  // it leans on. One that found nothing is not offered - but for the stresses
+  // and the syllables, which are also a way to read, and the notes.
   const checks: Check[] = []
+  if (noted) {
+    checks.push({
+      key: 'notes',
+      icon: MessageSquare,
+      label: t('margin.title'),
+      hint: t('margin.hint'),
+      count: placed.length + lost.length,
+    })
+  }
   if (check !== undefined && check.terms.length > 0) {
     checks.push({
       key: 'register',
+      icon: Repeat,
       label: t('register.inText'),
+      hint: t('register.inTextHint'),
       count: check.terms.length,
       body: <RegisterStrip check={check} />,
     })
@@ -402,7 +535,9 @@ export function BodyPane({
   ) {
     checks.push({
       key: 'phrases',
+      icon: Blocks,
       label: t('phrases.inText'),
+      hint: t('phrases.inTextHint'),
       count: check.phrases.length + check.unknown.length,
       body: (
         <PhraseStrip
@@ -417,41 +552,90 @@ export function BodyPane({
       ),
     })
   }
-  if (singing && check !== undefined && check.stress.length > 0) {
+  if (singing && check !== undefined) {
     checks.push({
       key: 'stress',
+      icon: MicVocal,
       label: t('versions.stress.title'),
+      hint: t('versions.stress.show'),
       count: check.stress.length,
-      body: (
-        <StressStrip
-          notes={check.stress}
-          onAnswer={answerNotes}
-          onAnswerAll={answerEvery}
-          onFind={find}
-          returnTo={box}
-        />
-      ),
+      body:
+        check.stress.length === 0 ? undefined : (
+          <StressStrip
+            notes={check.stress}
+            onAnswer={answerNotes}
+            onAnswerAll={answerEvery}
+            onFind={find}
+            returnTo={box}
+          />
+        ),
+    })
+    checks.push({
+      key: 'syllables',
+      icon: ListOrdered,
+      label: t('versions.syllables.title'),
+      hint: t('versions.syllables.hint'),
+      count: linesOff(check.syllables).length,
+      body: <SyllableStrip text={text} lines={check.syllables} onFind={showLine} />,
     })
   }
-  if (reading === 'edit' && check !== undefined && check.repeats.length > 0) {
+  if (repeats && check !== undefined && check.repeats.length > 0) {
     checks.push({
       key: 'repeats',
+      icon: Highlighter,
       label: t('versions.repeats'),
+      hint: t('versions.repeatsHint'),
       count: check.repeats.length,
-      body: (
-        <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-line px-3 py-1.5 text-xs text-dim">
-          {check.repeats.map((group, index) => (
-            <span
-              key={group.stem}
-              className={cn('rounded-sm px-1.5 py-px', `repeat-${index % REPEAT_TINTS}`)}
-            >
-              {group.word} ×{group.count}
-            </span>
-          ))}
-        </div>
-      ),
+      body: <RepeatStrip check={check} walk={walk} onWalk={walkTo} />,
     })
   }
+
+  // What can be done with the whole text. The body on the clipboard: a style
+  // prompt exists to be pasted into something else, and this is one press
+  // where selecting it all is three. A sung text as the public reads it: the
+  // capitals that mark a stress lowered, the acutes dropped, the owner's
+  // respellings put back - by the backend, with the same reading of a mark the
+  // check uses (ADR 0053), of the text on screen, which while it is written is
+  // a pause ahead of the one on disk.
+  //
+  // The tick only once the clipboard confirms, the rule from v0.28: saying a
+  // copy succeeded when it did not is worse than saying nothing.
+  const copy: BarItem = {
+    key: 'copy',
+    icon: Copy,
+    label: t('versions.copyBody'),
+    disabled: body === null || body === '',
+    onPress: () => {
+      navigator.clipboard.writeText(body ?? '').then(
+        () => say.ok(t('versions.bodyCopied')),
+        (cause: unknown) => say.failedTo(t('versions.copyBody'), cause),
+      )
+    },
+  }
+  const tail: BarItem[] = []
+  if (singing) {
+    tail.push({
+      key: 'clean',
+      icon: RemoveFormatting,
+      label: t('versions.stress.copyClean'),
+      disabled: body === null || text === '',
+      onPress: () => {
+        cleanText(text)
+          .then((clean) => navigator.clipboard.writeText(clean))
+          .then(
+            () => say.ok(t('versions.stress.cleanCopied')),
+            (cause: unknown) => say.failedTo(t('versions.stress.copyClean'), cause),
+          )
+      },
+    })
+  }
+  tail.push({
+    key: 'stage',
+    icon: staged ? Minimize2 : Maximize2,
+    label: staged ? t('versions.collapse') : t('versions.expand'),
+    active: staged,
+    onPress: () => onStage(!staged),
+  })
 
   const modes: { mode: Reading; icon: typeof Eye; label: string }[] = [
     { mode: 'view', icon: Eye, label: t('versions.view') },
@@ -460,18 +644,19 @@ export function BodyPane({
 
   return (
     <section
+      ref={pane}
       onKeyDown={onKeyDown}
       // A container, so the bar can say its words at the width it is given
       // rather than at the window's: beside a review the pane is half as wide,
-      // and the named buttons fold to their marks there (`@max-2xl`).
+      // and the named buttons fold to their marks there (`@max-3xl`).
       className="@container flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden ring-in rounded-lg border border-line bg-raise"
     >
       {/* Who and when take what the buttons leave, down to a floor; below it
           the buttons wrap under them, flush right, rather than being cut off
           at the pane's edge. The floor is low (v0.199): the name truncates
           before the buttons leave their row. */}
-      <div className="flex shrink-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-1 border-b border-line px-2.5 py-1.5">
-        <div className="flex min-w-0 grow basis-24 items-center gap-2">
+      <div className="flex shrink-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-1 border-b border-line px-2.5 py-1.5 @max-3xl:gap-x-0.5">
+        <div className="flex min-w-0 grow basis-24 items-center gap-2 @max-3xl:basis-14">
           {who}
           <SaveState
             savingLabel={t('save.saving')}
@@ -489,18 +674,20 @@ export function BodyPane({
         {previous !== null && since.counts !== null && (
           <Button
             variant="ghost"
-            size="xs"
-            className="shrink-0 font-mono"
+            size="sm"
+            className="shrink-0 font-mono @max-3xl:px-1.5"
             title={t('versions.sinceHint', { name: previous.label })}
             onClick={previous.onCompare}
           >
             <span className="text-good">+{since.counts.added}</span>
             <span className="text-bad">−{since.counts.removed}</span>
-            <span className="text-faint">{t('versions.since', { name: previous.label })}</span>
+            <span className="text-faint @max-3xl:sr-only">
+              {t('versions.since', { name: previous.label })}
+            </span>
           </Button>
         )}
         {tools}
-        <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-line" />
+        <BarRule />
         {modes.map(({ mode, icon: Icon, label: name }) => (
           <Button
             key={mode}
@@ -531,89 +718,22 @@ export function BodyPane({
             <SlidersHorizontal aria-hidden />
           </Button>
         )}
-        {/* The stresses drawn over a sung text, to read it the way the
-            singer will: an accent over every stressed vowel, the marked ones
-            and the ones the dictionary is sure of. Drawn, never written in. */}
-        {singing && (
-          <Button
-            variant={accents ? 'soft' : 'icon'}
-            size="icon-sm"
-            aria-pressed={accents}
-            title={t('versions.stress.show')}
-            aria-label={t('versions.stress.show')}
-            disabled={body === null}
-            onClick={() => setAccents(!accents)}
-          >
-            <MicVocal aria-hidden />
-          </Button>
+        {checks.length > 0 && (
+          <>
+            <BarRule />
+            <CheckButtons checks={checks} isOpen={open.isOpen} onToggle={open.toggle} />
+          </>
         )}
-        {/* The body, on the clipboard. A style prompt exists to be pasted
-            into something else, and this is one press where selecting it
-            all is three. */}
-        <Button
-          variant="icon"
-          size="icon-sm"
-          title={t('versions.copyBody')}
-          aria-label={t('versions.copyBody')}
-          disabled={body === null || body === ''}
-          onClick={() => {
-            if (body === null) return
-            // The tick only once the clipboard confirms, the rule from
-            // v0.28: saying a copy succeeded when it did not is worse than
-            // saying nothing.
-            navigator.clipboard.writeText(body).then(
-              () => say.ok(t('versions.bodyCopied')),
-              (cause: unknown) => say.failedTo(t('versions.copyBody'), cause),
-            )
-          }}
-        >
-          <Copy aria-hidden />
-        </Button>
-        {/* A sung text as the public reads it: the capitals that mark a
-            stress lowered, the acutes dropped, the owner's respellings put
-            back - by the backend, with the same reading of a mark the check
-            uses (ADR 0053). The text on screen, which while it is written is
-            a pause ahead of the one on disk. */}
-        {singing && (
-          <Button
-            variant="icon"
-            size="icon-sm"
-            title={t('versions.stress.copyClean')}
-            aria-label={t('versions.stress.copyClean')}
-            disabled={body === null || text === ''}
-            onClick={() => {
-              // The tick only once the clipboard confirms, as for the copy
-              // beside it.
-              cleanText(text)
-                .then((clean) => navigator.clipboard.writeText(clean))
-                .then(
-                  () => say.ok(t('versions.stress.cleanCopied')),
-                  (cause: unknown) => say.failedTo(t('versions.stress.copyClean'), cause),
-                )
-            }}
-          >
-            <RemoveFormatting aria-hidden />
-          </Button>
-        )}
-        <Button
-          variant={staged ? 'soft' : 'icon'}
-          size="icon-sm"
-          aria-pressed={staged}
-          title={staged ? t('versions.collapse') : t('versions.expand')}
-          aria-label={staged ? t('versions.collapse') : t('versions.expand')}
-          onClick={() => onStage(!staged)}
-        >
-          {staged ? <Minimize2 aria-hidden /> : <Maximize2 aria-hidden />}
-        </Button>
+        <BarRule />
+        <BarTail items={[copy]} folded={false} />
+        <BarTail items={tail} folded={narrow} />
       </div>
 
-      {/* What the checks found, on one line: each opened by a press, the
-          choice kept (v0.199). */}
-      <ChecksBar checks={checks} />
+      <CheckStrips checks={checks} isOpen={open.isOpen} />
 
       {/* One scroller for both columns, so the two texts move together. */}
       <div className="flex min-h-0 min-w-0 flex-1">
-        <TextScroll label={label}>
+        <TextScroll label={label} viewportRef={scroller}>
           <div
             className="flex min-w-0 flex-1"
             onMouseDownCapture={(event) => {
@@ -637,8 +757,41 @@ export function BodyPane({
                   }
                 />
               )}
-              <div className="flex min-w-0 flex-1 flex-col *:flex-1">{content}</div>
+              <div ref={column} className="relative flex min-w-0 flex-1 flex-col">
+                <div className="flex min-w-0 flex-1 flex-col *:flex-1">{content}</div>
+                {counted && check !== undefined && (
+                  <SyllableGutter lines={check.syllables} boxes={boxes} />
+                )}
+                {picked !== null && repeats && (
+                  <LinesBar
+                    picked={picked}
+                    boxes={boxes}
+                    column={column}
+                    scroller={scroller}
+                    onNote={noted && !picked.writing ? note : undefined}
+                    onRegister={() => setTerm(picked.text)}
+                  >
+                    {margin !== null && !picked.writing && (
+                      <ToCanonButton
+                        workId={margin.workId}
+                        versionId={margin.versionId}
+                        lines={picked.text}
+                      />
+                    )}
+                  </LinesBar>
+                )}
+              </div>
             </div>
+            {beside && margin !== null && (
+              <MarginNotes
+                of={margin}
+                notes={shown ? placed : []}
+                boxes={boxes}
+                text={text}
+                writing={writing}
+                onWritten={() => setNoting(null)}
+              />
+            )}
             {against !== null && (
               <CompareColumn
                 className={cn(pressed === 'text' && 'unselectable')}
@@ -653,6 +806,14 @@ export function BodyPane({
           </div>
         </TextScroll>
       </div>
+      {shown && <LostNotes notes={lost} />}
+      <NewTermDialog
+        open={term !== null}
+        onOpenChange={(stays) => {
+          if (!stays) setTerm(null)
+        }}
+        word={term ?? ''}
+      />
       {reading === 'view' && hovered !== null && check?.phrases[hovered.index] !== undefined && (
         <PhraseTip hit={check.phrases[hovered.index]!} box={hovered.box} />
       )}
@@ -660,9 +821,14 @@ export function BodyPane({
   )
 }
 
+/** What parts the bar into the ways of reading, the checks and the rest. */
+function BarRule() {
+  return <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-line" />
+}
+
 /**
  * The runs of a checked text as marks: a repeated word tinted while the text
- * is written, a term of the register marked by its strictness always, and in
+ * is written or its repeats are open, a term of the register marked by its strictness always, and in
  * a sung text a word the singer may get wrong marked by what is wrong with it
  * (ADR 0053). The backend cut the runs so that one never sits inside another.
  *
@@ -671,11 +837,16 @@ export function BodyPane({
  * missing ё and the stress against the dictionary - one a song, and almost
  * always a mistake - which are marked always.
  */
-function marksOf(check: TextCheck, writing: boolean, stresses: boolean): Mark[] {
+function marksOf(check: TextCheck, tinted: boolean, stresses: boolean, walked?: number): Mark[] {
   const out: Mark[] = []
   for (const mark of check.marks) {
     const tint =
-      writing && mark.repeat !== undefined ? `repeat-${mark.repeat % REPEAT_TINTS}` : undefined
+      tinted && mark.repeat !== undefined
+        ? cn(
+            `repeat-${mark.repeat % REPEAT_TINTS}`,
+            mark.start === walked && 'outline outline-line-2',
+          )
+        : undefined
     const hit = mark.term === undefined ? undefined : check.terms[mark.term]
     const term = hit === undefined ? undefined : termMark(hit.strictness)
     const note = mark.stress === undefined ? undefined : check.stress[mark.stress]

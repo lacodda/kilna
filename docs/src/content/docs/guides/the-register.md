@@ -90,7 +90,7 @@ it is written is checked for the lyric's terms alone.
 
 ## In every text
 
-Under a version's toolbar, **In the register** counts the terms of the
+In a version's bar, **Register** counts the terms of the
 register this text takes; open it to list them — *тень ×3* — banned first. Each
 term is marked in the text where it stands, open or not:
 a banned term with a wavy line, a limited one underlined, a rare one dotted.
@@ -104,7 +104,7 @@ as well, and both marks can sit on one word.
 ## Adding a term
 
 - **From a text**: select a word or a line in a version and press **To the
-  register** in its toolbar. The word is filled in, the kind is guessed — one
+  register** in the bar that appears under it. The word is filled in, the kind is guessed — one
   word a noun, several a phrase — and the form says how many works already
   say it before you save.
 - **By hand**: **+ Term** on the register.

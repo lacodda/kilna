@@ -72,6 +72,8 @@ export const refresh = {
     keys.measured,
     // A phrase says how many works say it now.
     keys.linesAll,
+    // A note in the margin stands at its lines, which have just moved.
+    keys.margin,
     // A style saved is what the channel sounds like, and what the editor reads.
     keys.styleLines,
   ],

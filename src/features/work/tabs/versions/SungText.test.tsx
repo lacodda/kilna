@@ -28,6 +28,7 @@ function checkOf(text: string, sung: boolean): TextCheck {
     marks: [],
     stress: [],
     accents: [],
+    syllables: [],
     phrases: [],
     unknown: [],
   }
@@ -122,7 +123,7 @@ describe('a sung text', () => {
     expect(await within(main).findByText('еще', { selector: 'mark' })).toHaveClass('stress-yo')
     expect(within(main).queryByText('замок', { selector: 'mark' })).toBeNull()
 
-    fireEvent.click(within(main).getByRole('button', { name: en.versions.stress.show }))
+    await openStresses(main)
     expect(await within(main).findByText('замок', { selector: 'mark' })).toHaveClass(
       'stress-homograph',
     )
@@ -241,6 +242,26 @@ describe('a sung text', () => {
     expect(await screen.findByText(en.versions.stress.cleanCopied)).toBeInTheDocument()
   })
 
+  it('says which lines will not fit the tune, and only once asked', async () => {
+    backend.answer('check_text', ({ text, sung }) => ({
+      ...checkOf(text as string, sung === true),
+      syllables: [
+        { count: null, expected: null },
+        { count: 7, expected: null },
+        { count: 4, expected: 7 },
+      ],
+    }))
+    const main = await openLyric()
+    const check = await within(main).findByRole('button', {
+      name: new RegExp(`^${en.versions.syllables.title} 1$`),
+    })
+    const off = en.versions.syllables.off.replace('{{count}}', '4').replace('{{expected}}', '7')
+    expect(within(main).queryByText(off)).toBeNull()
+
+    fireEvent.click(check)
+    expect(within(main).getByText(off)).toBeInTheDocument()
+  })
+
   it('is none of this for a role that is not sung', async () => {
     const { client } = renderApp(`/works/${IDS.song}/versions?version=${IDS.style}`)
     await settled(client)
@@ -249,6 +270,11 @@ describe('a sung text', () => {
 
     expect(backend.argsOf('check_text').every((args) => args.sung === false)).toBe(true)
     expect(within(main).queryByRole('button', { name: en.versions.stress.copyClean })).toBeNull()
-    expect(within(main).queryByRole('button', { name: en.versions.stress.show })).toBeNull()
+    expect(
+      within(main).queryByRole('button', { name: new RegExp(`^${en.versions.stress.title}`) }),
+    ).toBeNull()
+    expect(
+      within(main).queryByRole('button', { name: new RegExp(`^${en.versions.syllables.title}`) }),
+    ).toBeNull()
   })
 })
