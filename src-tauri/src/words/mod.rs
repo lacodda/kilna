@@ -10,6 +10,7 @@ pub mod pack;
 pub mod repeats;
 pub mod stem;
 pub mod sung;
+pub mod syllables;
 
 pub use stem::stem;
 

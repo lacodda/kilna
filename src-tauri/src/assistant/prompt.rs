@@ -212,6 +212,10 @@ pub enum Scope {
     /// A board of a work's conception, read as `{cards}`: offered on the
     /// board and nowhere else (v0.99).
     Board,
+    /// Two versions of one role held against each other, read as
+    /// `{version:a}` and `{version:b}`: offered where two stand side by side
+    /// and nowhere else (v1.38, ADR 0194).
+    Compare,
 }
 
 /// The value of `scope` that names a scene action.
@@ -252,6 +256,15 @@ pub const TRIALS: &str = "trials";
 
 /// The value of `scope` that names an action about a board of a conception.
 pub const BOARD_SCOPE: &str = "board";
+
+/// The value of `scope` that names an action about two versions.
+pub const COMPARE_SCOPE: &str = "compare";
+
+/// The version an action about two is started on: the one open.
+pub const VERSION_A: &str = "version:a";
+
+/// The version it is held against: the one standing beside it.
+pub const VERSION_B: &str = "version:b";
 
 /// The value of `produces` that names a conception refined.
 pub const CONCEPTION: &str = "conception";
@@ -335,6 +348,7 @@ impl PromptTemplate {
             Some(PHRASES_SCOPE) => Scope::Phrases,
             Some(LAB_SCOPE) => Scope::Lab,
             Some(BOARD_SCOPE) => Scope::Board,
+            Some(COMPARE_SCOPE) => Scope::Compare,
             _ => Scope::Work,
         }
     }
@@ -400,6 +414,7 @@ pub fn is_known_placeholder(name: &str) -> bool {
             | "released"
             | "cover_prompt"
             | "stress"
+            | "syllables"
             | "release"
             | "releases"
             | "ideas"
@@ -416,7 +431,9 @@ pub fn is_known_placeholder(name: &str) -> bool {
             | "score"
             | "previous_version"
             | "collection"
-            | "week"
+            | WEEK
+            | VERSION_A
+            | VERSION_B
     ) || name.strip_prefix("role:").is_some_and(|r| !r.is_empty())
         || name
             .strip_prefix("starred:")
@@ -462,6 +479,9 @@ pub struct Context<'a> {
     /// work's current version is `{body}` and every role reads its latest
     /// revision, which is what an action started from the overview means.
     pub version_id: Option<&'a str>,
+    /// The version standing beside it, for `{version:b}`. Without it, the one
+    /// it follows - what the versions tab compares it with by itself.
+    pub against_id: Option<&'a str>,
     /// The scene the action is about, for `{scene}`.
     pub scene_id: Option<&'a str>,
     /// The style bricks the person picked, in the order they picked them, for
@@ -595,6 +615,13 @@ pub fn for_work(
             crate::words::sung::sheet(text.unwrap_or_default(), &forms),
         ));
     }
+    // Which of its lines will not fit the tune (v1.38).
+    if wants("syllables") {
+        values.push((
+            "syllables",
+            crate::words::syllables::sheet(text.unwrap_or_default()),
+        ));
+    }
     // The cover's prompt as it is copied out (v0.135): what a check of the
     // prompt reads - the picture, what to keep out, the second prompt.
     if wants("cover_prompt") {
@@ -693,6 +720,12 @@ pub fn for_work(
             "previous_version",
             previous_sheet(conn, kind, current.as_ref())?,
         ));
+    }
+    if wants(VERSION_A) || wants(VERSION_B) {
+        let (open, beside) = compared(conn, &work, current.as_ref(), context.against_id)?;
+        let current = work.current_version_id.as_deref();
+        values.push((VERSION_A, version_sheet(&open, current)));
+        values.push((VERSION_B, version_sheet(&beside, current)));
     }
     if wants("collection") {
         values.push(("collection", collection_sheet(conn, &config, &work)?));
@@ -1404,6 +1437,56 @@ pub fn previous_sheet(
         "(nothing came before revision {} of the {role})",
         reading.revision
     ))
+}
+
+/// The two versions an action compares (v1.38): the one read, and the one
+/// named beside it or, with none named, the one it follows.
+///
+/// Refused where there is no second one, and where the two are of different
+/// roles: a lyric held against a style prompt differs in every line and says
+/// nothing.
+pub fn compared(
+    conn: &Connection,
+    work: &work::Work,
+    reading: Option<&version::Version>,
+    against_id: Option<&str>,
+) -> Result<(version::Version, version::Version)> {
+    let nothing = || Error::refused("prompt.nothingToCompare").param("title", work.title.clone());
+    let open = reading.ok_or_else(nothing)?;
+    let beside = match against_id {
+        Some(id) => {
+            let found = version::get(conn, id)?.ok_or_else(|| Error::not_found("version", id))?;
+            if found.work_id != work.id {
+                return Err(Error::refused("link.versionNotOfSource")
+                    .param("version", id)
+                    .param("title", work.title.clone()));
+            }
+            if found.role != open.role {
+                return Err(
+                    Error::refused("prompt.versionsOfTwoRoles").param("title", work.title.clone())
+                );
+            }
+            found
+        }
+        None => version::before(conn, open)?.ok_or_else(nothing)?,
+    };
+    if beside.id == open.id {
+        return Err(nothing());
+    }
+    Ok((open.clone(), beside))
+}
+
+/// A version under its number and its name, the way the list of versions
+/// calls it: an answer about two texts has to say which one a line is from.
+fn version_sheet(version: &version::Version, current: Option<&str>) -> String {
+    let mut out = format!("v{}", version.revision);
+    if let Some(label) = version.label.as_deref().filter(|l| !l.trim().is_empty()) {
+        out.push_str(&format!(" - “{}”", label.trim()));
+    }
+    if current == Some(version.id.as_str()) {
+        out.push_str(" (the current one)");
+    }
+    format!("{out}\n\n{}", version.body)
 }
 
 /// The collection a work stands in, for `{collection}` (v0.106): its title

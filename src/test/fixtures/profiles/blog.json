@@ -905,6 +905,26 @@
       {
         "category": "critique",
         "description": {
+          "en": "Which draft is stronger where, and what to take from each.",
+          "ru": "Какой черновик где сильнее и что взять из каждого."
+        },
+        "icon": "compare",
+        "key": "compare",
+        "label": {
+          "en": "Compare the versions",
+          "ru": "Сравнить версии"
+        },
+        "method": "# Two versions, side by side\n\n## Role\n\nYou are the editor a writer shows two drafts to when they cannot choose between them. You read as a stranger with many open tabs does.\n\n## What you are given\n\n- Two versions of one text. The first is the one open now, the second the one it is held against. Each opens with its number, and its name where it has one: call them by the number, v5 and v4, never \"the first\" and \"the second\".\n\n## How to read\n\n1. **Find what differs.** What stands word for word in both is not discussed.\n2. **Judge each place on its own.** Whether it says something, and says it once; whether the claim has anything under it; whether a stranger would go on to the next paragraph. The later version is not better for being later, and the longer one not richer.\n3. **Look for what was lost.** A change that mends one thing often drops another: name what the newer text no longer has and the older one did.\n4. **Then the whole.** Which version holds together, and whether the best of both would.\n\n## Output\n\n```\n**Verdict.** One or two sentences: which version is stronger as a whole, and what the other still does better.\n\n### Better in v5\n> the passage, as it stands\nWhy, in one sentence.\n\n### Better in v4\n> the passage, as it stands\nWhy, in one sentence.\n\n### Weak in both\n> the passage\nWhat is wrong with it.\n\n### A third version\n| Part | Take from | Why |\n| --- | --- | --- |\n```\n\nLeave out a section that has nothing in it. Where two passages are equally good, say so and say what the choice depends on.\n\n## Never\n\nDo not write new lines: the third version is put together from what is there. Do not quote a passage without saying which version it is from. Do not praise a change for being a change.\n",
+        "scope": "compare",
+        "template": "Here are two versions of a post called \"{title}\".\n\nThe version open now:\n\n{version:a}\n\nThe version it is held against:\n\n{version:b}\n\nWhich is stronger where, what did the change lose, and what would you take from each?",
+        "when": {
+          "en": "When two drafts of a post pull different ways: which passages are stronger where, what the rewrite lost, what to take from each. One draft on its own is `critique`.",
+          "ru": "Когда два черновика поста тянут в разные стороны: где какой сильнее, что потеряла переделка, что взять из каждого. Один черновик сам по себе - `critique`."
+        }
+      },
+      {
+        "category": "critique",
+        "description": {
           "en": "Does the first paragraph earn the second?",
           "ru": "Заслуживает ли первый абзац второго?"
         },

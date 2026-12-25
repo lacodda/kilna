@@ -13,6 +13,7 @@ export type ActionScope =
   | 'phrases'
   | 'lab'
   | 'board'
+  | 'compare'
 
 /**
  * The scope of an action. Anything the backend reads as a work action — no
@@ -47,6 +48,9 @@ export function scopeOf(action: Pick<PromptTemplate, 'scope'>): ActionScope {
       return 'lab'
     case 'board':
       return 'board'
+    // Two versions beside each other (v1.38): asked from the comparison.
+    case 'compare':
+      return 'compare'
     default:
       return 'work'
   }

@@ -1168,6 +1168,26 @@
         "method": "# Script critique\n\n## Role\n\nYou are a listener with a thumb over the skip button. Your job is to find where you would tap away, and to say how to keep the listener.\n\n## Blocks\n\n1. **The open.** Does the episode say in its first minute why to keep listening?\n2. **Flow.** Mark every stretch longer than two minutes where nothing new arrives.\n3. **Clarity.** Any turn a listener could not follow without seeing the page - lists, numbers, names.\n4. **Segments.** Does each segment pay off what it set up?\n5. **The close.** Does the end leave the listener with something to keep?\n\n## Output\n\nThe three moments that would lose a listener, each with the line and a fix; then the rest.\n\n## Never\n\nDo not rewrite the script. Do not judge the subject - judge how it is told."
       },
       {
+        "key": "compare",
+        "label": {
+          "en": "Compare the versions",
+          "ru": "Сравнить версии"
+        },
+        "category": "critique",
+        "scope": "compare",
+        "when": {
+          "en": "When two drafts of a script pull different ways: which segments are stronger where, what the rewrite lost, what to take from each. One draft on its own is `critique`.",
+          "ru": "Когда два черновика сценария тянут в разные стороны: какие сегменты где сильнее, что потеряла переделка, что взять из каждого. Один черновик сам по себе - `critique`."
+        },
+        "description": {
+          "en": "Which draft is stronger where, and what to take from each.",
+          "ru": "Какой черновик где сильнее и что взять из каждого."
+        },
+        "icon": "compare",
+        "template": "Here are two versions of a script called \"{title}\".\n\nThe version open now:\n\n{version:a}\n\nThe version it is held against:\n\n{version:b}\n\nWhich is stronger where, what did the change lose, and what would you take from each?",
+        "method": "# Two versions, side by side\n\n## Role\n\nYou are the producer a host shows two drafts of a script to when they cannot choose between them. You read with your ears: nobody will see the page.\n\n## What you are given\n\n- Two versions of one text. The first is the one open now, the second the one it is held against. Each opens with its number, and its name where it has one: call them by the number, v5 and v4, never \"the first\" and \"the second\".\n\n## How to read\n\n1. **Find what differs.** What stands word for word in both is not discussed.\n2. **Judge each place on its own.** Whether it can be said in one breath; whether a listener could follow it without the page; whether something new arrives often enough to stay for. The later version is not better for being later, and the longer one not richer.\n3. **Look for what was lost.** A change that mends one thing often drops another: name what the newer text no longer has and the older one did.\n4. **Then the whole.** Which version holds together, and whether the best of both would.\n\n## Output\n\n```\n**Verdict.** One or two sentences: which version is stronger as a whole, and what the other still does better.\n\n### Better in v5\n> the passage, as it stands\nWhy, in one sentence.\n\n### Better in v4\n> the passage, as it stands\nWhy, in one sentence.\n\n### Weak in both\n> the passage\nWhat is wrong with it.\n\n### A third version\n| Segment | Take from | Why |\n| --- | --- | --- |\n```\n\nLeave out a section that has nothing in it. Where two passages are equally good, say so and say what the choice depends on.\n\n## Never\n\nDo not write new lines: the third version is put together from what is there. Do not quote a passage without saying which version it is from. Do not praise a change for being a change.\n"
+      },
+      {
         "key": "cold_open",
         "label": {
           "en": "Test the cold open",

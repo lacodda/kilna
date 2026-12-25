@@ -87,6 +87,7 @@ export function SkillEditor({
     { value: 'phrases', label: t('editor.scopePhrases') },
     { value: 'lab', label: t('editor.scopeLab') },
     { value: 'board', label: t('editor.scopeBoard') },
+    { value: 'compare', label: t('editor.scopeCompare') },
   ]
   const categoryOptions = CATEGORIES.map((category) => ({
     value: category,

@@ -8,7 +8,11 @@
  * parameters is one where a caller swaps two of the same type without the
  * compiler noticing.
  */
-export type TaskAbout = { versionId?: string, sceneId?: string, 
+export type TaskAbout = { versionId?: string, 
+/**
+ * The version standing beside it, for an action about two.
+ */
+againstId?: string, sceneId?: string, 
 /**
  * One prompt block of that scene, when the action is aimed at one.
  */

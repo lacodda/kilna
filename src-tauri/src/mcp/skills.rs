@@ -180,10 +180,16 @@ fn arguments_of(prompt: &crate::assistant::prompt::PromptTemplate) -> Vec<Value>
     let mut add = |name: &str, description: &str| {
         out.push(json!({ "name": name, "description": description, "required": false }));
     };
-    if prompt.sends() && reads_any(&["body", "role"]) {
+    if prompt.sends() && reads_any(&["body", "role", "version"]) {
         add(
             "version",
             "A version of the work, by id: its text stands for the body; the current one when left out",
+        );
+    }
+    if reads_any(&["version"]) {
+        add(
+            "against",
+            "The version it is held against, by id; the one it follows when left out",
         );
     }
     if reads_any(&["scene"]) {
@@ -224,6 +230,7 @@ fn arguments_of(prompt: &crate::assistant::prompt::PromptTemplate) -> Vec<Value>
 #[derive(Debug, Default)]
 struct Beside {
     version: Option<String>,
+    against: Option<String>,
     scene: Option<String>,
     selection: Option<String>,
     styles: Vec<String>,
@@ -251,6 +258,7 @@ impl Beside {
         };
         Ok(Self {
             version: named("version"),
+            against: named("against"),
             scene,
             selection: named("selection"),
             styles: named("styles")
@@ -269,6 +277,7 @@ impl Beside {
     fn context(&self) -> crate::assistant::prompt::Context<'_> {
         crate::assistant::prompt::Context {
             version_id: self.version.as_deref(),
+            against_id: self.against.as_deref(),
             scene_id: self.scene.as_deref(),
             style_brick_ids: &self.styles,
             selection: self.selection.as_deref(),
@@ -455,12 +464,13 @@ pub(super) fn guide_told() -> Told {
             "skill": text_arg("A skill's key, as the catalogue lists it"),
             "work": text_arg("With `skill`: a work, by id or exact title - the skill's message written for it, and for a short its stretches, variant and build"),
             "version": text_arg("With `work`: a version of it by id, read as the body in place of the current one"),
+            "against": text_arg("With `work`: the version it is held against, by id, for a skill about two versions; the one it follows when left out"),
             "scene": text_arg("With `work`: a scene of its storyboard, by number or id, for a skill about a scene"),
             "selection": text_arg("With `work`: the lines of the text a skill about a selection is about"),
             "styles": text_arg("With `work`: style bricks by id, separated by commas, for a skill that reads the styles picked"),
             "today": text_arg("With `work`: the person's day, YYYY-MM-DD, for a skill that reads the week"),
             "kind": text_arg("A work kind key: only the skills for it, and its context alone"),
-            "scope": text_arg("What the skill is about: work, scene, selection, style, comment, canon, release, cover, phrases, lab, board"),
+            "scope": text_arg("What the skill is about: work, scene, selection, style, comment, canon, release, cover, phrases, lab, board, compare"),
         }),
         &[],
     )

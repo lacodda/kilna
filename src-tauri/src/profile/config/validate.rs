@@ -774,9 +774,9 @@ impl ProfileConfig {
     /// its text placeholder and sent critiques of nothing for a month.
     pub(super) fn validate_prompts(&self, problems: &mut Vec<Reason>) {
         use crate::assistant::prompt::{
-            BOARD_SCOPE, CANON_SCOPE, COMMENT_SCOPE, COVER_SCOPE, LAB_SCOPE, PHRASES_SCOPE,
-            Produces, RELEASE_SCOPE, SCENE_SCOPE, SELECTION_SCOPE, STYLE_SCOPE, Scope,
-            is_known_placeholder,
+            BOARD_SCOPE, CANON_SCOPE, COMMENT_SCOPE, COMPARE_SCOPE, COVER_SCOPE, LAB_SCOPE,
+            PHRASES_SCOPE, Produces, RELEASE_SCOPE, SCENE_SCOPE, SELECTION_SCOPE, STYLE_SCOPE,
+            Scope, VERSION_A, VERSION_B, is_known_placeholder,
         };
 
         unique(
@@ -825,6 +825,7 @@ impl ProfileConfig {
                 && scope != PHRASES_SCOPE
                 && scope != LAB_SCOPE
                 && scope != BOARD_SCOPE
+                && scope != COMPARE_SCOPE
                 && scope != "work"
             {
                 problems.push(
@@ -939,7 +940,7 @@ impl ProfileConfig {
                 .any(|name| name == crate::assistant::prompt::WEEK)
                 && !matches!(
                     prompt.scope(),
-                    Scope::Work | Scope::Selection | Scope::Scene
+                    Scope::Work | Scope::Selection | Scope::Scene | Scope::Compare
                 )
             {
                 problems.push(Reason::of("problem.weekScope").param("place", place.clone()));
@@ -1251,6 +1252,26 @@ impl ProfileConfig {
             if prompt.scope() != Scope::Selection && reads_selection {
                 problems
                     .push(Reason::of("problem.selectionNotAbout").param("place", place.clone()));
+            }
+            // An action about two versions reads both, and says something of
+            // them: read alone, either is what an action about the work reads.
+            let reads = |wanted: &str| placeholders.iter().any(|name| name == wanted);
+            if prompt.scope() == Scope::Compare {
+                if !(reads(VERSION_A) && reads(VERSION_B)) {
+                    problems
+                        .push(Reason::of("problem.compareNeverRead").param("place", place.clone()));
+                }
+                if !matches!(prompt.produces(), Produces::Prose | Produces::Version(_)) {
+                    problems.push(
+                        Reason::of("problem.compareMustProduce").param("place", place.clone()),
+                    );
+                }
+            } else if let Some(name) = [VERSION_A, VERSION_B].into_iter().find(|name| reads(name)) {
+                problems.push(
+                    Reason::of("problem.compareNotAbout")
+                        .param("place", place.clone())
+                        .param("placeholder", format!("{{{name}}}")),
+                );
             }
             // An action about a style brick describes it; an answer of any
             // other shape has nowhere to go - the rule an action about a

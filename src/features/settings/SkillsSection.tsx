@@ -153,6 +153,7 @@ export function SkillsSection() {
     'phrases',
     'lab',
     'board',
+    'compare',
   ]
   const origins: Origin[] = ['standard', 'changed', 'update', 'own']
 

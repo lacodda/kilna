@@ -648,7 +648,8 @@ skill that is a method only, the method and how to apply it - which work to
 read and which `propose_*` tool to answer through.
 
 Since v0.181 a prompt lists the arguments its message reads, each optional,
-in this order: `work`; `version` for a skill about one version; `scene` (an
+in this order: `work`; `version` for a skill about one version; `against` for
+one about two (v1.38), the version it is held against; `scene` (an
 id, or the scene's number on the board from 1) for a skill about a scene;
 `selection` for one about words picked out of the text; `styles`; `today`
 for a skill about the week; and last `space`, the space to read from. A

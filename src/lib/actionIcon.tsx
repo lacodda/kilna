@@ -1,6 +1,7 @@
 import {
   BookOpen,
   Clapperboard,
+  Columns2,
   Eye,
   Film,
   FlaskConical,
@@ -62,6 +63,7 @@ const ACTION_ICONS: Record<string, LucideIcon> = {
   orbit: Orbit,
   flask: FlaskConical,
   globe: Globe,
+  compare: Columns2,
 }
 
 /** The names, for the reference and for a picker. */

@@ -681,6 +681,15 @@ impl WorkKind {
                         problems
                             .push(Reason::of("problem.fieldSelection").param("place", at.clone()));
                     }
+                    if name == crate::assistant::prompt::VERSION_A
+                        || name == crate::assistant::prompt::VERSION_B
+                    {
+                        problems.push(
+                            Reason::of("problem.fieldCompare")
+                                .param("place", at.clone())
+                                .param("placeholder", placeholder.clone()),
+                        );
+                    }
                     if name == crate::assistant::prompt::WEEK {
                         problems.push(Reason::of("problem.fieldWeek").param("place", at.clone()));
                     }

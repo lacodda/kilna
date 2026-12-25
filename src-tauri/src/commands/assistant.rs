@@ -507,6 +507,9 @@ pub fn active_runs(state: State<'_, AppState>) -> Vec<String> {
 pub struct TaskAbout {
     #[serde(default)]
     pub version_id: Option<String>,
+    /// The version standing beside it, for an action about two.
+    #[serde(default)]
+    pub against_id: Option<String>,
     #[serde(default)]
     pub scene_id: Option<String>,
     /// One prompt block of that scene, when the action is aimed at one.
@@ -535,6 +538,7 @@ impl TaskAbout {
     ) -> assistant::task::About<'a> {
         assistant::task::About {
             version_id: self.version_id.as_deref(),
+            against_id: self.against_id.as_deref(),
             scene_id: self.scene_id.as_deref(),
             block: self.block.as_deref(),
             attachments,

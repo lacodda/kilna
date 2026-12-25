@@ -197,6 +197,9 @@ pub struct About<'a> {
     /// It is what the template reads and what the answer's proposal will
     /// bind to; without it the action is about the work as it stands.
     pub version_id: Option<&'a str>,
+    /// The version standing beside it, for an action about two
+    /// (`{version:b}`); without it, the one it follows.
+    pub against_id: Option<&'a str>,
     /// The scene a scene action is about.
     pub scene_id: Option<&'a str>,
     /// One prompt block of that scene, when the action is about a single
@@ -281,8 +284,8 @@ pub fn compose(
         }
         // A work action started with a scene in hand is about the work: the
         // scene is not read, and the key does not name it. So is an action
-        // about selected lines: the lines are the work's.
-        (Scope::Work | Scope::Selection, _) => None,
+        // about selected lines, or about two versions: they are the work's.
+        (Scope::Work | Scope::Selection | Scope::Compare, _) => None,
         // Composed by `compose_for_card`, against a card of the canon.
         (Scope::Canon, _) => {
             return Err(
@@ -370,6 +373,7 @@ pub fn compose(
         &template.template,
         Context {
             version_id: about.version_id,
+            against_id: about.against_id,
             scene_id: scene.as_ref().map(|s| s.id.as_str()),
             style_brick_ids: about.style_brick_ids,
             selection: about.selection,
@@ -513,6 +517,17 @@ pub fn compose(
     // chat list full of lyrics tells nobody which task produced what.
     let title = match &scene {
         Some(scene) => format!("{} · {} · #{}", template.label, work.title, scene.position),
+        // Which two, since the next pair of the same work is another question.
+        None if template.scope() == Scope::Compare => {
+            let open = about.version_id.or(work.current_version_id.as_deref());
+            let open = open.map(|id| version::get(conn, id)).transpose()?.flatten();
+            let (open, beside) =
+                super::prompt::compared(conn, &work, open.as_ref(), about.against_id)?;
+            format!(
+                "{} · {} · v{} / v{}",
+                template.label, work.title, open.revision, beside.revision
+            )
+        }
         None => format!("{} · {}", template.label, work.title),
     };
     let key = match (&scene, block) {
@@ -3537,6 +3552,55 @@ mod version_tests {
             .is_err(),
             "an action about a card was aimed at a work"
         );
+    }
+
+    /// The two are read whole, each under the number the list shows, and the
+    /// chat is named by the pair.
+    #[test]
+    fn an_action_about_two_versions_reads_both_and_names_the_pair() {
+        let (conn, profile_id) = fixtures::workspace();
+        let song = fixtures::song(&conn, &profile_id, "Kiln");
+        let first = fixtures::version(&conn, &song.id, "lyrics", "the lamp is out");
+        let alone = compose(&conn, &song.id, "compare", About::default());
+        assert!(alone.is_err(), "there is nothing to hold it against");
+
+        let second = fixtures::version(&conn, &song.id, "lyrics", "the lamp is low");
+        let third = fixtures::version(&conn, &song.id, "lyrics", "the lamp is lit");
+
+        let named = compose(
+            &conn,
+            &song.id,
+            "compare",
+            About {
+                version_id: Some(&third.id),
+                against_id: Some(&first.id),
+                ..About::default()
+            },
+        )
+        .unwrap();
+        assert!(
+            named
+                .prompt
+                .contains("v3 (the current one)\n\nthe lamp is lit")
+        );
+        assert!(named.prompt.contains("v1\n\nthe lamp is out"));
+        assert!(!named.prompt.contains("the lamp is low"));
+        assert!(named.title.ends_with("Kiln · v3 / v1"), "{}", named.title);
+
+        // With none named: the one it follows, as the versions tab compares.
+        let left_out = compose(&conn, &song.id, "compare", About::default()).unwrap();
+        assert!(left_out.prompt.contains("v2\n\nthe lamp is low"));
+
+        let style = fixtures::version(&conn, &song.id, "style_prompt", "slow waltz");
+        for wrong in [&third.id, &style.id] {
+            let about = About {
+                version_id: Some(&third.id),
+                against_id: Some(wrong),
+                ..About::default()
+            };
+            assert!(compose(&conn, &song.id, "compare", about).is_err());
+        }
+        assert_ne!(second.id, third.id);
     }
 
     #[test]
