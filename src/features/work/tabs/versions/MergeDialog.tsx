@@ -234,7 +234,7 @@ function MergeWindow({
           {head('b', b)}
         </div>
       )}
-      <DialogBody ref={body} className={cn(face, 'px-0 py-3')}>
+      <DialogBody ref={body} className={cn('selectable', face, 'px-0 py-3')}>
         {result
           ? rows.map((row, index) => <ResultRow key={index} row={row} side={sides.get(index)} />)
           : rows.map((row, index) =>

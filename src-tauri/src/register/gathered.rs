@@ -90,7 +90,7 @@ pub fn texts(conn: &Connection, profile_id: &str) -> Result<Texts> {
         "SELECT w.kind, v.role, v.body FROM work w
            JOIN work_version v ON v.id = w.current_version_id
           WHERE w.profile_id = ?1
-          ORDER BY w.id",
+          ORDER BY w.rowid",
     )?;
     let rows = statement
         .query_map(params![profile_id], |row| {

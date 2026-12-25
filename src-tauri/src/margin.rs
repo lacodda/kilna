@@ -184,7 +184,7 @@ pub fn get(conn: &Connection, id: &str) -> Result<Option<MarginNote>> {
 /// Every note of a work, in the order written.
 pub fn for_work(conn: &Connection, work_id: &str) -> Result<Vec<MarginNote>> {
     let mut statement = conn.prepare(&format!(
-        "{SELECT} WHERE work_id = ?1 ORDER BY created_at, id"
+        "{SELECT} WHERE work_id = ?1 ORDER BY created_at, rowid"
     ))?;
     Ok(statement
         .query_map(params![work_id], read)?
