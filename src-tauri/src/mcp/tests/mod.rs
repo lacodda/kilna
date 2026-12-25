@@ -24,6 +24,7 @@ mod answers;
 mod batch;
 mod calendar;
 mod canon;
+mod collections;
 mod conception;
 mod cover;
 mod deliver;

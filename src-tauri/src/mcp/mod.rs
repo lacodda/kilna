@@ -404,7 +404,9 @@ fn initialize() -> Value {
     each a work made from it with releases of its own, and `propose_release` proposes what one \
     of those releases goes out under - its title, description, tags, pinned comment. What went \
     out is gathered in playlists: `playlists` reads them, what is in each and which releases are \
-    in none, and `propose_playlists` proposes new ones, changes of them and what goes in each. `cover` \
+    in none, and `propose_playlists` proposes new ones, changes of them and what goes in each. \
+    Works stand together in collections - an album, a cycle: `collections` reads them, what each \
+    holds in its order, its goal and its weakest work. `cover` \
     reads the board of ideas for a publication's cover and everything an idea is built from, \
     and `propose_cover` proposes ideas onto it. A short wears the space's short style - a \
     frame built of blocks, with variants taken in a round by the day it goes out: `workspace` \

@@ -313,6 +313,17 @@ pub fn experiment_from(
     title: &str,
     series: &str,
 ) -> Result<(Work, Option<Trial>)> {
+    experiment_as(conn, source_id, None, title, series)
+}
+
+/// [`experiment_from`], of the lab kind named when one is (v1.37).
+pub fn experiment_as(
+    conn: &Connection,
+    source_id: &str,
+    lab_kind: Option<&str>,
+    title: &str,
+    series: &str,
+) -> Result<(Work, Option<Trial>)> {
     crate::db::unit::named(conn, "startExperiment", |conn| {
         let source = crate::work::get(conn, source_id)?
             .ok_or_else(|| Error::not_found("work", source_id))?;
@@ -320,6 +331,7 @@ pub fn experiment_from(
         let (lab_kind, role) = config
             .work_kinds
             .iter()
+            .filter(|kind| lab_kind.is_none_or(|key| kind.key == key))
             .find_map(|kind| {
                 let role = kind.lab.as_ref()?.harvest.as_deref()?;
                 config

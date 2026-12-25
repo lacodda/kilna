@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use serde_json::{Value, json};
 
-use super::cuts;
+use super::{collections, cuts};
 use crate::assistant::apply;
 use crate::assistant::property::{self, PropertyChange};
 use crate::assistant::proposal::{self, PackagedNote, PackagedVersion, Proposal, WorkPackage};
@@ -29,6 +29,7 @@ pub(super) fn catalogue_told() -> Told {
     Told::new(
         "Every work in the profile with its verdict: id, title, kind, status, score total and \
          tier, whether the score is stale (the text changed since), releases out and scheduled, \
+         the title of the `collection` it is in, \
          whether the person starred it in the catalogue (`starred`, `starred_at`), when it was \
          last touched. Filter by a substring of the title, a kind, a status, or the star; \
          `query` is the line of the window's search box, so `harbour kind:audio tag:sea` \
@@ -70,6 +71,10 @@ pub(super) fn catalogue(call: &Call) -> Result<String> {
             .into_iter()
             .map(|mark| (mark.work_id.clone(), mark))
             .collect();
+    let gathered: BTreeMap<String, String> = crate::collection::list(conn, &profile.id)?
+        .into_iter()
+        .map(|one| (one.id, one.title))
+        .collect();
     let rows: Vec<Value> = score::catalogue(conn, &profile.id)?
         .into_iter()
         .filter(|row| wanted.takes(row))
@@ -87,6 +92,8 @@ pub(super) fn catalogue(call: &Call) -> Result<String> {
                     "stale": row.stale, "released": row.released, "scheduled": row.scheduled,
                     "scored_at": row.scored_at, "updated_at": row.updated_at,
                     "stage": row.stage,
+                    // The album it is in (v1.37), whole in `collections`.
+                    "collection": row.collection_id.as_ref().and_then(|id| gathered.get(id)),
                     // Starred in the catalogue, and when (v0.181).
                     "starred": row.bookmarked_at.is_some(), "starred_at": row.bookmarked_at,
                     // What it feels like, its own or taken from what it was
@@ -106,7 +113,8 @@ pub(super) fn catalogue(call: &Call) -> Result<String> {
 /// What a client is told of `work`.
 pub(super) fn work_told() -> Told {
     Told::new(
-        "One work as its card shows it: the fields and meta, tags, the catalogue's star \
+        "One work as its card shows it: the fields and meta, tags, the `collection` it is in \
+         with its place there, the catalogue's star \
          (`starred_at`, null when it has none), every version by role \
          (id, revision, label, length, which is current, `parent` - the id of the version \
          it was written from, when that is known), the latest score with its axes, \
@@ -124,9 +132,13 @@ pub(super) fn work_told() -> Told {
          The versions come a page at a time (`limit`, `offset`; `total_versions`, \
          `has_more_versions`); `summary: true` gives the card's head alone - what it is, \
          where it stands, each role with how many versions it has and which is current, \
-         and counts of the rest.",
+         and counts of the rest. `files: true` gives its files in place of the card: every one \
+         attached to it or lying in its folder on this machine, by the name `propose_work` takes \
+         one for its `cover` or its finished `file` by, with its size and when it changed, a page \
+         at a time.",
         json!({
             "work": work_arg(),
+            "files": { "type": "boolean", "description": "The files it has, attached or lying in its folder, instead of its card" },
             "limit": limit_arg(100),
             "offset": offset_arg(),
             "summary": summary_arg("id, title, kind, status, stage, tags, the star, each role with its count and current version, the latest total and counts of releases, notes, scenes, sources and derived"),
@@ -145,6 +157,9 @@ pub(super) fn work(call: &Call) -> Result<String> {
         ..
     } = *call;
     let found = find_work(conn, &profile.id, required(args, "work")?)?;
+    if args.get("files").and_then(Value::as_bool) == Some(true) {
+        return files(call, &found);
+    }
     let versions = version::list(conn, &found.id)?;
     // The versions a page at a time (v0.171): a song rewritten sixty times
     // is sixty rows here. Short, the card is its head and its counts.
@@ -173,6 +188,7 @@ pub(super) fn work(call: &Call) -> Result<String> {
             "id": found.id, "title": found.title, "kind": found.kind, "status": found.status,
             "stage": found.stage, "tags": found.tags, "marks": found.marks,
             "vibe": found.vibe,
+            "collection": collections::place_of(conn, &found)?,
             "starred_at": found.bookmarked_at,
             "created_at": found.created_at, "updated_at": found.updated_at,
             "roles": roles,
@@ -266,6 +282,8 @@ pub(super) fn work(call: &Call) -> Result<String> {
         "vibe": found.vibe,
         "shown_vibe": crate::work::shown_vibes(conn, &profile.id)?.remove(&found.id),
         "tier_pinned": found.tier_pinned, "tier_pin_reason": found.tier_pin_reason,
+        // The album it is in and its place there (v1.37).
+        "collection": collections::place_of(conn, &found)?,
         // Starred in the catalogue, and when; null when it is not (v0.181).
         "starred_at": found.bookmarked_at,
         // The day it is planned for before anything of it can go out
@@ -298,6 +316,47 @@ pub(super) fn work(call: &Call) -> Result<String> {
             "work": d.work_id, "title": d.title, "kind": d.kind, "status": d.status, "role": d.role,
         })).collect::<Vec<_>>(),
     }))
+}
+
+/// `work` with `files`: what the work has on this machine (v1.37), attached to
+/// it or lying in its folder - so an agent sees what was rendered, and names a
+/// file as the tools that take one read it.
+fn files(call: &Call, found: &work::Work) -> Result<String> {
+    let Call {
+        conn, config, args, ..
+    } = *call;
+    let folder = crate::folder::of_work(conn, config, found)?;
+    let files = property::named_files(conn, config, found)?
+        .into_iter()
+        .map(|file| {
+            let there = std::fs::metadata(&file.path).ok();
+            json!({
+                "name": file.name,
+                "attached": file.id,
+                "picture": file.picture,
+                "cover": file.cover,
+                // Null for a file recorded and not there: moved, deleted, or
+                // on a drive that is not connected.
+                "size": there.as_ref().map(std::fs::Metadata::len),
+                "modified": there
+                    .and_then(|meta| meta.modified().ok())
+                    .and_then(crate::folder::stamp),
+            })
+        })
+        .collect();
+    let mut answer = Page::of(args, 100).cut("files", files);
+    answer.insert("id".into(), json!(found.id));
+    answer.insert("title".into(), json!(found.title));
+    answer.insert(
+        "folder".into(),
+        json!({
+            "state": folder.state, "path": folder.path, "unfilled": folder.unfilled,
+            // More lie there than a listing goes to.
+            "truncated": folder.truncated,
+        }),
+    );
+    answer.insert("finished".into(), json!(folder.file));
+    compact(&answer)
 }
 
 /// What a client is told of `texts`.
@@ -852,12 +911,12 @@ pub(super) fn propose_work_told() -> Told {
             "work": text_arg("An existing work to package changes for: its id, or its exact title. Omit to propose a new work"),
             "title": text_arg("The title of the new work, required without `work` unless it is made `from` another - then its kind's numbered title is taken; with `work`, the work's new title"),
             "from": {
-                "description": "The work the new one is made from, by id or exact title - or `{work, role}`, where `role` is `donor`, the only one an agent makes. A short from its clip, a clip or an audio from its song. With `work`, the work it is made from instead of the one it was: its stretches go along at the same seconds, or `cuts` says them anew",
+                "description": "The work the new one is made from, by id or exact title - or `{work, role}`, where `role` is `donor`, or `lab` for an experiment - the one its kind has, so it may be left out. A short from its clip, a clip or an audio from its song, an experiment from the song whose text it reworks: that text becomes its first trial. With `work`, the work it is made from instead of the one it was: its stretches go along at the same seconds, or `cuts` says them anew",
                 "anyOf": [
                     { "type": "string" },
                     { "type": "object", "properties": {
                         "work": text_arg("The work it is made from: its id, or its exact title"),
-                        "role": text_arg("`donor`"),
+                        "role": text_arg("`donor`; `lab` for an experiment"),
                     }, "required": ["work"] },
                 ],
             },
@@ -1062,7 +1121,14 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
     config.require_kind(&kind)?;
     let vocabulary = config.vocabulary(&kind);
     let from = match from_said {
-        Some(raw) => Some(made_from(conn, config, &profile.id, &kind, raw)?),
+        Some(raw) => Some(made_from(
+            conn,
+            config,
+            &profile.id,
+            &kind,
+            found.is_none(),
+            raw,
+        )?),
         None => None,
     };
     let (from, another) = match &found {
@@ -1526,14 +1592,15 @@ pub(super) fn propose_work(call: &Call) -> Result<String> {
 /// `{work, role}` (v0.186).
 ///
 /// The role is `donor` - the work this one was made from, a short's clip or
-/// a clip's song. The lab's link is not made here: an experiment is made by
-/// its own gesture, with the core it reworks, and a link of the lab without
-/// it would be an experiment of nothing.
+/// a clip's song - and for a new experiment `lab` (v1.37): what it reworks,
+/// whose text it starts from as its first trial. A kind has the one or the
+/// other, so nobody has to say it.
 fn made_from(
     conn: &rusqlite::Connection,
     config: &crate::profile::config::ProfileConfig,
     profile_id: &str,
     kind: &str,
+    fresh: bool,
     raw: &Value,
 ) -> Result<proposal::PackagedFrom> {
     let (named, role) = match raw {
@@ -1541,16 +1608,40 @@ fn made_from(
         Value::Object(said) => (required(said, "work")?, arg(said, "role")),
         _ => return Err(Error::refused("mcp.badFrom")),
     };
+    let lab = config.lab(kind).filter(|_| fresh);
+    let known = if lab.is_some() {
+        link::LAB
+    } else {
+        link::DONOR
+    };
     let role = role
         .map(str::trim)
         .filter(|role| !role.is_empty())
-        .unwrap_or(link::DONOR);
-    if role != link::DONOR {
+        .unwrap_or(known);
+    if role != known {
         return Err(Error::refused("mcp.unknownLinkRole")
             .param("role", role.to_owned())
-            .param("known", link::DONOR));
+            .param("known", known)
+            .param("kind", config.kind_named(kind)));
     }
     let source = find_work(conn, profile_id, named)?;
+    if let Some(lab) = lab {
+        let reworks = lab.harvest.as_deref().is_some_and(|role| {
+            config
+                .harvest_kinds(role, kind)
+                .any(|target| target.key == source.kind)
+        });
+        if !reworks {
+            return Err(Error::refused("trial.noLabFor").param("kind", source.kind));
+        }
+        // Called as the work it reworks, as the gesture of the card calls it.
+        return Ok(proposal::PackagedFrom {
+            made_title: source.title.clone(),
+            work_id: source.id,
+            work_title: source.title,
+            role: role.to_owned(),
+        });
+    }
     let (made_title, _) = crate::publication::made_title(
         conn,
         config,

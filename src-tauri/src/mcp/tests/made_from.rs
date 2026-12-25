@@ -336,7 +336,7 @@ fn what_it_is_made_from_and_cut_from_is_held_to_the_rules() {
         refused(json!({ "work": clip, "from": clip })),
         "proposal.sourceIsOwn"
     );
-    // The lab's link is the experiment's own gesture.
+    // Only an experiment is linked by the lab.
     assert_eq!(
         refused(json!({ "kind": "short", "from": { "work": clip, "role": "lab" } })),
         "mcp.unknownLinkRole"

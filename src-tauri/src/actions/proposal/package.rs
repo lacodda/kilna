@@ -219,6 +219,32 @@ pub(super) fn keep(
             let found = work::get(conn, id)?.ok_or_else(|| Error::not_found("work", id))?;
             (found.id, found.kind, false)
         }
+        // An experiment as the card's gesture starts one (v1.37): linked by
+        // the lab to the work it reworks, whose text is its first trial, in
+        // the series the proposed ones open with.
+        (None, Some(from)) if from.role == crate::link::LAB => {
+            let kind = work_kind.unwrap_or_default();
+            let series = trials.first().map_or("", |trial| trial.series.as_str());
+            let (made, _) = actions::trial::experiment_as(
+                conn,
+                &from.work_id,
+                Some(&kind),
+                title.as_deref().unwrap_or_default(),
+                series,
+            )?;
+            if !fields.is_empty() {
+                outcome.fields = fields.keys().cloned().collect();
+                actions::work::update(
+                    conn,
+                    &made.id,
+                    WorkPatch {
+                        meta: Some(fields.clone()),
+                        ..WorkPatch::default()
+                    },
+                )?;
+            }
+            (made.id, kind, true)
+        }
         // Made from another as the card's *Make … from this* makes
         // it (v0.186): the fields its kind shares, the numbered title
         // unless one is given, the link, and the release its kind

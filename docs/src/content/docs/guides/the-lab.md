@@ -173,6 +173,8 @@ from a trial has nothing to do with the experiment's folder or title.
 An agent reads a board with the [MCP](/kilna/reference/mcp/) tool `trials`,
 proposes trials with `propose_trials` - a later trial may vary an earlier one
 of the same proposal by its number - and a whole experiment, brief, anchors
-and board, with `propose_work`. Nothing lands until you put it on the board:
+and board, with `propose_work`, `from` the song it reworks when there is one:
+the song's style is then its first trial, as it is when you start it from the
+song's card. Nothing lands until you put it on the board:
 proposed trials wait in a line above it, with what the agent said beside them,
 to be put on the board or turned down there.

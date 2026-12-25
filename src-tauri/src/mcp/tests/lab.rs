@@ -109,3 +109,69 @@ fn a_proposed_experiment_arrives_with_its_board() {
     .unwrap_err();
     assert_eq!(refused.refusal().map(|r| r.code), Some("trial.noLabKind"));
 }
+
+/// An experiment proposed from a song is started as the card starts one
+/// (v1.37): linked by the lab, with the song's style as its first trial and
+/// the proposed ones after it. A kind the lab reworks nothing of is refused
+/// before anything is proposed.
+#[test]
+fn an_experiment_is_proposed_from_the_song_it_reworks() {
+    let (conn, song) = workspace();
+    fixtures::version(&conn, &song, "style", "indie rock, female vocal");
+    run_tool(
+        &conn,
+        &claude(),
+        "propose_work",
+        &args(json!({
+            "kind": "experiment",
+            "from": "Harbour lights",
+            "fields": { "anchors": "indie rock" },
+            "trials": [{ "body": "indie rock, male vocal", "series": "voices" }],
+        })),
+    )
+    .unwrap();
+    let profile_id = profile::active(&conn).unwrap().unwrap().id;
+    let chats = assistant::summaries(&conn, &profile_id, None).unwrap();
+    let message = assistant::transcript(&conn, &chats[0].id)
+        .unwrap()
+        .unwrap()
+        .messages
+        .remove(0);
+    let outcome = crate::actions::proposal::apply(&conn, &message.id, Default::default()).unwrap();
+
+    let made = work::get(&conn, &outcome.work_id.unwrap())
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        (made.kind.as_str(), made.title.as_str()),
+        ("experiment", "Harbour lights")
+    );
+    assert_eq!(made.meta["anchors"], "indie rock");
+    let sources = crate::link::for_work(&conn, &made.id).unwrap().sources;
+    assert_eq!(
+        (sources[0].source_id.as_str(), sources[0].role.as_str()),
+        (song.as_str(), crate::link::LAB)
+    );
+    let board = crate::lab::trial::for_work(&conn, &made.id).unwrap();
+    let tried: Vec<_> = board
+        .iter()
+        .map(|trial| (trial.series.as_str(), trial.body.as_str()))
+        .collect();
+    assert_eq!(
+        tried,
+        [
+            ("voices", "indie rock, female vocal"),
+            ("voices", "indie rock, male vocal")
+        ]
+    );
+
+    let clip = video(&conn);
+    let refused = run_tool(
+        &conn,
+        &claude(),
+        "propose_work",
+        &args(json!({ "kind": "experiment", "from": clip })),
+    )
+    .unwrap_err();
+    assert_eq!(refused.refusal().map(|r| r.code), Some("trial.noLabFor"));
+}

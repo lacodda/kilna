@@ -608,6 +608,36 @@ pub struct NamedPicture {
     pub cover: bool,
 }
 
+/// A file a work has, as an agent names one for its cover or for its finished
+/// file (v1.37).
+pub struct NamedFile {
+    pub name: String,
+    pub path: String,
+    /// What it is attached by; none for one that only lies in the folder.
+    pub id: Option<String>,
+    pub picture: bool,
+    pub cover: bool,
+}
+
+/// Every file a work has: the attached ones, then the ones lying in its
+/// folder.
+pub fn named_files(
+    conn: &Connection,
+    config: &ProfileConfig,
+    work: &Work,
+) -> Result<Vec<NamedFile>> {
+    Ok(files_of(conn, config, work)?
+        .into_iter()
+        .map(|known| NamedFile {
+            name: known.file.name,
+            path: known.file.path,
+            id: known.asset_id,
+            picture: known.picture,
+            cover: known.cover,
+        })
+        .collect())
+}
+
 /// The pictures a work has, the cover first and the rest by name.
 pub fn pictures_of(
     conn: &Connection,
@@ -941,7 +971,7 @@ fn pinned_tier(
 
 /// A collection of the profile, by id or exact title; a title two share is
 /// left out rather than guessed.
-fn collection_named(conn: &Connection, profile_id: &str, said: &str) -> Result<Named> {
+pub(crate) fn collection_named(conn: &Connection, profile_id: &str, said: &str) -> Result<Named> {
     let all = crate::collection::list(conn, profile_id)?;
     let found: Vec<_> = match all.iter().find(|c| c.id == said) {
         Some(one) => vec![one],

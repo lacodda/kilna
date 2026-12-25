@@ -16,9 +16,11 @@ use super::schema::Told;
 use crate::error::{Error, Result};
 use crate::profile;
 
+mod answers;
 mod batch;
 mod calendar;
 mod canon;
+mod collections;
 mod conception;
 mod cover;
 mod cuts;
@@ -64,6 +66,11 @@ pub(super) const TOOLS: &[Tool] = &[
     Tool::new("guide", super::skills::guide_told, super::skills::guide),
     Tool::new("catalogue", works::catalogue_told, works::catalogue),
     Tool::new("work", works::work_told, works::work),
+    Tool::new(
+        "collections",
+        collections::collections_told,
+        collections::collections,
+    ),
     Tool::new("trials", lab::trials_told, lab::trials),
     Tool::new("text", works::text_told, works::text),
     Tool::new("texts", works::texts_told, works::texts),
@@ -181,6 +188,11 @@ pub(super) const TOOLS: &[Tool] = &[
         "propose_profile",
         profile_document::propose_profile_told,
         profile_document::propose_profile,
+    ),
+    Tool::new(
+        "starred_answers",
+        answers::starred_answers_told,
+        answers::starred_answers,
     ),
     Tool::new("proposals", proposals::proposals_told, proposals::proposals),
     Tool::new(

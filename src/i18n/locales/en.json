@@ -5165,7 +5165,7 @@
       "nothingToChangeLeftOut": "Nothing to propose for “{{title}}”: the rest already stands as said, and this was left out: {{left_out}}",
       "batchNothing": "None of the {{count}} items proposes anything, so nothing was proposed: {{passed}}",
       "badFrom": "`from` is the work a new work is made from: its title or id, or `{work, role}`.",
-      "unknownLinkRole": "A work proposed here is made from another as its `{{known}}`, not “{{role}}”: an experiment is made in the lab, with what it reworks.",
+      "unknownLinkRole": "“{{kind}}” is made from another work as its `{{known}}`, not “{{role}}”.",
       "cutsNotArray": "`cuts` is a list of stretches, each `{starts_at, ends_at}` in seconds, with an optional `label` and `source`.",
       "cutsNeedWork": "`cuts` corrects the stretches of a work that is there: name it in `work`. A new work takes a list of them.",
       "cutsUnknownWay": "`cuts` knows `add`, `revise` and `replace`, not `{{key}}`.",
