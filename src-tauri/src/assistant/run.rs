@@ -403,7 +403,11 @@ pub fn start(
     // rather than minutes later when the reply lands.
     let _ = super::clear_waiting(conn, chat_id);
 
-    let cast = cast_for(conn, chat.action.as_deref());
+    let mut cast = cast_for(conn, chat.action.as_deref());
+    cast.brief = [cast.brief, told_of(conn, &chat)]
+        .into_iter()
+        .flatten()
+        .reduce(|who, what| format!("{who}\n\n{what}"));
     let web = cast.web;
     let decided = decided_for(conn, chosen, &chat, cast);
     let skills = skills_for(conn, &chat);
@@ -488,6 +492,24 @@ fn cast_for(conn: &Connection, action: Option<&str>) -> Cast {
         model: action.and_then(|action| action.model()).map(str::to_owned),
         web: action.is_some_and(|action| action.web),
     }
+}
+
+/// What a chat no action opened is told of the work it is about (ADR 0203): an
+/// action's message carries what the action needs. Read at every turn, so a
+/// text rewritten between two questions is the one the second is answered by.
+fn told_of(conn: &Connection, chat: &super::Chat) -> Option<String> {
+    if chat.action.is_some() {
+        return None;
+    }
+    let work_id = chat.work_id.as_deref()?;
+    super::prompt::work_sheet(conn, work_id, chat.version_id.as_deref())
+        .inspect_err(|cause| {
+            crate::log::warn(
+                "assistant",
+                &format!("a run goes without its work being told: {cause}"),
+            );
+        })
+        .ok()
 }
 
 /// The methods of the space, for a chat no action opened: an action's run has
@@ -2162,6 +2184,11 @@ mod tests {
         let given = skills_for(&conn, &chat(None)).expect("the space has methods");
         assert!(given.path().join("skills/score/SKILL.md").is_file());
         assert!(skills_for(&conn, &chat(Some("score"))).is_none());
+        assert!(told_of(&conn, &chat(None)).unwrap().contains("“Tide”"));
+        assert!(
+            told_of(&conn, &chat(Some("score"))).is_none(),
+            "its message says what it is about"
+        );
     }
 
     /// The profile says who answers, whatever is asked; an action adds how, by

@@ -159,7 +159,13 @@ also name the
 [model](/kilna/reference/profile-document/#prompts) its runs start
 with, over the one in **Settings → Assistant**.
 
-A question typed in the panel has the methods too (v1.38). Ask to *score this
+A question typed on a work's card is told of the work (v1.38): its title, kind
+and status, its filled fields and its text - the current version, or the one the
+chat was opened on. The other texts it has are named and not sent, so the
+assistant can ask for one. A text is read anew at every question: rewrite a verse
+and ask again, and the answer is about the new one.
+
+It has the methods too. Ask to *score this
 the way we do*, and the assistant reads the scoring method of your profile
 before it answers. It is given those for the kind of work the chat is about,
 written out for the one run and removed after it; your own Claude Code is not

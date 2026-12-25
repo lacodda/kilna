@@ -1523,6 +1523,82 @@ fn version_sheet(version: &version::Version, current: Option<&str>) -> String {
     format!("{out}\n\n{}", version.body)
 }
 
+/// How many letters of a work's text a conversation about it is told: a song or
+/// a script whole, and the opening of a book.
+const TEXT_IN_A_CHAT: usize = 40_000;
+
+/// What a conversation about a work is told of it before the first question
+/// (v1.38, ADR 0203): what it is called and is, its fields, its text as it
+/// stands - or the version the conversation is about - and which other texts
+/// there are to ask for.
+pub fn work_sheet(conn: &Connection, work_id: &str, version_id: Option<&str>) -> Result<String> {
+    let work = work::get(conn, work_id)?.ok_or_else(|| Error::not_found("work", work_id))?;
+    let config = crate::profile::config_for(conn, &work.profile_id)?;
+    let kind = config.vocabulary(&work.kind);
+    let role_of = |key: &str| {
+        kind.version_roles
+            .iter()
+            .find(|role| role.key == key)
+            .map_or_else(|| key.to_owned(), |role| role.label.as_str().to_owned())
+    };
+    let status = kind
+        .statuses
+        .iter()
+        .find(|status| status.key == work.status)
+        .map_or(work.status.as_str(), |status| status.label.as_str());
+    let label = config
+        .kind(&work.kind)
+        .map_or(work.kind.as_str(), |kind| kind.label.as_str());
+    let mut out = format!(
+        "This conversation is about one work the person keeps in kilna: “{}” ({label}, {status}). \
+         You cannot change it: say what you would change, and the person does.",
+        work.title
+    );
+    let fields = fields_sheet(&config, &work);
+    if fields.starts_with('-') {
+        out.push_str(&format!("\n\n{}", fields.trim_end()));
+    }
+
+    // A version thrown away since is no reason to know nothing.
+    let current = work.current_version_id.as_deref();
+    let read = [version_id, current]
+        .into_iter()
+        .flatten()
+        .find_map(|id| version::get(conn, id).transpose())
+        .transpose()?
+        .filter(|version| version.work_id == work.id && !version.body.trim().is_empty());
+    match &read {
+        None => out.push_str("\n\nNothing is written in it yet."),
+        Some(version) => {
+            let mut sheet = version_sheet(version, current);
+            if let Some((end, _)) = sheet.char_indices().nth(TEXT_IN_A_CHAT) {
+                sheet.truncate(end);
+                sheet.push_str("\n\n(The rest is left out: the text is too long.)");
+            }
+            out.push_str(&format!("\n\n{} {sheet}", role_of(&version.role)));
+        }
+    }
+
+    let mut others: Vec<String> = Vec::new();
+    for version in version::list(conn, &work.id)? {
+        if read.as_ref().is_some_and(|read| read.role == version.role) {
+            continue;
+        }
+        let role = role_of(&version.role);
+        if !others.contains(&role) {
+            others.push(role);
+        }
+    }
+    if !others.is_empty() {
+        out.push_str(&format!(
+            "\n\nIt has other texts, which you were not given: {}. Ask for one if the question \
+             needs it.",
+            others.join(", ")
+        ));
+    }
+    Ok(out)
+}
+
 /// The collection a work stands in, for `{collection}` (v0.106): its title
 /// and kind, how many works it holds and is meant to, when it is due, what it
 /// is about, and its works in order with this one marked - what a track is
@@ -2692,6 +2768,35 @@ mod context_tests {
              1. Harbour lights\n\
              2. Tide - this work"
         );
+    }
+
+    /// A conversation knows the work it is about: what it is, its text and what
+    /// else there is; one about a version, that version.
+    #[test]
+    fn a_conversation_is_told_of_its_work() {
+        let (conn, profile_id) = fixtures::workspace();
+        let song = fixtures::song(&conn, &profile_id, "Tide");
+        let bare = work_sheet(&conn, &song.id, None).unwrap();
+        assert!(bare.contains("“Tide” (Song, "), "{bare}");
+        assert!(bare.ends_with("Nothing is written in it yet."), "{bare}");
+
+        let first = fixtures::version(&conn, &song.id, "lyrics", "The water comes in");
+        fixtures::version(&conn, &song.id, "style", "slow waltz");
+        fixtures::version(&conn, &song.id, "lyrics", "The water goes out");
+        let told = work_sheet(&conn, &song.id, None).unwrap();
+        assert!(
+            told.contains("\n\nLyrics v2 (the current one)\n\nThe water goes out\n\n"),
+            "{told}"
+        );
+        assert!(told.contains("which you were not given: Style"), "{told}");
+        assert!(!told.contains("slow waltz"), "{told}");
+        let about = |id: &str| work_sheet(&conn, &song.id, Some(id)).unwrap();
+        assert!(about(&first.id).contains("Lyrics v1\n\nThe water comes in"));
+        assert_eq!(about("gone"), told, "a version thrown away");
+
+        let long = fixtures::version(&conn, &song.id, "lyrics", &"я".repeat(TEXT_IN_A_CHAT * 2));
+        assert!(about(&long.id).contains("the text is too long"));
+        assert!(about(&long.id).chars().count() < TEXT_IN_A_CHAT + 1_000);
     }
 
     /// The other works are read in their order; one of a kind without the role
