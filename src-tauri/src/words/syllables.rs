@@ -14,7 +14,7 @@
 
 use std::collections::HashMap;
 
-use super::{Word, pack, plain, words};
+use super::{Word, pack, parts, plain, words};
 
 /// A line of the text and what it is sung in.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -44,7 +44,7 @@ pub fn lines(text: &str) -> Vec<Line> {
         .collect();
 
     let mut tunes: HashMap<String, Vec<usize>> = HashMap::new();
-    for part in parts(&out) {
+    for part in parts_of(&out) {
         let counts: Vec<usize> = part
             .lines
             .iter()
@@ -86,14 +86,16 @@ struct Part {
 
 /// The parts of a text: each name in brackets begins one, and so does a blank
 /// line in a text whose parts are not named.
-fn parts(lines: &[Line]) -> Vec<Part> {
-    let named = lines.iter().any(|line| name_of(&line.text).is_some());
+fn parts_of(lines: &[Line]) -> Vec<Part> {
+    let texts: Vec<&str> = lines.iter().map(|line| line.text.as_str()).collect();
+    let names = parts::names(&texts);
+    let named = names.iter().any(Option::is_some);
     let mut out: Vec<Part> = Vec::new();
     let mut open = false;
-    for (index, line) in lines.iter().enumerate() {
-        if let Some(name) = name_of(&line.text) {
+    for (index, (line, name)) in lines.iter().zip(names).enumerate() {
+        if let Some(name) = name {
             out.push(Part {
-                name: Some(name),
+                name: Some(name.name),
                 lines: Vec::new(),
             });
             open = true;
@@ -113,19 +115,6 @@ fn parts(lines: &[Line]) -> Vec<Part> {
         }
     }
     out
-}
-
-/// The name a line gives the part under it, without its number and without
-/// what follows a colon: `[Verse 2: whispered]` is another `verse`.
-fn name_of(line: &str) -> Option<String> {
-    let inside = line.strip_prefix('[')?.strip_suffix(']')?;
-    let name = inside.split([':', '|', '-', '–', '—']).next()?;
-    let name = plain(name)
-        .chars()
-        .filter(|letter| !letter.is_numeric())
-        .collect::<String>();
-    let name = name.split_whitespace().collect::<Vec<_>>().join(" ");
-    (!name.is_empty()).then_some(name)
 }
 
 /// What the rest of a part agrees on, without the line at `place`: three

@@ -13,6 +13,6 @@ stem: string,
  */
 word: string, 
 /**
- * In how many places, a refrain counted as one.
+ * In how many places, the refrain counted as one.
  */
 count: number, };

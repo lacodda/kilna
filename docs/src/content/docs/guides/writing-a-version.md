@@ -203,9 +203,12 @@ does not belong to. It is a prompt to look, not a verdict.
 
 Function words — *и*, *the*, *не* — are left out, as is anything inside
 square brackets: `[Verse 2]` names a section and repeats by design. So does a
-refrain: a line sung again word for word is counted once (since v1.38), and its
-words are tinted in every place only when the text leans on them elsewhere too.
-Nothing is drawn when nothing repeats.
+refrain (since v1.38): a word only the chorus says is not counted, however often
+the chorus is sung, and a word a verse says too counts the whole chorus as one
+place. The chorus is known by its name - `[Chorus]`, `[Pre-Chorus]`, `[Hook]`,
+`[Припев]` - and a direction inside it, `[Guitar stab]`, does not end it. In a
+text that names no chorus it is the lines sung again word for word. Nothing is
+drawn when nothing repeats.
 
 The same reading of the text checks it against the
 [register of repeats](/kilna/guides/the-register/): a second strip lists the

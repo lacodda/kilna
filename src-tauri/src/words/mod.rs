@@ -7,6 +7,7 @@
 //! two bytes here and one unit there.
 
 pub mod pack;
+pub mod parts;
 pub mod repeats;
 pub mod stem;
 pub mod sung;

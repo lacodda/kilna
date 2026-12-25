@@ -11,16 +11,18 @@
 //! than three letters, and anything inside square brackets - `[Verse 2]` names a
 //! section and repeats by design.
 //!
-//! So does a refrain. A line that says word for word what a line before it said
-//! is the same line sung again (v1.38): its words are marked where they are
-//! repeated, and counted once. A chorus sung three times used to put every word
-//! of itself at the top of the list, over the ones the writer had leaned on.
+//! So does a refrain (v1.38). What a chorus says it says on purpose, however many
+//! times: a word met in the chorus alone is not a repeat, and one the rest of the
+//! text says too counts the chorus as one place. A chorus sung three times used
+//! to put every word of itself at the top of the list, over the ones the writer
+//! had leaned on. Outside it, a line that says word for word what a line before
+//! it said is the same line sung again, and is counted once.
 
 use std::collections::{HashMap, HashSet};
 
 use serde::Serialize;
 
-use super::{Word, words};
+use super::{Word, parts, words};
 
 /// Stems shorter than this are pronouns, particles and noise.
 const MIN_STEM: usize = 3;
@@ -32,7 +34,7 @@ pub struct RepeatGroup {
     pub stem: String,
     /// The word as it first appears, for showing.
     pub word: String,
-    /// In how many places, a refrain counted as one.
+    /// In how many places, the refrain counted as one.
     pub count: usize,
 }
 
@@ -49,30 +51,33 @@ pub struct Repeats {
 struct Seen {
     stem: String,
     word: String,
+    /// How many times outside the refrain, a line sung again left out.
     count: usize,
+    /// Whether the refrain says it.
+    in_refrain: bool,
     places: Vec<(usize, usize)>,
 }
 
-/// Which of the words stand in a line already sung: one that says what a line
-/// before it said, whatever its case and its commas.
-fn sung_again(text: &str, words: &[Word]) -> Vec<bool> {
-    let mut breaks = Vec::new();
-    let mut at = 0;
-    for letter in text.chars() {
-        at += letter.len_utf16();
-        if letter == '\n' {
-            breaks.push(at);
-        }
-    }
-    let line = |word: &Word| breaks.partition_point(|&start| start <= word.start);
-
-    let mut said: HashSet<Vec<String>> = HashSet::new();
-    words
-        .chunk_by(|a, b| line(a) == line(b))
-        .flat_map(|line| {
-            let again = !said.insert(line.iter().map(Word::lower).collect());
-            std::iter::repeat_n(again, line.len())
+/// Which lines are the refrain: those under its name or, in a text that names
+/// none, those it says more than once word for word.
+fn refrain(lines: &[&str], said: &[Vec<String>]) -> Vec<bool> {
+    let mut inside = false;
+    let named: Vec<bool> = parts::names(lines)
+        .into_iter()
+        .map(|name| {
+            inside = name.map_or(inside, |name| name.refrain);
+            inside
         })
+        .collect();
+    if named.contains(&true) {
+        return named;
+    }
+    let mut times: HashMap<&[String], usize> = HashMap::new();
+    for words in said {
+        *times.entry(words).or_default() += 1;
+    }
+    said.iter()
+        .map(|words| !words.is_empty() && times[words.as_slice()] > 1)
         .collect()
 }
 
@@ -81,9 +86,26 @@ pub fn find(text: &str) -> Repeats {
     let mut order: Vec<Seen> = Vec::new();
     let mut index: HashMap<String, usize> = HashMap::new();
 
+    // Which line each word stands on, and what each line says: its words,
+    // whatever their case and the commas between them.
     let words = words(text);
-    let again = sung_again(text, &words);
-    for (word, again) in words.iter().zip(again) {
+    let lines: Vec<&str> = text.split('\n').collect();
+    let mut starts = Vec::with_capacity(lines.len());
+    let mut at = 0;
+    for line in &lines {
+        starts.push(at);
+        at += line.encode_utf16().count() + 1;
+    }
+    let line_of = |word: &Word| starts.partition_point(|&start| start <= word.start) - 1;
+    let mut said: Vec<Vec<String>> = vec![Vec::new(); lines.len()];
+    for word in words.iter().filter(|word| !word.bracketed) {
+        said[line_of(word)].push(word.lower());
+    }
+    let refrain = refrain(&lines, &said);
+    let mut sung: HashSet<&[String]> = HashSet::new();
+    let again: Vec<bool> = said.iter().map(|line| !sung.insert(line)).collect();
+
+    for word in &words {
         if word.bracketed || word.is_stop() {
             continue;
         }
@@ -96,12 +118,21 @@ pub fn find(text: &str) -> Repeats {
                 stem: key,
                 word: word.text.to_owned(),
                 count: 0,
+                in_refrain: false,
                 places: Vec::new(),
             });
             order.len() - 1
         });
-        order[at].count += usize::from(!again);
+        let line = line_of(word);
+        order[at].in_refrain |= refrain[line];
+        order[at].count += usize::from(!refrain[line] && !again[line]);
         order[at].places.push((word.start, word.end));
+    }
+
+    // A word the refrain alone says is not one the text leans on.
+    order.retain(|seen| seen.count > 0);
+    for seen in &mut order {
+        seen.count += usize::from(seen.in_refrain);
     }
 
     let mut repeated: Vec<Seen> = order.into_iter().filter(|seen| seen.count > 1).collect();
@@ -170,8 +201,23 @@ mod tests {
         assert_eq!(words, ["night"]);
     }
 
+    /// The owner's rule: what only the chorus says is not a repeat, however
+    /// often it is sung; what a verse says too is, the chorus as one place.
     #[test]
-    fn a_refrain_is_counted_once_and_marked_wherever_it_is_sung() {
+    fn a_word_of_the_chorus_alone_is_no_repeat() {
+        let chorus = "[Chorus]\nГори, пока темно\n[Guitar stab]\nГори за волною\n\n";
+        let text = format!(
+            "[Verse 1]\nодну волну догнал маяк\n\n{chorus}[Verse 2]\nповис маяк\n\n\
+             {chorus}[Final Chorus: louder]\nГори, гори до волны"
+        );
+        let found = find(&text);
+        assert_eq!(words_of(&found), [("волну", 2), ("маяк", 2)]);
+        let waves = found.places.iter().filter(|place| place.2 == 0).count();
+        assert_eq!(waves, 4, "marked wherever it is sung");
+    }
+
+    #[test]
+    fn a_text_that_names_no_chorus_has_the_lines_it_comes_back_to() {
         let found = find(
             "Гори, пока темно,\nкому-то светишь\n\nТемно на берегу\n\n\
              Гори, пока темно!\nКому-то светишь\n\nГори, пока темно",
@@ -181,8 +227,8 @@ mod tests {
     }
 
     #[test]
-    fn a_word_repeated_within_a_line_is_no_refrain() {
-        let found = find("дождь за дождём\nдождь за дождём");
+    fn a_line_said_again_in_a_verse_is_counted_once() {
+        let found = find("[Verse 1]\nдождь за дождём\nдождь за дождём\n\n[Chorus]\nгори");
         assert_eq!(words_of(&found), [("дождь", 2)]);
         assert_eq!(found.places.len(), 4);
     }
