@@ -13,6 +13,7 @@ import { initEditorText } from '@/lib/editorText'
 import { initLanguage } from '@/lib/language'
 import { queryClient } from '@/lib/query/client'
 import { initSealedRoot } from '@/lib/sealRoot'
+import { paintSplash } from '@/lib/splash'
 import '@/i18n'
 import '@/styles.css'
 
@@ -23,6 +24,7 @@ initDensity()
 initContrast()
 initEditorText()
 initLanguage()
+paintSplash()
 initSealedRoot()
 
 // The bar the engine draws takes no width, which no stylesheet can ask for. The
