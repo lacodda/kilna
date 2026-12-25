@@ -86,8 +86,13 @@ describe('the palette', () => {
     // Typed, as a hand types it: the highlight follows typing, not a value set.
     typeInto(field, en.nav.trash)
 
-    const first = await within(box).findByRole('option', { name: new RegExp(en.nav.trash) })
-    await waitFor(() => expect(first).toHaveAttribute('data-highlighted'))
+    // Asked for again each time: the row moves to the top group once the query
+    // settles, and is drawn anew there.
+    await waitFor(() =>
+      expect(within(box).getByRole('option', { name: new RegExp(en.nav.trash) })).toHaveAttribute(
+        'data-highlighted',
+      ),
+    )
     fireEvent.keyDown(field, { key: 'Enter' })
 
     await waitFor(() => expect(screen.queryByRole('dialog', { name: en.search.title })).toBeNull())
@@ -225,6 +230,43 @@ describe('the palette', () => {
       'aria-current',
       'page',
     )
+  })
+
+  it('stands a screen called what was typed over the hits, and the rest under them (v1.37)', async () => {
+    let answer: (hits: unknown[]) => void = () => undefined
+    mockBackend({
+      ...answersFor(studio()),
+      search: () => new Promise((resolve) => (answer = resolve)),
+    })
+    await open('/dashboard')
+    const box = await palette()
+    typeInto(within(box).getByRole('combobox'), 'ca')
+    const named = () => within(box).getAllByRole('option')
+
+    // Before the search answers: the screens so called, and nothing that
+    // would move down when it does.
+    await waitFor(() => expect(named()[0]).toHaveTextContent(en.nav.catalogue))
+    const early = named().map((row) => row.textContent)
+    expect(named()[0]).toHaveAttribute('data-highlighted')
+
+    act(() => {
+      answer([
+        {
+          kind: 'work',
+          entity_id: IDS.song,
+          work_id: IDS.song,
+          work_title: 'Paper Lanterns',
+          title: 'Paper Lanterns',
+          about: { type: 'work', kind: 'song', status: 'draft' },
+          rank: 0,
+        },
+      ])
+    })
+    await within(box).findByRole('option', { name: /Paper Lanterns/ })
+    const rows = named().map((row) => row.textContent)
+    expect(rows.slice(0, early.length)).toEqual(early)
+    expect(rows[early.length]).toContain('Paper Lanterns')
+    expect(named()[0]).toHaveAttribute('data-highlighted')
   })
 
   it('offers the open work its score, and the shortcuts among its actions', async () => {

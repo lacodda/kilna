@@ -57,6 +57,11 @@ const GROUPS: HitKind[] = ['work', 'version', 'note', 'term', 'fact', 'comment',
 type Entry =
   { type: 'hit'; id: string; hit: Hit } | { type: 'command'; id: string; command: ListedCommand }
 
+/** How many letters make a name rather than the start of any word, and how
+ *  many commands so named stand over what the search finds. */
+const NAMING = 2
+const NAMED_MOST = 3
+
 /** One captioned group of rows, in the shape Base UI reads a grouped list in. */
 interface Group {
   id: string
@@ -88,7 +93,8 @@ const commandEntry = (command: ListedCommand): Entry => ({
  * menu, the shortcuts, and for an open work its score and its release -
  * Screens, every door of the rail with the `G` sequence that opens it, and
  * the ways of moving about. Opened on nothing, the palette is a list of what
- * can be done; typed into, the same list narrows.
+ * can be done; typed into, the same list narrows, and a command whose name
+ * begins with what was typed stands over the hits.
  */
 export function CommandPalette({ open, onOpenChange }: Props) {
   // Mounted only while open, so every visit starts from an empty box: the
@@ -171,15 +177,35 @@ function Contents({ onOpenChange }: { onOpenChange: (open: boolean) => void }) {
     const at = order.indexOf(group ?? '')
     return at === -1 ? order.length : at
   }
-  const commanded = groupCommands(matchCommands(settled, commands))
-    .sort((left, right) => rank(left.group) - rank(right.group))
-    .map((entry): Group => ({
-      id: `commands-${entry.group ?? ''}`,
-      label: entry.group ?? t('search.group.action'),
-      items: entry.commands.map(commandEntry),
-    }))
+  const grouped = (id: string, listed: ListedCommand[]) =>
+    groupCommands(listed)
+      .sort((left, right) => rank(left.group) - rank(right.group))
+      .map((entry): Group => ({
+        id: `${id}-${entry.group ?? ''}`,
+        label: entry.group ?? t('search.group.action'),
+        items: entry.commands.map(commandEntry),
+      }))
 
-  const fresh: Group[] = [...found, ...commanded].filter((group) => group.items.length > 0)
+  // A command called what was typed stands over the hits (v1.37): under them
+  // the Calendar was the twenty-fifth row for "calend", past the end of the
+  // list, and the search read as not knowing the screen.
+  const matched = matchCommands(settled, commands)
+  const typed = settled.trim().toLowerCase()
+  const named =
+    typed.length < NAMING
+      ? []
+      : matched
+          .filter((command) => command.label.toLowerCase().startsWith(typed))
+          .slice(0, NAMED_MOST)
+  const rest = matched.filter((command) => !named.includes(command))
+
+  // The rest wait for the hits they stand under: shown before them, they
+  // moved down the list under the pointer half a second later.
+  const fresh: Group[] = [
+    ...grouped('named', named),
+    ...found,
+    ...(!empty && hits.isPending ? [] : grouped('commands', rest)),
+  ].filter((group) => group.items.length > 0)
 
   // The list keeps what it showed while what was typed is still being
   // answered (v0.201). Emptied between the typing and the answer, it took

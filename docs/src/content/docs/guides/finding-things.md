@@ -45,6 +45,10 @@ The work called exactly what you typed comes first (v0.239), whatever its case
 and punctuation, then works whose title begins with it, then those that hold
 it, so `↵` opens the song rather than its third short.
 
+A screen or an action whose name begins with what you typed stands above all of
+that (since v1.37): `cal` is the Calendar before it is a line with a calendar in
+it. The other commands that hold the letters are under the results.
+
 ## It is for recognising, not for browsing
 
 The box shows a few hits per group rather than everything that matched. Past
