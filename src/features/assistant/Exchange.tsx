@@ -13,12 +13,25 @@ import { MenuAction } from '@/components/MenuAction'
 import { Markdown } from '@/components/Markdown'
 import { Proposed } from '@/features/assistant/Proposed'
 
+/** An answer on its way to being a version, and what its proposal said of it. */
+export interface Inserting {
+  body: string
+  role?: string
+  label?: string
+  /** The message, when the answer is a proposal: it is marked applied. */
+  messageId?: string
+  /** The version the proposal says it rewrote. */
+  rewrites?: string
+}
+
 interface Props {
   item: Exchange
   /** Absent when the chat is about nothing — there is nothing to score. */
   workId?: string
+  /** The version the chat was started on, when it was. */
+  from?: string | null
   /** Absent when the chat is about nothing — there is no work to version. */
-  onInsert?: (body: string, role?: string, label?: string, messageId?: string) => void
+  onInsert?: (answer: Inserting) => void
   /** Keep the answer as a note. Always offered: a note needs no work. */
   onKeepAsNote: (body: string) => void
   /** Star the answer, or take the star off. */
@@ -42,6 +55,7 @@ interface Props {
 export function ExchangeItem({
   item,
   workId,
+  from = null,
   onInsert,
   onKeepAsNote,
   onStar,
@@ -138,7 +152,7 @@ export function ExchangeItem({
                 onInsert={
                   offered.insert && onInsert !== undefined
                     ? () => {
-                        onInsert(body)
+                        onInsert({ body })
                       }
                     : undefined
                 }
@@ -170,8 +184,10 @@ export function ExchangeItem({
         <Proposed
           answer={item.answer}
           workId={workId}
-          onChooseVersion={(role, label) => {
-            onInsert?.(body, role, label, item.answer?.id)
+          body={body}
+          from={from}
+          onChooseVersion={(role, label, rewrites) => {
+            onInsert?.({ body, role, label, rewrites, messageId: item.answer?.id })
           }}
         />
       )}

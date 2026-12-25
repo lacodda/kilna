@@ -5,11 +5,17 @@ import { useApplyProposal } from '@/lib/useApplyProposal'
 import { say, useVocabulary } from '@/lib/useProfile'
 import { Button } from '@/components/ui/button'
 import { ProposalCard } from '@/features/assistant/ProposalCard'
+import { useFollowed } from '@/features/assistant/useFollowed'
+import { VersionDiff } from '@/features/assistant/VersionDiff'
 
 interface Props {
   workId: string
   messageId: string
   proposal: VersionProposal
+  /** The text it would keep: the answer above the card. */
+  body: string
+  /** The version the chat was started on, when it was. */
+  from: string | null
   /** Set once somebody applied it; read from the message. */
   applied: Applied | null
   /** Set once somebody turned it down; read from the message. */
@@ -26,11 +32,16 @@ interface Props {
  * worth keeping is not yet an answer worth standing behind, the dialog's own
  * default. The dialog is one click further for the person who wants to
  * change any of that first.
+ *
+ * While it waits, the card says how much the text changes in the version it
+ * would follow, and shows the lines on a press (v1.38).
  */
 export function ProposedVersion({
   workId,
   messageId,
   proposal,
+  body,
+  from,
   applied,
   dismissed,
   onChoose,
@@ -39,6 +50,11 @@ export function ProposedVersion({
   const roles = useVocabulary(workId).version_roles
   const roleLabel = roles.find((r) => r.key === proposal.role)?.label
   const role = roleLabel === undefined ? proposal.role : say(roleLabel)
+
+  // Once it is answered there is nothing to weigh, and the text may be the
+  // very version it would be compared with.
+  const waits = applied === null && !dismissed
+  const followed = useFollowed(workId, proposal.role, [proposal.from, from], waits)
 
   const apply = useApplyProposal({
     messageId,
@@ -73,6 +89,9 @@ export function ProposedVersion({
           </>
         )}
       </p>
+      {waits && followed.ready && (
+        <VersionDiff folded role={role} body={body} against={followed.against} />
+      )}
     </ProposalCard>
   )
 }

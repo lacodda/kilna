@@ -30,9 +30,13 @@ interface Props {
   /** The work the chat is on. Absent when it is about nothing: a score, a
    * version or a storyboard then has nothing to land on, and is not offered. */
   workId?: string
+  /** The answer's text as the chat shows it. */
+  body: string
+  /** The version the chat was started on, when it was. */
+  from: string | null
   /** Opens the dialog that inserts the answer as a version, for a proposed
    * version whose role or name the person wants to choose first. */
-  onChooseVersion: (role: string, label: string | undefined) => void
+  onChooseVersion: (role: string, label: string | undefined, rewrites: string | undefined) => void
 }
 
 /**
@@ -47,7 +51,7 @@ export function Proposed(props: Props) {
   )
 }
 
-function ByKind({ answer, workId, onChooseVersion }: Props) {
+function ByKind({ answer, workId, body, from, onChooseVersion }: Props) {
   const { id: messageId, proposal, applied } = answer
   const dismissed = answer.dismissed !== null
   if (proposal === null) return null
@@ -69,10 +73,12 @@ function ByKind({ answer, workId, onChooseVersion }: Props) {
           workId={workId}
           messageId={messageId}
           proposal={proposal}
+          body={body}
+          from={from}
           applied={applied}
           dismissed={dismissed}
           onChoose={() => {
-            onChooseVersion(proposal.role, proposal.label ?? undefined)
+            onChooseVersion(proposal.role, proposal.label ?? undefined, proposal.from ?? undefined)
           }}
         />
       )

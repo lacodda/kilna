@@ -97,6 +97,42 @@ describe('a proposal', () => {
   })
 })
 
+describe('a proposed version', () => {
+  const proposed = (from?: string) =>
+    transcriptWith({
+      id: 'm-version',
+      chat_id: CHAT,
+      role: 'assistant',
+      body: 'Cut the second line; the hook lands sooner.',
+      meta: {
+        proposal: { kind: 'version', role: 'lyrics', ...(from === undefined ? {} : { from }) },
+      },
+      created_at: NOW,
+    })
+
+  it('says on its card what it changes, the lines behind a press', async () => {
+    backend.answer('get_transcript', proposed())
+    await openTab()
+
+    const diff = await screen.findByRole('group', { name: en.assistant.diffLabel })
+    expect(within(diff).getByText('Against revision 2 · Second pass')).toBeInTheDocument()
+    expect(within(diff).getByText('1 line in · 6 lines out')).toBeInTheDocument()
+    expect(diff).not.toHaveAttribute('open')
+    expect(diff.querySelectorAll('[data-change="removed"]')).toHaveLength(6)
+  })
+
+  it('is held against the version the agent says it rewrote, in the dialog too', async () => {
+    backend.answer('get_transcript', proposed(IDS.lyricsFirst))
+    await openTab()
+
+    const diff = await screen.findByRole('group', { name: en.assistant.diffLabel })
+    expect(within(diff).getByText(/^Against revision 1/)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: en.assistant.insertChoose }))
+    const dialog = await screen.findByRole('dialog')
+    expect(await within(dialog).findByText(/^Against revision 1/)).toBeInTheDocument()
+  })
+})
+
 describe('an answer', () => {
   it('holds what can be done with it in its menu, not in a row of buttons', async () => {
     await openTab()

@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { applyProposal } from '@/lib/api/assistant'
 import { createVersion } from '@/lib/api/versions'
-import { currentIn } from '@/lib/overview'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
@@ -16,6 +15,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog } from '@/components/AppDialog'
 import { Input } from '@/components/ui/input'
 import { Select } from '@/components/AppSelect'
+import { useFollowed } from '@/features/assistant/useFollowed'
 import { VersionDiff } from '@/features/assistant/VersionDiff'
 
 interface Props {
@@ -34,6 +34,8 @@ interface Props {
   /** The version the chat was started on, when it was: an answer kept in
    *  that version's role is written from it (ADR 0055). */
   from?: string | null
+  /** The version a proposal says it rewrote: that comes before the chat's. */
+  rewrites?: string | null
 }
 
 /**
@@ -58,6 +60,7 @@ export function InsertVersionDialog({
   label: proposedLabel,
   messageId,
   from = null,
+  rewrites = null,
 }: Props) {
   const { t } = useTranslation()
   const navigate = useNavigate()
@@ -72,16 +75,7 @@ export function InsertVersionDialog({
   const [label, setLabel] = useState(proposedLabel ?? '')
   const [makeCurrent, setMakeCurrent] = useState(false)
 
-  // The version the answer would follow in the chosen role, by the rule the
-  // write itself follows: the chat's own version while it is of that role.
-  const versions = useQuery(queries.versions(workId))
-  const own = (versions.data ?? []).filter((version) => version.role === role)
-  const followed =
-    (from === null ? undefined : own.find((version) => version.id === from)) ?? currentIn(own, role)
-  const against = useQuery({
-    ...queries.version(followed?.id ?? ''),
-    enabled: followed !== undefined,
-  })
+  const followed = useFollowed(workId, role, [rewrites, from])
   const roleLabel = roles.find((kind) => kind.key === role)
 
   const insert = useAppMutation({
@@ -168,23 +162,11 @@ export function InsertVersionDialog({
         </Checkbox>
         {/* Drawn once what it is compared with is known: a flash of "nothing
             before it" while the version loads would say something false. */}
-        {versions.isSuccess && (followed === undefined || against.data != null) && (
+        {followed.ready && (
           <VersionDiff
             role={roleLabel === undefined ? role : sayLabel(roleLabel.label)}
             body={body}
-            against={
-              followed === undefined || against.data == null
-                ? null
-                : {
-                    label: [
-                      t('assistant.diffRevision', { revision: followed.revision }),
-                      followed.label ?? '',
-                    ]
-                      .filter((part) => part !== '')
-                      .join(' · '),
-                    body: against.data.body,
-                  }
-            }
+            against={followed.against}
           />
         )}
       </div>

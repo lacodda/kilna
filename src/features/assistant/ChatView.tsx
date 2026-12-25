@@ -22,7 +22,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { SkeletonList } from '@/components/ui/skeleton'
 import { Pane } from '@/components/ui/frame'
 import { Composer } from '@/features/assistant/Composer'
-import { answerAnchor, ExchangeItem } from '@/features/assistant/Exchange'
+import { answerAnchor, ExchangeItem, type Inserting } from '@/features/assistant/Exchange'
 import { InsertVersionDialog } from '@/features/assistant/InsertVersionDialog'
 import { KeepAsNoteDialog } from '@/features/assistant/KeepAsNoteDialog'
 
@@ -58,12 +58,7 @@ export function ChatView({ chatId, workId, onChatCreated, focus = null }: Props)
   const client = useQueryClient()
 
   const [draft, setDraft] = useState('')
-  const [inserting, setInserting] = useState<{
-    body: string
-    role?: string
-    label?: string
-    messageId?: string
-  } | null>(null)
+  const [inserting, setInserting] = useState<Inserting | null>(null)
   /** The answer being kept as a note, or null. */
   const [keeping, setKeeping] = useState<string | null>(null)
   const bottom = useRef<HTMLDivElement>(null)
@@ -233,13 +228,8 @@ export function ChatView({ chatId, workId, onChatCreated, focus = null }: Props)
                 key={item.key}
                 item={item}
                 workId={workId}
-                onInsert={
-                  workId === undefined
-                    ? undefined
-                    : (body, role, label, messageId) => {
-                        setInserting({ body, role, label, messageId })
-                      }
-                }
+                from={transcript.data?.chat.version_id ?? null}
+                onInsert={workId === undefined ? undefined : setInserting}
                 onKeepAsNote={(body) => {
                   setKeeping(body)
                 }}
@@ -275,10 +265,7 @@ export function ChatView({ chatId, workId, onChatCreated, focus = null }: Props)
             if (!open) setInserting(null)
           }}
           workId={workId}
-          body={inserting.body}
-          role={inserting.role}
-          label={inserting.label}
-          messageId={inserting.messageId}
+          {...inserting}
           from={transcript.data?.chat.version_id ?? null}
         />
       )}
