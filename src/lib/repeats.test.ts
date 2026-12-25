@@ -60,7 +60,7 @@ describe('repeatHint', () => {
     const undated = finding({ why: 'register', booked: true, day: '2026-11' })
     expect(repeatHint(undated, 'en')).toBe('spent: пульсар — in “Tide”, meant for November 2026')
     expect(repeatHint(undated, 'ru')).toBe(
-      'истрачено: пульсар — в песне «Tide», намечена на ноябрь 2026 г.',
+      'истрачено: пульсар - в песне «Tide», намечена на ноябрь 2026 г.',
     )
   })
 
@@ -86,14 +86,14 @@ describe('repeatHint', () => {
       'пульсар — in “Tide”, out Sep 20, and in 2 more songs',
     )
     expect(repeatHint(finding({ also: 1 }), 'ru')).toBe(
-      'пульсар — в песне «Tide», вышла 20 сент. и ещё в 1 песне',
+      'пульсар - в песне «Tide», вышла 20 сент. и ещё в 1 песне',
     )
   })
 
   it('is said in Russian in a Russian window, the day included', () => {
-    expect(repeatHint(finding(), 'ru')).toBe('пульсар — в песне «Tide», вышла 20 сент.')
+    expect(repeatHint(finding(), 'ru')).toBe('пульсар - в песне «Tide», вышла 20 сент.')
     expect(repeatHint(finding({ booked: true }), 'ru')).toBe(
-      'пульсар — в песне «Tide», выйдет 20 сент.',
+      'пульсар - в песне «Tide», выйдет 20 сент.',
     )
   })
 })

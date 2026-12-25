@@ -1058,7 +1058,7 @@ fn a_board_of_scenarios_rebuilds_card_by_card() {
 fn the_notes_in_a_margin_rebuild() {
     use kilna_lib::margin::{LineRun, MarginNotePatch, NewMarginNote};
 
-    let mut source = workspace();
+    let source = workspace();
     let song = actions::work::create(
         &source,
         work::NewWork {
@@ -1105,7 +1105,7 @@ fn the_notes_in_a_margin_rebuild() {
     let kept = actions::margin::create(&source, note(2, "end on the sea")).unwrap();
     actions::margin::delete(&source, &kept.id).unwrap();
     let last = undo::last(&source).unwrap().unwrap();
-    undo::undo(&mut source, &last.operation_id).unwrap();
+    undo::undo(&source, &last.operation_id).unwrap();
 
     let mut rebuilt = workspace();
     let report = replay::rebuild(&source, &mut rebuilt).unwrap();
