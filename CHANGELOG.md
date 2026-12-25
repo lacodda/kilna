@@ -2,6 +2,37 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.37.0] - 2026-12-25
+
+### Bug Fixes
+- Open on one splash, in the window's language
+- Copy every space before an update, and tell its news in order
+- Put a title a slash command cut into words back together
+- Keep the marks of a row under its held title
+- Stand a screen called what was typed over what was found
+- Say every day in words, and one release once
+
+### Build
+- Turn incremental compilation off
+
+### CI
+- Put a release out in one pass
+- Keep the Windows build of a push for walkthroughs
+
+### Documentation
+- Say that tomorrow's warning takes the place of the first
+
+### Features
+- Read collections, a work's files and starred answers
+- Show a clip nobody judged the tier of its song
+
+### Refactoring
+- Let the rule carry what six old steps filled in
+
+### Testing
+- Read the shipped tiers without assuming they are there
+- Let the live run pass a craft without a critique
+
 ## [1.36.0] - 2026-12-23
 
 ### Features
