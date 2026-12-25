@@ -11,4 +11,8 @@ stem: string,
 /**
  * The word as it first appears, for showing.
  */
-word: string, count: number, };
+word: string, 
+/**
+ * In how many places, a refrain counted as one.
+ */
+count: number, };
