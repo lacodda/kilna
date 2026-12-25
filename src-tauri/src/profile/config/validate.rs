@@ -776,7 +776,7 @@ impl ProfileConfig {
         use crate::assistant::prompt::{
             BOARD_SCOPE, CANON_SCOPE, COMMENT_SCOPE, COMPARE_SCOPE, COVER_SCOPE, LAB_SCOPE,
             PHRASES_SCOPE, Produces, RELEASE_SCOPE, SCENE_SCOPE, SELECTION_SCOPE, STYLE_SCOPE,
-            Scope, VERSION_A, VERSION_B, is_known_placeholder,
+            Scope, VERSION_A, VERSION_B, collection_role, is_known_placeholder,
         };
 
         unique(
@@ -890,6 +890,18 @@ impl ProfileConfig {
                             .param("role", role),
                         );
                     }
+                }
+                // A collection holds works of any kind: one that has the role
+                // is enough.
+                if let Some(role) = collection_role(name)
+                    && !self.work_kinds.iter().any(has_role(role))
+                {
+                    problems.push(
+                        Reason::of("problem.readsRoleNobodyHas")
+                            .param("place", place.clone())
+                            .param("placeholder", placeholder.clone())
+                            .param("role", role),
+                    );
                 }
                 if (name == "styles" || name == "style_library") && self.style_types.is_empty() {
                     problems

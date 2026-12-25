@@ -6636,6 +6636,7 @@
     "actionProduces": "{{place}}: `produces` - `score`, `version:<role>`, `scenes`, `scenes:add`, `scenes:revise`, `comment`, `reply`, `description`, `canon`, `card-prompt`, `release`, `cover-ideas`, `words`, `bricks`, `trials`, `cards:<board>` или `conception`, а не `{{produces}}`",
     "readsRoleLackedOne": "{{place}}: читает `{{placeholder}}`, но у {{kinds}} нет роли `{{role}}`",
     "readsRoleLackedMany": "{{place}}: читает `{{placeholder}}`, но у {{kinds}} нет роли `{{role}}`",
+    "readsRoleNobodyHas": "{{place}}: читает `{{placeholder}}`, но роли `{{role}}` нет ни у одного вида работ",
     "readsNoStyles": "{{place}}: читает `{styles}`, но в профиле нет типов стиля",
     "readsNoStoryboardOne": "{{place}}: читает `{{placeholder}}`, но у {{kinds}} нет раскадровки",
     "readsNoStoryboardMany": "{{place}}: читает `{{placeholder}}`, но у {{kinds}} нет раскадровки",

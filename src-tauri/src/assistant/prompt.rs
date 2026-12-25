@@ -440,11 +440,19 @@ pub fn is_known_placeholder(name: &str) -> bool {
             .strip_prefix("starred:")
             .is_some_and(|b| !b.trim().is_empty())
         || name.strip_prefix("donor:").is_some_and(|r| !r.is_empty())
+        || collection_role(name).is_some()
         || name == "lines"
         || name
             .strip_prefix("lines:")
             .is_some_and(|b| !b.trim().is_empty())
         || canon_lens(name).is_some()
+}
+
+/// The role a `{collection:<role>}` placeholder reads the other works of the
+/// collection in (v1.39).
+pub fn collection_role(name: &str) -> Option<&str> {
+    name.strip_prefix("collection:")
+        .filter(|role| !role.is_empty())
 }
 
 /// The lens a `{canon…}` placeholder reads the canon through: `{canon}` is the
@@ -818,6 +826,13 @@ pub fn for_work(
                     "role",
                     serde_json::to_value(&role.label).unwrap_or_default(),
                 ));
+        }
+    }
+
+    for name in wanted.iter() {
+        if let Some(role) = collection_role(name) {
+            let texts = collection_texts(conn, &config, &work, role)?;
+            rendered = rendered.replace(&format!("{{{name}}}"), &texts);
         }
     }
 
@@ -1561,6 +1576,91 @@ pub fn collection_sheet(
         out.push_str(&format!("\n{}. {title}{mark}", index + 1));
     }
     Ok(out)
+}
+
+/// How many letters of its neighbours' texts one prompt carries: an album of
+/// songs whole, and a month of publications not.
+const COLLECTION_TEXTS: usize = 40_000;
+
+/// The other works of the collection a work stands in, each with its text in
+/// `role`, for `{collection:<role>}` (v1.39): what a song is written against
+/// when the record already has nine. In the collection's order, by the number
+/// each has there. Where they are more than [`COLLECTION_TEXTS`], the ones
+/// standing nearest to this work are read whole and the rest are named.
+pub fn collection_texts(
+    conn: &Connection,
+    config: &ProfileConfig,
+    work: &work::Work,
+    role: &str,
+) -> Result<String> {
+    let Some(collection) = work
+        .collection_id
+        .as_deref()
+        .map(|id| crate::collection::get(conn, id))
+        .transpose()?
+        .flatten()
+    else {
+        return Ok("(the work is in no collection)".to_owned());
+    };
+    let here = collection
+        .work_ids
+        .iter()
+        .position(|id| *id == work.id)
+        .unwrap_or(0);
+    // Where it stands, its title, and its text once there is one.
+    let mut others: Vec<(usize, String, Option<String>)> = Vec::new();
+    for (at, id) in collection.work_ids.iter().enumerate() {
+        if *id == work.id {
+            continue;
+        }
+        let Some(member) = work::get(conn, id)? else {
+            continue;
+        };
+        // A clip on the record has no lyrics, and is not short of them.
+        if !config
+            .vocabulary(&member.kind)
+            .version_roles
+            .iter()
+            .any(|known| known.key == role)
+        {
+            continue;
+        }
+        let text = version::for_role(conn, id, role)?
+            .map(|version| version.body.trim().to_owned())
+            .filter(|text| !text.is_empty());
+        others.push((at, member.title, text));
+    }
+    if others.is_empty() {
+        return Ok("(no other work of the collection has such a text)".to_owned());
+    }
+
+    let mut nearest: Vec<usize> = (0..others.len()).collect();
+    nearest.sort_by_key(|&index| others[index].0.abs_diff(here));
+    let mut room = COLLECTION_TEXTS;
+    let mut whole = vec![true; others.len()];
+    for (rank, &index) in nearest.iter().enumerate() {
+        let length = others[index].2.as_deref().map_or(0, |t| t.chars().count());
+        // The nearest one is read whatever its length.
+        whole[index] = rank == 0 || length <= room;
+        room = if whole[index] {
+            room.saturating_sub(length)
+        } else {
+            0
+        };
+    }
+    let sheets: Vec<String> = others
+        .iter()
+        .zip(whole)
+        .map(|((at, title, text), whole)| {
+            let body = match text {
+                None => "(not written yet)",
+                Some(_) if !whole => "(left out: the texts of the collection are too long)",
+                Some(text) => text,
+            };
+            format!("### {}. {title}\n\n{body}", at + 1)
+        })
+        .collect();
+    Ok(sheets.join("\n\n"))
 }
 
 /// The week so far, for `{week}` (v0.106): from the Monday of the person's
@@ -2576,6 +2676,54 @@ mod context_tests {
              1. Harbour lights\n\
              2. Tide - this work"
         );
+    }
+
+    /// The other works are read in their order; one of a kind without the role
+    /// is not missed, one with nothing written says so, and where there is no
+    /// room for all the nearest are read.
+    #[test]
+    fn the_texts_of_the_collection_are_read_around_the_work() {
+        let (conn, profile_id) = fixtures::workspace();
+        let read = |id: &str| render(&conn, id, "{collection:lyrics}", Context::default());
+        let songs: Vec<String> = ["Harbour lights", "Tide", "Rope", "Pier"]
+            .iter()
+            .map(|title| fixtures::song(&conn, &profile_id, title).id)
+            .collect();
+        assert_eq!(read(&songs[1]), "(the work is in no collection)");
+
+        let clip = fixtures::video(&conn, &profile_id, "Tide, the clip");
+        let album = crate::collection::create(
+            &conn,
+            &profile_id,
+            crate::collection::NewCollection {
+                kind: "album".into(),
+                title: "Night ferries".into(),
+                description: None,
+                meta: None,
+                target_size: None,
+                due_on: None,
+            },
+        )
+        .unwrap();
+        let order = [&songs[0], &songs[1], &clip.id, &songs[2], &songs[3]].map(Clone::clone);
+        crate::collection::set_contents(&conn, &album.id, &order).unwrap();
+        fixtures::version(&conn, &songs[0], "lyrics", "The lamps go out");
+        fixtures::version(&conn, &songs[1], "lyrics", "The water comes in");
+        fixtures::version(&conn, &songs[3], "lyrics", "Nobody on the pier");
+        assert_eq!(
+            read(&songs[1]),
+            "### 1. Harbour lights\n\nThe lamps go out\n\n\
+             ### 4. Rope\n\n(not written yet)\n\n\
+             ### 5. Pier\n\nNobody on the pier"
+        );
+
+        let long = "la ".repeat(COLLECTION_TEXTS / 4);
+        for id in [&songs[0], &songs[2], &songs[3]] {
+            fixtures::version(&conn, id, "lyrics", &long);
+        }
+        let told = read(&songs[1]);
+        assert_eq!(told.matches("(left out").count(), 2, "one fits, not three");
+        assert!(told.starts_with("### 1. Harbour lights\n\nla la"));
     }
 
     /// The week runs from the Monday of the person's day, and is read from

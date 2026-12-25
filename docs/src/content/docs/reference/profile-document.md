@@ -1965,6 +1965,13 @@ proposes.
   many works it holds and is meant to, when it is due, its description, and
   its works in order with this one marked *- this work*. A work in no
   collection reads *(the work is in no collection)*.
+- `{collection:lyrics}` — the other works of that collection, each with its
+  text in the role, whole and in the collection's order (v1.38): what a song
+  is written against when the record already has nine. A work of a kind
+  without the role is left out, and one with nothing in it reads *(not
+  written yet)*. One prompt carries forty thousand letters of them: past
+  that, the works standing nearest to this one are read and the rest are
+  only named.
 
 The shipped actions read these three since v0.112: every profile's `critique`
 reads `{previous_version}` and `{score}` - what the change lost and gained,

@@ -6228,6 +6228,7 @@
     "actionProduces": "{{place}}: `produces` is `score`, `version:<role>`, `scenes`, `scenes:add`, `scenes:revise`, `comment`, `reply`, `description`, `canon`, `card-prompt`, `release`, `cover-ideas`, `words`, `bricks`, `trials`, `cards:<board>` or `conception`, not `{{produces}}`",
     "readsRoleLackedOne": "{{place}} reads `{{placeholder}}`, but {{kinds}} has no `{{role}}` role",
     "readsRoleLackedMany": "{{place}} reads `{{placeholder}}`, but {{kinds}} have no `{{role}}` role",
+    "readsRoleNobodyHas": "{{place}} reads `{{placeholder}}`, but no kind of work has a `{{role}}` role",
     "readsNoStyles": "{{place}} reads `{styles}`, but the profile names no style types",
     "readsNoStoryboardOne": "{{place}} reads `{{placeholder}}`, but {{kinds}} has no storyboard",
     "readsNoStoryboardMany": "{{place}} reads `{{placeholder}}`, but {{kinds}} have no storyboard",
