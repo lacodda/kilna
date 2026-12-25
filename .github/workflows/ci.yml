@@ -167,6 +167,15 @@ jobs:
       - name: Build the application
         if: needs.plan.outputs.due != 'true'
         run: pnpm tauri build --no-bundle
+      # The program itself, to walk through what was just pushed on a copy of
+      # real data without building it again at a desk.
+      - uses: actions/upload-artifact@v7
+        if: needs.plan.outputs.due != 'true' && github.event_name == 'push' && runner.os == 'Windows'
+        with:
+          name: kilna-windows
+          path: src-tauri/target/release/kilna.exe
+          if-no-files-found: error
+          retention-days: 5
       - name: Build the bundles
         if: needs.plan.outputs.due == 'true'
         run: pnpm tauri build
