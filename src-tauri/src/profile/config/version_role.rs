@@ -59,6 +59,13 @@ pub struct VersionRole {
     /// whatever the window says. Absent, a new version starts empty.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub skeleton: Option<Label>,
+    /// The roles read beside this one (v1.38): a lyric beside the style
+    /// prompt it is sung to, a chapter beside its outline. The pair works from
+    /// either side. Which two texts are worth seeing together is the craft's
+    /// to say; what is written about a text stands beside it without being
+    /// named here (`comments_on`). A key no role defines is ignored.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub beside: Option<Vec<String>>,
 }
 
 /// The two ways a body is read. See [`VersionRole::body`].
@@ -74,6 +81,7 @@ impl VersionRole {
             counts_as_version: None,
             sung: false,
             skeleton: None,
+            beside: None,
         }
     }
 

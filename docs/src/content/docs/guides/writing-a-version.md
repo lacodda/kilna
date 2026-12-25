@@ -116,6 +116,16 @@ beside the text it discusses, matched revision for revision: a review of
 revision 2 is shown beside revision 2 and not beside revision 5. It reads,
 edits and expands the same way the text does, in its own sitting.
 
+Another text of the work can stand there instead: a lyric beside the style
+prompt it is sung to, a chapter beside its outline. The **columns** icon over
+the text lists what there is to put beside it, and takes it away again; with
+one thing to put there, a press does it. The text of the other role is its main
+version, or the newest, and what you change in it is saved the same way.
+
+Which roles are read together is the profile's to say, in
+[`beside`](/kilna/reference/profile-document/#version_roles). What you left
+beside the last work of a kind is what the next one opens with.
+
 ## Writing a version from nothing, or from a copy
 
 Two moments need a decision before the text, and they open the form:

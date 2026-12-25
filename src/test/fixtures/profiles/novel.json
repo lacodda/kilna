@@ -2272,6 +2272,10 @@
         ],
         "version_roles": [
           {
+            "beside": [
+              "outline",
+              "notes"
+            ],
             "body": "markdown",
             "key": "text",
             "label": {
@@ -2694,6 +2698,10 @@
         ],
         "version_roles": [
           {
+            "beside": [
+              "outline",
+              "notes"
+            ],
             "body": "markdown",
             "key": "text",
             "label": {
@@ -3116,6 +3124,10 @@
         ],
         "version_roles": [
           {
+            "beside": [
+              "outline",
+              "notes"
+            ],
             "body": "markdown",
             "key": "text",
             "label": {

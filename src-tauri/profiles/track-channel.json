@@ -30,7 +30,8 @@
             },
             "body": "plain",
             "sung": true,
-            "skeleton": "[Intro]\n\n[Verse 1]\n\n[Pre-Chorus]\n\n[Chorus]\n\n[Verse 2]\n\n[Pre-Chorus]\n\n[Chorus]\n\n[Bridge]\n\n[Chorus]\n\n[Outro]\n"
+            "skeleton": "[Intro]\n\n[Verse 1]\n\n[Pre-Chorus]\n\n[Chorus]\n\n[Verse 2]\n\n[Pre-Chorus]\n\n[Chorus]\n\n[Bridge]\n\n[Chorus]\n\n[Outro]\n",
+            "beside": ["suno_prompt"]
           }
         ],
         "release_kinds": [
@@ -713,7 +714,8 @@
               "en": "Plot",
               "ru": "Сюжет"
             },
-            "body": "markdown"
+            "body": "markdown",
+            "beside": ["context"]
           },
           {
             "key": "context",
@@ -1188,7 +1190,8 @@
               "en": "Plot",
               "ru": "Сюжет"
             },
-            "body": "markdown"
+            "body": "markdown",
+            "beside": ["context"]
           },
           {
             "key": "context",

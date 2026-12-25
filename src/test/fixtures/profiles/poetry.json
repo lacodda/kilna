@@ -1278,6 +1278,9 @@
         ],
         "version_roles": [
           {
+            "beside": [
+              "angle"
+            ],
             "body": "plain",
             "key": "draft",
             "label": {
@@ -1602,6 +1605,9 @@
         ],
         "version_roles": [
           {
+            "beside": [
+              "angle"
+            ],
             "body": "plain",
             "key": "draft",
             "label": {
@@ -1926,6 +1932,9 @@
         ],
         "version_roles": [
           {
+            "beside": [
+              "angle"
+            ],
             "body": "plain",
             "key": "draft",
             "label": {

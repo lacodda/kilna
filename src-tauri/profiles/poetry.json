@@ -464,7 +464,8 @@
           "en": "Poem",
           "ru": "Стихотворение"
         },
-        "body": "plain"
+        "body": "plain",
+        "beside": ["angle"]
       },
       {
         "key": "angle",

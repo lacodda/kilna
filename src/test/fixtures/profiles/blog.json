@@ -1683,6 +1683,9 @@
         ],
         "version_roles": [
           {
+            "beside": [
+              "angle"
+            ],
             "body": "markdown",
             "key": "draft",
             "label": {
@@ -2035,6 +2038,9 @@
         ],
         "version_roles": [
           {
+            "beside": [
+              "angle"
+            ],
             "body": "markdown",
             "key": "draft",
             "label": {
@@ -2387,6 +2393,9 @@
         ],
         "version_roles": [
           {
+            "beside": [
+              "angle"
+            ],
             "body": "markdown",
             "key": "draft",
             "label": {

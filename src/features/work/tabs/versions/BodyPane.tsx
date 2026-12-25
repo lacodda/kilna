@@ -27,6 +27,7 @@ import {
   Repeat,
   SlidersHorizontal,
   Volume2,
+  X,
 } from 'lucide-react'
 import { cleanText } from '@/lib/api/register'
 import type { Composition, LineRun, StressNote, TextCheck } from '@/lib/api/types'
@@ -131,6 +132,10 @@ interface Props {
    *  A text that is, is also one whose lines are noted at, entered in the
    *  register and handed to the canon; what is written about a text is not. */
   repeats?: boolean
+  /** What stands beside the text, to be chosen (`BesideControl`). */
+  beside?: ReactNode
+  /** Put the pane away, for one that stands beside another. */
+  onClose?: () => void
   /** The version the text is of, whose margin holds notes (ADR 0195). */
   margin?: MarginOf | null
   /** Whether the text is sung - its role says (`VersionRole.sung`). A sung
@@ -174,6 +179,8 @@ export function BodyPane({
   against = null,
   previous = null,
   repeats = false,
+  beside: besideControl,
+  onClose,
   margin = null,
   sung = false,
   composition = null,
@@ -760,8 +767,20 @@ export function BodyPane({
           </>
         )}
         <BarRule />
+        {besideControl}
         <BarTail items={[copy]} folded={false} />
         <BarTail items={tail} folded={narrow} />
+        {onClose !== undefined && (
+          <Button
+            variant="icon"
+            size="icon-sm"
+            title={t('versions.besideClose')}
+            aria-label={t('versions.besideClose')}
+            onClick={onClose}
+          >
+            <X aria-hidden />
+          </Button>
+        )}
       </div>
 
       <CheckStrips checks={checks} isOpen={open.isOpen} />

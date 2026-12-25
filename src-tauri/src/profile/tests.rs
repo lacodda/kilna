@@ -1419,6 +1419,40 @@ fn seed_carries_a_skeleton_where_the_role_has_none() {
     assert_eq!(skeleton_of("style"), Some("[Mine]".into()));
 }
 
+/// Which roles are read side by side (v1.38) reaches a workspace made before
+/// it shipped, and a list the owner emptied stays empty.
+#[test]
+fn seed_carries_the_roles_read_side_by_side() {
+    let conn = db::open_in_memory().unwrap();
+    seed(&conn, DEFAULT_KIND).unwrap();
+    let id: String = conn
+        .query_row("SELECT id FROM profile WHERE key = 'music'", [], |row| {
+            row.get(0)
+        })
+        .unwrap();
+    let after = |beside: Option<Vec<String>>| {
+        let mut config = config_for(&conn, &id).unwrap();
+        for role in &mut config.work_kinds[0].version_roles {
+            role.beside = beside.clone();
+        }
+        conn.execute(
+            "UPDATE profile SET config = ?2 WHERE id = ?1",
+            params![id, serde_json::to_string(&config).unwrap()],
+        )
+        .unwrap();
+        seed(&conn, DEFAULT_KIND).unwrap();
+        config_for(&conn, &id).unwrap().work_kinds[0]
+            .version_roles
+            .iter()
+            .find(|role| role.key == "lyrics")
+            .unwrap()
+            .beside
+            .clone()
+    };
+    assert_eq!(after(None), Some(vec!["style".to_owned()]));
+    assert_eq!(after(Some(Vec::new())), Some(Vec::new()));
+}
+
 #[test]
 fn seed_carries_newly_shipped_meta_fields_into_an_existing_profile() {
     let conn = db::open_in_memory().unwrap();

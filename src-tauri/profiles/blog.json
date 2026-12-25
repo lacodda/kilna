@@ -810,7 +810,8 @@
         "skeleton": {
           "en": "## Hook\n\n\n## The point\n\n\n## Takeaway\n\n",
           "ru": "## Зацепка\n\n\n## Суть\n\n\n## Вывод\n\n"
-        }
+        },
+        "beside": ["angle"]
       },
       {
         "key": "angle",

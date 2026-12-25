@@ -59,4 +59,12 @@ sung?: boolean,
  * label - a lyric's markers stay in the language the generator reads,
  * whatever the window says. Absent, a new version starts empty.
  */
-skeleton?: Label | null, };
+skeleton?: Label | null, 
+/**
+ * The roles read beside this one (v1.38): a lyric beside the style
+ * prompt it is sung to, a chapter beside its outline. The pair works from
+ * either side. Which two texts are worth seeing together is the craft's
+ * to say; what is written about a text stands beside it without being
+ * named here (`comments_on`). A key no role defines is ignored.
+ */
+beside?: Array<string> | null, };

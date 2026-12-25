@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router'
 import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
-import { BadgeCheck, CornerUpLeft, MessageSquareText, Plus, SlidersHorizontal } from 'lucide-react'
+import { BadgeCheck, CornerUpLeft, Plus, SlidersHorizontal } from 'lucide-react'
 import type { VersionSummary } from '@/lib/api/types'
 import { deleteVersion, setCurrentVersion, setMainVersion } from '@/lib/api/versions'
 import { commentaryOn, isCommentary, isDraft, subjectOf } from '@/lib/commentary'
@@ -14,6 +14,7 @@ import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { announceDeleted } from '@/lib/trash'
 import { useBodyEditing } from '@/lib/useBodyEditing'
+import { COMMENTARY, NOTHING, rolesBeside, spokesmanOf } from '@/lib/besides'
 import { labelOf, say, useProfile, useVocabulary, useWorkKind } from '@/lib/useProfile'
 import { compositionFor } from '@/lib/phrases'
 import { openStyleEditor } from '@/lib/styleEditor'
@@ -26,6 +27,8 @@ import { ListDetail, Pane } from '@/components/ui/frame'
 import { Loaded } from '@/components/Loaded'
 import { ActionBar } from '@/features/assistant/ActionBar'
 import { BodyPane, type Reading } from '@/features/work/tabs/versions/BodyPane'
+import { BesideControl, type BesideOption } from '@/features/work/tabs/versions/BesideControl'
+import { BesideText } from '@/features/work/tabs/versions/BesideText'
 import { Commentary } from '@/features/work/tabs/versions/Commentary'
 import { CompareControl } from '@/features/work/tabs/versions/CompareControl'
 import { LaneChips } from '@/features/work/tabs/versions/LaneChips'
@@ -37,7 +40,7 @@ import { VersionList } from '@/features/work/tabs/versions/VersionList'
 import { useLaneStats } from '@/features/work/tabs/versions/useLaneStats'
 import { useVersionDraft } from '@/features/work/tabs/versions/useVersionDraft'
 import { useKindChoice } from '@/lib/lasting'
-import { isBoolean, isString, oneOf } from '@/lib/spaceStore'
+import { isString, oneOf } from '@/lib/spaceStore'
 
 interface Props {
   workId: string
@@ -81,11 +84,11 @@ export function VersionPanel({ workId }: Props) {
   const [pickedRole, setPickedRole] = useState<string | null>(null)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   // What the last work of this kind was left on (v0.196): its
-  // lane, reading or editing, the commentary beside it or not. Under what
+  // lane, reading or editing, what stands beside the text. Under what
   // the address asks for and what is picked here.
   const [keptLane, keepLane] = useKindChoice('versions.lane', kind, isString)
   const [keptReading, keepReading] = useKindChoice('versions.reading', kind, isReading)
-  const [keptBeside, keepBeside] = useKindChoice('versions.beside', kind, isBoolean)
+  const [keptBeside, keepBeside] = useKindChoice('versions.besideWhat', kind, isString)
   // A comparison named in the address, the way a version is: a link whose
   // source moved on points here with both - the version taken and the one
   // it is on now - and the diff is open on arrival.
@@ -113,11 +116,10 @@ export function VersionPanel({ workId }: Props) {
   )
   const reading = readingSet ?? keptReading ?? 'view'
   const [staged, setStaged] = useState<'text' | 'comment' | null>(null)
-  // Whether the commentary on the open revision stands beside it. On by
-  // default - reading a review away from its text is reading half of it -
-  // and one press gives the text the panel's whole width on a narrow window.
-  const [besideSet, setBesideShown] = useState<boolean | null>(null)
-  const besideShown = besideSet ?? keptBeside ?? true
+  // What stands beside the open revision. What was written about it, by
+  // default - reading a review away from its text is reading half of it - and
+  // one press gives the text the panel's whole width on a narrow window.
+  const [besideSet, setBesideSet] = useState<string | null>(null)
 
   const versions = useQuery(queries.versions(workId))
   const all = versions.data ?? []
@@ -218,7 +220,29 @@ export function VersionPanel({ workId }: Props) {
   // A review standing beside the text (v0.199): the list steps back first,
   // and the text keeps the larger share of what is left - beside a review it
   // had 320 pixels of 1200, its buttons in three rows.
-  const beside = comments.length > 0 && besideShown && openSummary !== null
+  // Or a text of another role, where the profile says the two are read
+  // together (v1.38).
+  const besideRoles = commentaryLane
+    ? []
+    : rolesBeside(roles, lane).filter((role) => spokesmanOf(all, role.key) !== null)
+  const besideOptions: BesideOption[] = [
+    ...besideRoles.map((role) => ({
+      key: role.key,
+      label: labelOf(roles, role.key),
+      note: `v${String(spokesmanOf(all, role.key)?.revision ?? 0)}`,
+    })),
+    ...(comments.length > 0
+      ? [{ key: COMMENTARY, label: t('versions.commentary'), note: String(comments.length) }]
+      : []),
+  ]
+  const besideKept = besideSet ?? keptBeside ?? COMMENTARY
+  const standing = besideOptions.some((option) => option.key === besideKept) ? besideKept : NOTHING
+  const besideRole = besideRoles.find((role) => role.key === standing)
+  const beside = standing !== NOTHING && openSummary !== null
+  const putBeside = (what: string) => {
+    setBesideSet(what)
+    keepBeside(what)
+  }
   const subject = commentaryLane ? subjectOf(all, roles, openSummary) : null
 
   // The version beside the open one, when one was picked. A pick that no
@@ -531,23 +555,9 @@ export function VersionPanel({ workId }: Props) {
                 hint={t('versions.actionsOn', { name: nameOf(shown) })}
               />
             )}
-            {comments.length > 0 && (
-              <Button
-                variant={besideShown ? 'soft' : 'icon'}
-                size="icon-sm"
-                aria-pressed={besideShown}
-                title={t('versions.commentaryBeside')}
-                aria-label={t('versions.commentaryBeside')}
-                onClick={() => {
-                  setBesideShown(!besideShown)
-                  keepBeside(!besideShown)
-                }}
-              >
-                <MessageSquareText aria-hidden />
-              </Button>
-            )}
           </>
         }
+        beside={<BesideControl options={besideOptions} value={standing} onPick={putBeside} />}
         markdown={roles.find((r) => r.key === shown.role)?.body === 'markdown'}
         body={shown.body}
         reading={reading}
@@ -677,14 +687,28 @@ export function VersionPanel({ workId }: Props) {
       </div>
       {beside && (
         <div className="flex min-h-0 min-w-0 flex-[3] flex-col">
-          <Commentary
-            workId={workId}
-            roles={roles}
-            comments={comments}
-            revision={openSummary.revision}
-            staged={staged === 'comment'}
-            onStage={(on) => setStaged(on ? 'comment' : null)}
-          />
+          {besideRole === undefined ? (
+            <Commentary
+              workId={workId}
+              roles={roles}
+              comments={comments}
+              revision={openSummary.revision}
+              staged={staged === 'comment'}
+              onStage={(on) => setStaged(on ? 'comment' : null)}
+              onClose={() => putBeside(NOTHING)}
+            />
+          ) : (
+            <BesideText
+              key={besideRole.key}
+              workId={workId}
+              roles={roles}
+              role={besideRole}
+              versions={all}
+              staged={staged === 'comment'}
+              onStage={(on) => setStaged(on ? 'comment' : null)}
+              onClose={() => putBeside(NOTHING)}
+            />
+          )}
         </div>
       )}
     </div>

@@ -468,7 +468,8 @@
         "skeleton": {
           "en": "## Lead\n\n\n## The main piece\n\n\n## In brief\n\n\n## Sign-off\n\n",
           "ru": "## Начало\n\n\n## Главное\n\n\n## Коротко\n\n\n## Подпись\n\n"
-        }
+        },
+        "beside": ["angle"]
       },
       {
         "key": "angle",

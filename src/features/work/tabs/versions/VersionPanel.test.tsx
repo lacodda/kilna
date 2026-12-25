@@ -338,10 +338,26 @@ describe('the Versions tab', () => {
     // compare buttons, so the text keeps the most of the width.
     expect(within(main).queryAllByRole('button', { name: en.versions.compare })).toEqual([])
 
-    fireEvent.click(within(main).getByRole('button', { name: en.versions.commentaryBeside }))
+    fireEvent.click(within(main).getByRole('button', { name: en.versions.besideClose }))
     expect(
       within(main).getAllByRole('button', { name: en.versions.compare }).length,
     ).toBeGreaterThan(0)
+    expect(within(main).queryByText('The chorus lands; the verse wanders.')).toBeNull()
+  })
+
+  it('puts the style prompt beside the lyric it is for, and remembers it (v1.38)', async () => {
+    const { main } = await openVersions()
+    const prompt = 'warm synth pop, slow build, airy female vocal'
+    // Nothing is written about this text, so nothing stands there unasked.
+    expect(within(main).queryByText(prompt)).toBeNull()
+
+    const toggle = within(main).getByRole('button', { name: 'Style prompt, beside the text' })
+    fireEvent.click(toggle)
+    expect(await within(main).findByText(prompt)).toBeVisible()
+    expect(toggle).toHaveAttribute('aria-pressed', 'true')
+
+    fireEvent.click(toggle)
+    expect(within(main).queryByText(prompt)).toBeNull()
   })
 
   it('offers the invitation, not a form, in a role of commentary with nothing in it', async () => {

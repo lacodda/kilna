@@ -791,7 +791,8 @@
           "ru": "Сценарий"
         },
         "body": "plain",
-        "skeleton": "[Cold open]\n\n[Intro]\n\n[Segment 1]\n\n[Segment 2]\n\n[Outro]\n"
+        "skeleton": "[Cold open]\n\n[Intro]\n\n[Segment 1]\n\n[Segment 2]\n\n[Outro]\n",
+        "beside": ["outline", "notes"]
       },
       {
         "key": "notes",

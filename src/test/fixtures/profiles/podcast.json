@@ -1686,6 +1686,10 @@
         ],
         "version_roles": [
           {
+            "beside": [
+              "outline",
+              "notes"
+            ],
             "body": "plain",
             "key": "script",
             "label": {
@@ -2089,6 +2093,10 @@
         ],
         "version_roles": [
           {
+            "beside": [
+              "outline",
+              "notes"
+            ],
             "body": "plain",
             "key": "script",
             "label": {
@@ -2492,6 +2500,10 @@
         ],
         "version_roles": [
           {
+            "beside": [
+              "outline",
+              "notes"
+            ],
             "body": "plain",
             "key": "script",
             "label": {

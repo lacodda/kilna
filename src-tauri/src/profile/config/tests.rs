@@ -628,6 +628,7 @@ fn every_problem_names_its_place() {
         counts_as_version: None,
         sung: false,
         skeleton: None,
+        beside: None,
     });
     config.rhythm = Some(Rhythm {
         every_days: 0,

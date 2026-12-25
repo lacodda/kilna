@@ -1337,7 +1337,11 @@
         "skeleton": {
           "en": "## Plan\n\n\n## Draft\n\n",
           "ru": "## План\n\n\n## Черновик\n\n"
-        }
+        },
+        "beside": [
+          "outline",
+          "notes"
+        ]
       },
       {
         "key": "outline",

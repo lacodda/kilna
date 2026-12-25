@@ -20,6 +20,7 @@ interface Props {
   revision: number
   staged: boolean
   onStage: (staged: boolean) => void
+  onClose: () => void
 }
 
 /**
@@ -37,7 +38,7 @@ interface Props {
  * a portal, where the pane mounts anew - keeps the kind picked and the way it
  * is being read.
  */
-export function Commentary({ workId, roles, comments, revision, staged, onStage }: Props) {
+export function Commentary({ workId, roles, comments, revision, staged, onStage, onClose }: Props) {
   const { t } = useTranslation()
   const [pickedId, setPickedId] = useState<string | null>(null)
   const [reading, setReading] = useState<Reading>('view')
@@ -116,6 +117,7 @@ export function Commentary({ workId, roles, comments, revision, staged, onStage 
       editing={editing}
       staged={staged}
       onStage={onStage}
+      onClose={onClose}
     />
   )
 

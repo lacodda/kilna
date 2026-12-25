@@ -418,6 +418,12 @@ pub(super) fn version_roles(config: &mut ProfileConfig, shipped: &ProfileConfig)
                 role.skeleton = shipped.skeleton.clone();
                 changed = true;
             }
+            // What it is read beside (v1.38), where the stored role does not
+            // say. A list the owner emptied says nothing is.
+            if role.beside.is_none() && shipped.beside.is_some() {
+                role.beside = shipped.beside.clone();
+                changed = true;
+            }
             // Whether the role is a draft of the work, where the stored role
             // does not say (v0.99). A copy made before the field existed
             // counted a song's style prompt as a version of the song, and

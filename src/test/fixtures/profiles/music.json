@@ -4502,6 +4502,9 @@
         ],
         "version_roles": [
           {
+            "beside": [
+              "style"
+            ],
             "body": "plain",
             "key": "lyrics",
             "label": {
@@ -5078,6 +5081,9 @@
         ],
         "version_roles": [
           {
+            "beside": [
+              "context"
+            ],
             "body": "markdown",
             "key": "plot",
             "label": {
@@ -5765,6 +5771,9 @@
         ],
         "version_roles": [
           {
+            "beside": [
+              "context"
+            ],
             "body": "markdown",
             "key": "plot",
             "label": {
