@@ -5,6 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
 import { warnUnreadyReleases } from '@/lib/api/releases'
 import type { ProfileConfig, ScheduledRelease } from '@/lib/api/types'
+import { formatDay } from '@/lib/format'
 import { today } from '@/lib/month'
 import { tell, type Notice } from '@/lib/outward'
 import { keys } from '@/lib/query/keys'
@@ -53,7 +54,7 @@ export function tomorrowNotice(
     return {
       title: t('journal.release.notReadyTomorrow', {
         title: release.work_title,
-        date: release.scheduled_at,
+        date: formatDay(release.scheduled_at ?? ''),
       }),
       body: gaps.length === 0 ? undefined : t('calendar.notReadyHint', { list: gaps.join(', ') }),
       warn: true,

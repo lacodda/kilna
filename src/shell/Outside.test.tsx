@@ -42,7 +42,7 @@ describe('the day before a slot (v0.107)', () => {
     const notice = tomorrowNotice([release], studio().profile.config, t, go)
 
     expect(notice.title).toBe(
-      `“${release.work_title}” goes out tomorrow, 2026-09-16, and is not ready.`,
+      `“${release.work_title}” goes out tomorrow, Sep 16, and is not ready.`,
     )
     expect(notice.body).toMatch(/^Missing: /)
     expect(notice.warn).toBe(true)
@@ -75,7 +75,7 @@ describe('the day before a slot (v0.107)', () => {
 
     expect(
       await screen.findByText(
-        `“${release.work_title}” goes out tomorrow, 2026-09-16, and is not ready.`,
+        `“${release.work_title}” goes out tomorrow, Sep 16, and is not ready.`,
       ),
     ).toBeInTheDocument()
     await waitFor(() =>

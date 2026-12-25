@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ScheduledRelease, TimeOff } from '@/lib/api/types'
+import { formatDay } from '@/lib/format'
 import { today } from '@/lib/month'
 import type { Publisher } from '@/lib/publishers'
 import { ConfirmAction } from '@/components/ConfirmAction'
@@ -102,7 +103,9 @@ export function CalendarDialogs({
       <PickWorkDialog
         open={dialog?.kind === 'fill'}
         onOpenChange={close('fill')}
-        title={t('calendar.fillDay', { date: dialog?.kind === 'fill' ? dialog.date : '' })}
+        title={t('calendar.fillDay', {
+          date: dialog?.kind === 'fill' ? formatDay(dialog.date) : '',
+        })}
         // The day it is chosen for: what the highlighted work's song would
         // repeat there is said in the dialog, before anything is booked
         // (v0.111) - the last way onto a day that said it only afterwards.
