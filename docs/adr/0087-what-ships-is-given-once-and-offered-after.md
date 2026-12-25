@@ -1,7 +1,9 @@
 # 0087 — What ships is given once, and offered after
 
 Date: 2026-11-18
-Status: Accepted
+Status: Accepted; since v1.37 the steps that filled a part of an entry in a
+copy older than this rule are gone: an old copy is offered what ships, as any
+copy is
 
 ## Context
 

@@ -72,7 +72,8 @@ fn every_builtin_profile_parses() {
 
 /// A stored copy from before every part the upgrade carries: each list the
 /// steps fill emptied, each field they set cleared, the kinds past the
-/// first dropped.
+/// first dropped. A part of an entry the rule of ADR 0087 carries is not
+/// cleared: such a copy is offered it, not filled.
 fn stripped(shipped: &ProfileConfig) -> ProfileConfig {
     let mut old = shipped.clone();
     old.prompts.clear();
@@ -82,9 +83,6 @@ fn stripped(shipped: &ProfileConfig) -> ProfileConfig {
     old.stages.clear();
     old.style_types.clear();
     old.boards.clear();
-    for mark in &mut old.marks {
-        mark.icon = None;
-    }
     old.work_kinds.truncate(1);
     for kind in &mut old.work_kinds {
         kind.version_roles.truncate(1);
@@ -96,10 +94,6 @@ fn stripped(shipped: &ProfileConfig) -> ProfileConfig {
         kind.shot_types.clear();
         kind.scene_blocks.clear();
         kind.cover = false;
-        for status in &mut kind.statuses {
-            status.derive = Derive::Manual;
-            status.colour = None;
-        }
         for release_kind in &mut kind.release_kinds {
             release_kind.requires = None;
             release_kind.icon = None;
@@ -694,57 +688,67 @@ fn a_database_that_holds_profiles_gains_none() {
     assert_eq!(active(&conn).unwrap().unwrap().key, "blog");
 }
 
-/// A workspace created before a field existed keeps the profile it copied
-/// on first run, and shipping the field changes nothing there on its own.
-/// This is not hypothetical: the status automation was found inert on a
-/// real database for exactly this reason, deriving `Manual` for every
-/// status while the shipped profile named meanings for four of them.
+/// A copy older than the rule of ADR 0087 is not filled behind its owner's
+/// back (v1.37): the statuses that say no meaning, the action with no method
+/// are theirs as they stand, and what ships waits beside each of them.
 #[test]
-fn an_older_workspace_gains_the_meanings_its_statuses_were_missing() {
+fn a_copy_older_than_the_rule_is_offered_what_ships() {
     let conn = db::open_in_memory().unwrap();
     seed(&conn, DEFAULT_KIND).unwrap();
-
-    // Wind the stored copy back to what a pre-`derive` workspace holds: the
-    // same words, with no meaning attached to any of them.
-    let (id, raw): (String, String) = conn
-        .query_row(
-            "SELECT id, config FROM profile WHERE key = 'music'",
-            [],
-            |row| Ok((row.get(0)?, row.get(1)?)),
-        )
-        .unwrap();
-    let mut config: ProfileConfig = serde_json::from_str(&raw).unwrap();
+    let stored = active(&conn).unwrap().unwrap();
+    let mut config = stored.config;
     for status in &mut config.work_kinds[0].statuses {
         status.derive = Derive::Manual;
     }
+    for prompt in &mut config.prompts {
+        if prompt.key == "critique" {
+            prompt.method = None;
+        }
+    }
     conn.execute(
         "UPDATE profile SET config = ?2 WHERE id = ?1",
-        params![id, serde_json::to_string(&config).unwrap()],
+        params![stored.id, serde_json::to_string(&config).unwrap()],
     )
     .unwrap();
-    // A copy stored before v0.125 was given nothing yet.
     conn.execute("DELETE FROM shipped_entry", []).unwrap();
 
     seed(&conn, DEFAULT_KIND).unwrap();
 
-    let config = config_for(&conn, &id).unwrap();
-    let derive_of = |key: &str| {
+    let kept = config_for(&conn, &stored.id).unwrap();
+    let released = |config: &ProfileConfig| {
         config.work_kinds[0]
             .statuses
             .iter()
-            .find(|status| status.key == key)
+            .find(|status| status.key == "released")
             .unwrap()
             .derive
     };
-    assert_eq!(derive_of("draft"), Derive::Draft);
-    assert_eq!(derive_of("scored"), Derive::Scored);
-    assert_eq!(derive_of("scheduled"), Derive::Scheduled);
-    assert_eq!(derive_of("released"), Derive::Released);
-    // Nothing is invented for a status the shipped profile leaves manual.
-    assert_eq!(derive_of("shelved"), Derive::Manual);
+    assert_eq!(released(&kept), Derive::Manual, "nothing is written over");
+    let offers = super::shipped::offers(&conn, &stored.id).unwrap();
+    let offered = |list: &str, key: &str| {
+        offers
+            .iter()
+            .find(|offer| offer.collection == list && offer.key == key)
+            .unwrap_or_else(|| panic!("`{key}` of `{list}` is offered"))
+    };
+    offered("prompts", "critique");
+    let status = offered("work_kinds/song/statuses", "released");
+    super::shipped::take(
+        &conn,
+        &stored.id,
+        &super::shipped::OfferRef {
+            collection: status.collection.clone(),
+            key: status.key.clone(),
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        released(&config_for(&conn, &stored.id).unwrap()),
+        Derive::Released
+    );
 }
 
-/// Same delivery path as `derive`: a workspace copied before release kinds
+/// A workspace copied before release kinds
 /// stated their requirements gains them on the next start, or readiness
 /// marks stay blank there forever.
 #[test]
@@ -1091,46 +1095,6 @@ fn a_kind_of_the_owners_own_gains_no_icon() {
             .iter()
             .any(|kind| kind.key == "youtube" && kind.icon.as_deref() == Some("film"))
     );
-}
-
-/// The labels are the user's, and an upgrade must not take them back.
-#[test]
-fn carrying_meanings_forward_leaves_renamed_statuses_renamed() {
-    let conn = db::open_in_memory().unwrap();
-    seed(&conn, DEFAULT_KIND).unwrap();
-
-    let (id, raw): (String, String) = conn
-        .query_row(
-            "SELECT id, config FROM profile WHERE key = 'music'",
-            [],
-            |row| Ok((row.get(0)?, row.get(1)?)),
-        )
-        .unwrap();
-    let mut config: ProfileConfig = serde_json::from_str(&raw).unwrap();
-    for status in &mut config.work_kinds[0].statuses {
-        status.derive = Derive::Manual;
-        if status.key == "released" {
-            status.label = "Out in the world".into();
-        }
-    }
-    conn.execute(
-        "UPDATE profile SET config = ?2 WHERE id = ?1",
-        params![id, serde_json::to_string(&config).unwrap()],
-    )
-    .unwrap();
-    // A copy stored before v0.125 was given nothing yet.
-    conn.execute("DELETE FROM shipped_entry", []).unwrap();
-
-    seed(&conn, DEFAULT_KIND).unwrap();
-
-    let config = config_for(&conn, &id).unwrap();
-    let released = config.work_kinds[0]
-        .statuses
-        .iter()
-        .find(|status| status.key == "released")
-        .unwrap();
-    assert_eq!(released.label, "Out in the world");
-    assert_eq!(released.derive, Derive::Released);
 }
 
 /// Every profile must be self-consistent, because a broken one is only
@@ -2272,82 +2236,6 @@ fn an_older_music_workspace_gains_the_video_kinds_without_their_judgement() {
     assert_eq!(song.axes[0].key, "imagery");
 }
 
-/// Marks had no glyph and statuses no colour before v0.63: a stored copy
-/// naming none gains what the shipped profile states, by key, and a
-/// glyph or a colour the owner chose stays theirs.
-#[test]
-fn a_workspace_from_before_glyphs_gains_mark_icons_and_status_colours() {
-    let conn = db::open_in_memory().unwrap();
-    seed(&conn, DEFAULT_KIND).unwrap();
-
-    let (id, raw): (String, String) = conn
-        .query_row(
-            "SELECT id, config FROM profile WHERE key = 'music'",
-            [],
-            |row| Ok((row.get(0)?, row.get(1)?)),
-        )
-        .unwrap();
-    let mut config: ProfileConfig = serde_json::from_str(&raw).unwrap();
-    for mark in &mut config.marks {
-        mark.icon = if mark.key == "unsure" {
-            Some("flame".into())
-        } else {
-            None
-        };
-    }
-    for kind in &mut config.work_kinds {
-        for status in &mut kind.statuses {
-            status.colour = if status.key == "released" {
-                Some(config::MarkColour::Bad)
-            } else {
-                None
-            };
-        }
-    }
-    conn.execute(
-        "UPDATE profile SET config = ?2 WHERE id = ?1",
-        params![id, serde_json::to_string(&config).unwrap()],
-    )
-    .unwrap();
-    // A copy stored before v0.125 was given nothing yet.
-    conn.execute("DELETE FROM shipped_entry", []).unwrap();
-
-    seed(&conn, DEFAULT_KIND).unwrap();
-
-    let config = config_for(&conn, &id).unwrap();
-    let icon = |key: &str| {
-        config
-            .marks
-            .iter()
-            .find(|m| m.key == key)
-            .and_then(|m| m.icon.clone())
-    };
-    assert_eq!(icon("working").as_deref(), Some("wrench"), "arrived");
-    assert_eq!(
-        icon("unsure").as_deref(),
-        Some("flame"),
-        "the owner's stays"
-    );
-    let song = config.kind("song").unwrap();
-    let colour = |key: &str| {
-        song.statuses
-            .iter()
-            .find(|s| s.key == key)
-            .and_then(|s| s.colour)
-    };
-    assert_eq!(colour("scored"), Some(config::MarkColour::Accent));
-    assert_eq!(
-        colour("released"),
-        Some(config::MarkColour::Bad),
-        "the owner's stays"
-    );
-    assert_eq!(
-        colour("draft"),
-        None,
-        "a status shipped without a colour gains none"
-    );
-}
-
 /// The owner's workspace gained the video kinds in v0.57, before scenes
 /// existed: its stored video kind names no kinds of shot, no blocks and
 /// no `context` role. At the next start it gains all three, on the same
@@ -2848,61 +2736,6 @@ fn a_workspace_of_v0_100_1_takes_its_titles_for_later_and_its_pools() {
     assert_ne!(method, Some(before.trim()));
 }
 
-/// A workspace whose actions predate methods: the shipped method
-/// arrives where the stored action has none, the shipped `produces`
-/// where the stored one says nothing, and a `score` template still
-/// reading exactly as it shipped follows the new wording. A template
-/// the owner reworded stays, and so does a method they wrote.
-#[test]
-fn methods_arrive_and_an_unchanged_score_template_follows() {
-    let conn = db::open_in_memory().unwrap();
-    seed(&conn, DEFAULT_KIND).unwrap();
-    let (id, raw): (String, String) = conn
-        .query_row(
-            "SELECT id, config FROM profile WHERE key = 'music'",
-            [],
-            |row| Ok((row.get(0)?, row.get(1)?)),
-        )
-        .unwrap();
-    let mut config: ProfileConfig = serde_json::from_str(&raw).unwrap();
-    for prompt in &mut config.prompts {
-        prompt.method = None;
-        if prompt.key == "score" {
-            prompt.template = SCORE_TEMPLATES_BEFORE_METHODS[0].to_owned();
-        }
-        if prompt.key == "critique" {
-            prompt.produces = None;
-        }
-        if prompt.key == "polish" {
-            prompt.template = "My own polish".into();
-            prompt.method = Some("My own way".into());
-        }
-    }
-    conn.execute(
-        "UPDATE profile SET config = ?2 WHERE id = ?1",
-        params![id, serde_json::to_string(&config).unwrap()],
-    )
-    .unwrap();
-    // A copy stored before v0.125 was given nothing yet.
-    conn.execute("DELETE FROM shipped_entry", []).unwrap();
-
-    seed(&conn, DEFAULT_KIND).unwrap();
-
-    let config = config_for(&conn, &id).unwrap();
-    let by_key = |key: &str| config.prompts.iter().find(|p| p.key == key).unwrap();
-    assert!(by_key("score").method().is_some(), "the method arrived");
-    assert!(
-        !by_key("score").template.contains("Hook ("),
-        "the template no longer names the axes by hand"
-    );
-    assert_eq!(
-        by_key("critique").produces.as_deref(),
-        Some("version:critique")
-    );
-    assert_eq!(by_key("polish").template, "My own polish", "reworded stays");
-    assert_eq!(by_key("polish").method.as_deref(), Some("My own way"));
-}
-
 /// A workspace made when the profile was still called Music wakes up
 /// with it called Studio; one whose owner named it themselves keeps that.
 #[test]
@@ -2959,35 +2792,6 @@ fn a_fresh_workspace_gets_the_video_kinds_whole() {
     assert!(!video.axes.is_empty());
     assert!(!video.tiers.is_empty());
     assert_eq!(profile.name, "Studio");
-}
-
-#[test]
-fn seed_carries_kinds_and_scope_onto_actions_stored_without_them() {
-    let conn = db::open_in_memory().unwrap();
-    seed(&conn, DEFAULT_KIND).unwrap();
-    let mut config = active(&conn).unwrap().unwrap().config;
-    for prompt in &mut config.prompts {
-        prompt.kinds.clear();
-        prompt.scope = None;
-    }
-    conn.execute(
-        "UPDATE profile SET config = ?1 WHERE key = 'music'",
-        params![serde_json::to_string(&config).unwrap()],
-    )
-    .unwrap();
-    // A copy stored before v0.125 was given nothing yet.
-    conn.execute("DELETE FROM shipped_entry", []).unwrap();
-
-    seed(&conn, DEFAULT_KIND).unwrap();
-
-    let reloaded = active(&conn).unwrap().unwrap().config;
-    let by_key = |key: &str| reloaded.prompts.iter().find(|p| p.key == key).unwrap();
-    assert_eq!(by_key("critique").kinds, vec!["song"]);
-    assert_eq!(by_key("prompts").scope.as_deref(), Some("scene"));
-    assert!(
-        by_key("score").kinds.is_empty(),
-        "an action for every kind stays so"
-    );
 }
 
 /// A workspace from before v0.88: its kinds name the parts of a cover
@@ -3260,89 +3064,6 @@ fn a_stored_profile_gains_the_compositions_it_can_hold() {
 /// shipped English as plain strings. Each takes the shipped pair; a word
 /// the owner wrote, in any language, stays as written - and so does a
 /// word of an entry kilna does not ship.
-/// A stored Studio still as it shipped before v0.117 loses the leftovers:
-/// a song's own fields stand on a song's card alone, and an audio release
-/// names no roles. What the owner changed is left as they have it.
-#[test]
-fn a_stored_profile_loses_the_leftovers_it_did_not_touch() {
-    let shipped = builtin()
-        .unwrap()
-        .into_iter()
-        .find(|profile| profile.key == "music")
-        .unwrap()
-        .config;
-    // As v0.116 stored it: every song field for every kind or for the
-    // four, the audio release with a clip's two roles.
-    let mut stored = shipped.clone();
-    for field in &mut stored.work_meta_fields {
-        if let Some((_, before)) = FIELD_KINDS_BEFORE.iter().find(|(key, _)| *key == field.key) {
-            field.kinds = before.iter().map(|kind| (*kind).to_owned()).collect();
-        }
-    }
-    let clip_roles = shipped.vocabulary("video").version_roles.clone();
-    for kind in &mut stored.work_kinds {
-        if kind.key == "audio" {
-            kind.version_roles.clone_from(&clip_roles);
-        }
-    }
-    // And two things the owner made their own.
-    let own = |config: &mut ProfileConfig| {
-        for field in &mut config.work_meta_fields {
-            if field.key == "mood" {
-                field.kinds = vec!["song".into(), "video".into()];
-            }
-        }
-    };
-    own(&mut stored);
-    assert!(
-        stored
-            .fields_of("audio")
-            .iter()
-            .any(|field| field.key == "bpm")
-    );
-
-    assert!(card_leftovers(&mut stored, &shipped));
-
-    let on_audio: Vec<&str> = stored
-        .fields_of("audio")
-        .iter()
-        .map(|field| field.key.as_str())
-        .collect();
-    for gone in [
-        "bpm", "key", "tempo", "vocal", "language", "tagline", "premise",
-    ] {
-        assert!(
-            !on_audio.contains(&gone),
-            "`{gone}` is still on an audio release"
-        );
-    }
-    assert!(on_audio.contains(&"variant") && on_audio.contains(&"duration"));
-    assert!(
-        stored
-            .fields_of("song")
-            .iter()
-            .any(|field| field.key == "bpm")
-    );
-    assert!(
-        stored
-            .fields_of("experiment")
-            .iter()
-            .any(|field| field.key == "direction")
-    );
-    assert!(stored.vocabulary("audio").version_roles.is_empty());
-    assert!(!stored.vocabulary("video").version_roles.is_empty());
-    // The owner's own choice stands.
-    assert!(
-        stored
-            .fields_of("video")
-            .iter()
-            .any(|field| field.key == "mood")
-    );
-    // And a second pass finds nothing to do.
-    assert!(!card_leftovers(&mut stored, &shipped));
-    assert!(stored.validate().is_empty(), "{:?}", stored.validate());
-}
-
 #[test]
 fn a_word_still_as_it_shipped_in_english_gains_its_second_language() {
     let shipped = builtin()
@@ -3432,11 +3153,10 @@ fn a_word_kept_in_one_language_gains_the_rest_only_while_its_english_stands() {
     assert_eq!(russian["label"], "Песня");
 }
 
-/// The critique of each craft reads what came before and how it was
-/// judged (v0.112). A stored copy still worded as it shipped follows; a
-/// reworded one is the owner's.
+/// The critiques read the version before the one read, and the score that
+/// speaks for it (v0.112).
 #[test]
-fn a_critique_still_as_it_shipped_comes_to_read_the_context() {
+fn a_critique_reads_the_context() {
     for profile in builtin().unwrap() {
         let Some(shipped) = profile
             .config
@@ -3453,59 +3173,6 @@ fn a_critique_still_as_it_shipped_comes_to_read_the_context() {
                 profile.key
             );
         }
-        // A craft shipped since v0.112 has no earlier wording to follow.
-        if matches!(profile.key.as_str(), "poetry" | "newsletter") {
-            continue;
-        }
-        let before = TEMPLATES_BEFORE_THE_CONTEXT
-            .iter()
-            .map(|(_, before)| *before)
-            .find(|before| {
-                // The one this craft shipped: it reads the craft's own role.
-                crate::assistant::prompt::placeholders(before)
-                    .iter()
-                    .filter(|name| name.starts_with("role:"))
-                    .all(|name| shipped.placeholders().contains(name))
-            })
-            .unwrap_or_else(|| panic!("{}: no earlier critique is kept", profile.key));
-
-        let mut untouched = profile.config.clone();
-        let mut reworded = profile.config.clone();
-        for (config, template) in [
-            (&mut untouched, before.to_owned()),
-            (&mut reworded, format!("{before} Be brief.")),
-        ] {
-            config
-                .prompts
-                .iter_mut()
-                .find(|prompt| prompt.key == "critique")
-                .unwrap()
-                .template = template;
-        }
-
-        assert!(prompt_details(&mut untouched, &profile.config));
-        prompt_details(&mut reworded, &profile.config);
-
-        let template = |config: &ProfileConfig| {
-            config
-                .prompts
-                .iter()
-                .find(|prompt| prompt.key == "critique")
-                .unwrap()
-                .template
-                .clone()
-        };
-        assert_eq!(template(&untouched), shipped.template, "{}", profile.key);
-        assert!(
-            template(&reworded).ends_with("Be brief."),
-            "{}",
-            profile.key
-        );
-        assert!(
-            untouched.validate().is_empty(),
-            "{:?}",
-            untouched.validate()
-        );
     }
 }
 
@@ -3536,48 +3203,6 @@ fn the_album_action_reads_the_collection_and_arrives_in_a_stored_copy() {
             .iter()
             .any(|prompt| prompt.key == "album-place")
     );
-}
-
-/// The anchors of an experiment are a list (v0.112). A stored field still
-/// the text it shipped as follows; one the owner retyped is theirs.
-#[test]
-fn the_anchors_become_a_list_where_they_are_still_the_text_they_shipped_as() {
-    let shipped = builtin()
-        .unwrap()
-        .into_iter()
-        .find(|profile| profile.key == DEFAULT_KIND)
-        .unwrap()
-        .config;
-    let field = |config: &ProfileConfig, key: &str| {
-        config
-            .work_meta_fields
-            .iter()
-            .find(|field| field.key == key)
-            .unwrap()
-            .field_type
-    };
-    assert_eq!(field(&shipped, "anchors"), config::MetaFieldType::List);
-
-    let retype = |config: &mut ProfileConfig, to: config::MetaFieldType| {
-        config
-            .work_meta_fields
-            .iter_mut()
-            .find(|field| field.key == "anchors")
-            .unwrap()
-            .field_type = to;
-    };
-    let mut stored = shipped.clone();
-    retype(&mut stored, config::MetaFieldType::Multiline);
-    let mut owners = shipped.clone();
-    retype(&mut owners, config::MetaFieldType::Text);
-
-    assert!(retyped_fields(&mut stored, &shipped));
-    assert!(!retyped_fields(&mut owners, &shipped));
-
-    assert_eq!(field(&stored, "anchors"), config::MetaFieldType::List);
-    assert_eq!(field(&owners, "anchors"), config::MetaFieldType::Text);
-    assert!(stored.validate().is_empty(), "{:?}", stored.validate());
-    assert!(owners.validate().is_empty(), "{:?}", owners.validate());
 }
 
 /// A list reads what a text field held before it became one.

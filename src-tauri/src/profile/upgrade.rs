@@ -7,7 +7,7 @@ use serde::Deserialize;
 use crate::error::Result;
 use crate::time::now;
 
-use super::config::{self, Derive, ProfileConfig};
+use super::config::{self, ProfileConfig};
 use super::*;
 
 /// Bring every stored profile document to [`config::FORMAT`].
@@ -40,14 +40,14 @@ pub(super) fn rewrite_older_formats(conn: &Connection) -> Result<()> {
 /// user, so shipping a new field changes nothing for anybody who already ran
 /// the app — the older copy simply lacks it. What is added is what has no
 /// user-authored value to overwrite, one [`Step`] per part, in [`UPGRADE`]'s
-/// order: a missing prompt, a status's derive role where the stored one still
-/// says `Manual`, a release kind's requirements where it states none, and so
-/// on - each step says what it carries and why.
+/// order: a release kind's requirements where it states none, the storyboard's
+/// words, a kind's folder, and so on - each step says what it carries and why.
 ///
-/// A role the user deliberately set to `Manual` is indistinguishable from one
-/// that was never written, and is restored along with the rest. The same is
-/// true of a deleted prompt or meta field: absence is absence either way. That
-/// is the price of not asking; both are one click away in the profile editor.
+/// The lists the rule of ADR 0087 carries - the actions, statuses, stages,
+/// marks and fields - need no step to fill a part of an entry: what nobody
+/// touched is renewed whole, and beside what somebody did the shipped version
+/// waits to be compared. The steps that filled them, for copies older than
+/// that rule (v0.125), are gone since v1.37.
 pub(super) fn carry_forward(conn: &Connection, shipped: &BuiltinProfile) -> Result<()> {
     let Some((id, raw)): Option<(String, String)> = conn
         .query_row(
@@ -162,14 +162,6 @@ pub(super) struct Step {
 /// here carries it: add the step, and the tests hold it to the rules.
 pub(super) const UPGRADE: &[Step] = &[
     Step {
-        name: "a prompt's method, product, kinds and scope, and a score template untouched since v0.61",
-        carry: prompt_details,
-    },
-    Step {
-        name: "a status's derive role and colour",
-        carry: status_details,
-    },
-    Step {
         name: "a release kind's requirements, glyph and fields",
         carry: release_kind_details,
     },
@@ -230,10 +222,6 @@ pub(super) const UPGRADE: &[Step] = &[
         carry: compositions,
     },
     Step {
-        name: "a mark's glyph",
-        carry: mark_icons,
-    },
-    Step {
         name: "the canon: a note kind's sections, root and glyph, a section's shape, lenses and hint, and the kinds of relation",
         carry: canon_vocabulary,
     },
@@ -286,20 +274,8 @@ pub(super) const UPGRADE: &[Step] = &[
         carry: research_templates,
     },
     Step {
-        name: "a field's label untouched since it shipped",
-        carry: relabel_untouched_fields,
-    },
-    Step {
         name: "the tab a kind opens on, where it was renamed",
         carry: renamed_tabs,
-    },
-    Step {
-        name: "a field's type still as it shipped before: the anchors, a text until they became a list",
-        carry: retyped_fields,
-    },
-    Step {
-        name: "a field's kinds and a kind's roles still as they shipped before a card lost its leftovers",
-        carry: card_leftovers,
     },
     Step {
         name: "the part of the register a shipped field is read in, and whether releases are compared by it",
@@ -313,68 +289,6 @@ pub(super) const UPGRADE: &[Step] = &[
     },
 ];
 
-/// An action's method (ADR 0021) arrives on the terms a role's body did: where
-/// the stored action names none and the shipped one does. What the action
-/// produces follows only where the stored copy says nothing, and so do its
-/// kinds and scope (v0.64) - an action stored before they existed is for every
-/// kind, which is what `critique` on a video was until the shipped copy said
-/// `song`. A `score` template still reading exactly as it shipped before v0.61
-/// - naming the axes by hand - moves to the shipped wording, because the
-///   instruction now states the axes from the profile; a reworded one stays.
-pub(super) fn prompt_details(config: &mut ProfileConfig, shipped: &ProfileConfig) -> bool {
-    let mut changed = false;
-    for prompt in &mut config.prompts {
-        let Some(shipped) = shipped.prompts.iter().find(|s| s.key == prompt.key) else {
-            continue;
-        };
-        if prompt.method().is_none() && shipped.method().is_some() {
-            prompt.method = shipped.method.clone();
-            changed = true;
-        }
-        if prompt.produces.is_none() && shipped.produces.is_some() {
-            prompt.produces = shipped.produces.clone();
-            changed = true;
-        }
-        if prompt.kinds.is_empty() && !shipped.kinds.is_empty() {
-            prompt.kinds = shipped.kinds.clone();
-            changed = true;
-        }
-        if prompt.scope.is_none() && shipped.scope.is_some() {
-            prompt.scope = shipped.scope.clone();
-            changed = true;
-        }
-        if SCORE_TEMPLATES_BEFORE_METHODS.contains(&prompt.template.as_str())
-            && prompt.template != shipped.template
-        {
-            prompt.template = shipped.template.clone();
-            changed = true;
-        }
-        if TEMPLATES_BEFORE_THE_REGISTER
-            .iter()
-            .any(|(key, before)| *key == prompt.key && *before == prompt.template)
-            && prompt.template != shipped.template
-        {
-            prompt.template = shipped.template.clone();
-            changed = true;
-        }
-        if TEMPLATES_BEFORE_THE_CONTEXT
-            .iter()
-            .any(|(key, before)| *key == prompt.key && *before == prompt.template)
-            && prompt.template != shipped.template
-        {
-            prompt.template = shipped.template.clone();
-            changed = true;
-        }
-        // Whether the action reads the web (v0.100), where the stored action
-        // says it does not and the shipped one does.
-        if !prompt.web && shipped.web {
-            prompt.web = true;
-            changed = true;
-        }
-    }
-    changed
-}
-
 /// The stored kind and the shipped kind, met by key. A kind the owner
 /// invented meets nothing and keeps what it has.
 pub(super) fn shared_kinds<'a>(
@@ -385,30 +299,6 @@ pub(super) fn shared_kinds<'a>(
         let shipped_kind = shipped.work_kinds.iter().find(|s| s.key == kind.key)?;
         Some((kind, shipped_kind))
     })
-}
-
-/// The `derive` role of a status, where the stored copy still says `Manual`
-/// and the shipped one names a meaning - without it the status automation is
-/// silently inert in every workspace that predates it, which is how it was
-/// found. And a badge's colour, where the stored status names none.
-pub(super) fn status_details(config: &mut ProfileConfig, shipped: &ProfileConfig) -> bool {
-    let mut changed = false;
-    for (kind, shipped_kind) in shared_kinds(config, shipped) {
-        for status in &mut kind.statuses {
-            let Some(shipped) = shipped_kind.statuses.iter().find(|s| s.key == status.key) else {
-                continue;
-            };
-            if status.derive == Derive::Manual && shipped.derive != Derive::Manual {
-                status.derive = shipped.derive;
-                changed = true;
-            }
-            if status.colour.is_none() && shipped.colour.is_some() {
-                status.colour = shipped.colour;
-                changed = true;
-            }
-        }
-    }
-    changed
 }
 
 /// A release kind's `requires` list and glyph, where the stored copy states
@@ -869,55 +759,6 @@ pub(super) fn library_vocabulary(config: &mut ProfileConfig, shipped: &ProfileCo
     changed
 }
 
-/// Every label a field ever shipped under, by key, and what it ships under
-/// now. A stored field still labelled exactly as one of these follows the
-/// shipped word; one the owner relabelled is theirs.
-///
-/// The premise is the idea a brief is refined into since v0.99, and the
-/// Russian word for it says so; before the labels spoke two languages it
-/// shipped as one English word.
-pub(super) fn relabel_untouched_fields(
-    config: &mut ProfileConfig,
-    shipped: &ProfileConfig,
-) -> bool {
-    use config::Label;
-    let as_shipped = |key: &str| -> Vec<Label> {
-        match key {
-            "premise" => vec![
-                Label::One("Premise".into()),
-                Label::PerLocale(
-                    [("en", "Premise"), ("ru", "Завязка")]
-                        .into_iter()
-                        .map(|(locale, word)| (locale.to_owned(), word.to_owned()))
-                        .collect(),
-                ),
-            ],
-            _ => Vec::new(),
-        }
-    };
-    let mut changed = false;
-    for field in &mut config.work_meta_fields {
-        let Some(now) = shipped.work_meta_fields.iter().find(|s| s.key == field.key) else {
-            continue;
-        };
-        if field.label != now.label && as_shipped(&field.key).contains(&field.label) {
-            field.label = now.label.clone();
-            changed = true;
-        }
-    }
-    changed
-}
-
-/// The types a field shipped under before, by key. The anchors of an
-/// experiment were a text read line by line until a field could be a list
-/// (v0.112).
-pub(super) const FIELD_TYPES_BEFORE: [(&str, config::MetaFieldType); 1] =
-    [("anchors", config::MetaFieldType::Multiline)];
-
-/// A field still of the type it shipped under before follows the shipped
-/// type; one the owner retyped is theirs. What works hold is left as it is:
-/// a list reads a text stored before it as its lines
-/// ([`config::MetaFieldType::entries`]), so nothing is rewritten here.
 /// The part of the register a field is read in (v0.151, FR-20 20.2): a
 /// shipped field that says it - a track's cover idea, a song's instruments -
 /// says it in the stored copy too, where that copy says nothing. A field the
@@ -935,90 +776,6 @@ pub(super) fn register_fields(config: &mut ProfileConfig, shipped: &ProfileConfi
         }
         if field.compared.is_none() && now.compared.is_some() {
             field.compared = now.compared;
-            changed = true;
-        }
-    }
-    changed
-}
-
-pub(super) fn retyped_fields(config: &mut ProfileConfig, shipped: &ProfileConfig) -> bool {
-    let mut changed = false;
-    for field in &mut config.work_meta_fields {
-        let Some(now) = shipped.work_meta_fields.iter().find(|s| s.key == field.key) else {
-            continue;
-        };
-        if field.field_type != now.field_type
-            && FIELD_TYPES_BEFORE
-                .iter()
-                .any(|(key, before)| *key == field.key && *before == field.field_type)
-        {
-            field.field_type = now.field_type;
-            changed = true;
-        }
-    }
-    changed
-}
-
-/// The kinds a field of Studio shipped for before v0.117, by key: none is
-/// every kind. A song's own facts - its tempo, its key, its mood, who sings,
-/// what it says - stood on the overview of its clip, its audio release and
-/// every short, where they are facts of something else.
-pub(super) const FIELD_KINDS_BEFORE: [(&str, &[&str]); 11] = [
-    ("bpm", &[]),
-    ("key", &[]),
-    ("mood", &[]),
-    ("tempo", &[]),
-    ("vocal", &[]),
-    ("instruments", &[]),
-    ("direction", &[]),
-    ("language", &["song", "video", "audio", "short"]),
-    ("tagline", &["song", "video", "audio", "short"]),
-    ("perspective", &["song", "video", "audio", "short"]),
-    ("premise", &["song", "video", "audio", "short"]),
-];
-
-/// The roles a kind shipped with before v0.117 and ships without now: an
-/// audio release took a clip's plot and context when it was made a kind, and
-/// has no text of its own.
-pub(super) const ROLES_BEFORE: [(&str, &[&str]); 1] = [("audio", &["plot", "context"])];
-
-/// A field still for the kinds it shipped for before, and a kind still with
-/// the roles it shipped with before, follow what ships now (v0.117); what
-/// the owner changed is theirs. Nothing a work holds is touched: a version
-/// written in a role the kind no longer names is still read, and its tab
-/// stays while the work holds one.
-pub(super) fn card_leftovers(config: &mut ProfileConfig, shipped: &ProfileConfig) -> bool {
-    let mut changed = false;
-    for field in &mut config.work_meta_fields {
-        let Some(now) = shipped.work_meta_fields.iter().find(|s| s.key == field.key) else {
-            continue;
-        };
-        if field.kinds != now.kinds
-            && FIELD_KINDS_BEFORE
-                .iter()
-                .any(|(key, before)| *key == field.key && field.kinds == *before)
-        {
-            field.kinds.clone_from(&now.kinds);
-            changed = true;
-        }
-    }
-    for (kind, shipped_kind) in shared_kinds(config, shipped) {
-        let roles: Vec<&str> = kind
-            .version_roles
-            .iter()
-            .map(|role| role.key.as_str())
-            .collect();
-        let now: Vec<&str> = shipped_kind
-            .version_roles
-            .iter()
-            .map(|role| role.key.as_str())
-            .collect();
-        if roles != now
-            && ROLES_BEFORE
-                .iter()
-                .any(|(key, before)| *key == kind.key && roles == *before)
-        {
-            kind.version_roles.clone_from(&shipped_kind.version_roles);
             changed = true;
         }
     }
@@ -1472,23 +1229,6 @@ pub(super) fn reworded_style_hints(config: &mut ProfileConfig, shipped: &Profile
     changed
 }
 
-/// A mark's glyph, where the stored mark names none: the built-in marks
-/// reached every workspace before marks had glyphs; a glyph the owner chose
-/// stays theirs.
-pub(super) fn mark_icons(config: &mut ProfileConfig, shipped: &ProfileConfig) -> bool {
-    let mut changed = false;
-    for mark in &mut config.marks {
-        let Some(shipped_mark) = shipped.marks.iter().find(|m| m.key == mark.key) else {
-            continue;
-        };
-        if mark.icon.is_none() && shipped_mark.icon.is_some() {
-            mark.icon = shipped_mark.icon.clone();
-            changed = true;
-        }
-    }
-    changed
-}
-
 /// The canon (0.84): a note kind the workspace already has - its characters,
 /// its places - becomes a kind of card by gaining the shipped sections, where
 /// the stored kind names none; so do its root flag, the sections its
@@ -1884,63 +1624,6 @@ pub(super) fn arriving_fields(config: &mut ProfileConfig, shipped: &ProfileConfi
 /// carrying the old one is renamed at the next start; see `carry_forward`.
 pub(super) const RENAMED: [(&str, &str); 1] = [("Music", "Studio")];
 
-/// The `score` templates as the four profiles shipped them before v0.61,
-/// when the axes were named in the template's own words. A stored copy
-/// still reading exactly like one of these follows the shipped wording;
-/// see `carry_forward`.
-pub(super) const SCORE_TEMPLATES_BEFORE_METHODS: [&str; 5] = [
-    // Studio's v0.61 wording read `{role:lyrics}`, which a video does not
-    // have; from v0.64 the action is for every kind and reads `{body}`.
-    "Here are the lyrics of a song called \"{title}\".
-
-{role:lyrics}
-
-Judge it as a finished song, along the axes below. Be honest rather than kind: a score that flatters is worth nothing.",
-    "Here are the lyrics of a song called \"{title}\".\n\n{role:lyrics}\n\nJudge it along these axes: Hook (Does the chorus stay with you after one listen), Lyrics (Imagery, rhyme and whether a line earns its place), Emotion (Does it move a listener who knows nothing about it), Production (Arrangement, mix and how finished it sounds), Originality (Distance from the obvious version of this idea), Visual potential (Is there a clip in it, or only a cover).\n\nBe honest rather than kind: a score that flatters is worth nothing.",
-    "Here is a chapter called \"{title}\".\n\n{body}\n\nJudge it along these axes: Pull (Does the reader turn the page, or put the book down here), Prose (Sentence by sentence: rhythm, precision, nothing limp), Character (Do people behave like people rather than like plot requirements), Structure (Does the chapter earn its place and end where it should), Tension (Is something at stake on every page).\n\nBe honest rather than kind: a score that flatters is worth nothing.",
-    "Here are the notes for an episode called \"{title}\".\n\n{body}\n\nJudge it along these axes: Hook (Does the cold open earn the next thirty seconds), Clarity (Could a listener explain the point to someone else afterward), Pacing (Where does it drag, and would a listener skip ahead), Insight (Is there a claim here nobody else is making, or just a summary), Delivery (Energy, pauses, whether it sounds read or spoken), Shareability (Is there a moment worth clipping and sending to a friend).\n\nBe honest rather than kind: a score that flatters is worth nothing.",
-    "Here is a post called \"{title}\".\n\n{body}\n\nJudge it along these axes: Hook (Does the first paragraph survive contact with a stranger's attention span), Usefulness (Could a reader act on this, or is it just an opinion floating by), Clarity (Sentence by sentence: does every paragraph earn the next one), Angle (Is there a take here, or a restatement of what everyone already thinks), Shareability (Is there a line worth quoting out of context).\n\nBe honest rather than kind: a score that flatters is worth nothing.",
-];
-
-/// Templates as they shipped before they read the register of repeats
-/// (v0.85, ADR 0044), by the action they belong to. A stored copy still
-/// reading exactly like one of these follows the shipped wording, which reads
-/// `{register}`; a reworded one stays the owner's.
-pub(super) const TEMPLATES_BEFORE_THE_REGISTER: [(&str, &str); 2] = [
-    (
-        "critique",
-        "Here are the lyrics of a song called \"{title}\".\n\n{role:lyrics}\n\nBe specific and be hard on it: which lines are weak, which images are worn out, what would you cut? Do not rewrite it — say what is wrong.",
-    ),
-    (
-        "polish",
-        "Here are the lyrics of a song called \"{title}\".\n\n{role:lyrics}\n\nSuggest one revision that keeps the voice but fixes what is weakest. Show the changed lines only, with a sentence on why each changed.",
-    ),
-];
-
-/// The critiques as they shipped before they read the context of v0.106
-/// (v0.112), by the action they belong to: the version before the one read
-/// and the score that speaks for it. A stored copy still reading exactly like
-/// one of these follows the shipped wording, which reads `{previous_version}`
-/// and `{score}`; a reworded one stays the owner's.
-pub(super) const TEMPLATES_BEFORE_THE_CONTEXT: [(&str, &str); 4] = [
-    (
-        "critique",
-        "Here are the lyrics of a song called \"{title}\".\n\n{role:lyrics}\n\n{register}\n\nBe specific and be hard on it: which lines are weak, which images are worn out, what would you cut? A word the register bans, or leans on past its limit, is a finding. Do not rewrite it — say what is wrong.",
-    ),
-    (
-        "critique",
-        "Here is a chapter called \"{title}\".\n\n{role:text}\n\nWhere would a reader put this down? Be specific about paragraphs. Name what is limp, what is explained twice, and what the chapter is avoiding. Do not rewrite it.",
-    ),
-    (
-        "critique",
-        "Here is the script for an episode called \"{title}\".\n\n{role:script}\n\nWhere would a listener stop listening? Be specific about timestamps or sections. Name what rambles, what over-explains, and what the episode is avoiding. Do not rewrite it — say what is wrong.",
-    ),
-    (
-        "critique",
-        "Here is a post called \"{title}\".\n\n{role:draft}\n\nWhere would a stranger stop reading? Be specific about paragraphs. Name what is padded, what is obvious, and what the post is avoiding saying. Do not rewrite it — say what is wrong.",
-    ),
-];
-
 /// The scenarios' templates as they shipped before the research (v0.99), by
 /// the action they belong to: they did not read what is starred on the board
 /// of research. A copy still reading exactly like one follows the shipped
@@ -1968,8 +1651,7 @@ pub(super) const TEMPLATES_BEFORE_THE_RESEARCH: [(&str, &str); 4] = [
 /// Methods as earlier releases shipped them, by the action they belong to
 /// (ADR 0021). A stored method still reading exactly like one of these was
 /// never touched by the owner, and follows the shipped wording; one they
-/// rewrote stays theirs. Without it a method once stored never changes again:
-/// [`prompt_details`] only fills a method that is missing.
+/// rewrote stays theirs.
 pub(super) const METHODS_BEFORE: [(&str, &str); 4] = [
     (
         "release-meta",
