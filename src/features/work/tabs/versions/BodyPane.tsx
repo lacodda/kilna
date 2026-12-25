@@ -58,9 +58,10 @@ import { StatusDot } from '@/components/ui/status-dot'
 import { ColumnHead, CompareColumn } from '@/features/work/tabs/versions/CompareColumn'
 import { ReadingText } from '@/features/work/tabs/versions/ReadingText'
 import { StressStrip } from '@/features/work/tabs/versions/StressStrip'
-import { BarTail, useNarrowBar, type BarItem } from '@/features/work/tabs/versions/BarTail'
+import { BarTail, useRoom, type BarItem } from '@/features/work/tabs/versions/BarTail'
 import {
   CheckButtons,
+  CheckMenu,
   CheckStrips,
   useOpenChecks,
   type Check,
@@ -71,6 +72,7 @@ import {
   MarginNotes,
   NOTED_LINE,
   NOTING_LINE,
+  NotesUnder,
   openNotes,
   type MarginOf,
 } from '@/features/work/tabs/versions/MarginNotes'
@@ -134,6 +136,8 @@ interface Props {
   repeats?: boolean
   /** What stands beside the text, to be chosen (`BesideControl`). */
   beside?: ReactNode
+  /** What can be done about the text, under it. */
+  foot?: ReactNode
   /** Put the pane away, for one that stands beside another. */
   onClose?: () => void
   /** The version the text is of, whose margin holds notes (ADR 0195). */
@@ -180,6 +184,7 @@ export function BodyPane({
   previous = null,
   repeats = false,
   beside: besideControl,
+  foot,
   onClose,
   margin = null,
   sung = false,
@@ -245,7 +250,7 @@ export function BodyPane({
   const pane = useRef<HTMLElement>(null)
   const column = useRef<HTMLDivElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
-  const narrow = useNarrowBar(pane)
+  const room = useRoom(pane)
   const noted = margin !== null && repeats && !markdown
   const notes = useQuery({ ...queries.marginNotes(margin?.versionId ?? ''), enabled: noted })
   const { placed, lost } = useMemo(() => openNotes(notes.data ?? []), [notes.data])
@@ -253,7 +258,9 @@ export function BodyPane({
   // A note begun on one version is not written on the next one opened.
   const writing = noting !== null && noting.of === margin?.versionId ? noting.at : null
   const shown = open.isOpen('notes')
-  const beside = against === null && (writing !== null || (shown && placed.length > 0))
+  // In a pane with no room for a margin they are listed under the text.
+  const under = room === 'tight' && shown
+  const beside = against === null && (writing !== null || (shown && !under && placed.length > 0))
   const counted = singing && current && open.isOpen('syllables')
   const picked = usePickedLines(column, text)
   const boxes = useLineBoxes(column, text, beside || counted || picked !== null)
@@ -700,12 +707,16 @@ export function BodyPane({
       <div className="flex shrink-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-1 border-b border-line px-2.5 py-1.5 @max-3xl:gap-x-0.5">
         <div className="flex min-w-0 grow basis-24 items-center gap-2 @max-3xl:basis-14">
           {who}
-          <SaveState
-            savingLabel={t('save.saving')}
-            savedLabel={t('save.saved')}
-            status={editing.status}
-            className="shrink-0"
-          />
+          {/* It keeps its width while it says nothing, so that the bar does not
+              move as one types. A tight pane being read has names to say there. */}
+          {(room !== 'tight' || reading === 'edit' || editing.status !== 'idle') && (
+            <SaveState
+              savingLabel={t('save.saving')}
+              savedLabel={t('save.saved')}
+              status={editing.status}
+              className="shrink-0"
+            />
+          )}
         </div>
         {/* How far this text moved from the one it is compared with by
             default - the count the margin marks - and the way to see it side
@@ -730,20 +741,24 @@ export function BodyPane({
         )}
         {tools}
         <BarRule />
-        {modes.map(({ mode, icon: Icon, label: name }) => (
-          <Button
-            key={mode}
-            variant={reading === mode ? 'soft' : 'icon'}
-            size="icon-sm"
-            aria-pressed={reading === mode}
-            title={name}
-            aria-label={name}
-            disabled={body === null}
-            onClick={() => (mode === 'edit' ? write() : read())}
-          >
-            <Icon aria-hidden />
-          </Button>
-        ))}
+        {/* Reading and writing are one mark in a tight pane: the pen, down
+            while the text is written. */}
+        {modes
+          .filter(({ mode }) => room !== 'tight' || mode === 'edit')
+          .map(({ mode, icon: Icon, label: name }) => (
+            <Button
+              key={mode}
+              variant={reading === mode ? 'soft' : 'icon'}
+              size="icon-sm"
+              aria-pressed={reading === mode}
+              title={name}
+              aria-label={name}
+              disabled={body === null}
+              onClick={() => (mode === 'edit' && reading !== 'edit' ? write() : read())}
+            >
+              <Icon aria-hidden />
+            </Button>
+          ))}
         {/* A text written out of the dictionary, built phrase by phrase in
             the dock while this one is read (v1.31). */}
         {onBuild !== undefined && (
@@ -763,13 +778,17 @@ export function BodyPane({
         {checks.length > 0 && (
           <>
             <BarRule />
-            <CheckButtons checks={checks} isOpen={open.isOpen} onToggle={open.toggle} />
+            {room === 'tight' && checks.length > 1 ? (
+              <CheckMenu checks={checks} isOpen={open.isOpen} onToggle={open.toggle} />
+            ) : (
+              <CheckButtons checks={checks} isOpen={open.isOpen} onToggle={open.toggle} />
+            )}
           </>
         )}
         <BarRule />
         {besideControl}
-        <BarTail items={[copy]} folded={false} />
-        <BarTail items={tail} folded={narrow} />
+        {room !== 'tight' && <BarTail items={[copy]} folded={false} />}
+        <BarTail items={room === 'tight' ? [copy, ...tail] : tail} folded={room !== 'wide'} />
         {onClose !== undefined && (
           <Button
             variant="icon"
@@ -840,7 +859,7 @@ export function BodyPane({
             {beside && margin !== null && (
               <MarginNotes
                 of={margin}
-                notes={shown ? placed : []}
+                notes={shown && !under ? placed : []}
                 boxes={boxes}
                 text={text}
                 writing={writing}
@@ -862,6 +881,8 @@ export function BodyPane({
           </div>
         </TextScroll>
       </div>
+      {foot}
+      {under && against === null && <NotesUnder notes={placed} onFind={showLine} />}
       {shown && <LostNotes notes={lost} />}
       {heard !== null && (
         <SpeechBar

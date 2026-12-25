@@ -22,4 +22,8 @@ is_main: boolean,
  * it was written about one (`meta.about`). The versions tab pairs by
  * this first, and by revision number only for commentary that has none.
  */
-about_version_id: string | null, };
+about_version_id: string | null, 
+/**
+ * The other version, for a comparison of two (`meta.against`, v1.38).
+ */
+against_version_id: string | null, };

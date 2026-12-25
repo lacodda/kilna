@@ -1,6 +1,6 @@
-import { isValidElement, type ReactElement } from 'react'
-import type { LucideIcon } from 'lucide-react'
-import { MenuItem, type MenuItemProps } from '@/components/ui/menu'
+import { isValidElement, type ReactElement, type ReactNode } from 'react'
+import { ChevronRight, type LucideIcon } from 'lucide-react'
+import { MenuItem, MenuSubTrigger, type MenuItemProps } from '@/components/ui/menu'
 import { toned, type MenuTone } from '@/lib/menuTone'
 
 interface Props extends Omit<MenuItemProps, 'tone' | 'className'> {
@@ -22,5 +22,17 @@ export function MenuAction({ icon, tone, className, children, ...props }: Props)
       {Icon === null ? (icon as ReactElement) : <Icon aria-hidden />}
       {children}
     </MenuItem>
+  )
+}
+
+/** An item that opens a menu of its own (inside `MenuSub`), with its icon and
+ *  the mark that says so. */
+export function MenuBranch({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
+  return (
+    <MenuSubTrigger>
+      <Icon aria-hidden />
+      {children}
+      <ChevronRight aria-hidden className="ml-auto text-faint" />
+    </MenuSubTrigger>
   )
 }

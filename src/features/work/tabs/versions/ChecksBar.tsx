@@ -1,6 +1,14 @@
 import { useState, type ReactNode } from 'react'
-import type { LucideIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { Check as CheckIcon, ListChecks, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import {
+  Menu,
+  MenuCheckboxIndicator,
+  MenuCheckboxItem,
+  MenuPopup,
+  MenuTrigger,
+} from '@/components/ui/menu'
 
 /** One of the readings of a text the bar holds: the register, the phrases of
  *  the dictionary, the stresses, the syllables, the repeated words, the notes. */
@@ -99,6 +107,64 @@ export function CheckButtons({
       </Button>
     )
   })
+}
+
+/**
+ * The same checks behind one mark (v1.38), where another text beside this one
+ * leaves the bar no room for five: how many they found together, and a menu to
+ * open and close each.
+ */
+export function CheckMenu({
+  checks,
+  isOpen,
+  onToggle,
+}: {
+  checks: readonly Check[]
+  isOpen: (key: string) => boolean
+  onToggle: (key: string) => void
+}) {
+  const { t } = useTranslation()
+  const found = checks.reduce((sum, check) => sum + check.count, 0)
+  const on = checks.some((check) => check.body !== undefined && isOpen(check.key))
+  const name = t('versions.checks')
+  return (
+    <Menu>
+      <MenuTrigger
+        render={
+          <Button
+            variant={on ? 'soft' : 'icon'}
+            size="sm"
+            className="shrink-0 gap-1 px-1.5"
+            title={name}
+            aria-label={found === 0 ? name : `${name} ${String(found)}`}
+          />
+        }
+      >
+        <ListChecks aria-hidden />
+        {found > 0 && <span className="font-mono tabular-nums">{found}</span>}
+      </MenuTrigger>
+      <MenuPopup align="end">
+        {checks.map(({ key, icon: Icon, label, hint, count }) => (
+          <MenuCheckboxItem
+            key={key}
+            checked={isOpen(key)}
+            closeOnClick={false}
+            title={hint}
+            onCheckedChange={() => onToggle(key)}
+          >
+            <Icon aria-hidden />
+            <span>{label}</span>
+            <span className="ml-auto pl-4 font-mono text-xs text-faint">
+              {count > 0 ? count : ''}
+            </span>
+            <MenuCheckboxIndicator keepMounted className="data-unchecked:invisible">
+              <CheckIcon aria-hidden />
+            </MenuCheckboxIndicator>
+          </MenuCheckboxItem>
+        ))}
+      </MenuPopup>
+    </Menu>
+  )
 }
 
 /** What the open checks found, under the bar. */

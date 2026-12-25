@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Check, ChevronRight, Eye, Merge, X } from 'lucide-react'
+import { advised } from '@/lib/advice'
 import { createVersion } from '@/lib/api/versions'
 import type { Version } from '@/lib/api/types'
 import { assembled, mergeRows, taken, type MergeRow, type Side } from '@/lib/merge'
@@ -40,6 +41,9 @@ interface Props {
   current: boolean
   /** The type the texts are set in. */
   face: string
+  /** The comparison of the two (v1.38): what it is clear about is picked
+   *  before the window opens, and the rest is the person's. */
+  review?: string
   onSaved: (version: Version) => void
 }
 
@@ -65,19 +69,28 @@ export function MergeButton(props: Props) {
     pair,
     sides: new Map(),
   })
-  const sides = picked.pair === pair ? picked.sides : new Map<number, Side>()
+  const { a, b, review } = props
+  const advice = useMemo(
+    () =>
+      review === undefined
+        ? new Map<number, Side>()
+        : advised(mergeRows(a.body, b.body), review, { a: a.label, b: b.label }),
+    [a.body, a.label, b.body, b.label, review],
+  )
+  const sides = picked.pair === pair && picked.sides.size > 0 ? picked.sides : advice
+  const byReview = advice.size > 0
 
   return (
     <>
       <Button
-        variant="ghost"
-        size="xs"
-        title={t('merge.openHint')}
-        disabled={props.a.body === props.b.body}
+        variant={byReview ? 'primary' : 'ghost'}
+        size={review === undefined ? 'xs' : 'sm'}
+        title={t(byReview ? 'merge.byReviewHint' : 'merge.openHint')}
+        disabled={a.body === b.body}
         onClick={() => setOpen(true)}
       >
         <Merge aria-hidden />
-        {t('merge.open')}
+        {t(byReview ? 'merge.byReview' : 'merge.open')}
       </Button>
       {/* A press beside the window does not put it away: a dozen choices are
           behind it. */}
@@ -87,6 +100,7 @@ export function MergeButton(props: Props) {
             <MergeWindow
               {...props}
               sides={sides}
+              advised={byReview}
               onSides={(next) => setPicked({ pair, sides: next })}
               onClose={() => setOpen(false)}
             />
@@ -107,9 +121,11 @@ function MergeWindow({
   face,
   onSaved,
   sides,
+  advised: byReview,
   onSides,
   onClose,
 }: Props & {
+  advised: boolean
   sides: ReadonlyMap<number, Side>
   onSides: (sides: ReadonlyMap<number, Side>) => void
   onClose: () => void
@@ -226,7 +242,7 @@ function MergeWindow({
         }
       >
         <DialogTitle>{t('merge.title')}</DialogTitle>
-        <DialogDescription>{t('merge.about')}</DialogDescription>
+        <DialogDescription>{t(byReview ? 'merge.aboutReview' : 'merge.about')}</DialogDescription>
       </DialogHeader>
       {!result && (
         <div className="grid h-9 shrink-0 grid-cols-2 border-b border-line text-xs">

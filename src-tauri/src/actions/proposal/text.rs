@@ -40,6 +40,12 @@ pub(super) fn version(
     let meta = read.filter(|_| parent.is_none()).map(|about| {
         let mut meta = Map::new();
         meta.insert("about".into(), Value::String(about));
+        // And of a comparison, the other one (v1.38): it is about both.
+        if let Some(against) = version_of(conn, chat.against_id.as_deref(), &work_id) {
+            meta.insert("against".into(), Value::String(against));
+        }
+        // And the chat it was said in, to go on talking about it there.
+        meta.insert("chat".into(), Value::String(chat.id.clone()));
         meta
     });
     let version = actions::version::create(
@@ -99,8 +105,12 @@ pub(super) fn judgement(
 /// Anything else binds to nothing, which the score reads as "the current
 /// version" — the same answer a chat started from the overview gives.
 fn about_version(conn: &Connection, chat: &Chat, work_id: &str) -> Option<String> {
-    let id = chat.version_id.as_deref()?;
-    let found = version::get(conn, id).ok()??;
+    version_of(conn, chat.version_id.as_deref(), work_id)
+}
+
+/// The version of this work an id names, while there is one.
+fn version_of(conn: &Connection, id: Option<&str>, work_id: &str) -> Option<String> {
+    let found = version::get(conn, id?).ok()??;
     (found.work_id == work_id).then_some(found.id)
 }
 

@@ -236,6 +236,17 @@ pub fn compose(
     action: &str,
     about: About<'_>,
 ) -> Result<Composed> {
+    Ok(compose_with_pair(conn, work_id, action, about)?.0)
+}
+
+/// [`compose`], and for an action that compares two versions, which two it
+/// came to: the open one and the one beside it, by id.
+fn compose_with_pair(
+    conn: &Connection,
+    work_id: &str,
+    action: &str,
+    about: About<'_>,
+) -> Result<(Composed, Option<(String, String)>)> {
     let profile = profile::active(conn)?.ok_or_else(|| Error::refused("profile.noneActive"))?;
 
     let template = profile
@@ -512,23 +523,31 @@ pub fn compose(
     // and appending words the person did not write would break that.
     let prompt = super::waiting::instruct(&prompt);
 
+    // Which two, for an action that compares: the name says them, since the
+    // next pair of the same work is another question, and the chat keeps them.
+    let pair = if template.scope() == Scope::Compare {
+        let open = about.version_id.or(work.current_version_id.as_deref());
+        let open = open.map(|id| version::get(conn, id)).transpose()?.flatten();
+        Some(super::prompt::compared(
+            conn,
+            &work,
+            open.as_ref(),
+            about.against_id,
+        )?)
+    } else {
+        None
+    };
+
     // Named on creation rather than left to borrow its first question: a
     // rendered template can open with pages of the work's own text, and a
     // chat list full of lyrics tells nobody which task produced what.
-    let title = match &scene {
-        Some(scene) => format!("{} · {} · #{}", template.label, work.title, scene.position),
-        // Which two, since the next pair of the same work is another question.
-        None if template.scope() == Scope::Compare => {
-            let open = about.version_id.or(work.current_version_id.as_deref());
-            let open = open.map(|id| version::get(conn, id)).transpose()?.flatten();
-            let (open, beside) =
-                super::prompt::compared(conn, &work, open.as_ref(), about.against_id)?;
-            format!(
-                "{} · {} · v{} / v{}",
-                template.label, work.title, open.revision, beside.revision
-            )
-        }
-        None => format!("{} · {}", template.label, work.title),
+    let title = match (&scene, &pair) {
+        (Some(scene), _) => format!("{} · {} · #{}", template.label, work.title, scene.position),
+        (None, Some((open, beside))) => format!(
+            "{} · {} · v{} / v{}",
+            template.label, work.title, open.revision, beside.revision
+        ),
+        (None, None) => format!("{} · {}", template.label, work.title),
     };
     let key = match (&scene, block) {
         (Some(scene), Some(block)) => block_key(action, work_id, &scene.id, block),
@@ -536,13 +555,16 @@ pub fn compose(
         (None, _) => key(action, work_id),
     };
 
-    Ok(Composed {
-        prompt,
-        method: template.method().map(str::to_owned),
-        key,
-        title,
-        attachments,
-    })
+    Ok((
+        Composed {
+            prompt,
+            method: template.method().map(str::to_owned),
+            key,
+            title,
+            attachments,
+        },
+        pair.map(|(open, beside)| (open.id, beside.id)),
+    ))
 }
 
 /// The files as paths, each checked to exist. Repeated paths are listed
@@ -573,8 +595,11 @@ pub fn prepare(
     action: &str,
     about: About<'_>,
 ) -> Result<Prepared> {
-    let composed = compose(conn, work_id, action, about)?;
+    let (composed, pair) = compose_with_pair(conn, work_id, action, about)?;
     let profile = profile::active(conn)?.ok_or_else(|| Error::refused("profile.noneActive"))?;
+    // A comparison is about both of its versions, named or found: what it
+    // ends in says so, whoever started it.
+    let (open, against_id) = pair.unzip();
 
     let chat = super::create(
         conn,
@@ -583,7 +608,8 @@ pub fn prepare(
             work_id: Some(work_id.to_owned()),
             title: Some(composed.title.clone()),
             action: Some(action.to_owned()),
-            version_id: about.version_id.map(str::to_owned),
+            version_id: open.or_else(|| about.version_id.map(str::to_owned)),
+            against_id,
         },
     )?;
 
@@ -730,6 +756,7 @@ pub fn prepare_for_style(conn: &Connection, brick_id: &str, action: &str) -> Res
             title: Some(composed.title.clone()),
             action: Some(action.to_owned()),
             version_id: None,
+            against_id: None,
         },
     )?;
 
@@ -913,6 +940,7 @@ pub fn prepare_for_card(conn: &Connection, note_id: &str, action: &str) -> Resul
             title: Some(composed.title.clone()),
             action: Some(action.to_owned()),
             version_id: None,
+            against_id: None,
         },
     )?;
     Ok(Prepared {
@@ -1979,6 +2007,7 @@ fn prepared(
             title: Some(composed.title.clone()),
             action: Some(action.to_owned()),
             version_id: None,
+            against_id: None,
         },
     )?;
     Ok(Prepared {
@@ -3586,6 +3615,12 @@ mod version_tests {
         assert!(named.prompt.contains("v1\n\nthe lamp is out"));
         assert!(!named.prompt.contains("the lamp is low"));
         assert!(named.title.ends_with("Kiln · v3 / v1"), "{}", named.title);
+
+        // The chat keeps the two, also where neither was named.
+        let started = prepare(&conn, &song.id, "compare", About::default()).unwrap();
+        let chat = super::super::get(&conn, &started.chat_id).unwrap().unwrap();
+        assert_eq!(chat.version_id.as_deref(), Some(third.id.as_str()));
+        assert_eq!(chat.against_id.as_deref(), Some(second.id.as_str()));
 
         // With none named: the one it follows, as the versions tab compares.
         let left_out = compose(&conn, &song.id, "compare", About::default()).unwrap();

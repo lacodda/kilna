@@ -50,6 +50,8 @@ pub struct VersionSummary {
     /// it was written about one (`meta.about`). The versions tab pairs by
     /// this first, and by revision number only for commentary that has none.
     pub about_version_id: Option<String>,
+    /// The other version, for a comparison of two (`meta.against`, v1.38).
+    pub against_version_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ts_rs::TS)]
@@ -289,7 +291,8 @@ pub fn list(conn: &Connection, work_id: &str) -> Result<Vec<VersionSummary>> {
     let mut statement = conn.prepare(
         "SELECT v.id, v.work_id, v.role, v.revision, v.label, length(v.body), v.created_at,
                 v.id = coalesce(w.current_version_id, '') AS is_current, v.parent_version_id,
-                json_extract(v.meta, '$.about'), v.trial_id, v.is_main
+                json_extract(v.meta, '$.about'), v.trial_id, v.is_main,
+                json_extract(v.meta, '$.against')
          FROM work_version v
          JOIN work w ON w.id = v.work_id
          WHERE v.work_id = ?1
@@ -310,6 +313,7 @@ pub fn list(conn: &Connection, work_id: &str) -> Result<Vec<VersionSummary>> {
             parent_version_id: row.get(8)?,
             about_version_id: row.get(9)?,
             trial_id: row.get(10)?,
+            against_version_id: row.get(12)?,
         })
     })?;
 

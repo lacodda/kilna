@@ -43,6 +43,10 @@ pub struct Chat {
     #[ts(optional)]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub version_id: Option<String>,
+    /// The version it was held against, for an action about two (v1.38).
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub against_id: Option<String>,
     pub created_at: String,
     pub updated_at: String,
 }
@@ -104,6 +108,8 @@ pub struct NewChat {
     pub action: Option<String>,
     #[serde(default)]
     pub version_id: Option<String>,
+    #[serde(default)]
+    pub against_id: Option<String>,
 }
 
 /// A chat as the list draws it: named, priced, tied to its work.
@@ -153,15 +159,16 @@ pub const USER: &str = "user";
 pub const ASSISTANT: &str = "assistant";
 
 const SELECT_CHAT: &str = "SELECT id, profile_id, work_id, title, session_id, waiting_since, \
-                            created_at, updated_at, action, version_id FROM chat";
+                            created_at, updated_at, action, version_id, against_id FROM chat";
 
 pub fn create(conn: &Connection, profile_id: &str, new: NewChat) -> Result<Chat> {
     let id = uuid::Uuid::new_v4().to_string();
     let timestamp = now();
 
     conn.execute(
-        "INSERT INTO chat (id, profile_id, work_id, title, action, version_id, created_at, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7)",
+        "INSERT INTO chat (id, profile_id, work_id, title, action, version_id, against_id,
+                           created_at, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8)",
         params![
             id,
             profile_id,
@@ -169,6 +176,7 @@ pub fn create(conn: &Connection, profile_id: &str, new: NewChat) -> Result<Chat>
             new.title,
             new.action,
             new.version_id,
+            new.against_id,
             timestamp
         ],
     )?;
@@ -602,6 +610,7 @@ fn read_chat(row: &rusqlite::Row<'_>) -> rusqlite::Result<Chat> {
         updated_at: row.get(7)?,
         action: row.get(8)?,
         version_id: row.get(9)?,
+        against_id: row.get(10)?,
     })
 }
 

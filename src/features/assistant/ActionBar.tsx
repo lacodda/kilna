@@ -19,9 +19,10 @@ import {
   MenuGroupLabel,
   MenuPopup,
   MenuSeparator,
+  MenuSub,
   MenuTrigger,
 } from '@/components/ui/menu'
-import { MenuAction } from '@/components/MenuAction'
+import { MenuAction, MenuBranch } from '@/components/MenuAction'
 import { TaskPreviewDialog } from '@/features/assistant/TaskPreviewDialog'
 import { StylePickerDialog } from '@/features/styles/StylePickerDialog'
 import { openStyleEditor } from '@/lib/styleEditor'
@@ -33,6 +34,10 @@ interface Props {
       the template reads it and a score or a commentary binds to it. Without
       it the action is about the work as it stands. */
   versionId?: string
+  /** The version standing beside that one (v1.38): the actions about two
+      versions are offered with it, apart from those about the open one. Both
+      are named, `v5`, over their halves of the menu. */
+  compare?: { againstId: string; here: string; against: string }
   /** The scene the actions are about: only scene actions are offered, and
       each starts on this row of the board. Without it, work actions. */
   sceneId?: string
@@ -61,7 +66,7 @@ function readsStyles(action: PromptTemplate): boolean {
 export function actionsFor(
   actions: PromptTemplate[],
   kind: string | undefined,
-  scope: 'work' | 'scene',
+  scope: 'work' | 'scene' | 'compare',
 ): PromptTemplate[] {
   if (kind === undefined) return []
   // By scope first: an action about a style brick or a comment belongs to
@@ -97,6 +102,7 @@ export function actionsFor(
 export function ActionBar({
   workId,
   versionId,
+  compare,
   sceneId,
   block,
   hint,
@@ -116,9 +122,16 @@ export function ActionBar({
   // watching this bar gives its button back through the run events' bridge.
   const running = useQuery({ ...queries.activeTasks(), staleTime: 0 })
 
+  const aboutTwo = compare === undefined ? [] : actionsFor(profile.config.prompts, kind, 'compare')
   const start = useAppMutation({
     mutationFn: ({ action, styleBrickIds }: { action: string; styleBrickIds?: string[] }) =>
-      startTask(workId, action, { versionId, sceneId, block, styleBrickIds }),
+      startTask(workId, action, {
+        versionId,
+        againstId: aboutTwo.some((one) => one.key === action) ? compare?.againstId : undefined,
+        sceneId,
+        block,
+        styleBrickIds,
+      }),
     refresh: [keys.activeTasks, keys.allChats],
     onSuccess: (started) => {
       say.info(t('assistant.taskStarted', { title: started.title }))
@@ -126,7 +139,7 @@ export function ActionBar({
   })
 
   const actions = actionsFor(profile.config.prompts, kind, sceneId === undefined ? 'work' : 'scene')
-  if (actions.length === 0) return null
+  if (actions.length + aboutTwo.length === 0) return null
 
   const busy = new Set(running.data ?? [])
   // The action whose start has not come back yet. Held only for that moment:
@@ -220,6 +233,32 @@ export function ActionBar({
     </div>
   )
 
+  const offered = (action: PromptTemplate, explained = false) => {
+    const working = busy.has(taskKey(action.key, workId, sceneId, block)) || pending === action.key
+    return (
+      <MenuAction
+        icon={actionIconOf(action)}
+        key={action.key}
+        disabled={working}
+        title={
+          describe(action) === ''
+            ? sayLabel(action.label)
+            : `${sayLabel(action.label)} — ${describe(action)}`
+        }
+        onClick={() => go(action)}
+      >
+        <span className="flex flex-col">
+          {working
+            ? t('assistant.actionWorking', { label: sayLabel(action.label) })
+            : sayLabel(action.label)}
+          {explained && describe(action) !== '' && (
+            <span className="max-w-72 text-xs whitespace-normal text-dim">{describe(action)}</span>
+          )}
+        </span>
+      </MenuAction>
+    )
+  }
+
   // The same actions, behind one button. Each row carries its glyph and its
   // short name, and the long description is the title the way it is on a
   // button — one place decides what an action is called and what it says.
@@ -246,47 +285,45 @@ export function ActionBar({
       </MenuTrigger>
 
       <MenuPopup align="end">
-        {actions.map((action) => {
-          const Icon = actionIconOf(action)
-          const working =
-            busy.has(taskKey(action.key, workId, sceneId, block)) || pending === action.key
-          return (
-            <MenuAction
-              icon={Icon}
-              key={action.key}
-              disabled={working}
-              title={
-                describe(action) === ''
-                  ? sayLabel(action.label)
-                  : `${sayLabel(action.label)} — ${describe(action)}`
-              }
-              onClick={() => go(action)}
-            >
-              {working
-                ? t('assistant.actionWorking', { label: sayLabel(action.label) })
-                : sayLabel(action.label)}
-            </MenuAction>
-          )
-        })}
+        {compare !== undefined && aboutTwo.length > 0 && (
+          <>
+            <MenuGroup>
+              <MenuGroupLabel>
+                {t('assistant.onBoth', { first: compare.here, second: compare.against })}
+              </MenuGroupLabel>
+              {aboutTwo.map((action) => offered(action, true))}
+            </MenuGroup>
+            {actions.length > 0 && <MenuSeparator />}
+          </>
+        )}
+        <MenuGroup>
+          {compare !== undefined && aboutTwo.length > 0 && actions.length > 0 && (
+            <MenuGroupLabel>{t('assistant.onOne', { name: compare.here })}</MenuGroupLabel>
+          )}
+          {actions.map((action) => offered(action))}
+        </MenuGroup>
         {/* What an action would send, before it is sent (v0.166). The row of
             buttons has an eye beside each; behind one button there was no
-            way to look, and the card's own bar is that button. */}
+            way to look, and the card's own bar is that button. A menu of its
+            own (v1.38): fourteen actions named twice ran off the window. */}
         <MenuSeparator />
-        <MenuGroup>
-          <MenuGroupLabel>{t('assistant.previewMenu')}</MenuGroupLabel>
-          {actions.map((action) => (
-            <MenuAction
-              icon={Eye}
-              key={action.key}
-              title={t('assistant.previewTask', { label: sayLabel(action.label) })}
-              onClick={() => {
-                setPreviewing(action)
-              }}
-            >
-              {sayLabel(action.label)}
-            </MenuAction>
-          ))}
-        </MenuGroup>
+        <MenuSub>
+          <MenuBranch icon={Eye}>{t('assistant.previewMenu')}</MenuBranch>
+          <MenuPopup align="end">
+            {[...aboutTwo, ...actions].map((action) => (
+              <MenuAction
+                icon={actionIconOf(action)}
+                key={action.key}
+                title={t('assistant.previewTask', { label: sayLabel(action.label) })}
+                onClick={() => {
+                  setPreviewing(action)
+                }}
+              >
+                {sayLabel(action.label)}
+              </MenuAction>
+            ))}
+          </MenuPopup>
+        </MenuSub>
       </MenuPopup>
     </Menu>
   )
@@ -323,7 +360,14 @@ export function ActionBar({
           onOpenChange={(open) => {
             if (!open) setPreviewing(null)
           }}
-          target={{ on: 'work', workId, versionId, sceneId, block }}
+          target={{
+            on: 'work',
+            workId,
+            versionId,
+            againstId: aboutTwo.includes(previewing) ? compare?.againstId : undefined,
+            sceneId,
+            block,
+          }}
           action={previewing}
           onStarted={() => {
             setPreviewing(null)

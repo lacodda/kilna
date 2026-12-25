@@ -23,6 +23,7 @@ function version(
     is_current: false,
     is_main: false,
     about_version_id: null,
+    against_version_id: null,
     ...fields,
   }
 }
@@ -56,6 +57,18 @@ describe('isCommentary', () => {
 describe('commentaryOn', () => {
   it('pairs commentary that names its version by that', () => {
     expect(commentaryOn(all, roles, lyrics2).map((v) => v.id)).toEqual(['c1'])
+  })
+
+  it('sets a comparison of two versions beside either', () => {
+    const both = version({
+      id: 'c2',
+      role: 'critique',
+      revision: 2,
+      about_version_id: 'l2',
+      against_version_id: 'l1',
+    })
+    expect(commentaryOn([...all, both], roles, lyrics1).map((v) => v.id)).toContain('c2')
+    expect(commentaryOn([...all, both], roles, lyrics2).map((v) => v.id)).toContain('c2')
   })
 
   it('pairs commentary that names nothing by revision number', () => {

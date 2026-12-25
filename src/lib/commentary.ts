@@ -13,7 +13,8 @@ import type { VersionRole, VersionSummary } from '@/lib/api/types'
  * Commentary that says which version it is about (`about_version_id`, written
  * by an action started on that version) is paired by that. Commentary that
  * does not - imported, or written before the field existed - is paired by
- * revision number, the way it always was.
+ * revision number, the way it always was. A comparison of two versions is
+ * about both, and stands beside either (`against_version_id`, v1.38).
  */
 
 /** Whether `role` is written about another role rather than standing alone. */
@@ -45,7 +46,7 @@ export function commentaryOn(
     (version) =>
       about.has(version.role) &&
       (version.about_version_id !== null
-        ? version.about_version_id === open.id
+        ? version.about_version_id === open.id || version.against_version_id === open.id
         : version.revision === open.revision),
   )
 }

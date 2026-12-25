@@ -46,6 +46,9 @@ interface Props {
   workId: string
 }
 
+/** A window this wide holds the list, two versions and a review of them. */
+const ROOM_FOR_THREE = 1600
+
 /** Reading or editing, as a kind's last text was left (v0.196). */
 const isReading = oneOf<Reading>('view', 'edit')
 
@@ -120,6 +123,8 @@ export function VersionPanel({ workId }: Props) {
   // default - reading a review away from its text is reading half of it - and
   // one press gives the text the panel's whole width on a narrow window.
   const [besideSet, setBesideSet] = useState<string | null>(null)
+  // The comparison it was asked for over, where there is little room.
+  const [besideOver, setBesideOver] = useState<string | null>(null)
 
   const versions = useQuery(queries.versions(workId))
   const all = versions.data ?? []
@@ -236,10 +241,17 @@ export function VersionPanel({ workId }: Props) {
       : []),
   ]
   const besideKept = besideSet ?? keptBeside ?? COMMENTARY
-  const standing = besideOptions.some((option) => option.key === besideKept) ? besideKept : NOTHING
+  // Two versions side by side need the width: on a window with no room for a
+  // third text it steps aside while they are compared, unless it is asked for,
+  // and comes back after. What is kept is not touched.
+  const crowded =
+    comparedId !== null && comparedId !== besideOver && window.innerWidth < ROOM_FOR_THREE
+  const standing =
+    !crowded && besideOptions.some((option) => option.key === besideKept) ? besideKept : NOTHING
   const besideRole = besideRoles.find((role) => role.key === standing)
   const beside = standing !== NOTHING && openSummary !== null
   const putBeside = (what: string) => {
+    setBesideOver(comparedId)
     setBesideSet(what)
     keepBeside(what)
   }
@@ -552,6 +564,15 @@ export function VersionPanel({ workId }: Props) {
                 workId={workId}
                 menu
                 versionId={shown.id}
+                compare={
+                  againstId !== null && compared.data != null
+                    ? {
+                        againstId,
+                        here: `v${String(shown.revision)}`,
+                        against: `v${String(compared.data.revision)}`,
+                      }
+                    : undefined
+                }
                 hint={t('versions.actionsOn', { name: nameOf(shown) })}
               />
             )}
@@ -693,6 +714,11 @@ export function VersionPanel({ workId }: Props) {
               roles={roles}
               comments={comments}
               revision={openSummary.revision}
+              versions={all}
+              onMade={(version) => {
+                setMade(version.id)
+                setComparedId(null)
+              }}
               staged={staged === 'comment'}
               onStage={(on) => setStaged(on ? 'comment' : null)}
               onClose={() => putBeside(NOTHING)}

@@ -706,6 +706,7 @@ export const queries = {
         workId,
         action,
         about.versionId ?? '',
+        about.againstId ?? '',
         about.sceneId ?? '',
         about.block ?? '',
         about.attachments ?? [],

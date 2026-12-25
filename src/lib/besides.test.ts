@@ -23,6 +23,7 @@ const version = (id: string, fields: Partial<VersionSummary> = {}): VersionSumma
   is_current: false,
   is_main: false,
   about_version_id: null,
+  against_version_id: null,
   ...fields,
 })
 

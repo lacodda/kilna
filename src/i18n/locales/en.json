@@ -120,6 +120,8 @@
     "beside": "Beside the text",
     "besideOne": "{{name}}, beside the text",
     "besideNothing": "Nothing",
+    "discuss": "Discuss in the chat",
+    "checks": "What the text was checked for",
     "besideClose": "Put it away",
     "openSubject": "Open the revision this was written about",
     "noCommentary": "Nothing written about the text in this role yet.",
@@ -197,6 +199,9 @@
     }
   },
   "merge": {
+    "byReview": "Put together by this review",
+    "byReviewHint": "Open the two side by side with the lines this review prefers picked already",
+    "aboutReview": "The lines the review is clear about are picked. The rest is yours to pick, and any of them can be changed.",
     "open": "Put together",
     "openHint": "Make a new version out of these two, line by line",
     "title": "Put a version together from two",
@@ -1319,6 +1324,8 @@
     "scenesRevisedMark": "Revised",
     "proposalRefused": "Nothing to apply — the answer’s block could not be read as a proposal: {{why}}",
     "previewTask": "Preview what “{{label}}” sends",
+    "onBoth": "Both versions: {{first}} and {{second}}",
+    "onOne": "Only {{name}}",
     "previewMenu": "See what it sends",
     "previewTitle": "{{label}} — what will be sent",
     "previewHint": "Exactly what the run receives: the message with the work filled in, and the method it is briefed with.",

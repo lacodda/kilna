@@ -305,6 +305,46 @@ function NoteForm({
 }
 
 /**
+ * The notes of a pane too narrow for a margin (v1.38): under the text, each by
+ * the first of its lines, which leads to them.
+ */
+export function NotesUnder({
+  notes,
+  onFind,
+}: {
+  notes: readonly (PlacedNote & { at: LineRun })[]
+  onFind: (line: number) => void
+}) {
+  const { t } = useTranslation()
+  if (notes.length === 0) return null
+  return (
+    <div
+      role="group"
+      aria-label={t('margin.title')}
+      className="flex max-h-40 shrink-0 flex-col gap-1 overflow-y-auto border-t border-line px-2 py-2 text-xs"
+    >
+      {notes.map((note) => (
+        <div key={note.id} className="flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="xs"
+            className="max-w-2/5 min-w-0 shrink-0 font-mono"
+            title={note.quote}
+            onClick={() => onFind(note.at.from)}
+          >
+            <span className="truncate">{note.quote.split('\n')[0]}</span>
+          </Button>
+          <span className="selectable min-w-0 flex-1 truncate" title={note.body}>
+            {note.body}
+          </span>
+          <DoneButton id={note.id} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/**
  * The notes whose lines are gone from this version: under the text, each with
  * what its lines said, to be dealt with or left for the version that has them.
  */

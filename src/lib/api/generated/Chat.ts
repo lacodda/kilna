@@ -19,4 +19,8 @@ action?: string,
  * rather than on the work's current version. What the chat proposes
  * is about it, and applying binds to it.
  */
-version_id?: string, created_at: string, updated_at: string, };
+version_id?: string, 
+/**
+ * The version it was held against, for an action about two (v1.38).
+ */
+against_id?: string, created_at: string, updated_at: string, };

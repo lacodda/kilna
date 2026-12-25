@@ -126,6 +126,11 @@ Which roles are read together is the profile's to say, in
 [`beside`](/kilna/reference/profile-document/#version_roles). What you left
 beside the last work of a kind is what the next one opens with.
 
+On a small window the text beside takes room from the one you read, and the bar
+over it folds: the checks stand behind one mark with how many they found, the
+notes are listed under the text rather than in its margin. While two versions
+are compared there, the text beside steps aside; the columns icon brings it back.
+
 ## Writing a version from nothing, or from a copy
 
 Two moments need a decision before the text, and they open the form:
@@ -261,6 +266,22 @@ The arrows walk it from the keyboard: up and down between the lines, left and
 right between the sides. **Next** goes to the next line you have not decided,
 and **Result** shows the text as it comes out. It is saved as the next version,
 written from the one that was open, so neither of the two is touched.
+
+### Asking the assistant about the two
+
+With two versions side by side, **AI actions** opens on what is asked of both:
+**Compare the versions** reads them whole and says which lines are stronger
+where, what the change lost and what to take from each (since v1.38). What is
+asked of the open one alone is under it, as before.
+
+The answer is kept as a critique, and stands [beside](#beside-the-text) either
+of the two, under both their numbers. Two things can be done from there:
+
+- **Put together by this review** opens the window above with the lines the
+  review prefers picked already: those it quotes under the version they are
+  better in, and the parts its table takes from one of the two. What it does not
+  settle is left for you, and any pick can be changed.
+- **Discuss in the chat** opens the chat it was said in, to go on asking.
 
 ## Repeated words
 

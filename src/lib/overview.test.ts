@@ -250,6 +250,7 @@ function summary(over: Partial<VersionSummary> & Pick<VersionSummary, 'id'>): Ve
     is_current: false,
     is_main: false,
     about_version_id: null,
+    against_version_id: null,
     ...over,
   }
 }

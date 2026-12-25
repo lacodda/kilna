@@ -54,6 +54,7 @@ fn chat_about(conn: &Connection, profile_id: &str, work_id: &str, version_id: &s
             title: Some("Critique".into()),
             action: Some("critique".into()),
             version_id: Some(version_id.to_owned()),
+            against_id: None,
         },
     )
     .unwrap()
@@ -123,6 +124,46 @@ fn a_commentary_says_which_version_it_is_about() {
         .unwrap();
     assert_eq!(summary.about_version_id.as_deref(), Some(first.as_str()));
     assert_eq!(summary.role, "critique");
+}
+
+/// A critique out of a comparison is about both of its versions.
+#[test]
+fn a_comparison_says_which_two_versions_it_is_about() {
+    let (conn, profile_id, work_id, first) = two_revisions();
+    let second = version::latest(&conn, &work_id, "lyrics")
+        .unwrap()
+        .unwrap()
+        .id;
+    let chat = assistant::create(
+        &conn,
+        &profile_id,
+        assistant::NewChat {
+            work_id: Some(work_id.clone()),
+            version_id: Some(second.clone()),
+            against_id: Some(first.clone()),
+            ..assistant::NewChat::default()
+        },
+    )
+    .unwrap();
+    let meta = proposal_meta(
+        "Claude Code",
+        &Proposal::Version {
+            role: "critique".into(),
+            label: None,
+            from: None,
+        },
+        None,
+    )
+    .unwrap();
+    let message = assistant::append(&conn, &chat.id, ASSISTANT, "v2 is the stronger", meta);
+    apply(&conn, &message.unwrap().id, Overrides::default()).unwrap();
+
+    let listed = version::list(&conn, &work_id).unwrap();
+    let kept = listed.iter().find(|v| v.role == "critique").unwrap();
+    assert_eq!(kept.about_version_id.as_deref(), Some(second.as_str()));
+    assert_eq!(kept.against_version_id.as_deref(), Some(first.as_str()));
+    let whole = version::get(&conn, &kept.id).unwrap().unwrap();
+    assert_eq!(whole.meta["chat"], chat.id.as_str());
 }
 
 /// A rewrite in the role of the version the chat is about is that

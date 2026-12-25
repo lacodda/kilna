@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import type { VersionRole, VersionSummary } from '@/lib/api/types'
+import type { Version, VersionRole, VersionSummary } from '@/lib/api/types'
 import { queries } from '@/lib/query/queries'
 import { useBodyEditing } from '@/lib/useBodyEditing'
 import { labelOf, useWorkKind } from '@/lib/useProfile'
@@ -9,6 +9,7 @@ import { useKindChoice } from '@/lib/lasting'
 import { isString } from '@/lib/spaceStore'
 import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { BodyPane, type Reading } from '@/features/work/tabs/versions/BodyPane'
+import { CommentaryFoot, versionPair } from '@/features/work/tabs/versions/CommentaryFoot'
 import { Stage } from '@/components/Stage'
 
 interface Props {
@@ -18,6 +19,10 @@ interface Props {
   comments: VersionSummary[]
   /** The open revision's number, for the bar. */
   revision: number
+  /** Every version of the work, for the two a comparison is about. */
+  versions: readonly VersionSummary[]
+  /** A version put together out of what a comparison said. */
+  onMade: (version: Version) => void
   staged: boolean
   onStage: (staged: boolean) => void
   onClose: () => void
@@ -38,7 +43,17 @@ interface Props {
  * a portal, where the pane mounts anew - keeps the kind picked and the way it
  * is being read.
  */
-export function Commentary({ workId, roles, comments, revision, staged, onStage, onClose }: Props) {
+export function Commentary({
+  workId,
+  roles,
+  comments,
+  revision,
+  versions,
+  onMade,
+  staged,
+  onStage,
+  onClose,
+}: Props) {
   const { t } = useTranslation()
   const [pickedId, setPickedId] = useState<string | null>(null)
   const [reading, setReading] = useState<Reading>('view')
@@ -78,6 +93,12 @@ export function Commentary({ workId, roles, comments, revision, staged, onStage,
   })
 
   const role = comment.data?.role ?? comments[0]?.role ?? ''
+  const pairOf = (entry: VersionSummary | undefined) => {
+    const a = versions.find((version) => version.id === entry?.about_version_id)
+    const b = versions.find((version) => version.id === entry?.against_version_id)
+    return a === undefined || b === undefined ? null : { a, b }
+  }
+  const pair = pairOf(comments.find((entry) => entry.id === openId))
 
   const pane = (
     <BodyPane
@@ -99,6 +120,7 @@ export function Commentary({ workId, roles, comments, revision, staged, onStage,
               {comments.map((entry) => (
                 <Segment key={entry.id} value={entry.id}>
                   {labelOf(roles, entry.role)}
+                  {pairOf(entry) !== null && ` · ${versionPair(pairOf(entry)!)}`}
                 </Segment>
               ))}
             </SegmentedControl>
@@ -106,7 +128,7 @@ export function Commentary({ workId, roles, comments, revision, staged, onStage,
             <span className="truncate font-mono text-xs text-faint">{labelOf(roles, role)}</span>
           )}
           <span className="truncate font-mono text-xs text-faint">
-            {t('versions.revision', { number: revision })}
+            {pair === null ? t('versions.revision', { number: revision }) : versionPair(pair)}
           </span>
         </>
       }
@@ -118,6 +140,18 @@ export function Commentary({ workId, roles, comments, revision, staged, onStage,
       staged={staged}
       onStage={onStage}
       onClose={onClose}
+      foot={
+        reading === 'view' && comment.data?.id === openId && comment.data !== null ? (
+          <CommentaryFoot
+            workId={workId}
+            roles={roles}
+            versions={versions}
+            comment={comment.data}
+            pair={pair}
+            onMade={onMade}
+          />
+        ) : null
+      }
     />
   )
 

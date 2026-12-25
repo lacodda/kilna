@@ -182,7 +182,8 @@ describe("the menu of the card's actions", () => {
     const { main } = await openOverview(IDS.song)
     fireEvent.click(within(main).getByRole('button', { name: en.assistant.actions }))
 
-    const looks = await screen.findByRole('group', { name: en.assistant.previewMenu })
+    fireEvent.click(await screen.findByRole('menuitem', { name: en.assistant.previewMenu }))
+    const looks = await screen.findByRole('menu', { name: en.assistant.previewMenu })
     const rows = within(looks).getAllByRole('menuitem')
     expect(rows.length).toBeGreaterThan(0)
 

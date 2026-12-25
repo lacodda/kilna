@@ -16,23 +16,29 @@ export interface BarItem {
   onPress: () => void
 }
 
-/** Narrower than this the bar has no room for all of it. */
-const ROOM = 880
+/** How much a pane has room for: all of its bar; the bar without its tail;
+ *  or, with another text beside it on a small window, one mark for each group
+ *  of it, and nothing in the text's margin. */
+export type Room = 'wide' | 'narrow' | 'tight'
+const NARROW = 880
+const TIGHT = 560
 
-/** Whether the bar of `ref` is too narrow for its tail. Wide where nothing is
- *  laid out to measure. */
-export function useNarrowBar(ref: RefObject<HTMLElement | null>): boolean {
-  const [narrow, setNarrow] = useState(false)
+/** The room of the pane `ref`. Wide where nothing is laid out to measure. */
+export function useRoom(ref: RefObject<HTMLElement | null>): Room {
+  const [room, setRoom] = useState<Room>('wide')
   useLayoutEffect(() => {
     const bar = ref.current
     if (bar === null || typeof ResizeObserver === 'undefined') return
-    const measure = () => setNarrow(bar.clientWidth > 0 && bar.clientWidth < ROOM)
+    const measure = () => {
+      const width = bar.clientWidth
+      setRoom(width === 0 || width >= NARROW ? 'wide' : width >= TIGHT ? 'narrow' : 'tight')
+    }
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(bar)
     return () => observer.disconnect()
   }, [ref])
-  return narrow
+  return room
 }
 
 /**

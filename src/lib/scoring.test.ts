@@ -288,6 +288,7 @@ describe('judged versions', () => {
     is_current,
     is_main: false,
     about_version_id: null,
+    against_version_id: null,
   })
 
   it('judges the roles that are the work, not the ones about it', () => {

@@ -40,6 +40,8 @@ export type TaskTarget =
       on: 'work'
       workId: string
       versionId?: string
+      /** The version the first is compared with, for an action about two. */
+      againstId?: string
       sceneId?: string
       /** One prompt block of that scene, when the action is aimed at one. */
       block?: string
@@ -118,6 +120,7 @@ export function TaskPreviewDialog({
     target.on === 'work'
       ? queries.taskPreview(target.workId, action.key, {
           versionId: target.versionId,
+          againstId: target.againstId,
           sceneId: target.sceneId,
           block: target.block,
           attachments,
@@ -177,6 +180,7 @@ export function TaskPreviewDialog({
         case 'work':
           return startTask(target.workId, action.key, {
             versionId: target.versionId,
+            againstId: target.againstId,
             sceneId: target.sceneId,
             block: target.block,
             attachments: pathsOf(attachmentsText),

@@ -769,8 +769,15 @@ function summary(studio: Studio, row: Version): VersionSummary {
     created_at: row.created_at,
     is_current: owner?.current_version_id === row.id,
     is_main: false,
-    about_version_id: null,
+    // As `json_extract` reads them: what it is about, and of a comparison the other.
+    about_version_id: named(row, 'about'),
+    against_version_id: named(row, 'against'),
   }
+}
+
+const named = (row: Version, key: string) => {
+  const id = row.meta[key]
+  return typeof id === 'string' ? id : null
 }
 
 function scored(studio: Studio, row: Work): ScoredWork {
