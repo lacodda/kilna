@@ -567,6 +567,7 @@ export function VersionPanel({ workId }: Props) {
             ? {
                 label: nameOf(compared.data),
                 body: compared.data.body,
+                here: openSummary === null ? '' : nameOf(openSummary),
                 onClose: () => setComparedId(null),
               }
             : null

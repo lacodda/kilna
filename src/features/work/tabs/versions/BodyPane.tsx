@@ -46,7 +46,7 @@ import { MarkedTextarea, type Mark } from '@/components/ui/marked-text'
 import { SaveState } from '@/components/ui/save-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { StatusDot } from '@/components/ui/status-dot'
-import { CompareColumn } from '@/features/work/tabs/versions/CompareColumn'
+import { ColumnHead, CompareColumn } from '@/features/work/tabs/versions/CompareColumn'
 import { ReadingText } from '@/features/work/tabs/versions/ReadingText'
 import { StressStrip } from '@/features/work/tabs/versions/StressStrip'
 import { ChecksBar, type Check } from '@/features/work/tabs/versions/ChecksBar'
@@ -82,8 +82,9 @@ interface Props {
   body: string | null
   reading: Reading
   onReading: (mode: Reading) => void
-  /** The version standing beside this one, when one was picked. */
-  against?: { label: string; body: string; onClose: () => void } | null
+  /** The version standing beside this one, when one was picked, and what
+   *  this one is called over its own column. */
+  against?: { label: string; body: string; here: string; onClose: () => void } | null
   /** The version this one is compared with by default - the one it was
    *  written from, or the revision below it (`lib/history`). While nothing
    *  stands beside the text, the lines changed since it are marked in the
@@ -622,11 +623,21 @@ export function BodyPane({
           >
             <div
               className={cn(
-                'flex min-w-0 flex-1 flex-col *:flex-1',
+                'flex min-w-0 flex-1 flex-col',
                 against !== null && pressed === 'against' && 'unselectable',
               )}
             >
-              {content}
+              {against !== null && (
+                <ColumnHead
+                  label={against.here}
+                  count={
+                    (diff.counts?.added ?? 0) > 0
+                      ? t('versions.diffAdded', { count: diff.counts!.added })
+                      : null
+                  }
+                />
+              )}
+              <div className="flex min-w-0 flex-1 flex-col *:flex-1">{content}</div>
             </div>
             {against !== null && (
               <CompareColumn

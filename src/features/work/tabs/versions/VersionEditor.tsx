@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input'
 import { MarkedTextarea } from '@/components/ui/marked-text'
 import { Markdown } from '@/components/Markdown'
 import { cn } from '@/lib/utils'
-import { CompareColumn } from '@/features/work/tabs/versions/CompareColumn'
+import { ColumnHead, CompareColumn } from '@/features/work/tabs/versions/CompareColumn'
 import { TextScroll } from '@/components/TextScroll'
 import { textMetrics } from '@/features/work/tabs/versions/metrics'
 import { replacesSkeleton } from '@/lib/skeletons'
@@ -127,46 +127,58 @@ export function VersionEditor({
 
       <TextScroll label={t('versions.draftPlaceholder')}>
         <div className="flex min-w-0 flex-1">
-          <div className="flex min-w-0 flex-1 flex-col *:flex-1">
-            {preview && markdown ? (
-              <div className={metrics}>
-                {draft.trim() === '' ? (
-                  <p className="text-sm text-faint">{t('versions.previewEmpty')}</p>
-                ) : (
-                  <Markdown body={draft} />
-                )}
-              </div>
-            ) : (
-              <MarkedTextarea
-                ref={area}
-                value={draft}
-                onChange={onDraftChange}
-                onPaste={(event) => {
-                  // Selected, not written: the paste itself replaces it, so
-                  // the box's own Ctrl+Z brings the skeleton back.
-                  const box = event.currentTarget
-                  const pasted = event.clipboardData.getData('text/plain')
-                  if (
-                    untouched &&
-                    box.selectionStart === box.selectionEnd &&
-                    replacesSkeleton(pasted, draft, box.selectionStart)
-                  )
-                    box.select()
-                }}
-                onKeyDown={(event) => {
-                  // Escape puts the form away, as it leaves every editor
-                  // here; the draft is kept, so nothing is lost by it.
-                  if (event.key === 'Escape' && onCancel !== undefined) {
-                    event.preventDefault()
-                    onCancel()
-                  }
-                }}
-                placeholder={t('versions.draftPlaceholder')}
-                aria-label={t('versions.draftPlaceholder')}
-                lineMarks={diff.added}
-                className={cn('block w-full placeholder:text-faint', metrics)}
+          <div className="flex min-w-0 flex-1 flex-col">
+            {source != null && (
+              <ColumnHead
+                label={t('versions.new')}
+                count={
+                  (diff.counts?.added ?? 0) > 0
+                    ? t('versions.diffAdded', { count: diff.counts!.added })
+                    : null
+                }
               />
             )}
+            <div className="flex min-w-0 flex-1 flex-col *:flex-1">
+              {preview && markdown ? (
+                <div className={metrics}>
+                  {draft.trim() === '' ? (
+                    <p className="text-sm text-faint">{t('versions.previewEmpty')}</p>
+                  ) : (
+                    <Markdown body={draft} />
+                  )}
+                </div>
+              ) : (
+                <MarkedTextarea
+                  ref={area}
+                  value={draft}
+                  onChange={onDraftChange}
+                  onPaste={(event) => {
+                    // Selected, not written: the paste itself replaces it, so
+                    // the box's own Ctrl+Z brings the skeleton back.
+                    const box = event.currentTarget
+                    const pasted = event.clipboardData.getData('text/plain')
+                    if (
+                      untouched &&
+                      box.selectionStart === box.selectionEnd &&
+                      replacesSkeleton(pasted, draft, box.selectionStart)
+                    )
+                      box.select()
+                  }}
+                  onKeyDown={(event) => {
+                    // Escape puts the form away, as it leaves every editor
+                    // here; the draft is kept, so nothing is lost by it.
+                    if (event.key === 'Escape' && onCancel !== undefined) {
+                      event.preventDefault()
+                      onCancel()
+                    }
+                  }}
+                  placeholder={t('versions.draftPlaceholder')}
+                  aria-label={t('versions.draftPlaceholder')}
+                  lineMarks={diff.added}
+                  className={cn('block w-full placeholder:text-faint', metrics)}
+                />
+              )}
+            </div>
           </div>
           {source != null && (
             <CompareColumn

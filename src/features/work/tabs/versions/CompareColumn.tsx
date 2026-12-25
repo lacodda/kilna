@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useMemo, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { X } from 'lucide-react'
 import type { LineMark } from '@/components/ui/marked-text'
@@ -23,6 +23,34 @@ interface Props {
   /** What the column adds to its own classes: held out of a selection
    *  begun in the text beside it. */
   className?: string
+}
+
+/**
+ * What stands over one of two texts side by side: which version it is, and
+ * how many of its lines the other does not have.
+ *
+ * Over both, not over the older one alone: a head on one side pushed its text
+ * down by its own height, and no line stood level with the one it replaced.
+ * The height is set rather than left to what is in it, for the same reason.
+ */
+export function ColumnHead({
+  label,
+  count,
+  children,
+}: {
+  label: string
+  count: string | null
+  children?: ReactNode
+}) {
+  return (
+    <div className="sticky top-0 z-10 flex h-9 shrink-0 items-center gap-2 border-b border-line bg-raise px-3 text-xs text-dim">
+      <span className="min-w-0 truncate font-medium">{label}</span>
+      <span className="ml-auto flex shrink-0 items-center gap-2">
+        {count !== null && <span className="whitespace-nowrap text-faint">{count}</span>}
+        {children}
+      </span>
+    </div>
+  )
 }
 
 /**
@@ -52,23 +80,22 @@ export function CompareColumn({
 
   return (
     <aside className={cn('flex min-w-0 flex-1 flex-col border-l border-line', className)}>
-      <div className="sticky top-0 z-10 flex items-center gap-2 border-b border-line bg-raise px-3 py-1 text-xs text-dim">
-        <span className="truncate font-medium">{label}</span>
-        {counts !== null && (
-          <span className="ml-auto whitespace-nowrap text-faint">
-            {counts.added === 0 && counts.removed === 0
-              ? t('versions.diffSame')
-              : [
-                  t('versions.diffAdded', { count: counts.added }),
-                  t('versions.diffRemoved', { count: counts.removed }),
-                ].join(' · ')}
-          </span>
-        )}
+      <ColumnHead
+        label={label}
+        count={
+          counts === null
+            ? null
+            : counts.removed > 0
+              ? t('versions.diffRemoved', { count: counts.removed })
+              : counts.added === 0
+                ? t('versions.diffSame')
+                : null
+        }
+      >
         {onClose !== undefined && (
           <Button
             variant="icon"
             size="icon-sm"
-            className={cn(counts === null && 'ml-auto')}
             title={t('versions.stopComparing')}
             aria-label={t('versions.stopComparing')}
             onClick={onClose}
@@ -76,7 +103,7 @@ export function CompareColumn({
             <X aria-hidden />
           </Button>
         )}
-      </div>
+      </ColumnHead>
       <div ref={text}>
         <MarkedText text={body} lineMarks={lineMarks} className={cn(metrics, 'text-dim')} />
       </div>
