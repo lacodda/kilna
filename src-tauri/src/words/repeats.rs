@@ -9,7 +9,8 @@
 //! Function words are left out: "и", "the" and "не" repeat in every text ever
 //! written and a page lit up by them would say nothing. So are stems shorter
 //! than three letters, and anything inside square brackets - `[Verse 2]` names a
-//! section and repeats by design.
+//! section and repeats by design - and a line that says how an instrumental is
+//! played.
 //!
 //! So does a refrain (v1.38). What a chorus says it says on purpose, however many
 //! times: a word met in the chorus alone is not a repeat, and one the rest of the
@@ -243,5 +244,15 @@ mod tests {
     fn a_text_that_repeats_nothing_has_no_groups() {
         assert_eq!(find("каждое слово здесь единственное"), Repeats::default());
         assert_eq!(find(""), Repeats::default());
+    }
+
+    #[test]
+    fn how_an_instrumental_is_played_is_not_a_repeat() {
+        let text = "[Instrumental Intro]\n(Harpsichord and cello)\n\n[Verse]\nThe lantern burns\n\n\
+                    [Instrumental]\n(Harpsichord, a lantern of strings)\n\n[Verse 2]\n(oh) lantern";
+        let found = find(text);
+        let words: Vec<_> = found.groups.iter().map(|group| &group.word).collect();
+        assert_eq!(words, ["lantern"]);
+        assert_eq!(found.groups[0].count, 2);
     }
 }

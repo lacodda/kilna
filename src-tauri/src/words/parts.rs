@@ -24,8 +24,15 @@ const REFRAIN: [&str; 12] = [
     "хук",
 ];
 
+/// Where nobody sings.
+const WORDLESS: [&str; 3] = ["instrumental", "инструментал", "проигрыш"];
+
+/// A solo is a part by its last word: `[Guitar Solo]` is one, `[Solo voice]` is
+/// how the lines under it are sung.
+const SOLO: [&str; 2] = ["solo", "соло"];
+
 /// The others.
-const PARTS: [&str; 22] = [
+const PARTS: [&str; 20] = [
     "verse",
     "verso",
     "strophe",
@@ -34,7 +41,6 @@ const PARTS: [&str; 22] = [
     "intro",
     "outro",
     "interlude",
-    "instrumental",
     "breakdown",
     "drop",
     "coda",
@@ -44,7 +50,6 @@ const PARTS: [&str; 22] = [
     "интро",
     "аутро",
     "вступление",
-    "проигрыш",
     "кода",
     "концовка",
     "финал",
@@ -58,6 +63,8 @@ pub struct Name {
     pub name: String,
     /// Whether it is the refrain, or leads into it or out of it.
     pub refrain: bool,
+    /// Whether nobody sings in it: an instrumental, a solo.
+    pub wordless: bool,
 }
 
 /// What each line names, one for each line; none for a line that names
@@ -67,6 +74,22 @@ pub fn names(lines: &[&str]) -> Vec<Option<Name>> {
     let known = read.iter().flatten().any(|(_, known)| *known);
     read.into_iter()
         .map(|one| one.filter(|(_, is)| *is || !known).map(|(name, _)| name))
+        .collect()
+}
+
+/// Which lines say how a part is played: those wholly in round brackets where
+/// nobody sings, `(Flute over pizzicato strings)` under `[Instrumental]`.
+/// Anywhere else round brackets are the voices behind.
+pub fn directions(lines: &[&str]) -> Vec<bool> {
+    let mut inside = false;
+    names(lines)
+        .into_iter()
+        .zip(lines)
+        .map(|(name, line)| {
+            inside = name.map_or(inside, |name| name.wordless);
+            let line = line.trim();
+            inside && line.starts_with('(') && line.ends_with(')')
+        })
         .collect()
 }
 
@@ -80,6 +103,11 @@ fn name_of(line: &str) -> Option<(Name, bool)> {
             .any(|word| list.contains(&word))
     };
     let refrain = has(&REFRAIN);
+    let solo = head
+        .split(|letter: char| !letter.is_alphabetic())
+        .rfind(|word| !word.is_empty())
+        .is_some_and(|word| SOLO.contains(&word));
+    let wordless = solo || has(&WORDLESS);
     let name = head
         .split(['-', '–', '—'])
         .next()?
@@ -87,8 +115,13 @@ fn name_of(line: &str) -> Option<(Name, bool)> {
         .filter(|letter| !letter.is_numeric())
         .collect::<String>();
     let name = name.split_whitespace().collect::<Vec<_>>().join(" ");
-    let known = refrain || has(&PARTS);
-    (!name.is_empty()).then_some((Name { name, refrain }, known))
+    let known = refrain || wordless || has(&PARTS);
+    let name = Name {
+        name,
+        refrain,
+        wordless,
+    };
+    (!name.name.is_empty()).then_some((name, known))
 }
 
 #[cfg(test)]
@@ -123,5 +156,24 @@ mod tests {
         assert_eq!(found.iter().flatten().count(), 1);
         let own = names(&["[Letter one]", "dear sea", "[Letter two]"]);
         assert_eq!(own.iter().flatten().count(), 2);
+    }
+
+    #[test]
+    fn brackets_where_nobody_sings_are_a_direction() {
+        let text = [
+            "[Instrumental Intro]",
+            "(Harpsichord and solo cello)",
+            "[Verse]",
+            "(oh, the water)",
+            "[Solo voice]",
+            "(oh, the water)",
+            "[Guitar Solo 2]",
+            "(bending)",
+            "and a line that is sung",
+        ];
+        assert_eq!(
+            directions(&text),
+            [false, true, false, false, false, false, false, true, false]
+        );
     }
 }

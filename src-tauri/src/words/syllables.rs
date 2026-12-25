@@ -42,6 +42,12 @@ pub fn lines(text: &str) -> Vec<Line> {
             expected: None,
         })
         .collect();
+    let written: Vec<&str> = text.lines().collect();
+    for (line, direction) in out.iter_mut().zip(parts::directions(&written)) {
+        if direction {
+            line.syllables = None;
+        }
+    }
 
     let mut tunes: HashMap<String, Vec<usize>> = HashMap::new();
     for part in parts_of(&out) {

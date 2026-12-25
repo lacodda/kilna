@@ -148,6 +148,16 @@ pub fn words(text: &str) -> Vec<Word<'_>> {
             _ => {}
         }
     }
+    // And the lines that say how an instrumental is played.
+    let lines: Vec<&str> = text.split('\n').collect();
+    let mut at = 0;
+    for (line, direction) in lines.iter().zip(parts::directions(&lines)) {
+        let length = line.chars().count();
+        if direction {
+            spans.push((at, at + length));
+        }
+        at += length + 1;
+    }
     let inside = |index: usize| {
         spans
             .iter()
