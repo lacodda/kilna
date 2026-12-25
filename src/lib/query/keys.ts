@@ -330,6 +330,9 @@ export const keys = {
   lines: (filter: object) => ['notes', 'lines', filter] as const,
   /** What the owner's sung texts already say about singing, proposed. */
   wordsFromTexts: ['register', 'fromTexts'] as const,
+  /** A sung text without the singer's marks: the register keeps the ways of
+   *  singing it is cleaned by. */
+  cleanText: (text: string) => ['register', 'clean', text] as const,
   /** The guard of repeats (ADR 0054), by the day it is read on: every
    *  work's mark, and one song's findings. Under the register's prefix, so a
    *  term, a version and a release all refresh it. */

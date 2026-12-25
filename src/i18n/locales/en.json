@@ -215,6 +215,25 @@
     "save": "Save as {{name}}",
     "saveWaits": "Pick every line that differs first"
   },
+  "speech": {
+    "title": "Reading aloud",
+    "open": "Read aloud",
+    "stop": "Stop reading aloud",
+    "fromHere": "Read aloud from here",
+    "play": "Go on reading",
+    "pause": "Pause",
+    "previous": "The line before",
+    "next": "The next line",
+    "line": "Line {{line}} of {{count}}",
+    "nothing": "There is nothing here to say.",
+    "voice": "Voice",
+    "rate": "Speed",
+    "noVoice": {
+      "ru": "This computer has no Russian voice. In Windows one is added in Settings, Time & language, Speech.",
+      "other": "This computer has no English voice. In Windows one is added in Settings, Time & language, Speech."
+    },
+    "failed": "The voice could not read this."
+  },
   "margin": {
     "title": "Notes",
     "hint": "what you noted at the lines of the text and have not dealt with",

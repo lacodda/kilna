@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -25,6 +26,7 @@ import {
   RemoveFormatting,
   Repeat,
   SlidersHorizontal,
+  Volume2,
 } from 'lucide-react'
 import { cleanText } from '@/lib/api/register'
 import type { Composition, LineRun, StressNote, TextCheck } from '@/lib/api/types'
@@ -80,6 +82,8 @@ import { ToCanonButton } from '@/features/canon/ToCanonButton'
 import { TextScroll } from '@/components/TextScroll'
 import { CHANGED_LINE, REPEAT_TINTS, textMetrics } from '@/features/work/tabs/versions/metrics'
 import { charUnderPointer, revealIndex } from '@/features/work/tabs/versions/pointer'
+import { SpeechBar } from '@/features/work/tabs/versions/SpeechBar'
+import { canSpeak } from '@/features/work/tabs/versions/useReadAloud'
 import { linesOf, useLineBoxes } from '@/features/work/tabs/versions/lineBoxes'
 import { usePickedLines } from '@/features/work/tabs/versions/pickedLines'
 import { useLineDiff } from '@/features/work/tabs/versions/useLineDiff'
@@ -247,6 +251,24 @@ export function BodyPane({
   const picked = usePickedLines(column, text)
   const boxes = useLineBoxes(column, text, beside || counted || picked !== null)
   const [term, setTerm] = useState<string | null>(null)
+  // The text being read aloud: from which line, and the one being said. It
+  // ends with the version: another one opened is not what was being heard.
+  const [aloud, setAloud] = useState<{ of: string; from: number; begun: number } | null>(null)
+  const [spoken, setSpoken] = useState<number | null>(null)
+  const heard = aloud !== null && aloud.of === label ? aloud : null
+  const speak = (from: number) => {
+    setAloud({ of: label, from, begun: (aloud?.begun ?? 0) + 1 })
+  }
+  const speaking = heard === null ? null : spoken
+  const unsung = useMemo(
+    () => check?.syllables.flatMap(({ count }, line) => (count === null ? [line] : [])),
+    [check],
+  )
+  useEffect(() => {
+    if (speaking === null) return
+    const line = column.current?.querySelector(`[data-line="${String(speaking)}"]`)
+    line?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [speaking])
   const note = () => {
     if (margin === null || picked === null || picked.writing) return
     setNoting({ of: margin.versionId, at: { from: picked.from, to: picked.to } })
@@ -263,8 +285,9 @@ export function BodyPane({
     if (writing !== null) bar(writing, NOTING_LINE)
     const lines = new Map(added.map((mark) => [mark.line, mark.className]))
     for (const [line, className] of bars) lines.set(line, cn(lines.get(line), className))
+    if (speaking !== null) lines.set(speaking, cn(lines.get(speaking), 'bg-accent-soft'))
     return [...lines].map(([line, className]) => ({ line, className }))
-  }, [added, placed, writing, shown])
+  }, [added, placed, writing, shown, speaking])
 
   // The editor, for the edits made to it from outside the keyboard: the
   // stress gesture, an answer chosen in the strip. A controlled textarea
@@ -615,6 +638,16 @@ export function BodyPane({
     },
   }
   const tail: BarItem[] = []
+  if (canSpeak()) {
+    tail.push({
+      key: 'aloud',
+      icon: Volume2,
+      label: heard === null ? t('speech.open') : t('speech.stop'),
+      active: heard !== null,
+      disabled: body === null || text === '',
+      onPress: () => (heard === null ? speak(0) : setAloud(null)),
+    })
+  }
   if (singing) {
     tail.push({
       key: 'clean',
@@ -772,6 +805,7 @@ export function BodyPane({
                     scroller={scroller}
                     onNote={noted && !picked.writing ? note : undefined}
                     onRegister={() => setTerm(picked.text)}
+                    onRead={canSpeak() ? () => speak(picked.from) : undefined}
                   >
                     {margin !== null && !picked.writing && (
                       <ToCanonButton
@@ -810,6 +844,18 @@ export function BodyPane({
         </TextScroll>
       </div>
       {shown && <LostNotes notes={lost} />}
+      {heard !== null && (
+        <SpeechBar
+          key={heard.begun}
+          text={text}
+          markdown={markdown}
+          sung={sung}
+          unsung={unsung}
+          from={heard.from}
+          onLine={setSpoken}
+          onClose={() => setAloud(null)}
+        />
+      )}
       <NewTermDialog
         open={term !== null}
         onOpenChange={(stays) => {

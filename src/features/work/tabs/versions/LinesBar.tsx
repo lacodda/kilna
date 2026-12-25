@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ListPlus, MessageSquare } from 'lucide-react'
+import { ListPlus, MessageSquare, Volume2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { LineBox } from '@/features/work/tabs/versions/lineBoxes'
 import type { PickedLines } from '@/features/work/tabs/versions/pickedLines'
@@ -18,6 +18,8 @@ interface Props {
    *  text is being written: its lines are not the version's yet. */
   onNote?: () => void
   onRegister: () => void
+  /** Read the text aloud from the first of them. Absent where nothing can. */
+  onRead?: () => void
   /** What else the craft does with selected lines. */
   children?: ReactNode
 }
@@ -31,7 +33,16 @@ interface Props {
  * over the first where the window ends; it never takes the focus, so the
  * selection stands while it is pressed.
  */
-export function LinesBar({ picked, boxes, column, scroller, onNote, onRegister, children }: Props) {
+export function LinesBar({
+  picked,
+  boxes,
+  column,
+  scroller,
+  onNote,
+  onRegister,
+  onRead,
+  children,
+}: Props) {
   const { t } = useTranslation()
   const bar = useRef<HTMLDivElement>(null)
   const last = boxes[picked.to]
@@ -74,6 +85,17 @@ export function LinesBar({ picked, boxes, column, scroller, onNote, onRegister, 
         <ListPlus aria-hidden />
         {t('register.toRegister')}
       </Button>
+      {onRead !== undefined && (
+        <Button
+          variant="icon"
+          size="icon-sm"
+          title={t('speech.fromHere')}
+          aria-label={t('speech.fromHere')}
+          onClick={onRead}
+        >
+          <Volume2 aria-hidden />
+        </Button>
+      )}
     </div>
   )
 }

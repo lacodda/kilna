@@ -191,6 +191,20 @@ The same bar hands the selected lines to the [canon](/kilna/guides/the-canon/)
 and enters a word into the [register of repeats](/kilna/guides/the-register/);
 that last one is there while you write too.
 
+## Reading a text aloud
+
+The loudspeaker in the bar has the computer read the text to you (since v1.38):
+a line the eye went past ten times is one the ear stumbles on. The line being
+said is lit, and a small player at the foot goes a line back or on, pauses, and
+sets the voice and the speed. To begin somewhere else, select a line and press
+the loudspeaker in the bar that appears under it. Names of parts are not read,
+and a [sung text](/kilna/guides/singing-a-text/) is read without its stress marks.
+
+The voices are the ones installed in Windows, picked by the language of the
+text. Those that work through a service are not offered: reading a draft aloud
+does not send it anywhere. If there is none for the language, Windows adds them
+in Settings, Time & language, Speech.
+
 ## Comparing two versions
 
 The green and red count in the version's bar, `+4 −1`, puts the version the open

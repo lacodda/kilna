@@ -1,6 +1,6 @@
 import { planPeriod, workPlans } from '@/lib/api/workPlans'
 import { stylePacks } from '@/lib/api/packs'
-import { queryOptions } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import i18n from '@/i18n'
 import { whatWorked } from '@/lib/api/analytics'
 import { listReleaseAssets, listWorkAssets, listCovers } from '@/lib/api/assets'
@@ -102,6 +102,7 @@ import {
   previewTerm,
   repeatMarks,
   termUses,
+  cleanText,
   wordsFromTexts,
   workRepeats,
 } from '@/lib/api/register'
@@ -484,6 +485,13 @@ export const queries = {
   shelves: () => queryOptions({ queryKey: keys.shelves, queryFn: listShelves }),
   lines: (filter: NoteFilter) =>
     queryOptions({ queryKey: keys.lines(filter), queryFn: () => listLines(filter) }),
+  cleanText: (text: string) =>
+    queryOptions({
+      queryKey: keys.cleanText(text),
+      queryFn: () => cleanText(text),
+      gcTime: 30_000,
+      placeholderData: keepPreviousData,
+    }),
   wordsFromTexts: () =>
     queryOptions({ queryKey: keys.wordsFromTexts, queryFn: wordsFromTexts, staleTime: 0 }),
   repeatMarks: (today: string) =>
