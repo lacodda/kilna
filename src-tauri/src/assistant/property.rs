@@ -1288,7 +1288,7 @@ pub fn say(
         PropertyChange::Stage { was, becomes } => (None, Some(stage(*was)), stage(*becomes), None),
         PropertyChange::Vibe { was, becomes } => (
             None,
-            Some(was.as_ref().map_or(none.clone(), &vibe)),
+            Some(was.as_ref().map_or(none.clone(), vibe)),
             vibe(becomes),
             None,
         ),
@@ -1307,15 +1307,15 @@ pub fn say(
             Some(status(was)),
             becomes
                 .as_deref()
-                .map_or_else(|| speech.say("proposalBody.property.handedBack"), &status),
+                .map_or_else(|| speech.say("proposalBody.property.handedBack"), status),
             None,
         ),
         PropertyChange::Tier { was, becomes } => (
             None,
-            Some(was.as_ref().map_or(none.clone(), &tier)),
+            Some(was.as_ref().map_or(none.clone(), tier)),
             becomes
                 .as_ref()
-                .map_or_else(|| speech.say("proposalBody.property.scoreSpeaks"), &tier),
+                .map_or_else(|| speech.say("proposalBody.property.scoreSpeaks"), tier),
             None,
         ),
         PropertyChange::Collection { was, becomes } => (
@@ -1340,7 +1340,7 @@ pub fn say(
                     .find(|r| r.key == *role)
                     .map_or(role.clone(), |r| speech.word(&r.label).to_owned()),
             ),
-            Some(was.as_ref().map_or(none.clone(), &revision)),
+            Some(was.as_ref().map_or(none.clone(), revision)),
             revision(becomes),
             None,
         ),
