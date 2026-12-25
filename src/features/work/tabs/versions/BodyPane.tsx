@@ -114,6 +114,8 @@ interface Props {
     label: string
     body: string
     here: string
+    /** What can be done with the two texts, over the other one. */
+    tools?: ReactNode
     onClose: () => void
   } | null
   /** The version this one is compared with by default - the one it was
@@ -801,6 +803,7 @@ export function BodyPane({
                 counts={diff.counts}
                 metrics={metrics}
                 onClose={against.onClose}
+                tools={against.tools}
               />
             )}
           </div>

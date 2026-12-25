@@ -29,6 +29,8 @@ import { BodyPane, type Reading } from '@/features/work/tabs/versions/BodyPane'
 import { Commentary } from '@/features/work/tabs/versions/Commentary'
 import { CompareControl } from '@/features/work/tabs/versions/CompareControl'
 import { LaneChips } from '@/features/work/tabs/versions/LaneChips'
+import { MergeButton } from '@/features/work/tabs/versions/MergeDialog'
+import { textMetrics } from '@/features/work/tabs/versions/metrics'
 import { Stage } from '@/components/Stage'
 import { VersionEditor } from '@/features/work/tabs/versions/VersionEditor'
 import { VersionList } from '@/features/work/tabs/versions/VersionList'
@@ -454,6 +456,7 @@ export function VersionPanel({ workId }: Props) {
   )
 
   const shown = open.data ?? null
+  const sungRole = roles.find((role) => role.key === shown?.role)?.sung === true
   const textPane =
     shown === null ? null : (
       <BodyPane
@@ -558,6 +561,33 @@ export function VersionPanel({ workId }: Props) {
                 label: nameOf(compared.data),
                 body: compared.data.body,
                 here: openSummary === null ? '' : nameOf(openSummary),
+                // A new version out of the two. Not while the open one is being
+                // written: it is the text on disk the new one comes from.
+                tools:
+                  commentaryLane || reading === 'edit' ? undefined : (
+                    <MergeButton
+                      workId={workId}
+                      role={shown.role}
+                      a={{
+                        id: shown.id,
+                        label: `v${String(shown.revision)}`,
+                        about: `${formatDay(shown.created_at)} · ${t('merge.opened')}`,
+                        body: shown.body,
+                      }}
+                      b={{
+                        label: `v${String(compared.data.revision)}`,
+                        about: formatDay(compared.data.created_at),
+                        body: compared.data.body,
+                      }}
+                      next={`v${String(Math.max(...summaries.map((one) => one.revision)) + 1)}`}
+                      current={draftLane}
+                      face={textMetrics(false, sungRole)}
+                      onSaved={(version) => {
+                        setMade(version.id)
+                        setComparedId(null)
+                      }}
+                    />
+                  ),
                 onClose: () => setComparedId(null),
               }
             : null
@@ -584,7 +614,7 @@ export function VersionPanel({ workId }: Props) {
         }
         // The role says whether its text is sung (ADR 0053): a lyric is, a
         // style prompt in the lane beside it is not.
-        sung={roles.find((r) => r.key === shown.role)?.sung === true}
+        sung={sungRole}
         composition={composition ?? null}
         about={{ workId, role: shown.role }}
         onBuild={composition === undefined ? undefined : () => openStyleEditor(workId, shown.id)}

@@ -54,13 +54,13 @@ export function mergeRows(a: string, b: string): MergeRow[] {
  * nobody chose for reads as the first version.
  */
 export function assembled(rows: readonly MergeRow[], sides: ReadonlyMap<number, Side>): string {
-  return rows
-    .flatMap((row, index) => {
-      if (row.kind === 'same') return row.lines
-      const side = sides.get(index) ?? 'a'
-      return side === 'both' ? together(row.a, row.b) : row[side]
-    })
-    .join('\n')
+  return rows.flatMap((row, index) => taken(row, sides.get(index))).join('\n')
+}
+
+/** The lines a row comes to, given what was chosen for it. */
+export function taken(row: MergeRow, side: Side = 'a'): readonly string[] {
+  if (row.kind === 'same') return row.lines
+  return side === 'both' ? together(row.a, row.b) : row[side]
 }
 
 /** Both lines, and the blank ones that followed either after the two. */

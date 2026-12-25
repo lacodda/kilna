@@ -20,6 +20,8 @@ interface Props {
   /** Put it away. Absent where it is not the reader's to put away - the
    *  source a new version is being written from. */
   onClose?: () => void
+  /** What can be done with the two of them, over this one. */
+  tools?: ReactNode
   /** What the column adds to its own classes: held out of a selection
    *  begun in the text beside it. */
   className?: string
@@ -46,7 +48,14 @@ export function ColumnHead({
     <div className="sticky top-0 z-10 flex h-9 shrink-0 items-center gap-2 border-b border-line bg-raise px-3 text-xs text-dim">
       <span className="min-w-0 truncate font-medium">{label}</span>
       <span className="ml-auto flex shrink-0 items-center gap-2">
-        {count !== null && <span className="whitespace-nowrap text-faint">{count}</span>}
+        {/* The first to go where the column has no room: the lines are tinted. */}
+        {count !== null && (
+          <span
+            className={cn('whitespace-nowrap text-faint', children != null && '@max-3xl:hidden')}
+          >
+            {count}
+          </span>
+        )}
         {children}
       </span>
     </div>
@@ -69,6 +78,7 @@ export function CompareColumn({
   counts,
   metrics,
   onClose,
+  tools,
   className,
 }: Props) {
   const { t } = useTranslation()
@@ -92,6 +102,7 @@ export function CompareColumn({
                 : null
         }
       >
+        {tools}
         {onClose !== undefined && (
           <Button
             variant="icon"

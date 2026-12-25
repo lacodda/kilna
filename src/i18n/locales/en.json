@@ -193,6 +193,28 @@
       "off": "- {{count}} syllables, its pair has {{expected}}"
     }
   },
+  "merge": {
+    "open": "Put together",
+    "openHint": "Make a new version out of these two, line by line",
+    "title": "Put a version together from two",
+    "about": "The lines the two share are taken by themselves.",
+    "opened": "open",
+    "takeAll": "Take all from here",
+    "takeAllHint": "Every line that differs, from {{name}}",
+    "line": "Which line to take: {{line}}",
+    "pickHint": "Take this line. Shift takes the whole run it belongs to; the arrows move between lines and sides",
+    "nothing": "no line here",
+    "both": "Both",
+    "bothHint": "Keep both lines, one after the other",
+    "result": "Result",
+    "resultHint": "Read the text as it comes out",
+    "left_one": "{{count}} line of {{total}} left to pick",
+    "left_other": "{{count}} lines of {{total}} left to pick",
+    "allPicked": "Every line is picked",
+    "next": "Next",
+    "save": "Save as {{name}}",
+    "saveWaits": "Pick every line that differs first"
+  },
   "margin": {
     "title": "Notes",
     "hint": "what you noted at the lines of the text and have not dealt with",

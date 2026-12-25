@@ -223,6 +223,21 @@ from it, and the text and the caret stay where they were while it is saved.
 The cross on the right column stops comparing. Opening the version you were
 comparing with clears it too.
 
+### Putting a version together from two
+
+Two versions often have a good half each. **Put together**, over the right
+column, opens both side by side, every line level with the one it replaced
+(since v1.38). The lines they share are taken by themselves. Where they part,
+press the one you want; `Shift` takes the whole changed run it belongs to, and
+**Take all from here** the rest of a version. A line both should keep has a
+**Both** button once one side is picked, and a line only one version has can be
+taken or left out.
+
+The arrows walk it from the keyboard: up and down between the lines, left and
+right between the sides. **Next** goes to the next line you have not decided,
+and **Result** shows the text as it comes out. It is saved as the next version,
+written from the one that was open, so neither of the two is touched.
+
 ## Repeated words
 
 While you edit, words the text uses more than once are tinted — the same tint
