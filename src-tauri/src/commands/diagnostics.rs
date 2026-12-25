@@ -1,10 +1,12 @@
 //! What to send when something went wrong, and whether a newer kilna is out
 //! (v0.162).
 
-use tauri::AppHandle;
+use tauri::{AppHandle, State};
 
 use crate::assistant::cli;
-use crate::diagnostics::{self, Diagnostics, UpdateCheck};
+use crate::diagnostics::{self, Diagnostics};
+use crate::releases::{self, UpdateCheck};
+use crate::state::AppState;
 
 /// This kilna, this machine, its CLI and the log's last errors.
 #[tauri::command(async)]
@@ -30,8 +32,8 @@ pub fn diagnostics_text(app: AppHandle) -> String {
     diagnostics::text(&diagnostics(app))
 }
 
-/// Whether a newer kilna is out.
+/// Whether a newer kilna is out, on the channel this machine follows.
 #[tauri::command(async)]
-pub fn check_update(app: AppHandle) -> UpdateCheck {
-    diagnostics::check(&app.package_info().version.to_string())
+pub fn check_update(app: AppHandle, state: State<'_, AppState>) -> UpdateCheck {
+    releases::check(state.app_dir(), &app.package_info().version.to_string())
 }

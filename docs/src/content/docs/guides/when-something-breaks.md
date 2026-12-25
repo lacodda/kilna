@@ -48,3 +48,43 @@ run, a build, a transfer - is named before it, since it would be stopped.
   shows what is new and leads to the page to download it from.
 - An agent that talks to kilna over MCP has to start its connection again
   after an update.
+
+## Stable or alpha
+
+**Settings → About kilna → Update channel** (v1.38) says which releases come
+here.
+
+- **Stable** is where everybody starts: releases checked as a whole.
+- **Alpha** adds early builds of the next big version, numbered like
+  `2.0.0-alpha.3`. What is new comes sooner, and breaks more often. When the big
+  version itself is out, it comes through this channel too. There are no alphas
+  for macOS.
+
+Going over to the alpha is asked about once, because of what it means for your
+data: **the stable kilna cannot read a space an alpha has opened**. Before the
+first alpha is installed, every space and kilna's own list of them are copied,
+and the copy stands in **Settings → Data** as *before the alpha*. The updates
+after it do not push that copy out.
+
+Choosing **Stable** while an alpha is installed installs nothing: kilna stays on
+that alpha until the big version is out, and says so.
+
+### Back from an alpha
+
+To go back sooner, the stable kilna and the copies have to go back together, and
+everything done since the alpha stays behind. By hand, with kilna closed:
+
+1. Install the newest stable release over the alpha.
+2. In the `backups` folder of each space, find the file that begins with
+   `before-alpha-`. Put it in place of the space's `kilna.db` - keep the old one
+   under another name, and remove `kilna.db-wal` and `kilna.db-shm` if they are
+   there.
+3. Do the same with `app.db` in kilna's own folder: its copy is in the `backups`
+   folder beside it.
+
+## kilna does not start
+
+A kilna older than your data does not open it and changes nothing. Since v1.38
+it says so in a message, with a button to the releases: install the newer kilna
+again and everything opens as it was. Any other reason a start fails is said
+the same way, with where the log is.

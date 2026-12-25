@@ -226,6 +226,7 @@ function whereCopy(copy: SpaceCopy, t: TFunction): string {
 const BACKUP_KIND_KEYS: Record<SpaceCopy['kind'], string> = {
   daily: 'data.backupKind.daily',
   beforeUpgrade: 'data.backupKind.beforeUpgrade',
+  beforeAlpha: 'data.backupKind.beforeAlpha',
   beforeRestore: 'data.backupKind.beforeRestore',
   outside: 'data.backupKind.outside',
 }

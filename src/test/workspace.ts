@@ -1607,6 +1607,7 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     quiet_notices: () => null,
     quieted_notices: () => [],
     list_updates: () => [],
+    update_channel: () => ({ channel: 'stable', early: false, next: 2, stable: null }),
     since_visit: () => ({
       since: null,
       unread: studio.journal.filter((e) => e.read_at === null).length,

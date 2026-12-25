@@ -296,7 +296,9 @@ pub fn send(
 
 /// Let the copies beyond the newest `keep` leave the disk - each only once
 /// the cloud, asked now, shows it whole. A copy the cloud does not hold, or
-/// holds of another size, stays. Gives the names that went.
+/// holds of another size, stays. So does the newest one from before an alpha
+/// (v1.38): it is put back by a kilna that cannot open the space, and knows
+/// nothing of its cloud. Gives the names that went.
 pub fn trim(
     cloud: &dyn Cloud,
     space: &Path,
@@ -305,7 +307,15 @@ pub fn trim(
 ) -> Result<Vec<String>> {
     let known = sent(space);
     let mut gone = Vec::new();
-    for copy in backup::kept(space)?.into_iter().skip(keep) {
+    let kept = backup::kept(space)?;
+    let way_back = kept
+        .iter()
+        .find(|one| one.kind == BackupKind::BeforeAlpha)
+        .map(|one| one.name.clone());
+    for copy in kept.into_iter().skip(keep) {
+        if Some(&copy.name) == way_back.as_ref() {
+            continue;
+        }
         let Some(record) = known.iter().find(|one| is(one, &copy)) else {
             continue;
         };

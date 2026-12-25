@@ -95,6 +95,7 @@ pub const KEPT_DIR: &str = "backups";
 /// together and the rest only in the cloud (v0.222, ADR 0123).
 const KEEP_DAILY: usize = 7;
 const KEEP_BEFORE_UPGRADE: usize = 3;
+const KEEP_BEFORE_ALPHA: usize = 3;
 const KEEP_BEFORE_RESTORE: usize = 3;
 const KEEP_OUTSIDE: usize = 3;
 
@@ -110,6 +111,10 @@ pub enum BackupKind {
     Daily,
     /// Before a newer kilna changed the database's shape.
     BeforeUpgrade,
+    /// Before the first early build of the next major version was put in a
+    /// stable kilna's place (v1.38): the one way back to the stable line, so
+    /// the copies of the updates after it do not push it out.
+    BeforeAlpha,
     /// Before a backup was put back over it.
     BeforeRestore,
     /// Taken outside kilna - by a script, an assistant, a person - before
@@ -124,6 +129,7 @@ impl BackupKind {
         match self {
             Self::Daily => "daily-",
             Self::BeforeUpgrade => "before-upgrade-",
+            Self::BeforeAlpha => "before-alpha-",
             Self::BeforeRestore => "before-restore-",
             Self::Outside => "outside-",
         }
@@ -133,14 +139,16 @@ impl BackupKind {
         match self {
             Self::Daily => KEEP_DAILY,
             Self::BeforeUpgrade => KEEP_BEFORE_UPGRADE,
+            Self::BeforeAlpha => KEEP_BEFORE_ALPHA,
             Self::BeforeRestore => KEEP_BEFORE_RESTORE,
             Self::Outside => KEEP_OUTSIDE,
         }
     }
 
-    const ALL: [Self; 4] = [
+    const ALL: [Self; 5] = [
         Self::Daily,
         Self::BeforeUpgrade,
+        Self::BeforeAlpha,
         Self::BeforeRestore,
         Self::Outside,
     ];
@@ -434,15 +442,19 @@ fn as_it_stands(database: &Path) -> Result<Option<(Connection, i64)>> {
 ///
 /// The oldest copies are let go of as the space is next opened and not here,
 /// where whether it has a cloud to keep them is not known.
-pub fn before_update(folder: &Path, database: &Path, now: &str) -> Result<Option<PathBuf>> {
+///
+/// `kind` says what the newer one is: [`BackupKind::BeforeAlpha`] for the first
+/// early build, [`BackupKind::BeforeUpgrade`] otherwise.
+pub fn before_update(
+    folder: &Path,
+    database: &Path,
+    kind: BackupKind,
+    now: &str,
+) -> Result<Option<PathBuf>> {
     let Some((source, schema)) = as_it_stands(database)? else {
         return Ok(None);
     };
-    let stem = format!(
-        "{}v{schema}-{}",
-        BackupKind::BeforeUpgrade.prefix(),
-        stamp(now)
-    );
+    let stem = format!("{}v{schema}-{}", kind.prefix(), stamp(now));
     write_database(&source, &free_path(folder, &stem)).map(Some)
 }
 

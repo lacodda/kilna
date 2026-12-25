@@ -8,6 +8,7 @@ use crate::assistant::run::Runs;
 use crate::batch::Batches;
 use crate::db;
 use crate::error::{Error, Result};
+use crate::exchange::backup::BackupKind;
 use crate::journal;
 use crate::profile;
 use crate::register::guard::Reading;
@@ -319,7 +320,15 @@ impl AppState {
     /// A space another machine holds is left to it, and one out of reach has
     /// nothing to copy from. Any other that cannot be copied stops it, by its
     /// name: an update is asked for at leisure, and can wait for room.
-    pub fn copy_every_space(&self, now: &str) -> Result<usize> {
+    ///
+    /// Before the first early build (v1.38) the application's own database is
+    /// copied with them: it holds the list of the spaces, and an older kilna
+    /// starts on neither once a newer one has changed their shape.
+    pub fn copy_every_space(&self, kind: BackupKind, now: &str) -> Result<usize> {
+        if kind == BackupKind::BeforeAlpha {
+            let own = self.app_dir().join(db::APP_DATABASE_FILE);
+            crate::exchange::backup::before_update(self.app_dir(), &own, kind, now)?;
+        }
         let spaces = registry::list(&self.app(), self.app_dir(), None)?;
         let mut copied = 0;
         for space in spaces.iter().filter(|space| space.reachable) {
@@ -327,13 +336,17 @@ impl AppState {
             if matches!(lock::check(&folder), Hold::Elsewhere(_)) {
                 continue;
             }
-            let copy =
-                crate::exchange::backup::before_update(folder.path(), &folder.database(), now)
-                    .map_err(|cause| {
-                        Error::refused("update.notCopied")
-                            .param("space", space.name.as_str())
-                            .param("cause", cause.to_string())
-                    })?;
+            let copy = crate::exchange::backup::before_update(
+                folder.path(),
+                &folder.database(),
+                kind,
+                now,
+            )
+            .map_err(|cause| {
+                Error::refused("update.notCopied")
+                    .param("space", space.name.as_str())
+                    .param("cause", cause.to_string())
+            })?;
             if let Some(copy) = copy {
                 crate::log::info(
                     "backup",
@@ -1029,7 +1042,7 @@ mod restore_tests {
         backup::kept(folder.path())
             .unwrap()
             .into_iter()
-            .filter(|one| one.kind == backup::BackupKind::BeforeUpgrade)
+            .filter(|one| one.kind == BackupKind::BeforeUpgrade)
             .collect()
     }
 
@@ -1046,7 +1059,10 @@ mod restore_tests {
 
         for hour in 10..15 {
             let copied = state
-                .copy_every_space(&format!("2026-12-24T{hour}:00:00.000Z"))
+                .copy_every_space(
+                    BackupKind::BeforeUpgrade,
+                    &format!("2026-12-24T{hour}:00:00.000Z"),
+                )
                 .unwrap();
             assert_eq!(copied, 2);
         }
@@ -1061,6 +1077,42 @@ mod restore_tests {
             .query_row("SELECT title FROM work", [], |row| row.get(0))
             .unwrap();
         assert_eq!(title, "Harbour");
+    }
+
+    /// Before the first early build the way back is whole: the spaces and the
+    /// application's own database, under a name the later updates' copies do
+    /// not push out.
+    #[test]
+    fn what_was_before_an_alpha_outlives_the_updates_after_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let state = AppState::start(dir.path(), None).unwrap();
+        add(&state, "Harbour");
+        state
+            .copy_every_space(BackupKind::BeforeAlpha, "2027-01-14T10:00:00.000Z")
+            .unwrap();
+        for day in 15..25 {
+            state
+                .copy_every_space(
+                    BackupKind::BeforeUpgrade,
+                    &format!("2027-01-{day}T10:00:00.000Z"),
+                )
+                .unwrap();
+        }
+        backup::rotate(state.folder().path()).unwrap();
+
+        let kept = backup::kept(state.folder().path()).unwrap();
+        assert_eq!(before_upgrade(&state.folder()).len(), 3);
+        let before: Vec<_> = kept
+            .iter()
+            .filter(|one| one.kind == BackupKind::BeforeAlpha)
+            .collect();
+        assert_eq!(before.len(), 1);
+        assert_eq!(before[0].made_at, "2027-01-14T10:00:00Z");
+        backup::check(Path::new(&before[0].path)).unwrap();
+
+        let own = backup::kept(state.app_dir()).unwrap();
+        assert_eq!(own.len(), 1, "the list of the spaces, once");
+        assert_eq!(own[0].kind, BackupKind::BeforeAlpha);
     }
 
     /// A space that cannot be copied stops the update by its name; one another
@@ -1089,7 +1141,9 @@ mod restore_tests {
         .unwrap();
         assert!(matches!(lock::check(&south), Hold::Elsewhere(_)));
         assert_eq!(
-            state.copy_every_space("2026-12-24T10:00:00.000Z").unwrap(),
+            state
+                .copy_every_space(BackupKind::BeforeUpgrade, "2026-12-24T10:00:00.000Z")
+                .unwrap(),
             2
         );
         assert!(before_upgrade(&south).is_empty());
@@ -1100,7 +1154,7 @@ mod restore_tests {
         )
         .unwrap();
         let refused = state
-            .copy_every_space("2026-12-24T11:00:00.000Z")
+            .copy_every_space(BackupKind::BeforeUpgrade, "2026-12-24T11:00:00.000Z")
             .unwrap_err()
             .to_string();
         assert!(refused.contains("North coast"), "{refused}");

@@ -11,9 +11,6 @@ import { Markdown } from '@/components/Markdown'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 
-/** Where a kilna that cannot replace itself is taken from. */
-const RELEASES = 'https://github.com/lacodda/kilna/releases/latest'
-
 /**
  * The newer kilna: what it brings, and the press that puts it in this one's
  * place (v1.28, ADR 0185). What is going on would end with the restart, so it
@@ -74,7 +71,7 @@ export function UpdateDialog({
             {t(install.isPending ? 'update.updating' : 'update.install')}
           </Button>
         ) : (
-          <Button variant="primary" onClick={() => void openExternal(RELEASES)}>
+          <Button variant="primary" onClick={() => void openExternal(update.page)}>
             {t('about.download', { version: update.version })}
           </Button>
         ))

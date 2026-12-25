@@ -1,12 +1,10 @@
 //! What to send when something went wrong (v0.162): the version, the system,
 //! the assistant's CLI and the last errors of the log - as one text to paste
-//! into an issue - and whether a newer kilna is out.
+//! into an issue.
 //!
 //! No telemetry: nothing here leaves the machine by itself. The text goes to
-//! the clipboard on a press, and the check for a newer version asks the
-//! project's public releases and nothing else. A path in a log line that
-//! names the person's home is written `~`, so a pasted report does not carry
-//! their user name.
+//! the clipboard on a press. A path in a log line that names the person's home
+//! is written `~`, so a pasted report does not carry their user name.
 
 use std::path::Path;
 
@@ -88,98 +86,6 @@ pub fn text(found: &Diagnostics) -> String {
     out
 }
 
-/// Whether a newer kilna is out, as the project's releases say.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
-pub struct UpdateCheck {
-    pub current: String,
-    /// The newest release's version, when the releases could be read.
-    pub latest: Option<String>,
-    /// Its page, to download it from.
-    pub url: Option<String>,
-    pub newer: bool,
-}
-
-/// `0.161.0` as numbers to compare; a part that is no number reads as 0.
-fn parts(version: &str) -> Vec<u64> {
-    version
-        .trim()
-        .trim_start_matches('v')
-        .split(['.', '-', '+'])
-        .take(3)
-        .map(|part| part.parse().unwrap_or(0))
-        .collect()
-}
-
-/// Whether `latest` is a later version than `current`.
-pub fn is_newer(latest: &str, current: &str) -> bool {
-    parts(latest) > parts(current)
-}
-
-/// The project's public releases.
-const RELEASES: &str = "https://api.github.com/repos/lacodda/kilna/releases/latest";
-
-/// The latest release a project on GitHub has out: its version and its page.
-/// None when the project keeps none, or nothing answered.
-fn latest(releases: &str) -> Option<(String, Option<String>)> {
-    let text = ureq::get(releases)
-        .config()
-        .timeout_global(Some(std::time::Duration::from_secs(10)))
-        .build()
-        .header("User-Agent", "kilna")
-        .header("Accept", "application/vnd.github+json")
-        .call()
-        .ok()?
-        .body_mut()
-        .read_to_string()
-        .ok()?;
-    let value: serde_json::Value = serde_json::from_str(&text).ok()?;
-    let tag = value.get("tag_name")?.as_str()?;
-    let page = value.get("html_url").and_then(serde_json::Value::as_str);
-    Some((
-        tag.trim_start_matches('v').to_owned(),
-        page.map(str::to_owned),
-    ))
-}
-
-/// Where the releases of a repository are asked for, by its address. Only
-/// GitHub keeps them in a shape kilna reads.
-pub fn releases_of(repository: &str) -> Option<String> {
-    let path = repository
-        .trim()
-        .strip_prefix("https://github.com/")?
-        .trim_end_matches('/')
-        .trim_end_matches(".git");
-    let (owner, name) = path.split_once('/')?;
-    let plain = |part: &str| {
-        !part.is_empty()
-            && !part.starts_with('.')
-            && part
-                .chars()
-                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
-    };
-    (plain(owner) && plain(name))
-        .then(|| format!("https://api.github.com/repos/{owner}/{name}/releases/latest"))
-}
-
-/// Whether `current` of the project at `releases` is behind its newest one.
-pub fn check_at(releases: &str, current: &str) -> UpdateCheck {
-    let (latest, url) = latest(releases).unzip();
-    UpdateCheck {
-        current: current.to_owned(),
-        newer: latest
-            .as_deref()
-            .is_some_and(|latest| is_newer(latest, current)),
-        latest,
-        url: url.flatten(),
-    }
-}
-
-/// Ask the project's releases for the newest one. A machine offline, or a
-/// page that cannot be read, says nothing is known rather than failing.
-pub fn check(current: &str) -> UpdateCheck {
-    check_at(RELEASES, current)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -220,33 +126,6 @@ mod tests {
         assert!(errors[0].ends_with("failed 10"));
         assert!(errors.last().unwrap().ends_with("failed 29"));
         assert!(recent_errors(&dir.path().join("missing.log"), None).is_empty());
-    }
-
-    #[test]
-    fn a_repository_says_where_its_releases_are_and_nothing_else_does() {
-        assert_eq!(
-            releases_of("https://github.com/someone/kilna-plugin-tide.git").as_deref(),
-            Some("https://api.github.com/repos/someone/kilna-plugin-tide/releases/latest")
-        );
-        for wrong in [
-            "",
-            "https://example.com/a/b",
-            "http://github.com/a/b",
-            "https://github.com/a",
-            "https://github.com/a/b/c",
-            "https://github.com/a/b?c=d",
-            "https://github.com/../b",
-        ] {
-            assert_eq!(releases_of(wrong), None, "{wrong}");
-        }
-    }
-
-    #[test]
-    fn a_later_version_is_newer_and_an_equal_one_is_not() {
-        assert!(is_newer("0.162.0", "0.161.0"));
-        assert!(is_newer("v1.0.0", "0.166.3"));
-        assert!(!is_newer("0.161.0", "0.161.0"));
-        assert!(!is_newer("0.160.9", "0.161.0"));
     }
 
     #[test]

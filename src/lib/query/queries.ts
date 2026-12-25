@@ -90,7 +90,7 @@ import {
 } from '@/lib/api/upkeep'
 import { listJournal, sinceVisit } from '@/lib/api/journal'
 import { backgroundSettings, pinsByThemselves } from '@/lib/api/background'
-import { listUpdates, newKilna } from '@/lib/api/diagnostics'
+import { listUpdates, newKilna, updateChannel } from '@/lib/api/diagnostics'
 import { listNotices, quietedNotices } from '@/lib/api/notices'
 import { listLinks, listPublications, resolveLinks } from '@/lib/api/links'
 import { listCharacters, listGroups } from '@/lib/api/characters'
@@ -613,6 +613,8 @@ export const queries = {
       queryFn: () => pinsByThemselves(executable),
     }),
   updates: () => queryOptions({ queryKey: keys.updates, queryFn: listUpdates }),
+  /** Which line of kilna's this machine follows (v1.38). */
+  updateChannel: () => queryOptions({ queryKey: keys.updateChannel, queryFn: updateChannel }),
   newKilna: () =>
     queryOptions({
       queryKey: keys.newKilna,

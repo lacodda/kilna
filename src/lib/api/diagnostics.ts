@@ -1,6 +1,13 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen, type UnlistenFn } from '@tauri-apps/api/event'
-import type { Diagnostics, NewKilna, UpdateCheck, Update } from '@/lib/api/types'
+import type {
+  Channel,
+  Diagnostics,
+  NewKilna,
+  Update,
+  UpdateChannel,
+  UpdateCheck,
+} from '@/lib/api/types'
 
 // What to send when something went wrong, and whether a newer kilna is out
 // (v0.162).
@@ -14,6 +21,12 @@ export const diagnosticsText = () => invoke<string>('diagnostics_text')
 export const listUpdates = () => invoke<Update[]>('list_updates')
 /** Ask the project's releases whether a newer kilna is out. */
 export const checkUpdate = () => invoke<UpdateCheck>('check_update')
+
+/** Which line of kilna's this machine follows, and where it leads (v1.38). */
+export const updateChannel = () => invoke<UpdateChannel>('update_channel')
+/** Follow another one. Nothing is installed by it. */
+export const setUpdateChannel = (channel: Channel) =>
+  invoke<UpdateChannel>('set_update_channel', { channel })
 
 /** The newer kilna with what it brings; null when this is the newest (v1.28). */
 export const newKilna = () => invoke<NewKilna | null>('new_kilna')

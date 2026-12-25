@@ -12,4 +12,8 @@ notes: string,
  * Whether this copy can install it: one unpacked beside its data, or
  * built by hand, was put there by no installer and is not replaced.
  */
-installs: boolean, };
+installs: boolean, 
+/**
+ * The page to take it from by hand.
+ */
+page: string, };

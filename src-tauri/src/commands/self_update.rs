@@ -9,12 +9,13 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
-use tauri::{AppHandle, Emitter, Manager};
-use tauri_plugin_updater::{Error as Cause, UpdaterExt};
+use tauri::{AppHandle, Emitter, Manager, Url};
+use tauri_plugin_updater::{Error as Cause, UpdaterBuilder, UpdaterExt};
 use tauri_plugin_window_state::AppHandleExt;
 
-use crate::diagnostics::is_newer;
 use crate::error::{Error, Result};
+use crate::exchange::backup::BackupKind;
+use crate::releases::{self, Channel, is_early, is_newer};
 use crate::state::AppState;
 
 /// The event a download says how far it is on: a share from 0 to 1.
@@ -33,6 +34,8 @@ pub struct NewKilna {
     /// Whether this copy can install it: one unpacked beside its data, or
     /// built by hand, was put there by no installer and is not replaced.
     pub installs: bool,
+    /// The page to take it from by hand.
+    pub page: String,
 }
 
 /// A section's heading in the changelog, `## [x.y.z] - …`: the version, and
@@ -90,33 +93,57 @@ fn installs() -> bool {
     crate::space::portable_dir().is_none() && tauri::utils::platform::bundle_type().is_some()
 }
 
+/// What asks for the newest kilna the channel of this machine gives.
+///
+/// The stable one is always at the address kilna is built with. An alpha has
+/// no such address - GitHub has none for "the latest pre-release" - so the
+/// newest release is found first, and its own file is read.
+async fn updater(app: &AppHandle) -> Result<UpdaterBuilder> {
+    let builder = app.updater_builder();
+    if releases::following(app.state::<AppState>().app_dir()).channel == Channel::Stable {
+        return Ok(builder);
+    }
+    let feed = tauri::async_runtime::spawn_blocking(releases::alpha_feed)
+        .await
+        .ok()
+        .flatten()
+        .and_then(|feed| Url::parse(&feed).ok())
+        .ok_or_else(|| Error::refused("update.noAnswer").param("cause", "api.github.com"))?;
+    builder
+        .endpoints(vec![feed])
+        .map_err(|cause| failed(&cause))
+}
+
 /// Ask for the newest kilna and what it brings; none when this is it.
 #[tauri::command]
 pub async fn new_kilna(app: AppHandle) -> Result<Option<NewKilna>> {
     let current = app.package_info().version.to_string();
-    let found = app
-        .updater()
+    let found = updater(&app)
+        .await?
+        .build()
         .map_err(|cause| failed(&cause))?
         .check()
         .await
         .map_err(|cause| failed(&cause))?;
     Ok(found.map(|update| NewKilna {
         notes: since(update.body.as_deref().unwrap_or_default(), &current),
+        page: releases::page_of(&update.version),
         version: update.version,
         installs: installs(),
     }))
 }
 
-/// Bring the newest kilna down, take a copy of every space, and install it. This kilna ends - whatever it has going ends with it - and the new one
-/// opens in its place.
+/// Bring the newest kilna down, take a copy of every space, and install it.
+/// This kilna ends - whatever it has going ends with it - and the new one opens
+/// in its place.
 #[tauri::command]
 pub async fn update_kilna(app: AppHandle) -> Result<()> {
     if !installs() {
         return Err(Error::refused("update.notInstalled"));
     }
     let leaving = app.clone();
-    let update = app
-        .updater_builder()
+    let update = updater(&app)
+        .await?
         // On Windows the installer takes over from here, and the process ends
         // without the application's own goodbye.
         .on_before_exit(move || {
@@ -151,6 +178,12 @@ pub async fn update_kilna(app: AppHandle) -> Result<()> {
         .await
         .map_err(|cause| failed(&cause))?;
 
+    // From the stable line to the next major's: the copies are the way back.
+    let kind = if is_early(&update.version) && !is_early(&app.package_info().version.to_string()) {
+        BackupKind::BeforeAlpha
+    } else {
+        BackupKind::BeforeUpgrade
+    };
     let place = Arc::new(update);
     let after = app.clone();
     tauri::async_runtime::spawn_blocking(move || {
@@ -158,7 +191,7 @@ pub async fn update_kilna(app: AppHandle) -> Result<()> {
         // for an installer.
         let copied = after
             .state::<AppState>()
-            .copy_every_space(&crate::time::now())?;
+            .copy_every_space(kind, &crate::time::now())?;
         crate::log::info("updates", &format!("{copied} spaces copied first"));
         crate::log::info("updates", &format!("installing kilna {}", place.version));
         place.install(bytes).map_err(|cause| failed(&cause))
@@ -185,7 +218,7 @@ mod tests {
         );
         assert_eq!(since(text, "1.10.0"), "");
         // One with no section of its own goes by the number.
-        assert!(since(text, "1.9.0-dev").ends_with("- One"));
+        assert!(since(text, "1.9.0+dev").ends_with("- One"));
         assert_eq!(since(text, "1.11.0"), "");
         // Words of a release that are no changelog are shown as they are.
         assert_eq!(since("Mended.", "1.9.0"), "Mended.");

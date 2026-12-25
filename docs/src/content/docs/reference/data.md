@@ -71,6 +71,11 @@ of the space:
   database's shape - the last three, each named with the shape it had. An
   update started from kilna copies every space first, not the open one alone
   (since v1.37), and is not installed when one of them cannot be copied;
+- **before the alpha** (since v1.38), when an early build of the next big
+  version is about to take a stable kilna's place - the last three. The copies
+  of later updates do not push them out, and the newest never leaves the disk
+  for the cloud: it is
+  [the way back](/kilna/guides/when-something-breaks/#back-from-an-alpha);
 - **before a restore**, of what stood before a backup was put back - the
   last three.
 

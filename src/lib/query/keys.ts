@@ -366,6 +366,8 @@ export const keys = {
   pinsByThemselves: (executable: string) => ['background', 'pins', executable] as const,
   /** The newer releases found: under the notices, which come with them. */
   updates: ['journal', 'notices', 'updates'] as const,
+  /** Which line of kilna's this machine follows (v1.38). */
+  updateChannel: ['updateChannel'] as const,
   /** The newer kilna as the network has it (v1.28): asked on opening it. */
   newKilna: ['newKilna'] as const,
   /** The sources of notices the person silenced. */

@@ -12,13 +12,13 @@ use serde::Serialize;
 use tauri::{AppHandle, Manager, State};
 
 use super::packs::{AppCache, builtin};
-use crate::diagnostics;
 use crate::error::Result;
 use crate::news::{self, Found, MACHINE, Shelf};
 use crate::notices::{self, Source};
 use crate::packs::{self, Read, Registry};
 use crate::plugin;
 use crate::profile::config::Label;
+use crate::releases::{self, Channel, Following};
 use crate::state::AppState;
 
 /// How long after the start the first look is: the window opens first.
@@ -111,20 +111,22 @@ fn thing(name: &str, version: &str) -> String {
     format!("{name}@{version}")
 }
 
-fn settle(app: &AppHandle) -> Result<()> {
+/// Let go of the kilnas found that are not news here: this one or an older,
+/// and one the channel does not give. Whether any went.
+fn settle(app: &AppHandle) -> Result<bool> {
     let state = app.state::<AppState>();
     let current = app.package_info().version.to_string();
+    let channel = releases::following(state.app_dir()).channel;
     let conn = state.app();
     let standing: Vec<Found> = news::on(&conn, APP)?
         .into_iter()
         .filter(|one| {
-            one.thing
-                .rsplit_once('@')
-                .is_some_and(|(_, version)| diagnostics::is_newer(version, &current))
+            one.thing.rsplit_once('@').is_some_and(|(_, version)| {
+                releases::is_newer(version, &current) && channel.gives(version)
+            })
         })
         .collect();
-    news::set(&conn, APP, &standing)?;
-    Ok(())
+    news::set(&conn, APP, &standing)
 }
 
 fn look(app: &AppHandle) -> Result<()> {
@@ -177,7 +179,7 @@ fn look_at_packs(app: &AppHandle, state: &AppState) -> Result<bool> {
 
 fn look_at_releases(app: &AppHandle, state: &AppState) -> Result<bool> {
     let mut changed = false;
-    let kilna = diagnostics::check(&app.package_info().version.to_string());
+    let kilna = releases::check(state.app_dir(), &app.package_info().version.to_string());
     // Nothing answered: what was found before stands.
     if let Some(latest) = &kilna.latest {
         let found = kilna.newer.then(|| Found {
@@ -197,11 +199,11 @@ fn look_at_releases(app: &AppHandle, state: &AppState) -> Result<bool> {
         let Some(releases) = manifest
             .repository
             .as_deref()
-            .and_then(diagnostics::releases_of)
+            .and_then(releases::releases_of)
         else {
             continue;
         };
-        let check = diagnostics::check_at(&releases, &manifest.version);
+        let check = releases::check_at(&releases, &manifest.version);
         match &check.latest {
             Some(latest) if check.newer => found.push(Found {
                 thing: thing(&plugin.executable, latest),
@@ -215,7 +217,7 @@ fn look_at_releases(app: &AppHandle, state: &AppState) -> Result<bool> {
                     .filter(|one| {
                         one.thing.rsplit_once('@').is_some_and(|(name, version)| {
                             name == plugin.executable
-                                && diagnostics::is_newer(version, &manifest.version)
+                                && releases::is_newer(version, &manifest.version)
                         })
                     })
                     .cloned(),
@@ -253,4 +255,50 @@ pub fn list_updates(state: State<'_, AppState>) -> Result<Vec<Update>> {
             })
         })
         .collect())
+}
+
+/// Which of kilna's lines this machine is on, and where each leads (v1.38,
+/// ADR 0192).
+#[derive(Debug, Clone, Serialize, ts_rs::TS)]
+pub struct UpdateChannel {
+    pub channel: Channel,
+    /// Whether this kilna is an early build itself: on the stable channel it
+    /// stays until the major it is of is out.
+    pub early: bool,
+    /// The major version the alphas are of.
+    pub next: u32,
+    /// The newest stable release seen; none before the first look.
+    pub stable: Option<String>,
+}
+
+fn channel_of(app: &AppHandle, kept: Following) -> UpdateChannel {
+    let current = app.package_info().version.to_string();
+    UpdateChannel {
+        channel: kept.channel,
+        early: releases::is_early(&current),
+        next: u32::try_from(releases::next_major(&current)).unwrap_or(u32::MAX),
+        stable: kept.stable,
+    }
+}
+
+#[tauri::command]
+pub fn update_channel(app: AppHandle, state: State<'_, AppState>) -> UpdateChannel {
+    channel_of(&app, releases::following(state.app_dir()))
+}
+
+/// Follow another line. Nothing is installed by it: what the other channel had
+/// found is let go, and the new one is asked in the background.
+#[tauri::command]
+pub fn set_update_channel(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    channel: Channel,
+) -> Result<UpdateChannel> {
+    let kept = releases::follow(state.app_dir(), |kept| kept.channel = channel)?;
+    crate::log::info("updates", &format!("following {channel:?}"));
+    if settle(&app)? {
+        super::notices::changed(&app);
+    }
+    look_again();
+    Ok(channel_of(&app, kept))
 }

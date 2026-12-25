@@ -77,6 +77,7 @@ pub mod refusal;
 pub mod register;
 pub mod release;
 pub mod release_meta;
+pub mod releases;
 pub mod replay;
 pub mod report;
 pub mod reversal;
@@ -800,6 +801,8 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
             commands::journal::mark_journal_read,
             commands::notices::list_notices,
             commands::updates::list_updates,
+            commands::updates::update_channel,
+            commands::updates::set_update_channel,
             commands::self_update::new_kilna,
             commands::self_update::update_kilna,
             commands::notices::see_notices,
