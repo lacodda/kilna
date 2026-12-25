@@ -21,6 +21,47 @@
 @import 'dowel-ui/prose.css';
 
 /*
+ * One height for every button, and for the fields that stand in a row with
+ * them (v1.38, ADR 0197).
+ *
+ * dowel has two rows for a control, a default and a small one, and an icon of
+ * a third height: 36, 32 and 28 pixels. In a window made of bars that hold all
+ * three, "Add comment" stood taller than the search beside it and "Compare
+ * with" taller than the pencil. Here the rows are one. What stands inside a
+ * card, a chip or a cell of a table keeps the 24 pixels of `xs`.
+ *
+ * A density moves the row for the whole window. One set on a region
+ * (`data-density` on a table) goes on tightening its rows and leaves the
+ * height of its controls to the window.
+ */
+:root {
+  --row-control: 28px;
+  --row-control-sm: 28px;
+}
+
+:root[data-density='comfortable'] {
+  --row-control: 32px;
+  --row-control-sm: 32px;
+}
+
+:not(:root)[data-density] {
+  --row-control: inherit;
+  --row-control-sm: inherit;
+}
+
+/* The parts of dowel's copies that say their height as a number: a button
+ * that is an icon, and a field that grows with what is put into it. */
+.inline-flex.size-7,
+.inline-flex.size-8 {
+  width: var(--row-control);
+  height: var(--row-control);
+}
+
+.min-h-9 {
+  min-height: var(--row-control);
+}
+
+/*
  * The window is a window, not a page.
  *
  * `height: 100%` alone leaves the document scrollable, and a laptop trackpad

@@ -111,11 +111,12 @@ a flat list of options with an optional "any" entry. dowel says what a dialog
 has the cursor when it opens, and that a dialog typed into is not closed by a
 stray click (`dirty` for changes a text field does not see).
 
-**The window is compact.** `<html data-density="compact">` puts every control
-of dowel on the compact rows: 32px for a field and a button, 28px for the
-small size. A control of kilna's own takes its height from the same rows -
-`h-control`, `h-control-sm` - rather than from a number, so the density
-reaches it too.
+**Buttons are of one height.** `src/styles.css` puts both of dowel's control
+rows at 28px - 32px at the comfortable density - so a button, a small button, an
+icon and the field beside them are level (ADR 0197). A control of kilna's own
+takes its height from the same rows, `h-control` or `h-control-sm`, rather than
+from a number. Only `xs`, 24px, is smaller: it is for a button inside something -
+a card, a chip, a cell of a table.
 
 **The frontend has two test runs,** and `pnpm test` runs both: the pure logic
 in `src/lib` under Node, and components and hooks (`*.test.tsx`) under jsdom,
