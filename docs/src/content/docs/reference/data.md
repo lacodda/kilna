@@ -68,18 +68,19 @@ of the space:
 - **once a day**, the first time the space is opened on that day - the last
   seven are kept;
 - **before an upgrade**, when a newer kilna is about to change the
-  database's shape - the last three, each named with the shape it had;
+  database's shape - the last three, each named with the shape it had. An
+  update started from kilna copies every space first, not the open one alone
+  (since v1.37), and is not installed when one of them cannot be copied;
 - **before a restore**, of what stood before a backup was put back - the
   last three.
 
 They are taken before anything else touches the database, through SQLite's
 backup like the one you take by hand, so what a write-ahead log still holds
 is in the copy. They hold the database alone: the files of the space are not
-changed by an upgrade and stay where they are. A copy that could not be taken
-
-- a full disk - is written to the log and does not keep the space shut.
-  **Settings → Data → Copies kilna keeps** lists them, newest first, with their
-  size.
+changed by an upgrade and stay where they are. When a daily copy cannot be
+taken, because the disk is full, say, that is written to the log and the space
+opens all the same. **Settings → Data → Copies kilna keeps** lists the copies,
+newest first, with their size.
 
 Any other database in `backups` - a `.db` by a name of its own, or a folder
 holding a `kilna.db`, as a tool copies a space before it changes it - is

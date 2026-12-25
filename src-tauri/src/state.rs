@@ -312,6 +312,39 @@ impl AppState {
         self.folder().database()
     }
 
+    /// Copy every space of this machine before a newer kilna is put in this
+    /// one's place (v1.37), and say how many: that one opens them all, those
+    /// looked after from behind the tray without being asked to.
+    ///
+    /// A space another machine holds is left to it, and one out of reach has
+    /// nothing to copy from. Any other that cannot be copied stops it, by its
+    /// name: an update is asked for at leisure, and can wait for room.
+    pub fn copy_every_space(&self, now: &str) -> Result<usize> {
+        let spaces = registry::list(&self.app(), self.app_dir(), None)?;
+        let mut copied = 0;
+        for space in spaces.iter().filter(|space| space.reachable) {
+            let folder = Folder::new(&space.path);
+            if matches!(lock::check(&folder), Hold::Elsewhere(_)) {
+                continue;
+            }
+            let copy =
+                crate::exchange::backup::before_update(folder.path(), &folder.database(), now)
+                    .map_err(|cause| {
+                        Error::refused("update.notCopied")
+                            .param("space", space.name.as_str())
+                            .param("cause", cause.to_string())
+                    })?;
+            if let Some(copy) = copy {
+                crate::log::info(
+                    "backup",
+                    &format!("kept a copy before the update: {}", copy.display()),
+                );
+                copied += 1;
+            }
+        }
+        Ok(copied)
+    }
+
     /// Say the window still holds its space - once a minute, from the
     /// window's own clock.
     pub fn beat(&self) {
@@ -974,5 +1007,102 @@ mod restore_tests {
             db::migrations::current_version(&state.conn()).unwrap(),
             db::migrations::latest_version()
         );
+    }
+    fn another(state: &AppState, dir: &Path, name: &str) -> Folder {
+        let made = space::create(
+            &state.app(),
+            dir,
+            &space::NewSpace {
+                name: name.into(),
+                kind: "music".into(),
+                colour: None,
+                mark: None,
+                type_id: None,
+            },
+            None,
+        )
+        .unwrap();
+        Folder::new(&made.path)
+    }
+
+    fn before_upgrade(folder: &Folder) -> Vec<backup::KeptBackup> {
+        backup::kept(folder.path())
+            .unwrap()
+            .into_iter()
+            .filter(|one| one.kind == backup::BackupKind::BeforeUpgrade)
+            .collect()
+    }
+
+    /// Every space is copied before an update, whole and as it stands: the
+    /// open one with what its log still holds, and one nobody opened here. No
+    /// older copy goes for it - a space's cloud may not hold it yet.
+    #[test]
+    fn every_space_is_copied_before_an_update() {
+        let dir = tempfile::tempdir().unwrap();
+        let state = AppState::start(dir.path(), None).unwrap();
+        let north = another(&state, dir.path(), "North coast");
+        drop(visit(&north).unwrap().expect("nobody holds it"));
+        add(&state, "Harbour");
+
+        for hour in 10..15 {
+            let copied = state
+                .copy_every_space(&format!("2026-12-24T{hour}:00:00.000Z"))
+                .unwrap();
+            assert_eq!(copied, 2);
+        }
+
+        for folder in [&state.folder(), &north] {
+            let kept = before_upgrade(folder);
+            assert_eq!(kept.len(), 5, "{}", folder.path().display());
+            backup::check(Path::new(&kept[0].path)).unwrap();
+        }
+        let copy = Connection::open(&before_upgrade(&state.folder())[0].path).unwrap();
+        let title: String = copy
+            .query_row("SELECT title FROM work", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(title, "Harbour");
+    }
+
+    /// A space that cannot be copied stops the update by its name; one another
+    /// machine holds, or that is out of reach, does not.
+    #[test]
+    fn a_space_that_cannot_be_copied_stops_the_update() {
+        let dir = tempfile::tempdir().unwrap();
+        let state = AppState::start(dir.path(), None).unwrap();
+        let north = another(&state, dir.path(), "North coast");
+        let south = another(&state, dir.path(), "South coast");
+        let gone = another(&state, dir.path(), "Gone");
+        std::fs::remove_dir_all(gone.path()).unwrap();
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_secs();
+        std::fs::write(
+            south.path().join("kilna.lock"),
+            serde_json::to_vec(&Holder {
+                machine: "another-machine".into(),
+                since: now,
+                beat: now,
+            })
+            .unwrap(),
+        )
+        .unwrap();
+        assert!(matches!(lock::check(&south), Hold::Elsewhere(_)));
+        assert_eq!(
+            state.copy_every_space("2026-12-24T10:00:00.000Z").unwrap(),
+            2
+        );
+        assert!(before_upgrade(&south).is_empty());
+
+        std::fs::write(
+            north.database(),
+            b"no database at all, and long enough to be read as one",
+        )
+        .unwrap();
+        let refused = state
+            .copy_every_space("2026-12-24T11:00:00.000Z")
+            .unwrap_err()
+            .to_string();
+        assert!(refused.contains("North coast"), "{refused}");
     }
 }

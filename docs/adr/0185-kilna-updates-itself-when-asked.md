@@ -1,7 +1,9 @@
 # 0185 - kilna updates itself when asked
 
 Date: 2026-12-23
-Status: Accepted
+Status: Accepted; since v1.37 every space of this machine is copied before an
+update, not the open one alone, and an update that cannot copy one of them is
+not installed
 
 ## Context
 

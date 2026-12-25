@@ -15,7 +15,6 @@ use tauri_plugin_window_state::AppHandleExt;
 
 use crate::diagnostics::is_newer;
 use crate::error::{Error, Result};
-use crate::exchange::backup;
 use crate::state::AppState;
 
 /// The event a download says how far it is on: a share from 0 to 1.
@@ -36,18 +35,33 @@ pub struct NewKilna {
     pub installs: bool,
 }
 
-/// The versions of the changelog `text` later than `current`: every section
-/// `## [x.y.z] - …`, in the order written, the version out of its brackets.
+/// A section's heading in the changelog, `## [x.y.z] - …`: the version, and
+/// what stands after its brackets.
+fn heading(line: &str) -> Option<(&str, &str)> {
+    line.strip_prefix("## [")?.split_once(']')
+}
+
+/// The versions of the changelog `text` that came out after `current`, in the
+/// order written, each version out of its brackets.
+///
+/// After, and not above in number (v1.37): the changelog is written newest
+/// first, so what is new is what stands over this version's own section. Two
+/// lines come out side by side - 1.40.0 after 2.0.0-alpha.3 - and the numbers
+/// would hide the one. They decide only where this version has no section: it
+/// lies further back than the notes reach, or was never released.
 fn since(text: &str, current: &str) -> String {
+    let known = text
+        .lines()
+        .any(|line| heading(line).is_some_and(|(version, _)| version == current));
     let mut out = String::new();
     let mut later = true;
     for line in text.lines() {
         let mut line = line.to_owned();
-        if let Some((version, rest)) = line
-            .strip_prefix("## [")
-            .and_then(|rest| rest.split_once(']'))
-        {
-            later = is_newer(version, current);
+        if let Some((version, rest)) = heading(&line) {
+            if known && version == current {
+                break;
+            }
+            later = known || is_newer(version, current);
             line = format!("## {version}{rest}");
         }
         if later {
@@ -93,8 +107,7 @@ pub async fn new_kilna(app: AppHandle) -> Result<Option<NewKilna>> {
     }))
 }
 
-/// Bring the newest kilna down, take a copy of the open space, and install
-/// it. This kilna ends - whatever it has going ends with it - and the new one
+/// Bring the newest kilna down, take a copy of every space, and install it. This kilna ends - whatever it has going ends with it - and the new one
 /// opens in its place.
 #[tauri::command]
 pub async fn update_kilna(app: AppHandle) -> Result<()> {
@@ -141,7 +154,12 @@ pub async fn update_kilna(app: AppHandle) -> Result<()> {
     let place = Arc::new(update);
     let after = app.clone();
     tauri::async_runtime::spawn_blocking(move || {
-        copy_first(&after)?;
+        // No update without the copies: a disk with no room for them has none
+        // for an installer.
+        let copied = after
+            .state::<AppState>()
+            .copy_every_space(&crate::time::now())?;
+        crate::log::info("updates", &format!("{copied} spaces copied first"));
         crate::log::info("updates", &format!("installing kilna {}", place.version));
         place.install(bytes).map_err(|cause| failed(&cause))
     })
@@ -149,19 +167,6 @@ pub async fn update_kilna(app: AppHandle) -> Result<()> {
     .map_err(|cause| Error::Internal(format!("the update was cut short: {cause}")))??;
     // Reached where the new kilna was put in place by this one.
     app.restart();
-}
-
-/// A copy of the open space before a newer kilna opens it. The others are
-/// copied as each is opened. No update without it: an update is asked for at
-/// leisure, and a disk with no room for a copy has none for an installer.
-fn copy_first(app: &AppHandle) -> Result<()> {
-    let state = app.state::<AppState>();
-    if state.held_by().is_some() {
-        return Ok(());
-    }
-    let folder = state.folder().path().to_path_buf();
-    backup::before_update(&state.conn(), &folder, &crate::time::now())?;
-    Ok(())
 }
 
 #[cfg(test)]
@@ -179,7 +184,22 @@ mod tests {
              ## 1.9.1 - 2027-01-01\n\n### Bug Fixes\n- One"
         );
         assert_eq!(since(text, "1.10.0"), "");
+        // One with no section of its own goes by the number.
+        assert!(since(text, "1.9.0-dev").ends_with("- One"));
+        assert_eq!(since(text, "1.11.0"), "");
         // Words of a release that are no changelog are shown as they are.
         assert_eq!(since("Mended.", "1.9.0"), "Mended.");
+    }
+
+    #[test]
+    fn what_is_new_goes_by_the_order_versions_came_out_in() {
+        let text = "## [2.0.0-alpha.4] - 2027-02-03\n- Four\n\n\
+                    ## [1.40.0] - 2027-02-02\n- Forty\n\n\
+                    ## [2.0.0-alpha.3] - 2027-02-01\n- Three\n\n\
+                    ## [1.39.0] - 2027-01-30\n- Known\n";
+        assert_eq!(
+            since(text, "2.0.0-alpha.3"),
+            "## 2.0.0-alpha.4 - 2027-02-03\n- Four\n\n## 1.40.0 - 2027-02-02\n- Forty"
+        );
     }
 }

@@ -35,9 +35,11 @@ when it cannot tell - offline, or the page is down - it says so rather than
 guessing.
 
 Pressed, the newer version shows what it brings since the one you have, and
-**Update and restart** (v1.28): the open space is copied first - it stands in
-**Settings → Data** as *before an upgrade* - then kilna closes, is replaced and
-opens again. Nothing is installed without that press. What is going on - a
+**Update and restart** (v1.28): every space on this machine is copied first
+(v1.37; until then the open one alone) - the copy stands in **Settings → Data**
+of each as *before an upgrade* - then kilna closes, is replaced and opens
+again. A space that cannot be copied stops the update and is named; one that
+another machine holds, or that lies on a disk not connected, is passed over. Nothing is installed without that press. What is going on - a
 run, a build, a transfer - is named before it, since it would be stopped.
 
 - An update is taken only with the signature of kilna's own key on it. One

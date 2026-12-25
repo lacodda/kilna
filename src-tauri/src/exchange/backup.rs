@@ -390,18 +390,9 @@ pub fn rotate(folder: &Path) -> Result<usize> {
 /// Read through a connection that changes nothing, by SQLite's own backup, so
 /// what a write-ahead log still holds is in the copy.
 pub fn before_open(folder: &Path, database: &Path, now: &str) -> Result<Option<PathBuf>> {
-    if !database.is_file() {
+    let Some((source, schema)) = as_it_stands(database)? else {
         return Ok(None);
-    }
-    let source = Connection::open_with_flags(
-        database,
-        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY | rusqlite::OpenFlags::SQLITE_OPEN_URI,
-    )?;
-    let schema = crate::db::migrations::current_version(&source)?;
-    // Nothing in it yet: a space being made, not one to keep a copy of.
-    if schema == 0 {
-        return Ok(None);
-    }
+    };
     let stem = if schema < crate::db::migrations::latest_version() {
         format!(
             "{}v{schema}-{}",
@@ -421,19 +412,38 @@ pub fn before_open(folder: &Path, database: &Path, now: &str) -> Result<Option<P
     write_database(&source, &free_path(folder, &stem)).map(Some)
 }
 
-/// The copy taken before kilna is replaced by a newer one (v1.28), whether or
-/// not that one changes the database's shape: what it does to a space is not
-/// known here.
-pub fn before_update(conn: &Connection, folder: &Path, now: &str) -> Result<PathBuf> {
-    let schema = crate::db::migrations::current_version(conn)?;
+/// A space's database to copy from, and its schema: through a connection that
+/// changes nothing. None where there is no database, or nothing in it yet - a
+/// space being made, not one to keep a copy of.
+fn as_it_stands(database: &Path) -> Result<Option<(Connection, i64)>> {
+    if !database.is_file() {
+        return Ok(None);
+    }
+    let source = Connection::open_with_flags(
+        database,
+        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY | rusqlite::OpenFlags::SQLITE_OPEN_URI,
+    )?;
+    let schema = crate::db::migrations::current_version(&source)?;
+    Ok((schema != 0).then_some((source, schema)))
+}
+
+/// The copy of a space taken before kilna is replaced by a newer one (v1.28),
+/// whether or not that one changes the database's shape: what it does to a
+/// space is not known here. The space may be open: SQLite's own backup reads
+/// it whole.
+///
+/// The oldest copies are let go of as the space is next opened and not here,
+/// where whether it has a cloud to keep them is not known.
+pub fn before_update(folder: &Path, database: &Path, now: &str) -> Result<Option<PathBuf>> {
+    let Some((source, schema)) = as_it_stands(database)? else {
+        return Ok(None);
+    };
     let stem = format!(
         "{}v{schema}-{}",
         BackupKind::BeforeUpgrade.prefix(),
         stamp(now)
     );
-    let copy = write_database(conn, &free_path(folder, &stem))?;
-    rotate(folder)?;
-    Ok(copy)
+    write_database(&source, &free_path(folder, &stem)).map(Some)
 }
 
 /// What a file has to be for kilna to put it back over a space.

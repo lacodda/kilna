@@ -5727,7 +5727,8 @@
       "notSigned": "The update is not signed by kilna’s own key, and was not installed.",
       "failed": "The update could not be installed: {{cause}}",
       "notInstalled": "This copy of kilna was not put here by its installer, so it does not replace itself.",
-      "none": "This is the latest version already."
+      "none": "This is the latest version already.",
+      "notCopied": "Nothing was updated: the space “{{space}}” could not be copied first. {{cause}}"
     },
     "mixtape": {
       "needsName": "A mixtape needs a name.",
@@ -9480,7 +9481,7 @@
     "see": "What’s new in {{version}}",
     "heading": "A newer kilna",
     "title": "kilna {{version}}",
-    "how": "A copy of the open space is taken first. Then kilna closes, updates and opens again.",
+    "how": "A copy of every space is taken first. Then kilna closes, updates and opens again.",
     "byHand": "This copy of kilna was not put here by its installer, so it does not replace itself. Download the new one from its page.",
     "install": "Update and restart",
     "updating": "Updating…",
