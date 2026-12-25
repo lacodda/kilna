@@ -58,6 +58,7 @@ impl Patch for crate::board::CardPatch {
 }
 impl Patch for crate::time_off::TimeOffPatch {}
 impl Patch for crate::mixtape::MixtapePatch {}
+impl Patch for crate::margin::MarginNotePatch {}
 impl Patch for crate::work_plan::WorkPlanPatch {}
 
 /// What the fields a patch names held before it was applied, as the log
@@ -113,7 +114,7 @@ where
 /// Listed rather than inferred, because there is no rule to infer from: it is a
 /// deliberate difference between what a person asks for ("bookmark this") and
 /// what the row keeps ("bookmarked at this moment").
-const FLAGS_OVER_STAMPS: [(&str, &str); 1] = [("bookmarked", "bookmarked_at")];
+const FLAGS_OVER_STAMPS: [(&str, &str); 2] = [("bookmarked", "bookmarked_at"), ("done", "done_at")];
 
 /// The patch that puts back what `patch` changed.
 ///

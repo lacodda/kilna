@@ -31,6 +31,7 @@ pub mod focus;
 pub mod idea;
 pub mod library;
 pub mod link;
+pub mod margin;
 pub mod media;
 pub mod media_folder;
 pub mod mixtape;

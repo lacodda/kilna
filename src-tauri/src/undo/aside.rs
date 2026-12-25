@@ -290,7 +290,7 @@ fn is_id(said: &str) -> bool {
 /// A work and what hangs on it: the rows there now, and the ones the log made
 /// under them that are gone.
 fn family(conn: &Connection, work_id: &str, entries: &[Operation]) -> Result<HashSet<String>> {
-    const HANGS_ON_IT: [&str; 11] = [
+    const HANGS_ON_IT: [&str; 12] = [
         "work_version",
         "work_score",
         "release",
@@ -302,6 +302,7 @@ fn family(conn: &Connection, work_id: &str, entries: &[Operation]) -> Result<Has
         "cover_idea",
         "trial",
         "board_card",
+        "margin_note",
     ];
     let mut family = HashSet::from([work_id.to_owned()]);
     for table in HANGS_ON_IT {

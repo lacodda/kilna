@@ -592,6 +592,13 @@ mod tests {
         )
         .unwrap();
         fixtures::version(conn, &song.id, "style", "indie rock, female vocal");
+        let noted = crate::margin::NewMarginNote {
+            version_id: first.id.clone(),
+            lines: crate::margin::LineRun { from: 0, to: 0 },
+            body: "too plain --> say it otherwise".into(),
+        };
+        let minted = crate::minted::Minted::fresh();
+        crate::margin::create_minted(conn, &noted, &minted).unwrap();
         fixtures::score(conn, &song.id, json!({ "hook": 7.0 }));
         score::create(
             conn,
@@ -635,6 +642,11 @@ mod tests {
         assert_eq!(brought.works[0].id, song);
         assert_eq!(brought.works[0].versions, 3);
         assert_eq!(brought.works[0].scores, 2);
+        assert_eq!(
+            crate::margin::for_work(&into, &song).unwrap().len(),
+            1,
+            "what was noted in a margin comes along"
+        );
 
         // The round trip: the page the second space writes for the work is
         // the page it was brought in from, to the byte.

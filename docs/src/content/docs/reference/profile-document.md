@@ -1867,6 +1867,8 @@ proposes.
   the first part of that name - `[Verse 2]` beside `[Verse 1]` - or, in a part
   with no pair, the lines around it where those agree. Counted by kilna, exactly
   in Russian and closely in English. Studio's `critique` and `polish` read it.
+- `{margin}` — what is noted in the margin of the text read and is still open
+  (v1.38), each note under the lines it is about.
 - `{version:a}` and `{version:b}` — two versions of one role, whole (v1.38):
   the one the action is about, and the one it is held against - named, or else
   the one it follows. Each opens with its number, its name where it has one and

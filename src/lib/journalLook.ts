@@ -5,6 +5,7 @@ import {
   CalendarPlus,
   CalendarRange,
   CalendarX,
+  Check,
   Clapperboard,
   Copy,
   Dot,
@@ -150,6 +151,7 @@ const KIND_OF_PREFIX: Readonly<Record<string, Kind>> = {
   trash: 'trash',
   undo: 'undo',
   mixtape: 'mixtape',
+  marginNote: 'version',
 }
 
 /**
@@ -215,6 +217,9 @@ const LOOKS: Readonly<Record<string, readonly [JournalTone, LucideIcon]>> = {
   'mixtape.created': ['accent', Plus],
   'mixtape.changed': ['dim', PenLine],
   'mixtape.deleted': ['dim', Trash2],
+  'marginNote.created': ['accent', Plus],
+  'marginNote.done': ['good', Check],
+  'marginNote.deleted': ['dim', Trash2],
   'upgrade.publicationsRenamed': ['dim', ArrowRightLeft],
   'upgrade.renameOnPlatform': ['warn', TriangleAlert],
 

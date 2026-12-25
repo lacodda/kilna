@@ -312,6 +312,11 @@ fn cascade(entity: Entity) -> &'static [Capture] {
                 table: "comment",
                 key: "work_id",
             },
+            // What was noted in the margins of its versions, likewise.
+            Capture {
+                table: "margin_note",
+                key: "work_id",
+            },
             // The ideas on its cover's board, for the comments' reason.
             Capture {
                 table: "cover_idea",

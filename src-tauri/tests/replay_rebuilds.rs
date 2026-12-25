@@ -20,11 +20,11 @@ use rusqlite::Connection;
 use rusqlite::types::ValueRef;
 use serde_json::{Map, Value, json};
 
-use kilna_lib::{actions, fixtures, operation, profile, release, replay, work};
+use kilna_lib::{actions, fixtures, operation, profile, release, replay, undo, work};
 
 /// Tables a rebuilt workspace has to match on. Everything the person's work
 /// lives in; nothing about this machine or this conversation.
-const COMPARED: [&str; 19] = [
+const COMPARED: [&str; 21] = [
     "canon_fact",
     "canon_link",
     "work",
@@ -43,6 +43,8 @@ const COMPARED: [&str; 19] = [
     "time_off",
     "work_plan",
     "take",
+    "mixtape",
+    "margin_note",
     "tombstone",
 ];
 
@@ -1049,6 +1051,70 @@ fn a_board_of_scenarios_rebuilds_card_by_card() {
     assert_eq!(got["board_card"].as_array().unwrap().len(), 3);
 }
 
+/// The notes in a version's margin rebuild where they were written: one
+/// reworded, one dealt with and opened again, one let go, one let go and
+/// taken back (v1.38).
+#[test]
+fn the_notes_in_a_margin_rebuild() {
+    use kilna_lib::margin::{LineRun, MarginNotePatch, NewMarginNote};
+
+    let mut source = workspace();
+    let song = actions::work::create(
+        &source,
+        work::NewWork {
+            kind: "song".into(),
+            title: "Harbour lights".into(),
+            ..work::NewWork::default()
+        },
+    )
+    .unwrap();
+    let lyrics = actions::version::create(
+        &source,
+        &song.id,
+        work::version::NewVersion {
+            role: "lyrics".into(),
+            body: "[Verse 1]\nthe lamp is low\nthe tide is out".into(),
+            ..work::version::NewVersion::default()
+        },
+    )
+    .unwrap();
+    let note = |line: usize, body: &str| NewMarginNote {
+        version_id: lyrics.id.clone(),
+        lines: LineRun {
+            from: line,
+            to: line,
+        },
+        body: body.into(),
+    };
+    let done = |done: bool| MarginNotePatch {
+        done: Some(done),
+        ..MarginNotePatch::default()
+    };
+    let worn = actions::margin::create(&source, note(1, "worn out")).unwrap();
+    let reworded = MarginNotePatch {
+        body: Some("a worn-out picture".into()),
+        ..MarginNotePatch::default()
+    };
+    actions::margin::update(&source, &worn.id, reworded).unwrap();
+    actions::margin::update(&source, &worn.id, done(true)).unwrap();
+    let name = actions::margin::create(&source, note(0, "call it a prologue")).unwrap();
+    actions::margin::update(&source, &name.id, done(true)).unwrap();
+    actions::margin::update(&source, &name.id, done(false)).unwrap();
+    let slip = actions::margin::create(&source, note(2, "a slip")).unwrap();
+    actions::margin::delete(&source, &slip.id).unwrap();
+    let kept = actions::margin::create(&source, note(2, "end on the sea")).unwrap();
+    actions::margin::delete(&source, &kept.id).unwrap();
+    let last = undo::last(&source).unwrap().unwrap();
+    undo::undo(&mut source, &last.operation_id).unwrap();
+
+    let mut rebuilt = workspace();
+    let report = replay::rebuild(&source, &mut rebuilt).unwrap();
+    assert!(report.unknown.is_empty(), "unknown: {:?}", report.unknown);
+    let (built, left) = (contents(&rebuilt), contents(&source));
+    assert_eq!(built["margin_note"], left["margin_note"]);
+    assert_eq!(left["margin_note"].as_array().unwrap().len(), 3);
+}
+
 /// The research rebuilds with its library (ADR 0066): a work of culture
 /// written into the library as its card lands, found again by another
 /// work's card - its blanks filled, a name kept - the person's own card
@@ -1268,7 +1334,7 @@ fn closed_days_pins_and_shifts_rebuild() {
     let report = replay::rebuild(&source, &mut rebuilt).unwrap();
     assert!(report.unknown.is_empty(), "unknown: {:?}", report.unknown);
     let (built, kept) = (contents(&rebuilt), contents(&source));
-    for table in ["release", "time_off"] {
+    for table in ["release", "time_off", "mixtape"] {
         assert_eq!(
             built[table], kept[table],
             "{table} differs after the rebuild"

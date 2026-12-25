@@ -482,6 +482,9 @@ pub fn reversible(kind: &str) -> bool {
             | "mixtape.create"
             | "mixtape.update"
             | "mixtape.delete"
+            | "marginNote.create"
+            | "marginNote.update"
+            | "marginNote.delete"
             | "workPlan.create"
             | "workPlan.update"
             | "workPlan.delete"
@@ -1679,6 +1682,22 @@ pub(crate) fn reverse(
             apply(conn, |tx| {
                 crate::time_off::update_at(tx, &id, patch, &at).map(|_| ())
             })?;
+        }
+        // And a note in the margin, whose row goes back as it was.
+        "marginNote.create" => {
+            let id = crate::minted::Minted::from_params(params)?.id().to_owned();
+            apply(conn, |tx| crate::margin::delete(tx, &id))?;
+        }
+        "marginNote.update" => {
+            let id = required(params, "id")?;
+            let patch: crate::margin::MarginNotePatch = from_params(params, "before")?;
+            apply(conn, |tx| {
+                crate::margin::update_at(tx, &id, &patch, &at).map(|_| ())
+            })?;
+        }
+        "marginNote.delete" => {
+            let before: crate::margin::MarginNote = from_params(params, "before")?;
+            apply(conn, |tx| crate::margin::put_back(tx, &before))?;
         }
         // So does a mixtape.
         "mixtape.create" => {

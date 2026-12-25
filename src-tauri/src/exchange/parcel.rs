@@ -14,7 +14,8 @@
 //! bringing the same parcel twice a no-op rather than a second copy.
 //!
 //! What it carries is what belongs to the work alone: its fields, its
-//! versions with their lineage, its scores, its release and what that goes
+//! versions with their lineage and what is noted in their margins, its scores,
+//! its release and what that goes
 //! out under, its notes, its cover and its frame, its board with the
 //! pictures drawn for it, and its files. What it leaves behind is what points
 //! at something else in the space it came from - the collection it stands
@@ -35,6 +36,7 @@ use serde_json::{Map, Value};
 
 use crate::asset::{self, NewAsset};
 use crate::error::{Error, Result};
+use crate::margin::{self, MarginNote};
 use crate::minted::Minted;
 use crate::note::{self, NewNote, NoteFilter};
 use crate::profile::config::ProfileConfig;
@@ -72,6 +74,9 @@ pub struct Parcel {
     pub versions: Vec<PackedVersion>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub scores: Vec<PackedScore>,
+    /// What is noted in the margins of its versions (v1.38).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub margin: Vec<PackedMargin>,
     /// A publication goes out once (ADR 0051), so a work has one or none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub release: Option<PackedRelease>,
@@ -167,6 +172,21 @@ pub struct PackedVersion {
     pub current: bool,
     #[serde(default, skip_serializing_if = "is_false")]
     pub main: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct PackedMargin {
+    pub id: String,
+    pub version: String,
+    pub role: String,
+    pub revision: i64,
+    pub line: i64,
+    pub quote: String,
+    pub body: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub done_at: Option<String>,
+    pub created_at: String,
+    pub updated_at: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -364,6 +384,7 @@ impl Parcel {
             },
             versions,
             scores: Vec::new(),
+            margin: Vec::new(),
             release: None,
             notes: Vec::new(),
             scenes: Vec::new(),
@@ -430,6 +451,22 @@ pub fn of_work(conn: &Connection, work_id: &str) -> Result<Parcel> {
     // Oldest first, as they are put back: the history reads newest first,
     // and two scores given in one tick keep the order they were given in.
     scores.reverse();
+
+    let margin = margin::for_work(conn, work_id)?
+        .into_iter()
+        .map(|one| PackedMargin {
+            id: one.id,
+            version: one.version_id,
+            role: one.role,
+            revision: one.revision,
+            line: one.line,
+            quote: one.quote,
+            body: one.body,
+            done_at: one.done_at,
+            created_at: one.created_at,
+            updated_at: one.updated_at,
+        })
+        .collect();
 
     let out = release::of_work(conn, work_id)?;
     let playlists = match &out {
@@ -629,6 +666,7 @@ pub fn of_work(conn: &Connection, work_id: &str) -> Result<Parcel> {
         },
         versions,
         scores,
+        margin,
         release: packed_release,
         notes,
         scenes,
@@ -1053,6 +1091,26 @@ pub fn land(
             Minted::of(one.id.clone(), one.scored_at.clone()),
         )?;
         landed.scores += 1;
+    }
+
+    for one in &parcel.margin {
+        margin::put_back(
+            conn,
+            &MarginNote {
+                id: one.id.clone(),
+                profile_id: made.profile_id.clone(),
+                work_id: made.id.clone(),
+                version_id: one.version.clone(),
+                role: one.role.clone(),
+                revision: one.revision,
+                line: one.line,
+                quote: one.quote.clone(),
+                body: one.body.clone(),
+                done_at: one.done_at.clone(),
+                created_at: one.created_at.clone(),
+                updated_at: one.updated_at.clone(),
+            },
+        )?;
     }
 
     for one in versions.iter().filter(|one| one.main) {

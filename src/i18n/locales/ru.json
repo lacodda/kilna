@@ -3675,6 +3675,9 @@
     "mixtape.created": "Подборка «{{title}}» сохранена.",
     "mixtape.changed": "Подборка «{{title}}» изменена.",
     "mixtape.deleted": "Подборка «{{title}}» удалена.",
+    "marginNote.created": "Заметка на полях v{{revision}} «{{title}}».",
+    "marginNote.done": "Заметка на полях «{{title}}» закрыта.",
+    "marginNote.deleted": "Заметка на полях «{{title}}» удалена.",
     "release.pinnedRange_one": "{{count}} дата с {{from}} по {{to}} закреплена.",
     "release.pinnedRange_few": "{{count}} даты с {{from}} по {{to}} закреплены.",
     "release.pinnedRange_many": "{{count}} дат с {{from}} по {{to}} закреплены.",
@@ -3938,6 +3941,9 @@
     "mixtape.create": "сохранение подборки",
     "mixtape.update": "правку подборки",
     "mixtape.delete": "удаление подборки",
+    "marginNote.create": "заметку на полях",
+    "marginNote.update": "правку заметки на полях",
+    "marginNote.delete": "удаление заметки на полях",
     "release.pinRange": "закрепление дат",
     "layout.apply": "раскладку",
     "layout.shift": "сдвиг",
@@ -6145,6 +6151,10 @@
       "notInstalled": "Эту копию kilna ставил не установщик, поэтому сама себя она не заменит.",
       "none": "Это уже последняя версия.",
       "notCopied": "Обновление не начато: не удалось сначала сделать копию пространства «{{space}}». {{cause}}"
+    },
+    "margin": {
+      "noLines": "На этих строках нет ничего, о чём можно сделать заметку.",
+      "empty": "В заметке должны быть слова."
     },
     "mixtape": {
       "needsName": "Подборке нужно имя.",

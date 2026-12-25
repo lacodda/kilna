@@ -1109,6 +1109,23 @@ pub(crate) fn apply(conn: &Connection, entry: &Operation) -> Result<bool> {
             release::set_pins_at(conn, &changes, pinned, &at)?;
         }
 
+        "marginNote.create" => {
+            let new: crate::margin::NewMarginNote = from_params(params, "note")?;
+            crate::margin::create_minted(conn, &new, &minted(params)?)?;
+        }
+
+        "marginNote.update" => {
+            let id = required(params, "id")?;
+            let patch: crate::margin::MarginNotePatch = from_params(params, "patch")?;
+            let at = required(params, "at")?;
+            crate::margin::update_at(conn, &id, &patch, &at)?;
+        }
+
+        "marginNote.delete" => {
+            let id = required(params, "id")?;
+            crate::margin::delete(conn, &id)?;
+        }
+
         "mixtape.create" => {
             let profile_id = workspace_profile(conn, params)?;
             let new = from_params(params, "mixtape")?;

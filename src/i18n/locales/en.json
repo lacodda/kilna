@@ -3353,6 +3353,9 @@
     "mixtape.created": "Mixtape “{{title}}” is kept.",
     "mixtape.changed": "Mixtape “{{title}}” changed.",
     "mixtape.deleted": "Mixtape “{{title}}” is gone.",
+    "marginNote.created": "Noted in the margin of v{{revision}} of “{{title}}”.",
+    "marginNote.done": "A note in the margin of “{{title}}” is dealt with.",
+    "marginNote.deleted": "A note in the margin of “{{title}}” is gone.",
     "release.pinnedRange_one": "{{count}} date between {{from}} and {{to}} kept.",
     "release.pinnedRange_other": "{{count}} dates between {{from}} and {{to}} kept.",
     "release.unpinnedRange_one": "{{count}} date between {{from}} and {{to}} free to move again.",
@@ -3594,6 +3597,9 @@
     "mixtape.create": "keeping a mixtape",
     "mixtape.update": "an edit to a mixtape",
     "mixtape.delete": "letting a mixtape go",
+    "marginNote.create": "a note in the margin",
+    "marginNote.update": "an edit to a note in the margin",
+    "marginNote.delete": "letting a note in the margin go",
     "release.pinRange": "keeping the dates",
     "layout.apply": "the layout",
     "layout.shift": "the shift",
@@ -5743,6 +5749,10 @@
       "notInstalled": "This copy of kilna was not put here by its installer, so it does not replace itself.",
       "none": "This is the latest version already.",
       "notCopied": "Nothing was updated: the space “{{space}}” could not be copied first. {{cause}}"
+    },
+    "margin": {
+      "noLines": "There is nothing on these lines to note something about.",
+      "empty": "A note needs words."
     },
     "mixtape": {
       "needsName": "A mixtape needs a name.",

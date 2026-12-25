@@ -415,6 +415,7 @@ pub fn is_known_placeholder(name: &str) -> bool {
             | "cover_prompt"
             | "stress"
             | "syllables"
+            | "margin"
             | "release"
             | "releases"
             | "ideas"
@@ -614,6 +615,10 @@ pub fn for_work(
             "stress",
             crate::words::sung::sheet(text.unwrap_or_default(), &forms),
         ));
+    }
+    // What its author noted beside its lines (v1.38, ADR 0195).
+    if wants("margin") {
+        values.push(("margin", crate::margin::sheet(conn, current.as_ref())?));
     }
     // Which of its lines will not fit the tune (v1.38).
     if wants("syllables") {

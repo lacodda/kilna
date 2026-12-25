@@ -2137,6 +2137,54 @@ fn closed_days_are_taken_back_like_any_edit() {
     assert!(time_off::get(&conn, &other.id).unwrap().is_none());
 }
 
+/// A note in the margin is taken back at each of its steps, and comes back
+/// out of the trash with its work (v1.38).
+#[test]
+fn a_note_in_the_margin_is_taken_back() {
+    use kilna_lib::margin::{self, LineRun, MarginNotePatch, NewMarginNote};
+
+    let (mut conn, _, work_id) = workspace();
+    let lyrics = fixtures::version(
+        &conn,
+        &work_id,
+        "lyrics",
+        "the lamp is low\nthe tide is out",
+    );
+    let written = actions::margin::create(
+        &conn,
+        NewMarginNote {
+            version_id: lyrics.id,
+            lines: LineRun { from: 0, to: 1 },
+            body: "two pictures at once".into(),
+        },
+    )
+    .unwrap();
+
+    let dealt_with = MarginNotePatch {
+        done: Some(true),
+        ..MarginNotePatch::default()
+    };
+    actions::margin::update(&conn, &written.id, dealt_with.clone()).unwrap();
+    let offer = undo::last(&conn).unwrap().unwrap();
+    assert_eq!(offer.action, "undo.marginNote.update");
+    take_back(&mut conn, &offer);
+    let open = margin::get(&conn, &written.id).unwrap().unwrap();
+    assert_eq!((open.done_at, open.body), (None, written.body.clone()));
+
+    actions::margin::update(&conn, &written.id, dealt_with).unwrap();
+    let done = margin::get(&conn, &written.id).unwrap().unwrap();
+    actions::margin::delete(&conn, &written.id).unwrap();
+    let offer = undo::last(&conn).unwrap().unwrap();
+    assert_eq!(offer.action, "undo.marginNote.delete");
+    take_back(&mut conn, &offer);
+    assert_eq!(margin::get(&conn, &written.id).unwrap().unwrap(), done);
+
+    let discarded = actions::work::discard(&conn, std::slice::from_ref(&work_id)).unwrap();
+    assert_eq!(margin::get(&conn, &written.id).unwrap(), None);
+    actions::trash::restore(&conn, &discarded.entries[0]).unwrap();
+    assert_eq!(margin::get(&conn, &written.id).unwrap().unwrap(), done);
+}
+
 /// A mixtape goes back and forth whole: its list, its name, the row itself.
 #[test]
 fn a_mixtape_is_taken_back_whole() {
