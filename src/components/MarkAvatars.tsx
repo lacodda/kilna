@@ -47,7 +47,9 @@ export function MarkAvatars({ marks, className }: Props) {
       size="xs"
       max={marks.length}
       label={t('catalogue.column.marks')}
-      className={cn('inline-flex', className)}
+      // A layer of its own: the tiles are stacked by z-index, and without one
+      // they rose over the catalogue's held title when it was scrolled sideways.
+      className={cn('isolate inline-flex', className)}
       people={marks.map((mark) => {
         const Icon = markIconOf(mark)
         return {
