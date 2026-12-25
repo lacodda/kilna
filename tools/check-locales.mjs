@@ -84,6 +84,9 @@ for (const locale of locales.filter((name) => name !== SOURCE)) {
       continue
     }
     if (text.trim() === '') problems.push(`${locale}: empty  ${key}`)
+    // Russian texts here take a hyphen; a dash alone stands for "nothing".
+    if (locale === 'ru' && text !== '—' && text.includes('—'))
+      problems.push(`${locale}: an em dash, not a hyphen  ${key}`)
 
     // Compare against the source message this one translates, plural or not.
     const original = source.get(key) ?? source.get(`${stem(key)}_other`) ?? source.get(stem(key))
