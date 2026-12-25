@@ -51,7 +51,7 @@ describe('the sweep of the week, whoever runs it (v0.107)', () => {
     await waitFor(() =>
       expect(added).toHaveBeenCalledWith(
         expect.objectContaining({
-          title: `“${release.work_title}” goes out tomorrow, 2026-09-16, and is not ready.`,
+          title: `“${release.work_title}” goes out tomorrow, Sep 16, and is not ready.`,
         }),
       ),
     )
