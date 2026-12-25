@@ -4598,7 +4598,8 @@
       "cover": "A cover",
       "phrases": "Phrases",
       "lab": "An experiment",
-      "board": "A board"
+      "board": "A board",
+      "compare": "Two versions"
     },
     "category": {
       "label": "Group",

@@ -1,19 +1,22 @@
 import type { PromptTemplate } from '@/lib/api/types'
 
-/** What a profile action is about, as the backend reads `scope`. */
-export type ActionScope =
-  | 'work'
-  | 'scene'
-  | 'style'
-  | 'comment'
-  | 'canon'
-  | 'selection'
-  | 'release'
-  | 'cover'
-  | 'phrases'
-  | 'lab'
-  | 'board'
-  | 'compare'
+/** What a profile action is about, as the backend reads `scope`, in the order
+ *  Settings offers them. */
+export const ACTION_SCOPES = [
+  'work',
+  'scene',
+  'selection',
+  'style',
+  'comment',
+  'canon',
+  'release',
+  'cover',
+  'phrases',
+  'lab',
+  'board',
+  'compare',
+] as const
+export type ActionScope = (typeof ACTION_SCOPES)[number]
 
 /**
  * The scope of an action. Anything the backend reads as a work action — no

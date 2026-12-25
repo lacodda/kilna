@@ -5,7 +5,7 @@ import { open, save } from '@tauri-apps/plugin-dialog'
 import type { EntryStanding, PromptTemplate } from '@/lib/api/types'
 import { writeTextFile } from '@/lib/api/data'
 import { readSkillSet } from '@/lib/api/workspace'
-import { scopeOf, type ActionScope } from '@/lib/actions'
+import { ACTION_SCOPES, scopeOf, type ActionScope } from '@/lib/actions'
 import { queries } from '@/lib/query/queries'
 import {
   answers,
@@ -141,20 +141,6 @@ export function SkillsSection() {
     value: kind.key,
     label: sayLabel(kind.label),
   }))
-  const scopes: ActionScope[] = [
-    'work',
-    'scene',
-    'selection',
-    'style',
-    'comment',
-    'canon',
-    'release',
-    'cover',
-    'phrases',
-    'lab',
-    'board',
-    'compare',
-  ]
   const origins: Origin[] = ['standard', 'changed', 'update', 'own']
 
   return (
@@ -187,7 +173,10 @@ export function SkillsSection() {
               placeholder={t('skills.anyScope')}
               value={filter.scope}
               onChange={(scope) => setFilter({ scope: scope as ActionScope | '' })}
-              options={scopes.map((scope) => ({ value: scope, label: t(`skills.scope.${scope}`) }))}
+              options={ACTION_SCOPES.map((scope) => ({
+                value: scope,
+                label: t(`skills.scope.${scope}`),
+              }))}
             />
             <Select
               className="w-44"

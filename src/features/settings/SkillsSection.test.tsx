@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import type { EntryStanding, ProfileConfig, PromptTemplate } from '@/lib/api/types'
-import { actionsOfScope, isButton } from '@/lib/actions'
+import { ACTION_SCOPES, actionsOfScope, isButton } from '@/lib/actions'
 import { resolveLabel } from '@/lib/label'
 import { answers, copyKey, grouped, laidOver, movedAmong, NO_FILTER, skillSet } from '@/lib/skills'
 import { mockBackend, type Backend } from '@/test/backend'
@@ -222,6 +222,11 @@ describe('settings → skills', () => {
 })
 
 describe('reading skills', () => {
+  it('has a word for everything a skill can be about', () => {
+    const words: Record<string, string> = en.skills.scope
+    expect(ACTION_SCOPES.filter((scope) => !words[scope])).toEqual([])
+  })
+
   it('never offers a method alone or a hidden skill as a button', () => {
     expect(isButton(critique)).toBe(true)
     expect(isButton(workflow)).toBe(false)
