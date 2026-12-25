@@ -10,6 +10,16 @@ the setup `.exe` for Windows, a `.dmg` for macOS (Apple silicon), and a
 `.deb`, `.rpm` or `.AppImage` for Linux. Nothing is signed yet, so both Windows
 and macOS will warn you about an unidentified developer.
 
+`SHA256SUMS` on the same page says what each file is. To check a download, put
+it beside the list:
+
+```sh
+sha256sum --check --ignore-missing SHA256SUMS
+```
+
+On Windows, `Get-FileHash kilna_*_x64-setup.exe` prints the number to look for
+in the list.
+
 ## Build from source
 
 You need Rust (1.87 or newer), Node 22+ and pnpm.

@@ -5,10 +5,34 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 env:
   CARGO_TERM_COLOR: always
 
+# One pass from a release commit to the release (ADR 0191): the commit that
+# carries a new number is checked, built for every system and, when all of it
+# is green, tagged and put out by the last job here. Any other commit is
+# checked on Linux and Windows; macOS has its own run once a day (macos.yml).
 jobs:
+  plan:
+    name: plan
+    runs-on: ubuntu-latest
+    outputs:
+      due: ${{ steps.due.outputs.due || 'false' }}
+      version: ${{ steps.due.outputs.version }}
+      os: ${{ steps.due.outputs.os || '["ubuntu-latest","windows-latest"]' }}
+    steps:
+      - uses: actions/checkout@v7
+        if: github.event_name == 'push' && github.repository == 'lacodda/kilna'
+        with:
+          fetch-depth: 100
+      - name: Is a release due
+        id: due
+        if: github.event_name == 'push' && github.repository == 'lacodda/kilna'
+        run: node tools/release-due.mjs
+
   # Real names stay out of a public repository. The list is a secret, so a pull
   # request from a fork has none and the check says so and passes.
   names:
@@ -46,11 +70,12 @@ jobs:
 
   backend:
     name: ${{ matrix.os }}
+    needs: plan
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: ${{ fromJSON(needs.plan.outputs.os) }}
     defaults:
       run:
         working-directory: src-tauri
@@ -108,14 +133,15 @@ jobs:
         run: cargo check --all-targets
 
   # The desktop bundle is what a user actually installs; a green `cargo test`
-  # does not prove it links.
+  # does not prove it links. For a release it is the bundles themselves.
   bundle:
     name: bundle (${{ matrix.os }})
+    needs: plan
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: ${{ fromJSON(needs.plan.outputs.os) }}
     steps:
       - uses: actions/checkout@v7
       - name: Install Linux build deps (webkit2gtk for Tauri)
@@ -139,4 +165,133 @@ jobs:
           workspaces: src-tauri
       - run: pnpm install --frozen-lockfile
       - name: Build the application
+        if: needs.plan.outputs.due != 'true'
         run: pnpm tauri build --no-bundle
+      - name: Build the bundles
+        if: needs.plan.outputs.due == 'true'
+        run: pnpm tauri build
+      # By their whole names, not by a pattern: one that was not built stops
+      # the release here.
+      - name: Gather the bundles
+        if: needs.plan.outputs.due == 'true'
+        shell: bash
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+          # No `._` files of macOS's own in the archive an update is put in
+          # place from.
+          COPYFILE_DISABLE: 1
+        run: |
+          mkdir bundles
+          from=src-tauri/target/release/bundle
+          case "$RUNNER_OS" in
+            Windows)
+              cp "$from/nsis/kilna_${VERSION}_x64-setup.exe" bundles/
+              ;;
+            Linux)
+              cp "$from/appimage/kilna_${VERSION}_amd64.AppImage" bundles/
+              cp "$from/deb/kilna_${VERSION}_amd64.deb" bundles/
+              cp "$from/rpm/kilna-${VERSION}-1.x86_64.rpm" bundles/
+              ;;
+            macOS)
+              cp "$from/dmg/kilna_${VERSION}_aarch64.dmg" bundles/
+              tar -czf "bundles/kilna_${VERSION}_aarch64.app.tar.gz" -C "$from/macos" kilna.app
+              ;;
+          esac
+      - uses: actions/upload-artifact@v7
+        if: needs.plan.outputs.due == 'true'
+        with:
+          name: bundles-${{ matrix.os }}
+          path: bundles
+          if-no-files-found: error
+          retention-days: 7
+          # Installers are compressed already.
+          compression-level: 0
+
+  # The tag is set here and nowhere else, so it only ever names a commit this
+  # run found green on every system.
+  publish:
+    name: publish
+    needs: [plan, names, frontend, backend, msrv, bundle]
+    if: needs.plan.outputs.due == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: publish
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: v${{ needs.plan.outputs.version }}
+      VERSION: ${{ needs.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      # A fix pushed while the release commit was still being built is a
+      # release of the same number: whichever is green first goes out.
+      - name: Is it still due
+        id: still
+        run: |
+          if [ -n "$(git ls-remote --tags origin "refs/tags/$TAG")" ]; then
+            echo "::notice::$TAG went out from another run"
+          else
+            echo "due=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@v8
+        if: steps.still.outputs.due == 'true'
+        with:
+          pattern: bundles-*
+          path: page
+          merge-multiple: true
+      - name: Say what each file is
+        if: steps.still.outputs.due == 'true'
+        run: cd page && sha256sum -- * > ../SHA256SUMS && mv ../SHA256SUMS . && cat SHA256SUMS
+      # An installed kilna takes an update only with this signature on it. Made
+      # here and not by the bundler: the key is in one job, and a build needs
+      # none (ADR 0185).
+      - name: Sign the updates and say where they are
+        if: steps.still.outputs.due == 'true'
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          for file in page/*-setup.exe page/*.AppImage page/*.deb page/*.rpm page/*.app.tar.gz; do
+            npx --yes @tauri-apps/cli@2 signer sign "$file" > /dev/null
+          done
+          node tools/latest-json.mjs "$VERSION" page
+      # The release page says what the changelog says about this version, and
+      # ends with the checklist of .github/release-notes.md, ticked once the
+      # release has been through it. The section is cut from CHANGELOG.md as
+      # written, not rendered again from the commits: a release's own words
+      # above its lists are part of it.
+      - name: Write the release notes
+        if: steps.still.outputs.due == 'true'
+        run: |
+          awk -v heading="## [$VERSION]" '
+            index($0, heading) == 1 { inside = 1; next }
+            inside && /^## \[/ { exit }
+            inside { print }
+          ' CHANGELOG.md > release-notes.md
+          if ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "CHANGELOG.md has no section for $VERSION" >&2
+            exit 1
+          fi
+          echo >> release-notes.md
+          cat .github/release-notes.md >> release-notes.md
+      # A draft until every file is on it, whole: what the page says a file is
+      # has to be what was built. A draft an earlier attempt left is not a
+      # release, and goes.
+      - name: Lay out the release page
+        if: steps.still.outputs.due == 'true'
+        run: |
+          gh release delete "$TAG" --yes 2> /dev/null || true
+          gh release create "$TAG" page/* --draft --target "$GITHUB_SHA" \
+            --title "kilna $TAG" --notes-file release-notes.md
+          (cd page && sha256sum -- *) | sort > built.txt
+          gh release view "$TAG" --json assets \
+            --jq '.assets[] | "\(.digest | ltrimstr("sha256:"))  \(.name)"' | sort > shown.txt
+          diff built.txt shown.txt
+      - name: Tag the commit and put the release out
+        if: steps.still.outputs.due == 'true'
+        run: |
+          git -c user.name="$(git log -1 --format=%an)" -c user.email="$(git log -1 --format=%ae)" \
+            tag -a "$TAG" -m "$TAG"
+          git push origin "refs/tags/$TAG"
+          gh release edit "$TAG" --draft=false --latest

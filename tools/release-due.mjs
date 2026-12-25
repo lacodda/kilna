@@ -1,0 +1,56 @@
+// Says whether the commit CI is on is a release to put out (v1.37, ADR 0191).
+//
+//   node tools/release-due.mjs
+//
+// A release is due when the manifests carry a number no tag on origin has, a
+// release commit says it - `chore(release): v1.37.0` - and nothing of the next
+// version was committed since. So a fix pushed over a red release commit goes
+// out under the same number, and work on what comes next never does.
+//
+// In CI the answer goes to the job's outputs too: `due`, `version`, and `os`,
+// the systems to check and build on.
+
+import { execFileSync } from 'node:child_process'
+import { appendFileSync, readFileSync } from 'node:fs'
+
+const EVERY_PUSH = ['ubuntu-latest', 'windows-latest']
+const RELEASE = [...EVERY_PUSH, 'macos-latest']
+
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
+
+const versionIn = (file) => JSON.parse(readFileSync(file, 'utf8')).version
+const version = versionIn('package.json')
+const tag = `v${version}`
+
+/** Why there is nothing to put out; none when there is. */
+function held() {
+  if (git('ls-remote', '--tags', 'origin', `refs/tags/${tag}`) !== '') return `${tag} is out`
+  const release = git(
+    'log',
+    '-1',
+    '--format=%H',
+    `--grep=^chore(release): ${tag.replaceAll('.', '\\.')}$`,
+  )
+  if (release === '') return `no release commit says ${tag}`
+  const next = git('log', '--format=%s', `${release}..HEAD`)
+    .split('\n')
+    .find((subject) => /^feat\b/.test(subject) || /^\w+(\([^)]*\))?!:/.test(subject))
+  return next === undefined ? undefined : `the next version has begun: ${next}`
+}
+
+const why = held()
+const due = why === undefined
+if (due) {
+  // The bundles are named by the one, the update by the other.
+  const bundled = versionIn('src-tauri/tauri.conf.json')
+  if (bundled !== version) {
+    console.error(`package.json says ${version}, tauri.conf.json ${bundled}`)
+    process.exit(1)
+  }
+}
+console.log(due ? `${tag} goes out from this commit` : `nothing to put out: ${why}`)
+
+if (process.env.GITHUB_OUTPUT) {
+  const os = JSON.stringify(due ? RELEASE : EVERY_PUSH)
+  appendFileSync(process.env.GITHUB_OUTPUT, `due=${due}\nversion=${version}\nos=${os}\n`)
+}

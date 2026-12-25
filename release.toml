@@ -25,13 +25,14 @@ commands = [
 
 [ci]
 provider = "github"
+# One pass (ADR 0191): on a release commit ci.yml checks, builds the bundles,
+# sets the tag and puts the release page out. There is no workflow a tag
+# starts, so none is named: when this one is green the release is out, and the
+# run finds the tag already standing on its commit.
 workflow = "ci.yml"
-# What a tag starts: it builds the bundles and puts the release page out, and
-# the run waits for it before it looks at the page.
-publish = "release.yml"
 
-# What release.yml builds for the three platforms: the run waits for every one
-# of them before it calls the release out.
+# What ci.yml builds for the three platforms: the run looks for every one of
+# them on the page before it calls the release out.
 # Windows ships as the setup alone, since v0.264: an MSI's version holds a minor
 # number of 255 at most, and kilna's went past it with v0.256.
 [page]
@@ -44,4 +45,6 @@ assets = [
     "kilna_{version}_aarch64.app.tar.gz",
     # What an installed kilna learns of the update from (ADR 0185).
     "latest.json",
+    # What each file above is, for whoever downloads one by hand.
+    "SHA256SUMS",
 ]

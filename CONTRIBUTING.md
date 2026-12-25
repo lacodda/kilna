@@ -57,6 +57,17 @@ directory on first run. Schema changes are versioned migrations in
   open an empty path with `db::open` only when opening is what the test is about.
 - The app writes its own log to `logs/kilna.log` beside the workspace.
 
+## Releasing
+
+`furca release run` writes the number and the changelog and pushes the release
+commit. CI does the rest in the same run that checks it: it builds the bundles,
+and when everything is green signs them, tags the commit and publishes the page
+([ADR 0191](docs/adr/0191-a-release-goes-out-in-one-pass.md)). When the run is
+red, push a fix: it goes out under the same number. No tag is set by hand.
+
+macOS is checked once a day and in a release. To check a change on it sooner,
+start the macOS workflow by hand.
+
 ## Built with
 
 [Tauri v2](https://v2.tauri.app/), Rust, SQLite, React.
