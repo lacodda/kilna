@@ -85,6 +85,12 @@ lofty = "0.26"
 # manifests are checked against their SHA-256.
 ureq = "3.5"
 sha2 = "0.11"
+# Whether a release is newer: an early build stands between two majors, in an
+# order of its own (v1.38, ADR 0192). Already in the lock file through tauri.
+semver = "1"
+# A message of the system's own for a start that fails before there is a window
+# to say so in (v1.38). The dialog plugin's, which needs a running application.
+rfd = { version = "0.18", default-features = false }
 # A channel's time zone, with its summer time, from the zone database built
 # into the binary rather than the system's (v0.150, FR-20): a release goes
 # out at noon in Asuncion whatever machine planned it.

@@ -369,6 +369,7 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         // activity.rs and the tray
         kilna_lib::activity::Activity,
         kilna_lib::tray::TrayWords,
+        kilna_lib::refusal::RefusalWords,
         kilna_lib::commands::messages::Message,
         kilna_lib::commands::messages::Press,
         // data.rs

@@ -43,6 +43,16 @@ function useTrayWords() {
       open: t('outside.trayOpen'),
       quit: t('outside.trayQuit'),
       language: language ?? 'en',
+      // For a start that fails before there is a page to say it (v1.38). The
+      // core puts in what it knows then.
+      refusal: {
+        newer_title: t('outside.refusal.newerTitle'),
+        newer: t('outside.refusal.newer', { version: '{version}', path: '{path}' }),
+        failed_title: t('outside.refusal.failedTitle'),
+        failed: t('outside.refusal.failed', { cause: '{cause}', path: '{path}' }),
+        releases: t('outside.refusal.releases'),
+        close: t('outside.refusal.close'),
+      },
     }).catch(() => undefined)
   }, [t, language])
 }

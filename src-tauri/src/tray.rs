@@ -24,6 +24,7 @@ use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, Runtime, State, WindowEvent};
 
+use crate::refusal::{self, RefusalWords};
 use crate::state::AppState;
 
 /// The tray icon's id, which the page finds it by.
@@ -42,6 +43,8 @@ pub struct TrayWords {
     pub quit: String,
     /// The language it is said in, which what runs behind the tray speaks too.
     pub language: String,
+    /// What a start that fails would say, kept for it (v1.38).
+    pub refusal: RefusalWords,
 }
 
 impl Default for TrayWords {
@@ -53,6 +56,7 @@ impl Default for TrayWords {
             open: "Open kilna".into(),
             quit: "Quit kilna".into(),
             language: "en".into(),
+            refusal: RefusalWords::default(),
         }
     }
 }
@@ -222,6 +226,9 @@ pub fn set_tray_words(app: AppHandle, words: State<'_, Words>, said: TrayWords) 
         .0
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner) = said.clone();
+    if let Err(cause) = refusal::keep(app.state::<AppState>().app_dir(), &said.refusal) {
+        crate::log::warn("tray", &format!("the words were not kept: {cause}"));
+    }
     if let Some(tray) = app.tray_by_id(ID)
         && let Ok(menu) = menu(&app, &said)
     {

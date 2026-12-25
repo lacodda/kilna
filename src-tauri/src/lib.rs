@@ -73,6 +73,7 @@ pub mod profile;
 pub mod publication;
 pub mod readiness;
 pub mod receiver;
+pub mod refusal;
 pub mod register;
 pub mod release;
 pub mod release_meta;
@@ -308,15 +309,25 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
             }
             app.manage(commands::spaces::Launch(std::sync::Mutex::new(link)));
 
-            let state = match requested {
+            let opened = match requested {
                 Some(file) => state::AppState::start(&data_dir, Some(&file)).or_else(|cause| {
                     log::error(
                         "space",
                         &format!("could not open {}: {cause}", file.display()),
                     );
                     state::AppState::start(&data_dir, None)
-                })?,
-                None => state::AppState::start(&data_dir, None)?,
+                }),
+                None => state::AppState::start(&data_dir, None),
+            };
+            // A start that fails here has no window to say so in: without a
+            // word of the system's own, kilna would simply not come.
+            let state = match opened {
+                Ok(state) => state,
+                Err(cause) => {
+                    log::error("start", &format!("could not start: {cause}"));
+                    refusal::tell(&data_dir, &app.package_info().version.to_string(), &cause);
+                    std::process::exit(1);
+                }
             };
 
             // The window may show the files the space holds, and only those -

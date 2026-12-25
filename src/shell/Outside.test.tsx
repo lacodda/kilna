@@ -80,7 +80,18 @@ describe('the day before a slot (v0.107)', () => {
     ).toBeInTheDocument()
     await waitFor(() =>
       expect(backend.argsOf('set_tray_words')).toContainEqual({
-        said: { open: 'Open kilna', quit: 'Quit kilna', language: 'en' },
+        said: {
+          open: 'Open kilna',
+          quit: 'Quit kilna',
+          language: 'en',
+          // What is not known here is left for the core to put in.
+          refusal: expect.objectContaining({
+            newer: expect.stringMatching(
+              /^This is kilna \{version\}, .* of \{path\}\.$/s,
+            ) as string,
+            failed: '{cause}\n\nThe log is in {path}.',
+          }) as object,
+        },
       }),
     )
   })

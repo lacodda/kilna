@@ -3185,6 +3185,14 @@
     "trayOpen": "Open kilna",
     "trayQuit": "Quit kilna",
     "stayed": "kilna is still here",
+    "refusal": {
+      "newerTitle": "This data was opened by a newer kilna",
+      "newer": "This is kilna {{version}}, which is older and cannot read it. Nothing was changed.\n\nInstall the newer kilna again and everything opens as it was. To stay on this one, put back the copies taken before the newer one: they are in the “backups” folder of each space and of {{path}}.",
+      "failedTitle": "kilna could not start",
+      "failed": "{{cause}}\n\nThe log is in {{path}}.",
+      "releases": "Open the releases",
+      "close": "Close"
+    },
     "stayedHint": "It looks after your spaces from the tray. Quit it from the tray's menu; Settings → General says whether closing the window keeps it.",
     "comments_one": "{{count}} comment waits for an answer",
     "comments_other": "{{count}} comments wait for an answer",
