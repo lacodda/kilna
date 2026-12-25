@@ -5097,6 +5097,7 @@
     },
     "mcp": {
       "missingArg": "“{{key}}” is required and cannot be empty.",
+      "titleCut": "“{{line}}” may be the beginning of a longer title here: {{near}}. A slash command passes a title word by word and may drop the end of it: write the title in quotes, or give the work's id.",
       "unknownWork": "No work with id or title “{{named}}”; “catalogue” lists them.",
       "ambiguousTitle": "{{count}} works are titled “{{named}}”; name one by id: {{ids}}.",
       "versionOtherWork": "Version “{{version}}” belongs to another work.",

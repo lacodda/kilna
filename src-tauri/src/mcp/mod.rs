@@ -44,7 +44,7 @@ mod skills;
 mod tests;
 mod tools;
 
-use skills::{get_prompt, list_prompts};
+use skills::{get_prompt, list_prompts, regrouped};
 pub use tools::run_tool;
 
 /// A tool of the server as a skill's method names it (FR-17): what an agent
@@ -179,6 +179,19 @@ pub fn serve(app_dir: &Path) -> Result<()> {
                     session.space = Some(space);
                     handle(conn, &mut session, &request)
                 }
+                // What stands for the space of a prompt may be a word of the
+                // work's title, cut off by the client (v1.37).
+                Err(err) if method == Some("prompts/get") => match book.resolve(None) {
+                    Ok((conn, space)) => match without_a_space(conn, &request) {
+                        Ok(Some(request)) => {
+                            session.space = Some(space);
+                            handle(conn, &mut session, &request)
+                        }
+                        Ok(None) => failed_request(&request, &err),
+                        Err(cut) => failed_request(&request, &cut),
+                    },
+                    Err(_) => failed_request(&request, &err),
+                },
                 Err(err) if calls_a_tool => failed_call(&request, &err),
                 Err(err) => failed_request(&request, &err),
             }
@@ -268,6 +281,19 @@ impl Book {
 /// passed.
 fn reads_a_space(method: Option<&str>) -> bool {
     matches!(method, Some("tools/call" | "prompts/list" | "prompts/get"))
+}
+
+/// A prompt's request with what stood for its space read as a word of the
+/// work's title; `None` when it is no part of one, and the space it names is
+/// simply not there.
+fn without_a_space(conn: &Connection, request: &Value) -> Result<Option<Value>> {
+    let params = regrouped(conn, &request["params"], true)?;
+    if params.pointer("/arguments/space").is_some() {
+        return Ok(None);
+    }
+    let mut request = request.clone();
+    request["params"] = params;
+    Ok(Some(request))
 }
 
 /// A prompt asked of a space that cannot be served: a protocol error, since

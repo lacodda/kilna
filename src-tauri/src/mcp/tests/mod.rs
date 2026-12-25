@@ -7,9 +7,10 @@ use serde_json::{Map, Value, json};
 use super::call::MOST;
 use super::deliver::UNNAMED_CLIENT;
 use super::schema::tools;
+use super::skills::regrouped;
 use super::{
     INVALID_PARAMS, METHOD_NOT_FOUND, PROTOCOL_VERSION, Session, SpaceInfo, handle, reads_a_space,
-    registration_command, run_tool,
+    registration_command, run_tool, without_a_space,
 };
 use crate::assistant::apply;
 use crate::assistant::proposal::Proposal;

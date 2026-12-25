@@ -314,3 +314,93 @@ fn guide_gives_no_message_with_holes_for_a_work() {
         json!(asked.placeholders())
     );
 }
+
+/// Claude Code hands a slash command's words to the arguments one by one and
+/// drops the ones left over: a title said without quotes is put back together
+/// from them, and what comes after it lands where it was meant.
+#[test]
+fn a_title_cut_into_words_is_put_back_together() {
+    let (conn, _) = workspace();
+    let profile_id = profile::active(&conn).unwrap().unwrap().id;
+    let asked = |arguments: Value| json!({ "name": "critique", "arguments": arguments });
+    let put = |arguments: Value, with_space: bool| {
+        regrouped(&conn, &asked(arguments), with_space).map(|params| params["arguments"].clone())
+    };
+
+    // A clip called after its song does not stand in the song's way.
+    video(&conn);
+    let version = version::list(&conn, &work_named(&conn, "Harbour lights")).unwrap()[0]
+        .id
+        .clone();
+    assert_eq!(
+        put(json!({ "work": "harbour", "version": "lights" }), false).unwrap(),
+        json!({ "work": "harbour lights" })
+    );
+    // The word that fell to the space is one of the line's when no space is
+    // called that, and what follows the title moves up to its own argument.
+    assert_eq!(
+        put(
+            json!({ "work": "Harbour", "version": "lights", "space": version }),
+            true
+        )
+        .unwrap(),
+        json!({ "work": "Harbour lights", "version": version })
+    );
+    // In quotes it came whole, and is left as it came.
+    let whole = json!({ "work": "Harbour lights", "version": version, "space": "Elsewhere" });
+    assert_eq!(put(whole.clone(), true).unwrap(), whole);
+    // A title nobody has is refused by the whole line.
+    assert_eq!(
+        put(json!({ "work": "Harbor", "version": "light" }), false).unwrap(),
+        json!({ "work": "Harbor light" })
+    );
+
+    // The end of a longer title was dropped: it is found by its beginning,
+    // and asked for when another begins the same way.
+    fixtures::song(&conn, &profile_id, "Low water at the pier");
+    let cut = json!({ "work": "Low", "version": "water", "space": "at" });
+    assert_eq!(
+        put(cut.clone(), true).unwrap(),
+        json!({ "work": "Low water at the pier" })
+    );
+    fixtures::song(&conn, &profile_id, "Low water at");
+    let refused = put(cut, true).unwrap_err();
+    assert_eq!(refused.refusal().map(|r| r.code), Some("mcp.titleCut"));
+    assert!(refused.reason().english().contains("in quotes"));
+}
+
+/// The same through the protocol: the message is written for the song, and a
+/// space nobody has is still refused as a space.
+#[test]
+fn a_prompt_asked_by_a_bare_title_is_written_for_the_work() {
+    let (conn, _) = workspace();
+    let mut session = claude();
+    let request = |arguments: Value| {
+        json!({ "jsonrpc": "2.0", "id": 5, "method": "prompts/get",
+                "params": { "name": "critique", "arguments": arguments } })
+    };
+    let answered = handle(
+        &conn,
+        &mut session,
+        &request(json!({ "work": "Harbour", "version": "lights" })),
+    )
+    .unwrap();
+    let text = answered["result"]["messages"][0]["content"]["text"]
+        .as_str()
+        .unwrap_or_else(|| panic!("{answered}"));
+    assert!(text.contains("Harbour lights"), "{text}");
+
+    let elsewhere = request(json!({ "work": "Harbour lights", "space": "Elsewhere" }));
+    assert!(without_a_space(&conn, &elsewhere).unwrap().is_none());
+}
+
+/// The id of the work called `title`.
+fn work_named(conn: &Connection, title: &str) -> String {
+    let profile_id = profile::active(conn).unwrap().unwrap().id;
+    work::list(conn, &profile_id, &WorkFilter::default())
+        .unwrap()
+        .into_iter()
+        .find(|work| work.title == title)
+        .unwrap()
+        .id
+}

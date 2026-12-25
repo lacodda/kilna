@@ -8,6 +8,8 @@ use super::call::{Call, active, arg, compact, find_work};
 use super::schema::{Told, text_arg};
 use super::{Failure, INVALID_PARAMS};
 use crate::error::{Error, Result};
+use crate::words::folded;
+use crate::work::WorkFilter;
 
 /// The skills of a profile as an agent picks among them: what each is, when
 /// to reach for it, what it is for and about, and what it answers with -
@@ -286,6 +288,96 @@ fn text_of(value: Option<&Value>) -> Option<String> {
     (!text.is_empty()).then_some(text)
 }
 
+/// The arguments of a prompt as the person said them, put back together where
+/// the client cut a title into words (v1.37).
+///
+/// Claude Code splits what follows a slash command on spaces, hands the words
+/// out to the arguments in the order a prompt lists them, and drops what is
+/// left over: `Harbour lights` arrived as the work `Harbour` and its version
+/// `lights`. So the longest run of words that is a title is the work, and the
+/// words after it are the arguments after it. A title in quotes comes whole
+/// and is left as it came.
+///
+/// `space_is_a_word` is said when what stands for the space names none: it is
+/// then one more word of the line.
+pub(super) fn regrouped(conn: &Connection, params: &Value, space_is_a_word: bool) -> Result<Value> {
+    let profile = active(conn)?;
+    let as_it_came = || Ok(params.clone());
+    let Some(prompt) = params
+        .get("name")
+        .and_then(Value::as_str)
+        .and_then(|name| profile.config.prompts.iter().find(|p| p.key == name))
+    else {
+        return as_it_came();
+    };
+    let names: Vec<String> = arguments_of(prompt)
+        .iter()
+        .filter_map(|argument| argument["name"].as_str())
+        .filter(|name| space_is_a_word || *name != "space")
+        .map(str::to_owned)
+        .collect();
+    let words: Vec<String> = names
+        .iter()
+        .map_while(|name| text_of(params.pointer(&format!("/arguments/{name}"))))
+        .collect();
+    let whole = |word: &String| word.contains(char::is_whitespace);
+    if words.len() < 2 || whole(&words[0]) || crate::work::get(conn, &words[0])?.is_some() {
+        return as_it_came();
+    }
+
+    let titles: Vec<String> = crate::work::list(conn, &profile.id, &WorkFilter::default())?
+        .into_iter()
+        .map(|work| work.title)
+        .collect();
+    let line = words.join(" ");
+    // With every argument taken, the space among them, the client may have
+    // dropped the end of the line: a longer title that begins with it is as
+    // likely as the one read.
+    let mut longer: Vec<&String> = Vec::new();
+    if space_is_a_word && words.len() == names.len() {
+        let begins = format!("{} ", folded(&line));
+        longer = titles
+            .iter()
+            .filter(|title| folded(title).starts_with(&begins))
+            .collect();
+    }
+    let read = (1..=words.len()).rev().find(|count| {
+        let said = folded(&words[..*count].join(" "));
+        !said.is_empty() && titles.iter().any(|title| folded(title) == said)
+    });
+    let (work, taken) = match (read, longer.as_slice()) {
+        (Some(count), _) if count < words.len() && longer.is_empty() => {
+            (words[..count].join(" "), count)
+        }
+        (Some(_), []) => (line, words.len()),
+        (None, [one]) => ((*one).clone(), words.len()),
+        // Nothing by that name: refused by the whole line, not its first word.
+        (None, []) => (line, words.len()),
+        (_, several) => {
+            let near = several
+                .iter()
+                .map(|title| format!("“{title}”"))
+                .collect::<Vec<_>>()
+                .join(", ");
+            return Err(Error::refused("mcp.titleCut")
+                .param("line", line)
+                .param("near", near));
+        }
+    };
+
+    let mut params = params.clone();
+    if let Some(arguments) = params.get_mut("arguments").and_then(Value::as_object_mut) {
+        for name in &names {
+            arguments.remove(name);
+        }
+        arguments.insert("work".into(), json!(work));
+        for (name, word) in names[1..].iter().zip(&words[taken..]) {
+            arguments.insert(name.clone(), json!(word));
+        }
+    }
+    Ok(params)
+}
+
 /// One skill as a prompt: its method, then its message filled from the work
 /// and what its arguments name beside it - or the method alone, to be applied
 /// as the person asks.
@@ -305,6 +397,7 @@ pub(super) fn get_prompt(conn: &Connection, params: &Value) -> std::result::Resu
         .iter()
         .find(|p| p.key == name)
         .ok_or_else(|| failed(format!("kilna has no skill keyed `{name}`")))?;
+    let params = &regrouped(conn, params, false).map_err(|err| failed(err.to_string()))?;
     let argument = |key: &str| text_of(params.pointer(&format!("/arguments/{key}")));
     let work = argument("work");
 

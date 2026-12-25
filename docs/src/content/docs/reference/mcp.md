@@ -656,3 +656,16 @@ scene the work does not have is refused with `-32602` rather than written
 about as a hole. `prompts/list` names the space it was listed from in
 `_meta` - `kilna/space`, and the others in `kilna/spaces` - so a client that
 shows the list can say whose skills they are.
+
+In Claude Code a skill is `/mcp__kilna__critique`, and what follows it goes to
+the arguments in that order. Claude Code splits it on spaces and drops the
+words no argument is left for, so a title of several words arrives in pieces.
+Since v1.37 kilna puts them back together: the longest run of words that is a
+title in the space is the work, and what follows it is the next argument. When
+the words may be the beginning of a longer title, kilna says so instead of
+guessing. In quotes a title arrives whole, and `""` leaves an argument out:
+
+```text
+/mcp__kilna__critique Harbour lights
+/mcp__kilna__prompts "Harbour lights (clip)" "" 3
+```
