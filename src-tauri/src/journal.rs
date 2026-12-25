@@ -339,6 +339,17 @@ pub fn warnings(conn: &Connection, profile_id: &str) -> Result<Vec<Entry>> {
     )
 }
 
+/// Mark seen the unread line kept under a key: what it said is said again, and
+/// better, by a newer one. True when there was one.
+pub fn settle(conn: &Connection, profile_id: &str, key: &str) -> Result<bool> {
+    let settled = conn.execute(
+        "UPDATE journal SET read_at = ?1
+          WHERE profile_id = ?2 AND dedupe_key = ?3 AND read_at IS NULL",
+        params![now(), profile_id, key],
+    )?;
+    Ok(settled > 0)
+}
+
 /// Mark seen the unread warnings that a release of `kind` is not ready and
 /// lacks nothing but `silenced` needs (v0.268). A line that names anything
 /// else, or was written before needs rode with it, stays as it is.

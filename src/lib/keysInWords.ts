@@ -103,6 +103,10 @@ export function deletionWords(name: DeletionName, config: ProfileConfig, t: TFun
 /** A day the record keeps as `2026-12-01`, which a sentence says as a date. */
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 
+/** The params that hold a day. Not every value of that shape: a work may be
+ *  called by one. */
+const DAYS = new Set(['date', 'day', 'from', 'to'])
+
 /** The params a line's sentence lists, as keys, and the word each one is. */
 const KEYED: Record<string, (config: ProfileConfig, key: string) => string> = {
   'work.status:to': statusWord,
@@ -132,7 +136,7 @@ export function wordedParams(entry: JournalEntry, config: ProfileConfig): Journa
     if (typeof value !== 'string') continue
     const word = KEYED[`${entry.action}:${name}`]
     if (word !== undefined) params[name] = word(config, value)
-    else if ((name === 'from' || name === 'to') && DAY.test(value)) params[name] = formatDay(value)
+    else if (DAYS.has(name) && DAY.test(value)) params[name] = formatDay(value)
   }
   return params
 }

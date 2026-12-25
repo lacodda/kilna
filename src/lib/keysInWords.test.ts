@@ -88,6 +88,17 @@ describe('a line of the history', () => {
     expect(laid).not.toContain('2026-12-01')
     expect(laid).toContain('Dec')
 
+    for (const [action, name] of [
+      ['release.notReady', 'date'],
+      ['workPlan.moved', 'day'],
+    ] as const) {
+      const said = sentence(line(action, { title: '2026-12-02', [name]: '2026-12-07' }), t, config)
+      expect(said).not.toContain('2026-12-07')
+      expect(said).toContain('Dec')
+      // A work called by a day keeps its name.
+      expect(said).toContain('“2026-12-02”')
+    }
+
     expect(
       sentence(line('work.status', { title: 'Harbour', to: 'gone-from-the-profile' }), t, config),
     ).toBe('“Harbour” moved to “gone-from-the-profile”.')

@@ -994,9 +994,11 @@ pub fn shift(conn: &Connection, moves: &[layout::Move]) -> Result<usize> {
 ///
 /// The day before the slot an unready release is warned about again, as its
 /// own line (v0.107): a week ahead is a note, tomorrow is the last day to do
-/// something. The releases warned about for tomorrow *by this call* come
-/// back, for the window to say outside itself - a sweep that finds the same
-/// gap at the next start writes nothing, and so says nothing.
+/// something. It takes the place of the earlier one, which is marked seen: the
+/// bell named one release twice (v1.37). The releases warned about for
+/// tomorrow *by this call* come back, for the window to say outside itself - a
+/// sweep that finds the same gap at the next start writes nothing, and so says
+/// nothing.
 pub fn warn_unready(conn: &Connection, today: &str) -> Result<UnreadyWarnings> {
     let profile_id = super::active_profile_id(conn)?;
     let releases = release::calendar(conn, &profile_id)?;
@@ -1016,6 +1018,7 @@ pub fn warn_unready(conn: &Connection, today: &str) -> Result<UnreadyWarnings> {
         // field and a cover in the language it is showing - by the work's
         // kind and the door, which ride with them.
         let needs = serde_json::to_value(entry.readiness.missing().collect::<Vec<_>>())?;
+        let ahead = format!("ready:{}:{date}", entry.release.id);
         crate::journal::record(
             conn,
             &profile_id,
@@ -1026,7 +1029,7 @@ pub fn warn_unready(conn: &Connection, today: &str) -> Result<UnreadyWarnings> {
                 .param("kind", entry.work_kind.clone())
                 .param("door", entry.release.kind.clone())
                 .about("work", entry.release.work_id.clone())
-                .once(format!("ready:{}:{date}", entry.release.id))
+                .once(ahead.clone())
                 .warn(),
         );
         if date == tomorrow
@@ -1044,6 +1047,7 @@ pub fn warn_unready(conn: &Connection, today: &str) -> Result<UnreadyWarnings> {
                     .warn(),
             )
         {
+            crate::journal::settle(conn, &profile_id, &ahead)?;
             news.push((*entry).clone());
         }
     }
@@ -1346,6 +1350,18 @@ mod tests {
         assert_eq!(tomorrow.len(), 1);
         assert_eq!(tomorrow[0].params["date"], "2026-09-02");
         assert_eq!(tomorrow[0].entity_id.as_deref(), Some(work.id.as_str()));
+
+        // One line of the bell for it, not the week's note beside it. The
+        // other release keeps its own.
+        let unread: Vec<_> = entries
+            .iter()
+            .filter(|entry| entry.read_at.is_none())
+            .map(|entry| (entry.action.as_str(), entry.entity_id.as_deref()))
+            .filter(|(action, _)| action.starts_with("release.notReady"))
+            .collect();
+        assert_eq!(unread.len(), 2, "{unread:?}");
+        assert!(unread.contains(&("release.notReadyTomorrow", Some(work.id.as_str()))));
+        assert!(unread.contains(&("release.notReady", Some(later.id.as_str()))));
     }
 
     /// A release a package plans leaves the same line in the history a hand
