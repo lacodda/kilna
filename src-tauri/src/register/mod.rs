@@ -9,6 +9,9 @@
 //! works every time it is asked ([`uses`]), never written down: a count typed by
 //! hand is out of date the day after the next song.
 //!
+//! The words the works lean on that nobody has entered are found by kilna and
+//! wait beside the terms ([`gathered`], v1.38).
+//!
 //! What a text of the work being written already takes from the register is
 //! [`check`]; what the assistant is handed is [`sheet`]; the works whose words
 //! stand closest to a text are [`neighbours`].
@@ -20,6 +23,7 @@
 //! notes of their own (ADR 0064).
 
 pub mod check;
+pub mod gathered;
 pub mod guard;
 pub mod matching;
 pub mod neighbours;

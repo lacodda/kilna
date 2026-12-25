@@ -1090,6 +1090,12 @@ words:
 Absent means all three defaults. Set in **Settings → Profile**. Added in
 v0.90: a document without it is the same document.
 
+## `gather_words`
+
+Whether the [register of repeats](/kilna/guides/the-register/) gathers by itself
+the words your works lean on. Absent or `true`, it does; `false`, it holds only
+what you enter. Added in v1.38: a document without it is the same document.
+
 ## `shorts`
 
 What the space's shorts look like (v0.168): the

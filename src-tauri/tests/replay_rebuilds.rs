@@ -24,7 +24,7 @@ use kilna_lib::{actions, fixtures, operation, profile, release, replay, undo, wo
 
 /// Tables a rebuilt workspace has to match on. Everything the person's work
 /// lives in; nothing about this machine or this conversation.
-const COMPARED: [&str; 21] = [
+const COMPARED: [&str; 22] = [
     "canon_fact",
     "canon_link",
     "work",
@@ -45,6 +45,7 @@ const COMPARED: [&str; 21] = [
     "take",
     "mixtape",
     "margin_note",
+    "gathered_dismissal",
     "tombstone",
 ];
 
@@ -1113,6 +1114,24 @@ fn the_notes_in_a_margin_rebuild() {
     let (built, left) = (contents(&rebuilt), contents(&source));
     assert_eq!(built["margin_note"], left["margin_note"]);
     assert_eq!(left["margin_note"].as_array().unwrap().len(), 3);
+}
+
+/// A word said not to be a repeat is in the log; what the register gathered
+/// is read off the texts and is not (ADR 0196).
+#[test]
+fn a_word_that_is_no_repeat_rebuilds() {
+    let source = workspace();
+    for word in ["lantern", "harbour"] {
+        actions::register::dismiss_gathered(&source, word).unwrap();
+    }
+    actions::register::restore_gathered(&source, "lantern").unwrap();
+
+    let mut rebuilt = workspace();
+    let report = replay::rebuild(&source, &mut rebuilt).unwrap();
+    assert!(report.unknown.is_empty(), "unknown: {:?}", report.unknown);
+    let (built, left) = (contents(&rebuilt), contents(&source));
+    assert_eq!(built["gathered_dismissal"], left["gathered_dismissal"]);
+    assert_eq!(left["gathered_dismissal"].as_array().unwrap().len(), 1);
 }
 
 /// The research rebuilds with its library (ADR 0066): a work of culture

@@ -2185,6 +2185,26 @@ fn a_note_in_the_margin_is_taken_back() {
     assert_eq!(margin::get(&conn, &written.id).unwrap().unwrap(), done);
 }
 
+/// "Not a repeat" is taken back, and so is taking it back (v1.38).
+#[test]
+fn a_word_that_is_no_repeat_is_taken_back() {
+    use kilna_lib::register::gathered::dismissals;
+
+    let (mut conn, profile_id, _) = workspace();
+    actions::register::dismiss_gathered(&conn, "Lantern").unwrap();
+    let offer = undo::last(&conn).unwrap().unwrap();
+    assert_eq!(offer.action, "undo.gathered.dismiss");
+    take_back(&mut conn, &offer);
+    assert!(dismissals(&conn, &profile_id).unwrap().is_empty());
+
+    actions::register::dismiss_gathered(&conn, "lantern").unwrap();
+    actions::register::restore_gathered(&conn, "lantern").unwrap();
+    let offer = undo::last(&conn).unwrap().unwrap();
+    assert_eq!(offer.action, "undo.gathered.restore");
+    take_back(&mut conn, &offer);
+    assert_eq!(dismissals(&conn, &profile_id).unwrap(), ["lantern"]);
+}
+
 /// A mixtape goes back and forth whole: its list, its name, the row itself.
 #[test]
 fn a_mixtape_is_taken_back_whole() {

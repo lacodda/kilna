@@ -6,7 +6,7 @@ use rusqlite::Connection;
 
 use super::gesture;
 use crate::error::{Error, Result};
-use crate::register::{self, NewTerm, Term, TermPatch};
+use crate::register::{self, NewTerm, Term, TermPatch, gathered};
 
 pub fn create(conn: &Connection, new: NewTerm) -> Result<Term> {
     gesture(conn, "term.create", |act| {
@@ -216,6 +216,35 @@ pub fn unkeep_repeat(conn: &Connection, work_id: &str, word: &str) -> Result<()>
         act.param("createdAt", at);
         crate::register::guard::unkeep(act, work_id, &word)?;
         Ok(())
+    })
+}
+
+/// "Not a repeat" on a word the register gathered by itself (ADR 0196): it is
+/// not brought up again. Said twice, it changes nothing and records nothing.
+pub fn dismiss_gathered(conn: &Connection, word: &str) -> Result<()> {
+    let word = gathered::kept_as(word)?;
+    gesture(conn, "gathered.dismiss", |act| {
+        if gathered::is_dismissed(act, act.profile_id(), &word)? {
+            act.unchanged();
+            return Ok(());
+        }
+        act.param("word", word.clone());
+        act.stamped();
+        gathered::dismiss_at(act, act.profile_id(), &word, act.at())
+    })
+}
+
+/// Take "not a repeat" back: the word is gathered again while the texts lean
+/// on it.
+pub fn restore_gathered(conn: &Connection, word: &str) -> Result<()> {
+    let word = gathered::kept_as(word)?;
+    gesture(conn, "gathered.restore", |act| {
+        if !gathered::is_dismissed(act, act.profile_id(), &word)? {
+            act.unchanged();
+            return Ok(());
+        }
+        act.param("word", word.clone());
+        gathered::restore(act, act.profile_id(), &word)
     })
 }
 

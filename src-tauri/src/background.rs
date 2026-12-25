@@ -20,6 +20,7 @@ use serde::{Deserialize, Serialize};
 use crate::actions;
 use crate::audience::QuietHours;
 use crate::error::Result;
+use crate::register::gathered;
 use crate::release::ScheduledRelease;
 use crate::space::{self, Folder, Space};
 use crate::state::{self, AppState};
@@ -31,6 +32,10 @@ const OTHERS_AFTER: Duration = Duration::from_secs(90);
 /// at, and how often after that.
 const OFFLOAD_AFTER: Duration = Duration::from_secs(60);
 const OFFLOAD_EVERY: Duration = Duration::from_secs(6 * 60 * 60);
+/// How long after the start the texts are first counted for the register, and
+/// how often at most while they change (v1.38).
+const GATHER_AFTER: Duration = Duration::from_secs(60);
+const GATHER_EVERY: Duration = Duration::from_secs(5 * 60);
 
 /// What this machine lets kilna do with its window closed.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -267,6 +272,9 @@ pub struct Rounds {
     swept: HashMap<String, String>,
     /// The open space, and when its rules for the cloud are next looked at.
     offload: Option<(String, Instant)>,
+    /// What the texts were last counted for: the space and profile, the last
+    /// change they had seen, and when.
+    gathered: Option<(String, i64, Instant)>,
     /// What failed and was said, so it is not said every half minute.
     failed: HashSet<(String, Chore)>,
 }
@@ -278,6 +286,7 @@ impl Rounds {
             day: None,
             swept: HashMap::new(),
             offload: None,
+            gathered: None,
             failed: HashSet::new(),
         }
     }
@@ -289,6 +298,9 @@ impl Rounds {
     pub fn look(&mut self, state: &AppState, today: &str, at: Instant) -> Vec<Told> {
         let mut told = Vec::new();
         self.look_at_open(state, today, at, &mut told);
+        if let Err(cause) = self.gather(state, at) {
+            crate::log::warn("register", &format!("could not gather words: {cause}"));
+        }
         if at.duration_since(self.began) >= OTHERS_AFTER {
             let (swept, new): (Vec<_>, Vec<_>) = others(state)
                 .into_iter()
@@ -340,6 +352,46 @@ impl Rounds {
         for news in self.tend(&id, &format!("{id}/{profile}"), &conn, today) {
             told.push(Told::new(&id, "", news));
         }
+    }
+
+    /// Read the open space's texts for the words they lean on (ADR 0196),
+    /// when something in it has changed since they were last read. The space
+    /// is free while the words are counted.
+    fn gather(&mut self, state: &AppState, at: Instant) -> Result<()> {
+        if at.duration_since(self.began) < GATHER_AFTER || state.held_by().is_some() {
+            return Ok(());
+        }
+        let id = state.space_id();
+        let read = {
+            let conn = state.conn();
+            if state.space_id() != id {
+                return Ok(());
+            }
+            let profile = actions::active_profile_id(&conn)?;
+            let of = format!("{id}/{profile}");
+            let change = crate::operation::last_seq(&conn)?;
+            if self.gathered.as_ref().is_some_and(|(was, seen, when)| {
+                *was == of && (*seen == change || at.duration_since(*when) < GATHER_EVERY)
+            }) {
+                return Ok(());
+            }
+            self.gathered = Some((of, change, at));
+            if crate::profile::config_for(&conn, &profile)?.gather_words == Some(false) {
+                return Ok(());
+            }
+            let texts = gathered::texts(&conn, &profile)?;
+            if gathered::is_counted(&conn, &profile, &texts)? {
+                return gathered::looked(&conn, &profile, &crate::time::now());
+            }
+            (profile, texts)
+        };
+        let (profile, texts) = read;
+        let found = texts.count();
+        let conn = state.conn();
+        if state.space_id() != id {
+            return Ok(());
+        }
+        gathered::keep(&conn, &profile, &texts, &found, &crate::time::now())
     }
 
     /// Look after a space that is not open. Whether it was opened for it.
@@ -517,6 +569,35 @@ mod tests {
             row.get(0)
         })
         .unwrap()
+    }
+
+    #[test]
+    fn the_texts_are_counted_when_they_have_changed() {
+        let dir = tempfile::tempdir().unwrap();
+        let state = AppState::start(dir.path(), None).unwrap();
+        let profile = actions::active_profile_id(&state.conn()).unwrap();
+        let counted = || {
+            gathered::read(&state.conn(), &profile, &crate::time::now())
+                .unwrap()
+                .counted_at
+        };
+        let began = Instant::now();
+        let mut rounds = Rounds::new(began);
+        rounds.look(&state, TODAY, began);
+        assert_eq!(counted(), None, "the start is left alone");
+        rounds.look(&state, TODAY, began + GATHER_AFTER);
+        let first = counted().expect("the texts were counted");
+
+        // Nothing changed, then something did - too soon, and in its time.
+        std::thread::sleep(Duration::from_millis(5));
+        let after = began + GATHER_AFTER + GATHER_EVERY;
+        rounds.look(&state, TODAY, after);
+        assert_eq!(counted().as_ref(), Some(&first));
+        actions::register::dismiss_gathered(&state.conn(), "lantern").unwrap();
+        rounds.look(&state, TODAY, began + GATHER_AFTER * 2);
+        assert_eq!(counted().as_ref(), Some(&first));
+        rounds.look(&state, TODAY, after);
+        assert_ne!(counted(), Some(first));
     }
 
     #[test]

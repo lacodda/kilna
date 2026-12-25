@@ -962,6 +962,21 @@ pub(crate) fn apply(conn: &Connection, entry: &Operation) -> Result<bool> {
             crate::register::guard::unkeep(conn, &work_id, &word)?;
         }
 
+        // What the person said of a word the register gathered (ADR 0196).
+        // What it gathered is read off the texts and is not in the log.
+        "gathered.dismiss" => {
+            let profile_id = workspace_profile(conn, params)?;
+            let word = required(params, "word")?;
+            let at = required(params, "at")?;
+            crate::register::gathered::dismiss_at(conn, &profile_id, &word, &at)?;
+        }
+
+        "gathered.restore" => {
+            let profile_id = workspace_profile(conn, params)?;
+            let word = required(params, "word")?;
+            crate::register::gathered::restore(conn, &profile_id, &word)?;
+        }
+
         // The canon (ADR 0043): facts, their order, and the relations
         // between cards. A card itself is a note and replays as one.
         "fact.create" => {

@@ -49,6 +49,7 @@ fn the_scoring_instruction_carries_labels_rubrics_and_tiers() {
         cover_ideas: None,
         cover_references: None,
         guard: None,
+        gather_words: None,
         boards: Vec::new(),
         shorts: None,
         files: None,

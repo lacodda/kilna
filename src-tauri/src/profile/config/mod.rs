@@ -199,6 +199,10 @@ pub struct ProfileConfig {
     /// language, in no more than two works of the owner's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub guard: Option<Guard>,
+    /// Whether the register gathers by itself the words the works lean on
+    /// (v1.38, ADR 0196). Absent, it does.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gather_words: Option<bool>,
     /// The boards a work's conception is laid out on: scenarios, sources
     /// (v0.99, ADR 0065). Each names the kinds of card it holds and the
     /// fields of each; a kind of work lists the boards its Conception tab
@@ -336,6 +340,8 @@ pub struct RawProfileConfig {
     #[serde(default)]
     pub guard: Option<Guard>,
     #[serde(default)]
+    pub gather_words: Option<bool>,
+    #[serde(default)]
     pub boards: Vec<Board>,
     #[serde(default)]
     pub shorts: Option<ShortStyle>,
@@ -407,6 +413,7 @@ impl From<RawProfileConfig> for ProfileConfig {
             cover_ideas: raw.cover_ideas,
             cover_references: raw.cover_references,
             guard: raw.guard,
+            gather_words: raw.gather_words,
             boards: raw.boards,
             shorts: raw.shorts,
             files: raw.files,

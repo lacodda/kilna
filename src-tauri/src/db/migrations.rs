@@ -579,6 +579,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0093_margin_note.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 94,
+        name: "gathered_word",
+        sql: include_str!("../../migrations/0094_gathered_word.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what

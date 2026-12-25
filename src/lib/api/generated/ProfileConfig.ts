@@ -189,6 +189,11 @@ cover_references?: number | null,
  */
 guard?: Guard | null, 
 /**
+ * Whether the register gathers by itself the words the works lean on
+ * (v1.38, ADR 0196). Absent, it does.
+ */
+gather_words?: boolean | null, 
+/**
  * The boards a work's conception is laid out on: scenarios, sources
  * (v0.99, ADR 0065). Each names the kinds of card it holds and the
  * fields of each; a kind of work lists the boards its Conception tab

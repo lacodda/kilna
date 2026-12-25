@@ -3645,6 +3645,8 @@
       "putCard": "putting a card on the board",
       "keepChip": "keeping a chip as a phrase",
       "splitWord": "splitting a word of the register",
+    "gathered.dismiss": "a word said not to be a repeat",
+    "gathered.restore": "gathering a word again",
       "mergeWords": "making two words of the register one",
       "keepProposal": "keeping the assistant's proposal",
       "layOutPeriod": "laying a period out",
@@ -5478,6 +5480,9 @@
       "noSuchTopic": "The board has no topic “{{topic}}”.",
       "tooMany": "One run gives at most {{most}} cards.",
       "nothingAsked": "Ask for at least one card, or write your own to be worked out.",
+    "gathered": {
+      "needsWord": "The register gathers single words: “not a repeat” is said of one."
+    },
       "noCards": "The answer holds no card with words in it.",
       "needsEntry": "A card of the kind “{{kind}}” names a work of culture from the library.",
       "noEntryHere": "A card of the kind “{{kind}}” links to nothing in the library.",

@@ -6,12 +6,16 @@
 //! window marks it by offsets into a JavaScript string and a Cyrillic letter is
 //! two bytes here and one unit there.
 
+pub mod gathered;
 pub mod pack;
 pub mod parts;
 pub mod repeats;
 pub mod stem;
 pub mod sung;
 pub mod syllables;
+
+use std::collections::HashSet;
+use std::sync::OnceLock;
 
 pub use stem::stem;
 
@@ -74,6 +78,45 @@ pub fn folded(title: &str) -> String {
         .collect::<Vec<_>>()
         .join(" ")
 }
+
+/// Whether a stem is of a word that says nothing on its own in any of its
+/// forms: "твой", "такой", "которого".
+pub(crate) fn says_nothing(stem: &str) -> bool {
+    EMPTY
+        .get_or_init(|| {
+            EMPTY_WORDS
+                .split_whitespace()
+                .map(|word| self::stem(&plain(word)))
+                .collect()
+        })
+        .contains(stem)
+}
+
+static EMPTY: OnceLock<HashSet<String>> = OnceLock::new();
+
+/// The pronouns in the forms the stop words do not list, and what English
+/// makes of its own with an apostrophe or says in every other line.
+const EMPTY_WORDS: &str = "мной мною тобой тобою нами вами собой собою ними нею ею нём \
+    моё мои моих моим моими моей моего моему моём твоё твои твоих твоим твоими твоей твоего \
+    твоему твоём своё своих своим своими своей своего своему своём наш наша наше наши наших \
+    нашим нашими нашей нашего нашему нашем нашу ваш ваша ваше ваши ваших вашим вашими вашей \
+    вашего вашему вашем вашу кого кому кем чему чём этих этим этими этому той тех теми тому та те \
+    весь вся всё всему всеми всём сама само сами самого самой самому самих самим такая такое \
+    такие таких таким такими такого такому таком такую какие какое каких каким какого какому \
+    каком какую который которая которое которые которых которым которыми которого которому \
+    котором которой которую каждый каждая каждое каждые каждого каждому каждом каждую каждой \
+    никто никого никому ничто ничем ничему некто некого чей чья чьё чьи \
+    кто-то кого-то кому-то что-то чего-то чему-то чем-то где-то куда-то откуда-то когда-то \
+    как-то какой-то какая-то какое-то какие-то каких-то каким-то какого-то какую-то почему-то \
+    зачем-то чей-то кто-нибудь что-нибудь где-нибудь когда-нибудь как-нибудь куда-нибудь \
+    i'm i'll i've i'd you're you'll you've you'd he's she's it's we're we'll we've they're they'll \
+    that's there's what's who's let's don't can't won't didn't doesn't isn't wasn't ain't aren't \
+    couldn't wouldn't shouldn't haven't hasn't never myself yourself himself herself itself \
+    ourselves themselves gonna wanna gotta cause because till until while about above across after \
+    against along among around before behind below beneath between beyond during near since \
+    through toward towards upon without within always still ever even now well also back away \
+    get got go goes going gone come comes came make made take took see saw say said know knew \
+    let want think look tell give gave need like way thing things one two must shall much many";
 
 /// Every word of `text`, in order.
 pub fn words(text: &str) -> Vec<Word<'_>> {

@@ -175,6 +175,16 @@ pub fn of_gesture(conn: &Connection, gesture_id: &str) -> Result<Vec<Operation>>
     )
 }
 
+/// The place of the last operation in the log, nought in an empty one: what
+/// tells whether anything has changed since.
+pub fn last_seq(conn: &Connection) -> Result<i64> {
+    Ok(
+        conn.query_row("SELECT coalesce(max(seq), 0) FROM operation", [], |row| {
+            row.get(0)
+        })?,
+    )
+}
+
 /// How many operations the log holds.
 pub fn count(conn: &Connection) -> Result<i64> {
     Ok(conn.query_row("SELECT count(*) FROM operation", [], |row| row.get(0))?)

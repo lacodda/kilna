@@ -469,6 +469,8 @@ pub fn reversible(kind: &str) -> bool {
             | "group.remove"
             | "repeat.keep"
             | "repeat.unkeep"
+            | "gathered.dismiss"
+            | "gathered.restore"
             | "idea.create"
             | "idea.update"
             | "trial.create"
@@ -1630,6 +1632,21 @@ pub(crate) fn reverse(
             let key: crate::focus::DismissalKey = from_params(params, "key")?;
             apply(conn, |tx| {
                 crate::focus::dismiss_at(tx, &profile_id, &key, &at).map(|_| ())
+            })?;
+        }
+        // So does a word said not to be a repeat.
+        "gathered.dismiss" => {
+            let profile_id = profile_of(entry)?;
+            let word = required(params, "word")?;
+            apply(conn, |tx| {
+                crate::register::gathered::restore(tx, &profile_id, &word)
+            })?;
+        }
+        "gathered.restore" => {
+            let profile_id = profile_of(entry)?;
+            let word = required(params, "word")?;
+            apply(conn, |tx| {
+                crate::register::gathered::dismiss_at(tx, &profile_id, &word, &at)
             })?;
         }
         // Phrases set aside are unknown again, and ones brought back are set
