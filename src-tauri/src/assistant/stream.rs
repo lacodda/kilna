@@ -197,6 +197,8 @@ pub struct Stream {
     lines: std::io::Lines<BufReader<ChildStdout>>,
     /// The file the method was handed over in, removed when the run is done.
     method_file: Option<std::path::PathBuf>,
+    /// The methods of the space the run may reach for, removed with it.
+    skills: Option<tempfile::TempDir>,
 }
 
 impl Drop for Stream {
@@ -317,6 +319,9 @@ pub struct Launch<'a> {
     pub web: bool,
     /// The model to start with; none is what Claude Code itself is set to.
     pub model: Option<&'a str>,
+    /// The folder the space's methods were written to as skills, for a chat no
+    /// action opened (ADR 0202).
+    pub skills: Option<&'a std::path::Path>,
 }
 
 impl Launch<'_> {
@@ -340,6 +345,10 @@ impl Launch<'_> {
         if let Some(model) = self.model {
             args.push("--model".into());
             args.push(model.into());
+        }
+        if let Some(skills) = self.skills {
+            args.push("--plugin-dir".into());
+            args.push(skills.into());
         }
         if let Some(session_id) = self.session_id {
             args.push("--resume".into());
@@ -417,7 +426,15 @@ impl Stream {
             child,
             lines: BufReader::new(stdout).lines(),
             method_file,
+            skills: None,
         })
+    }
+
+    /// Keep the folder of skills the run was started with for as long as it
+    /// goes.
+    pub fn keeping(mut self, skills: Option<tempfile::TempDir>) -> Self {
+        self.skills = skills;
+        self
     }
 
     /// The next event, or `None` when the CLI has stopped printing.
@@ -469,6 +486,20 @@ mod tests {
             after_each(&Launch::default().arguments(), "--model").is_empty(),
             "no flag at all: the CLI's own setting stands"
         );
+    }
+
+    /// The methods of the space reach a run as a plugin of its own session.
+    #[test]
+    fn a_turn_is_given_the_skills_written_for_it() {
+        let chosen = Launch {
+            skills: Some(std::path::Path::new("temp/kilna-skills")),
+            ..Launch::default()
+        };
+        assert_eq!(
+            after_each(&chosen.arguments(), "--plugin-dir"),
+            ["temp/kilna-skills"]
+        );
+        assert!(after_each(&Launch::default().arguments(), "--plugin-dir").is_empty());
     }
 
     /// The folders a run is given and those of its attachments reach it once

@@ -151,6 +151,21 @@ them in **Settings → Skills**; the key of an action stays fixed, because a
 running task and its chat are recognised by it. An action can also be added
 there, or removed.
 
+What holds for every action - whose editor this is, the language to answer in,
+what never to praise - need not be said in each. It is the profile's
+[persona](/kilna/reference/profile-document/#persona) (v1.38): every run is
+briefed with it before the method, and so is a question you type. An action may
+also name the
+[model](/kilna/reference/profile-document/#prompts) its runs start
+with, over the one in **Settings → Assistant**.
+
+A question typed in the panel has the methods too (v1.38). Ask to *score this
+the way we do*, and the assistant reads the scoring method of your profile
+before it answers. It is given those for the kind of work the chat is about,
+written out for the one run and removed after it; your own Claude Code is not
+touched. The answer stays in the chat: to have marks offered as a score, press
+the button.
+
 ## Skills
 
 Since v0.126 the profile's actions are its **skills**, and they have a section

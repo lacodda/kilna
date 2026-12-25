@@ -406,6 +406,7 @@ pub fn start(
     let cast = cast_for(conn, chat.action.as_deref());
     let web = cast.web;
     let decided = decided_for(conn, chosen, &chat, cast);
+    let skills = skills_for(conn, &chat);
     let stream = Stream::start(
         prompt,
         &Launch {
@@ -416,8 +417,10 @@ pub fn start(
             folders: &decided.folders,
             web,
             model: decided.model.as_deref(),
+            skills: skills.as_ref().map(tempfile::TempDir::path),
         },
-    )?;
+    )?
+    .keeping(skills);
 
     let started_at = now();
     conn.execute(
@@ -485,6 +488,27 @@ fn cast_for(conn: &Connection, action: Option<&str>) -> Cast {
         model: action.and_then(|action| action.model()).map(str::to_owned),
         web: action.is_some_and(|action| action.web),
     }
+}
+
+/// The methods of the space, for a chat no action opened: an action's run has
+/// the one it needs. A run goes without them rather than not at all.
+fn skills_for(conn: &Connection, chat: &super::Chat) -> Option<tempfile::TempDir> {
+    if chat.action.is_some() {
+        return None;
+    }
+    let profile = crate::profile::active(conn).ok().flatten()?;
+    let kind = chat
+        .work_id
+        .as_deref()
+        .and_then(|id| crate::work::get(conn, id).ok().flatten())
+        .map(|work| work.kind);
+    super::skills::write(&profile.config, kind.as_deref()).unwrap_or_else(|cause| {
+        crate::log::warn(
+            "assistant",
+            &format!("a run goes without the space's methods: {cause}"),
+        );
+        None
+    })
 }
 
 /// What the person decided about a turn in one chat.
@@ -2115,6 +2139,29 @@ mod tests {
             Some("haiku"),
             "but for an action that asks for one"
         );
+    }
+
+    /// A question typed in the panel has the methods of its work's kind at
+    /// hand; a run of an action has its own and no other.
+    #[test]
+    fn a_typed_question_has_the_methods_and_an_action_has_its_own() {
+        let (conn, profile_id) = fixtures::workspace();
+        let song = fixtures::song(&conn, &profile_id, "Tide");
+        let chat = |action: Option<&str>| {
+            super::super::create(
+                &conn,
+                &profile_id,
+                crate::assistant::NewChat {
+                    work_id: Some(song.id.clone()),
+                    action: action.map(str::to_owned),
+                    ..crate::assistant::NewChat::default()
+                },
+            )
+            .unwrap()
+        };
+        let given = skills_for(&conn, &chat(None)).expect("the space has methods");
+        assert!(given.path().join("skills/score/SKILL.md").is_file());
+        assert!(skills_for(&conn, &chat(Some("score"))).is_none());
     }
 
     /// The profile says who answers, whatever is asked; an action adds how, by
