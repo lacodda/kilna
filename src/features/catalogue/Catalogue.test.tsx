@@ -120,11 +120,8 @@ describe('the catalogue', () => {
         ),
     })
     const { rowOf } = await open()
-    const word = sayLabel(
-      shown.profile.config.work_kinds
-        .find((kind) => kind.key === 'song')!
-        .tiers.find((tier) => tier.key === 'picture')!.label,
-    )
+    const tiers = shown.profile.config.work_kinds.find((kind) => kind.key === 'song')?.tiers ?? []
+    const word = sayLabel(tiers.find((tier) => tier.key === 'picture')!.label)
 
     const own = within(rowOf('Paper Lanterns')).getByLabelText(word)
     const lent = within(rowOf('Paper Lanterns (clip)')).getByLabelText(word)
