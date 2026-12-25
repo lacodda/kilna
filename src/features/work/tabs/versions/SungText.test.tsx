@@ -28,6 +28,7 @@ function checkOf(text: string, sung: boolean): TextCheck {
     marks: [],
     stress: [],
     accents: [],
+    gathered: [],
     syllables: [],
     phrases: [],
     unknown: [],

@@ -13,6 +13,10 @@ repeat?: number,
  */
 term?: number, 
 /**
+ * Index into `gathered`. Never on a run that is a term's.
+ */
+gathered?: number, 
+/**
  * Index into `stress`.
  */
 stress?: number, 

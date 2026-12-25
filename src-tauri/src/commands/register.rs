@@ -6,6 +6,7 @@ use super::active;
 use crate::actions;
 use crate::error::Result;
 use crate::register::check::{self, TextCheck};
+use crate::register::gathered::{self, GatheredCard, Gathering};
 use crate::register::proposal::WordsPackage;
 use crate::register::{self, NewTerm, RegisterEntry, Term, TermPatch, TermUse};
 use crate::state::AppState;
@@ -16,6 +17,40 @@ use crate::trash::Entity;
 pub fn list_terms(state: State<'_, AppState>) -> Result<Vec<RegisterEntry>> {
     let conn = state.conn();
     register::entries(&conn, &active(&conn)?)
+}
+
+/// What the register gathered by itself, less the words spoken of (ADR 0196).
+#[tauri::command]
+pub fn gathered_words(state: State<'_, AppState>) -> Result<Gathering> {
+    let conn = state.conn();
+    gathered::read(&conn, &active(&conn)?, &crate::time::now())
+}
+
+/// Read the texts again now, and say what they lean on.
+#[tauri::command]
+pub fn recount_gathered(state: State<'_, AppState>) -> Result<Gathering> {
+    let conn = state.conn();
+    let (profile_id, now) = (active(&conn)?, crate::time::now());
+    gathered::recount(&conn, &profile_id, &now)?;
+    gathered::read(&conn, &profile_id, &now)
+}
+
+/// How a gathered word is said, and in which works.
+#[tauri::command]
+pub fn gathered_card(state: State<'_, AppState>, word: String) -> Result<GatheredCard> {
+    let conn = state.conn();
+    gathered::card(&conn, &active(&conn)?, &word)
+}
+
+/// "Not a repeat": the word is not gathered again.
+#[tauri::command]
+pub fn dismiss_gathered(state: State<'_, AppState>, word: String) -> Result<()> {
+    actions::register::dismiss_gathered(&state.conn(), &word)
+}
+
+#[tauri::command]
+pub fn restore_gathered(state: State<'_, AppState>, word: String) -> Result<()> {
+    actions::register::restore_gathered(&state.conn(), &word)
 }
 
 /// The works a term is in: found in their current text, or named.

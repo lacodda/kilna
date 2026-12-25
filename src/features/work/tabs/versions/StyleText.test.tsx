@@ -48,6 +48,7 @@ function checkOf(text: string): TextCheck {
     terms: [],
     stress: [],
     accents: [],
+    gathered: [],
     syllables: [],
     phrases:
       known < 0

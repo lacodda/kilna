@@ -21,6 +21,7 @@ function checkOf(text: string): TextCheck {
     marks: [first, second].map((start) => ({ start, end: start + 5, repeat: 0 })),
     stress: [],
     accents: [],
+    gathered: [],
     syllables: [],
     phrases: [],
     unknown: [],

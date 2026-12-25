@@ -22,7 +22,15 @@ import { version } from '../../package.json'
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 
 /** Commands with no caller yet, each with the version whose screen calls it. */
-const AWAITING: Record<string, { version: string; screen: string }> = {}
+const AWAITING: Record<string, { version: string; screen: string }> = Object.fromEntries(
+  [
+    'gathered_words',
+    'recount_gathered',
+    'gathered_card',
+    'dismiss_gathered',
+    'restore_gathered',
+  ].map((name) => [name, { version: '1.38.0', screen: 'what the register gathered' }]),
+)
 
 function* files(dir: string, extension: RegExp): Generator<string> {
   for (const name of readdirSync(dir)) {

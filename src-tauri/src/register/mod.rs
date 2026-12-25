@@ -746,12 +746,17 @@ pub fn uses(conn: &Connection, term_id: &str) -> Result<Vec<TermUse>> {
             kind: work.kind,
         });
     }
-    out.sort_by(|a, b| {
+    most_first(&mut out);
+    Ok(out)
+}
+
+/// The work that says it most first; of two that say it as often, by title.
+fn most_first(uses: &mut [TermUse]) {
+    uses.sort_by(|a, b| {
         b.found
             .cmp(&a.found)
             .then_with(|| a.title.to_lowercase().cmp(&b.title.to_lowercase()))
     });
-    Ok(out)
 }
 
 /// How many works these words would be found in, before they are a term: what

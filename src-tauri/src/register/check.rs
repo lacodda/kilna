@@ -7,8 +7,11 @@
 //! the strictest, where two terms cover one word - and at most one note on
 //! how the word is sung.
 
+use std::collections::HashMap;
+
 use serde::Serialize;
 
+use super::gathered::GatheredWord;
 use super::matching::{Matcher, Stems};
 use super::{Strictness, TermKind};
 use crate::error::Result;
@@ -23,6 +26,10 @@ pub struct TextCheck {
     /// The register's terms the text takes, strictest first, then the most
     /// used in it.
     pub terms: Vec<TermHit>,
+    /// The words the register gathered by itself that the text says, the one
+    /// said most first (ADR 0196). They are not terms: nobody has called them
+    /// spent.
+    pub gathered: Vec<GatheredHit>,
     /// Where to mark, in text order, never overlapping.
     pub marks: Vec<TextMark>,
     /// What a sung text says about its stresses and its respellings, in text
@@ -61,6 +68,17 @@ pub struct TermHit {
     pub count: usize,
 }
 
+/// A gathered word a text says.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
+pub struct GatheredHit {
+    /// In the form the texts say most.
+    pub word: String,
+    /// How many times this text says it.
+    pub count: usize,
+    /// In how many works it was found when they were last counted.
+    pub works: usize,
+}
+
 /// A run of the text to mark, in UTF-16 units.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
 pub struct TextMark {
@@ -74,6 +92,10 @@ pub struct TextMark {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub term: Option<usize>,
+    /// Index into `gathered`. Never on a run that is a term's.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub gathered: Option<usize>,
     /// Index into `stress`.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
@@ -167,10 +189,17 @@ pub fn text(
         Vec::new()
     };
 
-    let marks = cut(&found.places, &spans, &terms_out, &notes);
+    let (gathered, leaned) = lean(
+        text,
+        super::gathered::looked_for(conn, profile_id, sung)?,
+        &mut stems,
+    );
+
+    let marks = cut(&found.places, &spans, &terms_out, &leaned, &notes);
     Ok(TextCheck {
         repeats: found.groups,
         terms: terms_out,
+        gathered,
         marks,
         stress: stressed.notes,
         accents: stressed.accents,
@@ -178,6 +207,57 @@ pub fn text(
         phrases: Vec::new(),
         unknown: Vec::new(),
     })
+}
+
+/// The gathered words `text` says, and where each stands.
+fn lean(
+    text: &str,
+    words: Vec<GatheredWord>,
+    stems: &mut Stems,
+) -> (Vec<GatheredHit>, Vec<(usize, usize, usize)>) {
+    if words.is_empty() {
+        return Default::default();
+    }
+    let known: HashMap<&str, usize> = words
+        .iter()
+        .enumerate()
+        .map(|(index, word)| (word.stem.as_str(), index))
+        .collect();
+    let mut places: Vec<(usize, usize, usize)> = crate::words::words(text)
+        .iter()
+        .filter(|word| !word.bracketed)
+        .filter_map(|word| {
+            Some((
+                word.start,
+                word.end,
+                *known.get(stems.of(word.text).as_str())?,
+            ))
+        })
+        .collect();
+    let mut counts = vec![0; words.len()];
+    for &(_, _, index) in &places {
+        counts[index] += 1;
+    }
+    let mut said: Vec<usize> = (0..words.len())
+        .filter(|&index| counts[index] > 0)
+        .collect();
+    said.sort_by_key(|&index| std::cmp::Reverse((counts[index], words[index].works)));
+    let mut position = vec![0; words.len()];
+    for (new, &old) in said.iter().enumerate() {
+        position[old] = new;
+    }
+    for place in &mut places {
+        place.2 = position[place.2];
+    }
+    let hits = said
+        .iter()
+        .map(|&index| GatheredHit {
+            word: words[index].word.clone(),
+            count: counts[index],
+            works: words[index].works,
+        })
+        .collect();
+    (hits, places)
 }
 
 /// Check a version's text the way its role reads (v0.94): a role a
@@ -220,6 +300,7 @@ pub fn version_text(
             end,
             repeat: None,
             term: None,
+            gathered: None,
             stress: None,
             phrase: Some(index),
             unknown: None,
@@ -233,6 +314,7 @@ pub fn version_text(
                     end,
                     repeat: None,
                     term: None,
+                    gathered: None,
                     stress: None,
                     phrase: None,
                     unknown: Some(index),
@@ -255,12 +337,14 @@ fn cut(
     repeats: &[(usize, usize, usize)],
     spans: &[(usize, usize, usize)],
     terms: &[TermHit],
+    gathered: &[(usize, usize, usize)],
     notes: &[(usize, usize, usize)],
 ) -> Vec<TextMark> {
     let mut edges: Vec<usize> = repeats
         .iter()
         .flat_map(|&(s, e, _)| [s, e])
         .chain(spans.iter().flat_map(|&(s, e, _)| [s, e]))
+        .chain(gathered.iter().flat_map(|&(s, e, _)| [s, e]))
         .chain(notes.iter().flat_map(|&(s, e, _)| [s, e]))
         .collect();
     edges.sort_unstable();
@@ -280,12 +364,17 @@ fn cut(
             // The terms are strictest first, so the lowest index is the
             // strictest of those covering the run.
             .min();
+        // What a person said of a word stands over what kilna found.
+        let gathered = gathered
+            .iter()
+            .find(|&&(s, e, _)| term.is_none() && s <= start && end <= e)
+            .map(|&(_, _, index)| index);
         // A note is about one word, and words do not overlap.
         let stress = notes
             .iter()
             .find(|&&(s, e, _)| s <= start && end <= e)
             .map(|&(_, _, index)| index);
-        if repeat.is_none() && term.is_none() && stress.is_none() {
+        if repeat.is_none() && term.is_none() && gathered.is_none() && stress.is_none() {
             continue;
         }
         debug_assert!(term.is_none_or(|index| index < terms.len()));
@@ -294,6 +383,7 @@ fn cut(
                 if last.end == start
                     && last.repeat == repeat
                     && last.term == term
+                    && last.gathered == gathered
                     && last.stress == stress =>
             {
                 last.end = end;
@@ -303,6 +393,7 @@ fn cut(
                 end,
                 repeat,
                 term,
+                gathered,
                 stress,
                 phrase: None,
                 unknown: None,
@@ -399,6 +490,47 @@ mod tests {
         let last = checked.marks.last().unwrap();
         assert_eq!(&body[last.start..last.end], "on the edge");
         assert_eq!(last.term, Some(ban));
+    }
+
+    #[test]
+    fn a_gathered_word_is_marked_apart_from_the_terms() {
+        let (conn, profile_id) = fixtures::workspace();
+        for n in 0..5 {
+            let song = fixtures::song(&conn, &profile_id, &format!("Song {n}"));
+            let body = format!("маяк, сухогруз {}", "и ".repeat(200));
+            fixtures::version(&conn, &song.id, "lyrics", &body);
+        }
+        register::gathered::recount(&conn, &profile_id, &crate::time::now()).unwrap();
+        add(&conn, &profile_id, "старый маяк", Strictness::Limit);
+
+        let body = "старый маяк, маяки и сухогрузы у маяка";
+        let checked = text(&conn, &profile_id, body, true).unwrap();
+        let said: Vec<(&str, usize, usize)> = checked
+            .gathered
+            .iter()
+            .map(|hit| (hit.word.as_str(), hit.count, hit.works))
+            .collect();
+        assert_eq!(said, [("маяк", 3, 5), ("сухогруз", 1, 5)]);
+        let letters: Vec<char> = body.chars().collect();
+        let marked: Vec<(String, usize)> = checked
+            .marks
+            .iter()
+            .filter_map(|mark| {
+                let run = letters[mark.start..mark.end].iter().collect();
+                Some((run, mark.gathered?))
+            })
+            .collect();
+        assert_eq!(
+            marked,
+            [
+                ("маяки".to_owned(), 0),
+                ("сухогрузы".to_owned(), 1),
+                ("маяка".to_owned(), 0),
+            ],
+            "the one inside a term is the term's"
+        );
+        let plot = text(&conn, &profile_id, body, false).unwrap();
+        assert!(plot.gathered.is_empty(), "songs are what was counted");
     }
 
     #[test]

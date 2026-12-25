@@ -1480,6 +1480,7 @@ export function answersFor(studio: Studio): Record<string, Handler> {
       marks: [],
       stress: [],
       accents: [],
+      gathered: [],
       syllables: [],
       phrases: [],
       unknown: [],

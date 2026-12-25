@@ -163,6 +163,8 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::register::TermPatch,
         kilna_lib::register::TermUse,
         kilna_lib::register::check::TextCheck,
+        kilna_lib::register::gathered::Gathering,
+        kilna_lib::register::gathered::GatheredCard,
         kilna_lib::register::proposal::WordsPackage,
         kilna_lib::register::guard::RepeatMark,
         kilna_lib::register::guard::Repeats,

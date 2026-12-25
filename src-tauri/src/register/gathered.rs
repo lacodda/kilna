@@ -11,14 +11,14 @@
 //! a text being written is checked against it at every pause, which is no
 //! time to read two hundred others.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 
-use super::TermScope;
 use super::matching::Stems;
+use super::{TermScope, TermUse};
 use crate::error::{Error, Result};
 use crate::words::{self, gathered::Gathered};
 
@@ -59,9 +59,24 @@ pub struct Gathering {
     pub dismissed: Vec<String>,
 }
 
+/// A gathered word, told whole: how it is said, and where.
+#[derive(Debug, Clone, PartialEq, Serialize, ts_rs::TS)]
+pub struct GatheredCard {
+    /// Every form the texts say, the one said most first.
+    pub forms: Vec<String>,
+    /// The works it is in, the one that says it most first.
+    pub uses: Vec<TermUse>,
+}
+
+/// One work's current text.
+struct Body {
+    work_id: String,
+    text: String,
+}
+
 /// The texts a count reads.
 pub struct Texts {
-    bodies: Vec<String>,
+    bodies: Vec<Body>,
     /// What they are, so that the same texts are not counted twice.
     mark: String,
 }
@@ -69,7 +84,7 @@ pub struct Texts {
 impl Texts {
     /// The words they lean on. The long part, and it needs no database.
     pub fn count(&self) -> Vec<Gathered> {
-        words::gathered::gather(self.bodies.iter().map(String::as_str))
+        words::gathered::gather(self.bodies.iter().map(|body| body.text.as_str()))
     }
 }
 
@@ -87,7 +102,7 @@ pub fn texts(conn: &Connection, profile_id: &str) -> Result<Texts> {
     };
     let sings = config.all_version_roles().iter().any(|role| role.sung);
     let mut statement = conn.prepare(
-        "SELECT w.kind, v.role, v.body FROM work w
+        "SELECT w.kind, v.role, w.id, v.body FROM work w
            JOIN work_version v ON v.id = w.current_version_id
           WHERE w.profile_id = ?1
           ORDER BY w.rowid",
@@ -97,11 +112,14 @@ pub fn texts(conn: &Connection, profile_id: &str) -> Result<Texts> {
             Ok((
                 row.get::<_, String>(0)?,
                 row.get::<_, String>(1)?,
-                row.get::<_, String>(2)?,
+                Body {
+                    work_id: row.get(2)?,
+                    text: row.get(3)?,
+                },
             ))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
-    let bodies: Vec<String> = rows
+    let bodies: Vec<Body> = rows
         .into_iter()
         .filter(|(kind, role, _)| {
             if sings {
@@ -115,8 +133,8 @@ pub fn texts(conn: &Connection, profile_id: &str) -> Result<Texts> {
 
     let mut hasher = Sha256::new();
     for body in &bodies {
-        hasher.update(body.len().to_le_bytes());
-        hasher.update(body.as_bytes());
+        hasher.update(body.text.len().to_le_bytes());
+        hasher.update(body.text.as_bytes());
     }
     let digest: String = hasher
         .finalize()
@@ -230,7 +248,8 @@ fn week_before(conn: &Connection, at: &str) -> Result<String> {
 }
 
 /// What the last count found, less what the person has spoken of: the words
-/// that are terms and the words that are not a repeat.
+/// that are terms and the words that are not a repeat. A space that does not
+/// gather has nothing gathered, whatever was counted before it stopped.
 pub fn read(conn: &Connection, profile_id: &str, now: &str) -> Result<Gathering> {
     let last: Option<(String, i64)> = conn
         .query_row(
@@ -240,7 +259,8 @@ pub fn read(conn: &Connection, profile_id: &str, now: &str) -> Result<Gathering>
         )
         .optional()?;
     let dismissed = dismissals(conn, profile_id)?;
-    let Some((counted_at, works)) = last else {
+    let gathers = crate::profile::config_for(conn, profile_id)?.gather_words != Some(false);
+    let Some((counted_at, works)) = last.filter(|_| gathers) else {
         return Ok(Gathering {
             dismissed,
             ..Gathering::default()
@@ -287,6 +307,53 @@ pub fn read(conn: &Connection, profile_id: &str, now: &str) -> Result<Gathering>
         gone,
         dismissed,
     })
+}
+
+/// How a word is said across the texts, and in which works. Read from the
+/// texts as they are now, not as they were counted.
+pub fn card(conn: &Connection, profile_id: &str, word: &str) -> Result<GatheredCard> {
+    let mut stems = Stems::default();
+    let stem = stems.of(&kept_as(word)?);
+    let mut forms: HashMap<String, usize> = HashMap::new();
+    let mut uses = Vec::new();
+    for body in texts(conn, profile_id)?.bodies {
+        let mut found = 0;
+        for one in words::words(&body.text) {
+            if !one.bracketed && stems.of(one.text) == stem {
+                found += 1;
+                *forms.entry(one.text.to_lowercase()).or_default() += 1;
+            }
+        }
+        if found == 0 {
+            continue;
+        }
+        if let Some(work) = crate::work::get(conn, &body.work_id)? {
+            uses.push(TermUse {
+                work_id: work.id,
+                title: work.title,
+                kind: work.kind,
+                found,
+                named: false,
+            });
+        }
+    }
+    let mut forms: Vec<(String, usize)> = forms.into_iter().collect();
+    forms.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+    super::most_first(&mut uses);
+    Ok(GatheredCard {
+        forms: forms.into_iter().map(|(form, _)| form).collect(),
+        uses,
+    })
+}
+
+/// The gathered words a text is checked for: none where no count reads it, as
+/// a clip's plot in a space of songs.
+pub fn looked_for(conn: &Connection, profile_id: &str, sung: bool) -> Result<Vec<GatheredWord>> {
+    let config = crate::profile::config_for(conn, profile_id)?;
+    if !sung && config.all_version_roles().iter().any(|role| role.sung) {
+        return Ok(Vec::new());
+    }
+    Ok(read(conn, profile_id, &crate::time::now())?.words)
 }
 
 /// The stems the person has spoken of. A term of several words speaks of none
@@ -480,5 +547,43 @@ mod tests {
         let clip = fixtures::work(&conn, &profile_id, "video", "Tide, the clip");
         fixtures::version(&conn, &clip.id, "plot", "камера, маяк");
         assert_eq!(texts(&conn, &profile_id).unwrap().bodies.len(), 1);
+        assert!(
+            looked_for(&conn, &profile_id, false).unwrap().is_empty(),
+            "nor is it checked for what the songs lean on"
+        );
+    }
+
+    #[test]
+    fn a_word_is_told_by_its_forms_and_the_works_that_say_it() {
+        let (conn, profile_id) = fixtures::workspace();
+        song(&conn, &profile_id, "Tide", "маяк");
+        let most = song(&conn, &profile_id, "Pier", "маяка, у маяка, Маяк\n[Маяк]");
+        song(&conn, &profile_id, "Rope", "сухогруз");
+
+        let told = card(&conn, &profile_id, "маяки").unwrap();
+        assert_eq!(told.forms, ["маяк", "маяка"]);
+        let uses: Vec<(&str, usize)> = told
+            .uses
+            .iter()
+            .map(|one| (one.title.as_str(), one.found))
+            .collect();
+        assert_eq!(uses, [("Pier", 3), ("Tide", 1)]);
+        assert_eq!(told.uses[0].work_id, most);
+    }
+
+    #[test]
+    fn a_space_that_does_not_gather_has_nothing_gathered() {
+        let (conn, profile_id) = fixtures::workspace();
+        for n in 0..5 {
+            song(&conn, &profile_id, &format!("Song {n}"), "маяк");
+        }
+        recount(&conn, &profile_id, MONDAY).unwrap();
+        conn.execute(
+            "UPDATE profile SET config = json_set(config, '$.gather_words', json('false'))",
+            [],
+        )
+        .unwrap();
+        let off = read(&conn, &profile_id, MONDAY).unwrap();
+        assert_eq!(off, Gathering::default());
     }
 }

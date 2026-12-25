@@ -54,6 +54,12 @@ The same texts, by a digest of them, are not counted again. The database is
 free while the words are counted. Only the open space is read: another is read
 when it is opened. A profile can switch it off (`gather_words`).
 
+**A text is checked for the gathered words** (`TextCheck.gathered`), apart from
+its terms: kilna found them and nobody has called them spent. A run that is a
+term's is never a gathered word's. Only a text the count reads is checked, and
+a space that does not gather has nothing gathered, whatever was counted before
+it was switched off.
+
 ## Consequences
 
 - What the first count finds is no news, and neither is what the first count by
