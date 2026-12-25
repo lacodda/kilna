@@ -77,4 +77,11 @@ scope?: string | null,
  * written from them must not be able to act on them. Research checks
  * its quotes this way. Absent: the run as every other.
  */
-web?: boolean, };
+web?: boolean, 
+/**
+ * The model the action's runs start with (v1.38, ADR 0201): an alias or
+ * a full name, as in Settings. A page of ideas and a mark along the axes
+ * do not ask for the same one. Absent: the one the person set for every
+ * run.
+ */
+model?: string | null, };

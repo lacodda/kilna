@@ -6291,6 +6291,7 @@
     "vibeColour": "mood `{{key}}` has the colour `{{colour}}`, which is not written as #RRGGBB",
     "vibeStrokes": "complexity `{{key}}` is drawn with {{strokes}} strokes: one, two or three",
     "playbookNoMethod": "{{place}} is not a button and has no method: a skill only an agent reads needs its method",
+    "actionModel": "{{place}} asks for the model “{{model}}”, which is no name of a model: an alias (`opus`) or a full name (`claude-opus-5-5`)",
     "actionCategory": "{{place}} is in the group “{{category}}”, which kilna does not know - the groups are {{known}}",
     "rhythmWeekdayTwice": "the rhythm names a day of the week twice",
     "rhythmTarget": "a month of the rhythm is meant to hold at least one release",

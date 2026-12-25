@@ -10,7 +10,8 @@ export type Composed = {
  */
 prompt: string, 
 /**
- * The action's method, exactly as the run is briefed with it.
+ * Who the profile has answer and the action's method, exactly as the run
+ * is briefed with them.
  */
 method?: string, 
 /**

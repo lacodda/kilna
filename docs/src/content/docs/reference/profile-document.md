@@ -1097,6 +1097,17 @@ Whether the [register of repeats](/kilna/guides/the-register/) gathers by itself
 the words your works lean on. Absent or `true`, it does; `false`, it holds only
 what you enter. Added in v1.38: a document without it is the same document.
 
+## `persona`
+
+Who the assistant is in this space, and how it speaks (v1.38): *You edit songs
+in Russian. Say what does not work before what does, and never praise a rhyme.*
+Every run kilna starts is briefed with it, ahead of the method of its action,
+and so is a question typed in the panel. An action's preview shows it above the
+method. An agent of yours that reads kilna over MCP is not told: it has its own.
+
+Absent, the assistant is Claude Code as it comes. A document without it is the
+same document.
+
 ## `shorts`
 
 What the space's shorts look like (v0.168): the
@@ -1649,6 +1660,7 @@ specifically.
 | `when` | string or `{ en, ru }`, optional | When to reach for it, and how it differs from the ones beside it: what an agent choosing among skills reads first. |
 | `category` | string, optional | The group it is shown in among the skills: `writing`, `critique`, `scoring`, `video`, `cover`, `styles`, `canon`, `release`, `workflow`. Any other word is refused. |
 | `web` | boolean, optional | The action reads the web (v0.100): its run has the two tools that search and open pages, allowed without asking, and nothing else - no file or shell tool, none of the person's MCP servers - so an answer written from a stranger's page cannot act on it. A follow-up in its chat reads the web too. Studio's **Research** checks its quotes this way. |
+| `model` | string, optional | The model the action's runs start with (v1.38): an alias (`opus`, `haiku`) or a full name, as **Settings → Assistant** takes one. It stands over the one set there, in every turn of the chat the action opened. Absent, the action starts with that one. |
 
 **Keep the label to a word or two.** The button carries a glyph and that label;
 what the action does belongs in `description`, which is the tooltip. A row of

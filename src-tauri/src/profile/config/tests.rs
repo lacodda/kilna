@@ -952,6 +952,7 @@ fn action(template: &str) -> crate::assistant::prompt::PromptTemplate {
         kinds: Vec::new(),
         scope: None,
         web: false,
+        model: None,
     }
 }
 
@@ -2110,6 +2111,36 @@ fn an_action_about_a_card_or_a_selection_is_held_to_its_shape() {
     );
     assert!(
         problems.contains("`card-by-title`) is about a card, which it is given whole"),
+        "{problems}"
+    );
+}
+
+/// A model an action asks for reaches a command line, so its look is checked;
+/// the texts of a collection are read in a role some kind of work has.
+#[test]
+fn an_action_names_a_model_and_a_role_of_its_collection() {
+    let mut config = studio();
+    let mut good = config.prompts[0].clone();
+    good.key = "beside".into();
+    good.scope = None;
+    good.produces = None;
+    good.kinds = vec!["song".into()];
+    good.template = "{title} {collection:lyrics}".into();
+    good.model = Some(" claude-opus-5-5[1m] ".into());
+    let mut bad = good.clone();
+    bad.key = "lost".into();
+    bad.template = "{title} {collection:libretto}".into();
+    bad.model = Some("opus & del".into());
+    config.prompts.extend([good, bad]);
+
+    let problems = config.validate().join("\n");
+    assert!(!problems.contains("`beside`"), "{problems}");
+    assert!(
+        problems.contains("`lost`) asks for the model “opus & del”"),
+        "{problems}"
+    );
+    assert!(
+        problems.contains("no kind of work has a `libretto` role"),
         "{problems}"
     );
 }

@@ -805,6 +805,15 @@ impl ProfileConfig {
                         .param("known", crate::assistant::prompt::CATEGORIES.join(", ")),
                 );
             }
+            if let Some(model) = prompt.model()
+                && !crate::assistant::settings::well_formed_model(model)
+            {
+                problems.push(
+                    Reason::of("problem.actionModel")
+                        .param("place", place.clone())
+                        .param("model", model),
+                );
+            }
             for kind in &prompt.kinds {
                 if self.kind(kind).is_none() {
                     problems.push(

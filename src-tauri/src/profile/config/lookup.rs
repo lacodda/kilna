@@ -3,6 +3,7 @@
 use std::collections::BTreeSet;
 
 use super::*;
+use crate::assistant::prompt::PromptTemplate;
 
 impl ProfileConfig {
     /// The kind a key names, if the profile has it.
@@ -103,6 +104,21 @@ impl ProfileConfig {
     /// Keys, listed for a refusal: `song, video, short`.
     pub(super) fn keys<'a>(keys: impl Iterator<Item = &'a str>) -> String {
         keys.collect::<Vec<_>>().join(", ")
+    }
+
+    /// What a run is briefed with before anything it may read: who answers in
+    /// this space, then how `action` is done (ADR 0201). Blank is none.
+    pub fn brief(&self, action: Option<&PromptTemplate>) -> Option<String> {
+        let persona = self
+            .persona
+            .as_deref()
+            .map(str::trim)
+            .filter(|persona| !persona.is_empty());
+        let method = action.and_then(PromptTemplate::method);
+        match (persona, method) {
+            (Some(persona), Some(method)) => Some(format!("{persona}\n\n{method}")),
+            (one, other) => one.or(other).map(str::to_owned),
+        }
     }
 
     /// The vocabulary of a kind: its own, or — for a kind the profile does

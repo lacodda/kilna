@@ -199,6 +199,12 @@ pub struct ProfileConfig {
     /// language, in no more than two works of the owner's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub guard: Option<Guard>,
+    /// Who the assistant is in this space, and how it speaks (v1.38, ADR
+    /// 0201): a standing instruction every run kilna starts is briefed with,
+    /// ahead of the method of its action, and a question typed in the panel
+    /// too. Absent, it is Claude Code as it comes.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub persona: Option<String>,
     /// Whether the register gathers by itself the words the works lean on
     /// (v1.38, ADR 0196). Absent, it does.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -342,6 +348,8 @@ pub struct RawProfileConfig {
     #[serde(default)]
     pub gather_words: Option<bool>,
     #[serde(default)]
+    pub persona: Option<String>,
+    #[serde(default)]
     pub boards: Vec<Board>,
     #[serde(default)]
     pub shorts: Option<ShortStyle>,
@@ -414,6 +422,7 @@ impl From<RawProfileConfig> for ProfileConfig {
             cover_references: raw.cover_references,
             guard: raw.guard,
             gather_words: raw.gather_words,
+            persona: raw.persona,
             boards: raw.boards,
             shorts: raw.shorts,
             files: raw.files,

@@ -79,6 +79,12 @@ pub struct PromptTemplate {
     /// its quotes this way. Absent: the run as every other.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub web: bool,
+    /// The model the action's runs start with (v1.38, ADR 0201): an alias or
+    /// a full name, as in Settings. A page of ideas and a mark along the axes
+    /// do not ask for the same one. Absent: the one the person set for every
+    /// run.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model: Option<String>,
 }
 
 /// Read a set of skills from a file: what Settings exported - marked as
@@ -326,6 +332,14 @@ impl PromptTemplate {
     /// Whether a button can send it: it has a message to send.
     pub fn sends(&self) -> bool {
         !self.template.trim().is_empty()
+    }
+
+    /// The model its runs start with, when it names one.
+    pub fn model(&self) -> Option<&str> {
+        self.model
+            .as_deref()
+            .map(str::trim)
+            .filter(|model| !model.is_empty())
     }
 
     pub fn method(&self) -> Option<&str> {
@@ -2160,6 +2174,7 @@ mod tests {
             kinds: Vec::new(),
             scope: None,
             web: false,
+            model: None,
         };
         assert_eq!(
             action("scenes").produces(),
@@ -2455,6 +2470,7 @@ mod version_tests {
             kinds: Vec::new(),
             scope: None,
             web: false,
+            model: None,
         };
         assert_eq!(action(None).produces(), Produces::Prose);
         assert_eq!(action(Some("score")).produces(), Produces::Score);

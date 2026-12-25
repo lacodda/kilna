@@ -403,21 +403,9 @@ pub fn start(
     // rather than minutes later when the reply lands.
     let _ = super::clear_waiting(conn, chat_id);
 
-    // The action's method, when the chat was opened by one: read at every
-    // turn rather than sent once, because a follow-up in a critique chat is
-    // still a critique, and the CLI keeps no system prompt across resumes.
-    let method = chat
-        .action
-        .as_deref()
-        .and_then(|action| method_of(conn, action));
-    // Whether the action reads the web, read the same way and for the same
-    // reason: a follow-up in a chat of research reads the web too, and with
-    // nothing else (ADR 0066).
-    let web = chat
-        .action
-        .as_deref()
-        .is_some_and(|action| reads_the_web(conn, action));
-    let decided = decided_for(conn, chosen, &chat, method.as_deref(), web);
+    let cast = cast_for(conn, chat.action.as_deref());
+    let web = cast.web;
+    let decided = decided_for(conn, chosen, &chat, cast);
     let stream = Stream::start(
         prompt,
         &Launch {
@@ -466,35 +454,68 @@ pub fn start(
     Ok((run, stream))
 }
 
+/// What the profile says of a turn.
+#[derive(Debug, Default)]
+struct Cast {
+    /// Who answers, and the action's method.
+    brief: Option<String>,
+    /// The model the action asks for.
+    model: Option<String>,
+    /// Whether the action reads the web, and with it nothing else (ADR 0066).
+    web: bool,
+}
+
+/// Read what the active profile says of a turn in a chat `action` opened, or
+/// that a person did. Read at every turn rather than sent once: a follow-up in
+/// a critique chat is still a critique, a follow-up in one of research still
+/// reads the web, and the CLI keeps no system prompt across resumes.
+fn cast_for(conn: &Connection, action: Option<&str>) -> Cast {
+    let Some(profile) = crate::profile::active(conn).ok().flatten() else {
+        return Cast::default();
+    };
+    let action = action.and_then(|key| {
+        profile
+            .config
+            .prompts
+            .iter()
+            .find(|prompt| prompt.key == key)
+    });
+    Cast {
+        brief: profile.config.brief(action),
+        model: action.and_then(|action| action.model()).map(str::to_owned),
+        web: action.is_some_and(|action| action.web),
+    }
+}
+
 /// What the person decided about a turn in one chat.
 #[derive(Debug, Default, PartialEq, Eq)]
 struct Decided {
-    /// The action's method and what the run may read, as one brief.
+    /// Who answers, the action's method and what the run may read, as one
+    /// brief.
     brief: Option<String>,
     folders: Vec<std::path::PathBuf>,
     model: Option<String>,
 }
 
 /// Read what the person decided for a turn: the model, and what the run may read
-/// besides its prompt. Read at every turn for the method's reason: the CLI keeps
-/// no system prompt across resumes, and a follow-up sees what the first saw.
+/// besides its prompt. Read at every turn for the reason [`cast_for`] is: a
+/// follow-up sees what the first saw. The model an action asks for stands over
+/// the one set for every run.
 fn decided_for(
     conn: &Connection,
     chosen: &settings::AssistantSettings,
     chat: &super::Chat,
-    method: Option<&str>,
-    web: bool,
+    cast: Cast,
 ) -> Decided {
-    let sight = settings::sight(conn, chat, chosen.run_sees, web);
-    let brief = match (method, sight.brief) {
-        (Some(method), Some(sight)) => Some(format!("{method}\n\n{sight}")),
-        (Some(method), None) => Some(method.to_owned()),
-        (None, sight) => sight,
+    let sight = settings::sight(conn, chat, chosen.run_sees, cast.web);
+    let brief = match (cast.brief, sight.brief) {
+        (Some(brief), Some(sight)) => Some(format!("{brief}\n\n{sight}")),
+        (brief, sight) => brief.or(sight),
     };
     Decided {
         brief,
         folders: sight.folders,
-        model: chosen.model.clone(),
+        model: cast.model.or_else(|| chosen.model.clone()),
     }
 }
 
@@ -725,32 +746,6 @@ where
         });
     }
     state
-}
-
-/// The method of an action of the active profile, when it has one.
-fn method_of(conn: &Connection, action: &str) -> Option<String> {
-    let profile = crate::profile::active(conn).ok()??;
-    profile
-        .config
-        .prompts
-        .iter()
-        .find(|prompt| prompt.key == action)?
-        .method()
-        .map(str::to_owned)
-}
-
-/// Whether an action of the active profile reads the web.
-fn reads_the_web(conn: &Connection, action: &str) -> bool {
-    crate::profile::active(conn)
-        .ok()
-        .flatten()
-        .is_some_and(|profile| {
-            profile
-                .config
-                .prompts
-                .iter()
-                .any(|prompt| prompt.key == action && prompt.web)
-        })
 }
 
 /// The pages the runs of a chat opened, each once and in the order they were:
@@ -2067,10 +2062,15 @@ mod tests {
 
         let app = crate::db::open_app_in_memory().unwrap();
         let chosen = || settings::read(&app).unwrap();
+        let method = |web: bool| Cast {
+            brief: Some("The method.".into()),
+            web,
+            ..Cast::default()
+        };
 
         // Left alone: the method and nothing else.
         assert_eq!(
-            decided_for(&conn, &chosen(), &on_the_song, Some("The method."), false),
+            decided_for(&conn, &chosen(), &on_the_song, method(false)),
             Decided {
                 brief: Some("The method.".into()),
                 folders: Vec::new(),
@@ -2081,14 +2081,14 @@ mod tests {
         settings::set_model(&app, Some("sonnet")).unwrap();
         settings::set_run_sees(&app, settings::RunSees::Work).unwrap();
 
-        let decided = decided_for(&conn, &chosen(), &on_the_song, Some("The method."), false);
+        let decided = decided_for(&conn, &chosen(), &on_the_song, method(false));
         assert_eq!(decided.model.as_deref(), Some("sonnet"));
         assert_eq!(decided.folders, vec![folder.clone()]);
         let brief = decided.brief.unwrap();
         assert!(brief.starts_with("The method.\n\n"), "{brief}");
         assert!(brief.contains(&folder.display().to_string()), "{brief}");
 
-        let without_a_method = decided_for(&conn, &chosen(), &on_the_song, None, false);
+        let without_a_method = decided_for(&conn, &chosen(), &on_the_song, Cast::default());
         assert!(
             without_a_method
                 .brief
@@ -2096,14 +2096,56 @@ mod tests {
             "a question typed in the panel is told the same"
         );
 
-        let reading_the_web =
-            decided_for(&conn, &chosen(), &on_the_song, Some("The method."), true);
+        let reading_the_web = decided_for(&conn, &chosen(), &on_the_song, method(true));
         assert_eq!(reading_the_web.brief.as_deref(), Some("The method."));
         assert!(reading_the_web.folders.is_empty());
         assert_eq!(
             reading_the_web.model.as_deref(),
             Some("sonnet"),
             "the model is the person's for every run"
+        );
+
+        let asked = Cast {
+            model: Some("haiku".into()),
+            ..Cast::default()
+        };
+        let its_own = decided_for(&conn, &chosen(), &on_the_song, asked);
+        assert_eq!(
+            its_own.model.as_deref(),
+            Some("haiku"),
+            "but for an action that asks for one"
+        );
+    }
+
+    /// The profile says who answers, whatever is asked; an action adds how, by
+    /// which model and whether the web is read.
+    #[test]
+    fn a_turn_is_cast_by_the_profile_and_the_action() {
+        let (conn, _) = fixtures::workspace();
+        assert_eq!(cast_for(&conn, None).brief, None, "nothing is made up");
+        let method = cast_for(&conn, Some("critique")).brief.unwrap();
+        conn.execute(
+            "UPDATE profile SET config = json_set(config,
+                '$.persona', '  An editor who sings.  ',
+                '$.prompts[' || (SELECT each.key FROM profile p, json_each(p.config, '$.prompts') each
+                                  WHERE each.value ->> 'key' = 'critique' LIMIT 1) || '].model', 'opus')",
+            [],
+        )
+        .unwrap();
+
+        let typed = cast_for(&conn, None);
+        assert_eq!(typed.brief.as_deref(), Some("An editor who sings."));
+        assert_eq!((typed.model, typed.web), (None, false));
+        let critique = cast_for(&conn, Some("critique"));
+        assert_eq!(
+            critique.brief,
+            Some(format!("An editor who sings.\n\n{method}"))
+        );
+        assert_eq!(critique.model.as_deref(), Some("opus"));
+        // An action the profile no longer has is a chat like any other.
+        assert_eq!(
+            cast_for(&conn, Some("gone")).brief.as_deref(),
+            Some("An editor who sings.")
         );
     }
 

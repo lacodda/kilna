@@ -208,7 +208,7 @@ pub fn set_model(conn: &Connection, model: Option<&str>) -> Result<AssistantSett
 
 /// Whether `name` looks like what `--model` takes: an alias or a full name,
 /// `opus` or `claude-opus-5-5[1m]`.
-fn well_formed_model(name: &str) -> bool {
+pub fn well_formed_model(name: &str) -> bool {
     name.len() <= LONGEST_MODEL
         && name.starts_with(|first: char| first.is_ascii_alphanumeric())
         && name

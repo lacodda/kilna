@@ -50,6 +50,7 @@ fn the_scoring_instruction_carries_labels_rubrics_and_tiers() {
         cover_references: None,
         guard: None,
         gather_words: None,
+        persona: None,
         boards: Vec::new(),
         shorts: None,
         files: None,

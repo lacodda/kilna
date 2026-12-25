@@ -48,7 +48,8 @@ pub struct Prepared {
 pub struct Composed {
     /// The message, exactly as the run receives it.
     pub prompt: String,
-    /// The action's method, exactly as the run is briefed with it.
+    /// Who the profile has answer and the action's method, exactly as the run
+    /// is briefed with them.
     #[ts(optional)]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub method: Option<String>,
@@ -558,7 +559,7 @@ fn compose_with_pair(
     Ok((
         Composed {
             prompt,
-            method: template.method().map(str::to_owned),
+            method: profile.config.brief(Some(template)),
             key,
             title,
             attachments,
@@ -733,7 +734,7 @@ pub fn compose_for_style(
     Ok((
         Composed {
             prompt,
-            method: template.method().map(str::to_owned),
+            method: profile.config.brief(Some(template)),
             key: style_key(action, brick_id),
             title: format!("{} · {}", template.label.as_str(), brick.name),
             attachments,
@@ -919,7 +920,7 @@ pub fn compose_for_card(
     Ok((
         Composed {
             prompt,
-            method: template.method().map(str::to_owned),
+            method: profile.config.brief(Some(template)),
             key: card_key(action, &card.id),
             title: format!("{} · {title}", template.label.as_str()),
             attachments,
@@ -1219,7 +1220,7 @@ pub fn compose_for_comment(
     Ok((
         Composed {
             prompt,
-            method: template.method().map(str::to_owned),
+            method: profile.config.brief(Some(template)),
             key: comment_key(action, comment_id),
             title: format!("{} · {who}", template.label.as_str()),
             attachments: Vec::new(),
@@ -1290,7 +1291,7 @@ pub fn compose_for_screenshot(
     Ok((
         Composed {
             prompt,
-            method: template.method().map(str::to_owned),
+            method: profile.config.brief(Some(template)),
             key: screenshot_key_of(action, channel, shot.path),
             title: format!("{} · {channel}", template.label.as_str()),
             attachments: vec![shot.path.to_path_buf()],
@@ -1407,7 +1408,7 @@ pub fn compose_for_release(
     Ok((
         Composed {
             prompt,
-            method: template.method().map(str::to_owned),
+            method: profile.config.brief(Some(template)),
             key: release_key(action, release_id),
             title: format!("{} · {} · {}", template.label, work.title, door.label),
             attachments: Vec::new(),
@@ -1487,7 +1488,7 @@ pub fn compose_for_cover(
     Ok((
         Composed {
             prompt,
-            method: template.method().map(str::to_owned),
+            method: profile.config.brief(Some(template)),
             key: cover_key(action, &work.id),
             title: format!("{} · {}", template.label, work.title),
             attachments: Vec::new(),
@@ -1688,7 +1689,7 @@ pub fn compose_for_lab(
     Ok((
         Composed {
             prompt,
-            method: template.method().map(str::to_owned),
+            method: profile.config.brief(Some(template)),
             key: lab_key(action, &work.id, request),
             title: format!("{} · {}", template.label, work.title),
             attachments: Vec::new(),
@@ -1815,7 +1816,7 @@ pub fn compose_for_board(
     Ok((
         Composed {
             prompt,
-            method: template.method().map(str::to_owned),
+            method: profile.config.brief(Some(template)),
             key: board_key(action, &work.id, &board.key, request.refined().is_some()),
             title: format!("{} · {}", template.label, work.title),
             attachments: Vec::new(),
@@ -1961,7 +1962,7 @@ pub fn compose_for_phrases(
     Ok((
         Composed {
             prompt,
-            method: template.method().map(str::to_owned),
+            method: profile.config.brief(Some(template)),
             key: phrases_key(action, composition_key, &asked),
             title: format!(
                 "{} · {}",

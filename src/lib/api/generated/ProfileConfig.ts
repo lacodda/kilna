@@ -189,6 +189,13 @@ cover_references?: number | null,
  */
 guard?: Guard | null, 
 /**
+ * Who the assistant is in this space, and how it speaks (v1.38, ADR
+ * 0201): a standing instruction every run kilna starts is briefed with,
+ * ahead of the method of its action, and a question typed in the panel
+ * too. Absent, it is Claude Code as it comes.
+ */
+persona?: string | null, 
+/**
  * Whether the register gathers by itself the words the works lean on
  * (v1.38, ADR 0196). Absent, it does.
  */
