@@ -29,8 +29,9 @@ fn the_upgrade_of_v0_112_carries_a_real_profile_forward() {
         "plain-string labels on kinds, statuses and axes: {plain_before} -> {}",
         plain_labels(config)
     );
-    let critique = config.prompts.iter().find(|p| p.key == "critique").unwrap();
-    println!("critique reads: {:?}", critique.placeholders());
+    // Not every craft has one: a channel of tracks writes no lyrics.
+    let critique = config.prompts.iter().find(|p| p.key == "critique");
+    println!("critique reads: {:?}", critique.map(|p| p.placeholders()));
     println!(
         "album-place arrived: {}",
         config.prompts.iter().any(|p| p.key == "album-place")
