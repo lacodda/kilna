@@ -139,12 +139,15 @@ function MergeWindow({
   )
   const left = differing.filter((index) => !sides.has(index))
   const body = useRef<HTMLDivElement>(null)
+  const made = useMemo(() => assembled(rows, sides), [rows, sides])
+  // Taken whole from one of the two, it is that one over again.
+  const same = left.length > 0 ? undefined : [a, b].find((side) => side.body === made)
 
   const save = useAppMutation({
     mutationFn: () =>
       createVersion(workId, {
         role,
-        body: assembled(rows, sides),
+        body: made,
         make_current: current,
         parent_version_id: a.id,
       }),
@@ -286,7 +289,9 @@ function MergeWindow({
         className="border-t border-line pt-3 pb-3"
         start={
           left.length === 0 ? (
-            <span className="text-xs text-good">{t('merge.allPicked')}</span>
+            <span className={cn('text-xs', same === undefined ? 'text-good' : 'text-dim')}>
+              {same === undefined ? t('merge.allPicked') : t('merge.same', { name: same.label })}
+            </span>
           ) : (
             <>
               <span className="text-xs text-warn">
@@ -307,7 +312,7 @@ function MergeWindow({
         </Button>
         <Button
           variant="primary"
-          disabled={left.length > 0 || save.isPending}
+          disabled={left.length > 0 || same !== undefined || save.isPending}
           title={left.length > 0 ? t('merge.saveWaits') : undefined}
           onClick={() => save.mutate()}
         >

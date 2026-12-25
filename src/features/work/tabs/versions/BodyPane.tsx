@@ -58,7 +58,12 @@ import { StatusDot } from '@/components/ui/status-dot'
 import { ColumnHead, CompareColumn } from '@/features/work/tabs/versions/CompareColumn'
 import { ReadingText } from '@/features/work/tabs/versions/ReadingText'
 import { StressStrip } from '@/features/work/tabs/versions/StressStrip'
-import { BarTail, useRoom, type BarItem } from '@/features/work/tabs/versions/BarTail'
+import {
+  BarTail,
+  useBarRoom,
+  useNoMargin,
+  type BarItem,
+} from '@/features/work/tabs/versions/BarTail'
 import {
   CheckButtons,
   CheckMenu,
@@ -250,7 +255,7 @@ export function BodyPane({
   const pane = useRef<HTMLElement>(null)
   const column = useRef<HTMLDivElement>(null)
   const scroller = useRef<HTMLDivElement>(null)
-  const room = useRoom(pane)
+  const noMargin = useNoMargin(pane)
   const noted = margin !== null && repeats && !markdown
   const notes = useQuery({ ...queries.marginNotes(margin?.versionId ?? ''), enabled: noted })
   const { placed, lost } = useMemo(() => openNotes(notes.data ?? []), [notes.data])
@@ -259,7 +264,7 @@ export function BodyPane({
   const writing = noting !== null && noting.of === margin?.versionId ? noting.at : null
   const shown = open.isOpen('notes')
   // In a pane with no room for a margin they are listed under the text.
-  const under = room === 'tight' && shown
+  const under = noMargin && shown
   const beside = against === null && (writing !== null || (shown && !under && placed.length > 0))
   const counted = singing && current && open.isOpen('syllables')
   const picked = usePickedLines(column, text)
@@ -686,6 +691,21 @@ export function BodyPane({
     onPress: () => onStage(!staged),
   })
 
+  // What stands in the bar, for it to be measured again when that changes.
+  const bar = useRef<HTMLDivElement>(null)
+  const room = useBarRoom(
+    bar,
+    [
+      label,
+      reading,
+      against?.label,
+      since.counts?.added,
+      since.counts?.removed,
+      heard !== null,
+      ...checks.map((one) => `${one.key}${String(one.count)}`),
+    ].join(' '),
+  )
+
   const modes: { mode: Reading; icon: typeof Eye; label: string }[] = [
     { mode: 'view', icon: Eye, label: t('versions.view') },
     { mode: 'edit', icon: PenLine, label: t('versions.edit') },
@@ -704,12 +724,15 @@ export function BodyPane({
           the buttons wrap under them, flush right, rather than being cut off
           at the pane's edge. The floor is low (v0.199): the name truncates
           before the buttons leave their row. */}
-      <div className="flex shrink-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-1 border-b border-line px-2.5 py-1.5 @max-3xl:gap-x-0.5">
+      <div
+        ref={bar}
+        className="flex shrink-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-1 border-b border-line px-2.5 py-1.5 @max-3xl:gap-x-0.5"
+      >
         <div className="flex min-w-0 grow basis-24 items-center gap-2 @max-3xl:basis-14">
           {who}
-          {/* It keeps its width while it says nothing, so that the bar does not
-              move as one types. A tight pane being read has names to say there. */}
-          {(room !== 'tight' || reading === 'edit' || editing.status !== 'idle') && (
+          {/* Its width is held while one writes, said or not, so that the name
+              beside it does not move; read, the name has it. */}
+          {(reading === 'edit' || editing.status !== 'idle') && (
             <SaveState
               savingLabel={t('save.saving')}
               savedLabel={t('save.saved')}

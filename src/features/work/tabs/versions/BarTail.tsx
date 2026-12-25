@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState, type RefObject } from 'react'
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Ellipsis, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -16,29 +16,72 @@ export interface BarItem {
   onPress: () => void
 }
 
-/** How much a pane has room for: all of its bar; the bar without its tail;
- *  or, with another text beside it on a small window, one mark for each group
- *  of it, and nothing in the text's margin. */
+/** How a bar is drawn: all of it; without its tail; or one mark for each
+ *  group of it. The first that fits in one row is taken. */
 export type Room = 'wide' | 'narrow' | 'tight'
-const NARROW = 880
-const TIGHT = 560
+const ROOMS: readonly Room[] = ['wide', 'narrow', 'tight']
+/** What the name of a version keeps of the bar, in pixels: enough to tell one
+ *  from another. */
+const NAME = 140
 
-/** The room of the pane `ref`. Wide where nothing is laid out to measure. */
-export function useRoom(ref: RefObject<HTMLElement | null>): Room {
+/** The width a bar needs in one row, its name - the first in it - at its least. */
+function needOf(bar: HTMLElement): number {
+  const { columnGap, paddingLeft, paddingRight } = getComputedStyle(bar)
+  const [, ...rest] = [...bar.children] as HTMLElement[]
+  const gaps = rest.length * (parseFloat(columnGap) || 0)
+  const pads = (parseFloat(paddingLeft) || 0) + (parseFloat(paddingRight) || 0)
+  // The mark between two groups has margins of its own, two pixels a side.
+  return rest.reduce((sum, one) => sum + one.offsetWidth, NAME + gaps + pads) + rest.length
+}
+
+/**
+ * How much of `bar` there is room for, by measure (v1.38): how wide it is
+ * depends on what a text has, five checks or none, and a width written down
+ * was wrong for one or the other. `content` names what is in it; when that
+ * changes, it is measured again from the widest.
+ */
+export function useBarRoom(bar: RefObject<HTMLElement | null>, content: string): Room {
   const [room, setRoom] = useState<Room>('wide')
+  const known = useRef<{ content: string; needs: Partial<Record<Room, number>> }>({
+    content,
+    needs: {},
+  })
   useLayoutEffect(() => {
-    const bar = ref.current
-    if (bar === null || typeof ResizeObserver === 'undefined') return
-    const measure = () => {
-      const width = bar.clientWidth
-      setRoom(width === 0 || width >= NARROW ? 'wide' : width >= TIGHT ? 'narrow' : 'tight')
+    const box = bar.current
+    if (box === null) return
+    const fit = () => {
+      if (known.current.content !== content) known.current = { content, needs: {} }
+      const { needs } = known.current
+      needs[room] = needOf(box)
+      const width = box.clientWidth
+      // Nothing is laid out to measure.
+      if (width === 0) return
+      setRoom(ROOMS.find((one) => (needs[one] ?? 0) <= width) ?? 'tight')
     }
+    fit()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(fit)
+    observer.observe(box)
+    return () => observer.disconnect()
+  }, [bar, content, room])
+  return room
+}
+
+/** A pane narrower than this has no room for notes beside its text. */
+const MARGIN = 640
+
+export function useNoMargin(pane: RefObject<HTMLElement | null>): boolean {
+  const [none, setNone] = useState(false)
+  useLayoutEffect(() => {
+    const box = pane.current
+    if (box === null || typeof ResizeObserver === 'undefined') return
+    const measure = () => setNone(box.clientWidth > 0 && box.clientWidth < MARGIN)
     measure()
     const observer = new ResizeObserver(measure)
-    observer.observe(bar)
+    observer.observe(box)
     return () => observer.disconnect()
-  }, [ref])
-  return room
+  }, [pane])
+  return none
 }
 
 /**

@@ -85,6 +85,13 @@ describe('a version put together from two', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 
+  it('does not save one of the two over again', async () => {
+    const dialog = await openMerge()
+    fireEvent.click(within(dialog).getAllByRole('button', { name: en.merge.takeAll })[1]!)
+    expect(within(dialog).getByText(en.merge.same.replace('{{name}}', 'v4'))).toBeInTheDocument()
+    expect(within(dialog).getByRole('button', { name: saveName })).toBeDisabled()
+  })
+
   it('keeps both lines when asked, and shows what comes out', async () => {
     const dialog = await openMerge()
     fireEvent.click(line(dialog, 'The lamp is low'))

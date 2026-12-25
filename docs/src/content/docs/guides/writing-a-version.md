@@ -126,10 +126,13 @@ Which roles are read together is the profile's to say, in
 [`beside`](/kilna/reference/profile-document/#version_roles). What you left
 beside the last work of a kind is what the next one opens with.
 
-On a small window the text beside takes room from the one you read, and the bar
-over it folds: the checks stand behind one mark with how many they found, the
-notes are listed under the text rather than in its margin. While two versions
-are compared there, the text beside steps aside; the columns icon brings it back.
+The bar over a text always stands in one row. Where there is no room for all of
+it, what is done with the whole text goes into the **…** menu, and then the
+checks stand behind one mark with how many they found. In a narrow pane the
+notes are listed under the text rather than in its margin.
+
+While two versions are compared on a small window, the text beside them steps
+aside; the columns icon brings it back.
 
 ## Writing a version from nothing, or from a copy
 

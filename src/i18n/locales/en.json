@@ -218,6 +218,7 @@
     "resultHint": "Read the text as it comes out",
     "left_one": "{{count}} line of {{total}} left to pick",
     "left_other": "{{count}} lines of {{total}} left to pick",
+    "same": "As picked, it is {{name}} word for word: there is nothing to save.",
     "allPicked": "Every line is picked",
     "next": "Next",
     "save": "Save as {{name}}",
