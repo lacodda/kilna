@@ -1064,11 +1064,11 @@ pub(crate) mod tests {
         let (conn, profile_id) = fixtures::workspace();
         song(&conn, &profile_id, "One", "окно открыто");
         song(&conn, &profile_id, "Two", "в окне свет");
-        song(&conn, &profile_id, "Three", "окон не видно");
+        song(&conn, &profile_id, "Three", "окошка не видно");
 
         assert_eq!(preview(&conn, &profile_id, "окно", &[]).unwrap(), 2);
         assert_eq!(
-            preview(&conn, &profile_id, "окно", &["окон".into()]).unwrap(),
+            preview(&conn, &profile_id, "окно", &["окошко".into()]).unwrap(),
             3
         );
         assert_eq!(preview(&conn, &profile_id, "  ", &[]).unwrap(), 0);

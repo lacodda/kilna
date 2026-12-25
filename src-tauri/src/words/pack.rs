@@ -1,19 +1,23 @@
 //! The language pack: what kilna knows about a language's words without
 //! asking anyone (ADR 0053).
 //!
-//! Two dictionaries for Russian, built once from open data by `cargo run
+//! Three dictionaries for Russian, built once from open data by `cargo run
 //! --example lang_pack` and compiled into the binary from `lang/ru/`:
 //!
 //! - **stress** - for every word form, the vowels it may be stressed on (two
 //!   or more is a homograph: "зАмок" and "замОк"), the vowels it is written
 //!   with ё, and whether the е spelling is a word too ("все" beside "всё").
 //!   From the ruaccent dictionaries (MIT).
+//! - **lemmas** - for a word form whose ending does not say which word it is a
+//!   form of, the key its word goes by: "шел" and "идти", "сна" and "сон". The
+//!   forms the light stemmer places by itself are not in it (v1.38). From
+//!   Koziev's list of forms and their words (CC0).
 //! - **frequency** - the rank of every stem of the language by how often its
 //!   forms are met, 1 the commonest. From Koziev's word-form frequencies
 //!   (CC0), summed by kilna's own stemmer, so a rank answers for the same
 //!   key every other count in kilna groups by (ADR 0044).
 //!
-//! Both are finite-state maps (`fst`): a lookup is read where the bytes lie,
+//! All are finite-state maps (`fst`): a lookup is read where the bytes lie,
 //! with nothing loaded and nothing copied, so the window's check of a text
 //! as it is typed costs a few microseconds a word. The stress map is keyed
 //! by the form as [`super::plain`] writes it - lowercase, ё read as е, marks
@@ -32,6 +36,11 @@ use fst::Map;
 static STRESS_RU: &[u8] = include_bytes!("../../lang/ru/stress.fst");
 /// The rank of every Russian stem by frequency.
 static FREQUENCY_RU: &[u8] = include_bytes!("../../lang/ru/frequency.fst");
+/// The word forms the light stemmer misplaces, each with the place of its key
+/// among [`LEMMA_KEYS_RU`].
+static LEMMAS_RU: &[u8] = include_bytes!("../../lang/ru/lemmas.fst");
+/// The keys, a line each.
+static LEMMA_KEYS_RU: &str = include_str!("../../lang/ru/lemmas.txt");
 
 /// The Russian vowels, ё among them: the letters a stress can fall on.
 pub const RU_VOWELS: [char; 10] = ['а', 'е', 'ё', 'и', 'о', 'у', 'ы', 'э', 'ю', 'я'];
@@ -130,34 +139,38 @@ pub fn decode(value: u64) -> Reading {
     }
 }
 
-fn stress_map() -> Option<&'static Map<&'static [u8]>> {
-    static MAP: OnceLock<Option<Map<&'static [u8]>>> = OnceLock::new();
-    MAP.get_or_init(|| match Map::new(STRESS_RU) {
+type Held = OnceLock<Option<Map<&'static [u8]>>>;
+
+/// The map in `bytes`, read once; none when they are not one, which is
+/// written to the log.
+fn map(
+    held: &'static Held,
+    bytes: &'static [u8],
+    what: &str,
+) -> Option<&'static Map<&'static [u8]>> {
+    held.get_or_init(|| match Map::new(bytes) {
         Ok(map) => Some(map),
         Err(cause) => {
-            crate::log::warn(
-                "words",
-                &format!("the stress dictionary does not read: {cause}"),
-            );
+            crate::log::warn("words", &format!("the {what} does not read: {cause}"));
             None
         }
     })
     .as_ref()
 }
 
+fn stress_map() -> Option<&'static Map<&'static [u8]>> {
+    static MAP: Held = OnceLock::new();
+    map(&MAP, STRESS_RU, "stress dictionary")
+}
+
 fn frequency_map() -> Option<&'static Map<&'static [u8]>> {
-    static MAP: OnceLock<Option<Map<&'static [u8]>>> = OnceLock::new();
-    MAP.get_or_init(|| match Map::new(FREQUENCY_RU) {
-        Ok(map) => Some(map),
-        Err(cause) => {
-            crate::log::warn(
-                "words",
-                &format!("the frequency list does not read: {cause}"),
-            );
-            None
-        }
-    })
-    .as_ref()
+    static MAP: Held = OnceLock::new();
+    map(&MAP, FREQUENCY_RU, "frequency list")
+}
+
+fn lemma_map() -> Option<&'static Map<&'static [u8]>> {
+    static MAP: Held = OnceLock::new();
+    map(&MAP, LEMMAS_RU, "list of word forms")
 }
 
 /// How the dictionary reads `word`, written any way - with capitals for the
@@ -168,6 +181,21 @@ pub fn reading(word: &str) -> Option<Reading> {
         return None;
     }
     stress_map()?.get(super::plain(word)).map(decode)
+}
+
+/// The key `word` groups by when its light stem is not the one the rest of its
+/// word goes by: "шел" is a form of "идти", and nothing in its ending says so.
+/// None for a word whose ending says enough, and for one the list does not
+/// hold.
+pub fn lemma(word: &str) -> Option<&'static str> {
+    static KEYS: OnceLock<Vec<&'static str>> = OnceLock::new();
+    if !is_cyrillic(word) {
+        return None;
+    }
+    let place = lemma_map()?.get(super::plain(word))?;
+    KEYS.get_or_init(|| LEMMA_KEYS_RU.lines().collect())
+        .get(usize::try_from(place).ok()?)
+        .copied()
 }
 
 /// How common a stem of the language is: its rank, 1 the commonest. None for

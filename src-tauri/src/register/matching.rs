@@ -1,9 +1,9 @@
 //! Finding a term's wording in a text.
 //!
 //! A term is found by its word and its forms, each read as a run of stems: the
-//! word "окно" is found in "окна" and "окном", the phrase "на краю" in "На
-//! краю" - and "окон", a form the light stemmer does not reach, only when the
-//! term lists it. Whole words only: "чай" is not in "чайка". What stands in
+//! word "окно" is found in "окна" and "окон", the phrase "на краю" in "На
+//! краю" - and "окошко", another word for the same thing, only when the term
+//! lists it. Whole words only: "чай" is not in "чайка". What stands in
 //! square brackets is a section's name and is never a hit.
 //!
 //! Meanings are not looked for at all (see [`super::TermKind::is_wording`]).
@@ -230,7 +230,7 @@ mod tests {
         let terms = [term("окно", &[], TermKind::Noun)];
         assert_eq!(
             found(&terms, "Окна открыты, в окне свет, у окон никого"),
-            ["Окна", "окне"]
+            ["Окна", "окне", "окон"]
         );
         let terms = [term("чай", &[], TermKind::Noun)];
         assert!(found(&terms, "чайка над морем").is_empty());
@@ -238,8 +238,8 @@ mod tests {
 
     #[test]
     fn a_form_reaches_what_the_stem_does_not() {
-        let terms = [term("окно", &["окон"], TermKind::Noun)];
-        assert_eq!(found(&terms, "у окон никого"), ["окон"]);
+        let terms = [term("окно", &["окошко"], TermKind::Noun)];
+        assert_eq!(found(&terms, "у окошка никого"), ["окошка"]);
     }
 
     #[test]

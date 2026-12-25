@@ -68,8 +68,8 @@ pub fn rows(conn: &Connection, profile_id: &str, filter: &NoteFilter) -> Result<
         .collect();
 
     // Every phrase as a term of one moment, so the corpus is walked once for
-    // all of them. Its forms are the term's where the record keeps one: "окон"
-    // is the same word only because somebody said so.
+    // all of them. Its forms are the term's where the record keeps one:
+    // "окошко" is "окно" only because somebody said so.
     let drafts: Vec<Term> = lines
         .iter()
         .map(|line| {

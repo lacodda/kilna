@@ -10,19 +10,25 @@
 //!   unpacked from their `.json.gz`;
 //! - `term2freq.dat` - Koziev's word-form frequencies (CC0), from
 //!   <https://github.com/Koziev/NLP_Datasets/tree/master/WordformFrequencies>,
-//!   unpacked from `term2freq.7z`.
+//!   unpacked from `term2freq.7z`;
+//! - `word2lemma.dat` - his list of word forms with their words (CC0), from
+//!   <https://github.com/Koziev/NLP_Datasets/tree/master/Lemmas>, unpacked
+//!   from `word2lemma.7z`.
 //!
-//! It writes `stress.fst` and `frequency.fst`. Rebuild the frequency list
-//! whenever the stemmer changes: its keys are the stemmer's.
+//! It writes `stress.fst` when ruaccent's files are there, and `lemmas.fst`
+//! with its `lemmas.txt` and `frequency.fst` when Koziev's are. Rebuild the
+//! last three whenever the stemmer changes: the keys are the stemmer's.
 
-use std::collections::{BTreeMap, HashMap};
+mod lemmas;
+
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
-use std::io::{BufRead, BufReader};
 use std::path::Path;
 
 use fst::MapBuilder;
 use kilna_lib::words::pack::{self, Reading};
-use kilna_lib::words::{plain, stem};
+use kilna_lib::words::plain;
+use kilna_lib::words::stem::light;
 
 /// How many stems the frequency list keeps: past the hundred thousandth, a
 /// stem is rare whatever the threshold.
@@ -38,29 +44,46 @@ fn main() {
     let out = Path::new(out);
     fs::create_dir_all(out).expect("the output directory can be made");
 
-    let stress = stress(sources);
-    let mut builder = MapBuilder::new(Vec::new()).expect("a builder");
-    for (key, reading) in &stress {
-        builder
-            .insert(key, pack::encode(reading))
-            .expect("keys come sorted");
+    if sources.join("accents.json").exists() {
+        let stress = stress(sources);
+        let forms = stress
+            .iter()
+            .map(|(form, reading)| (form, pack::encode(reading)));
+        write_map(&out.join("stress.fst"), forms);
     }
-    let bytes = builder.into_inner().expect("the map is written");
-    fs::write(out.join("stress.fst"), &bytes).expect("stress.fst is written");
-    println!("stress.fst: {} forms, {} bytes", stress.len(), bytes.len());
+    if sources.join("term2freq.dat").exists() {
+        let met = lemmas::met(sources);
+        let lemmas = lemmas::build(sources, &met);
+        let keys: BTreeSet<&str> = lemmas.values().map(String::as_str).collect();
+        let place: HashMap<&str, u64> = keys.iter().copied().zip(0..).collect();
+        write_map(
+            &out.join("lemmas.fst"),
+            lemmas.iter().map(|(form, key)| (form, place[key.as_str()])),
+        );
+        let mut text = keys.into_iter().collect::<Vec<_>>().join("\n");
+        text.push('\n');
+        fs::write(out.join("lemmas.txt"), text).expect("lemmas.txt is written");
 
-    let ranks = frequency(sources);
-    let mut builder = MapBuilder::new(Vec::new()).expect("a builder");
-    for (key, rank) in &ranks {
-        builder.insert(key, *rank).expect("keys come sorted");
+        let ranks = frequency(&met, &lemmas);
+        write_map(
+            &out.join("frequency.fst"),
+            ranks.iter().map(|(key, rank)| (key, *rank)),
+        );
+    }
+}
+
+/// Write a finite-state map. The keys come sorted, as a tree gives them.
+fn write_map<'k>(path: &Path, entries: impl Iterator<Item = (&'k String, u64)>) {
+    let mut builder = MapBuilder::memory();
+    let mut count = 0;
+    for (key, value) in entries {
+        builder.insert(key, value).expect("keys come sorted");
+        count += 1;
     }
     let bytes = builder.into_inner().expect("the map is written");
-    fs::write(out.join("frequency.fst"), &bytes).expect("frequency.fst is written");
-    println!(
-        "frequency.fst: {} stems, {} bytes",
-        ranks.len(),
-        bytes.len()
-    );
+    fs::write(path, &bytes)
+        .unwrap_or_else(|cause| panic!("{} is not written: {cause}", path.display()));
+    println!("{}: {count} keys, {} bytes", path.display(), bytes.len());
 }
 
 fn read_json<T: serde::de::DeserializeOwned>(path: &Path) -> T {
@@ -156,30 +179,19 @@ fn stress(sources: &Path) -> BTreeMap<String, Reading> {
 }
 
 /// Every stem of the language by rank, 1 the commonest: each word form's
-/// count summed under the stem kilna groups it by.
-fn frequency(sources: &Path) -> BTreeMap<String, u64> {
-    let file = fs::File::open(sources.join("term2freq.dat")).expect("term2freq.dat opens");
+/// count summed under the key kilna groups it by.
+fn frequency(met: &lemmas::Met, lemmas: &BTreeMap<String, String>) -> BTreeMap<String, u64> {
     let mut counts: HashMap<String, u64> = HashMap::new();
-    for line in BufReader::new(file).lines() {
-        let line = line.expect("a line reads");
-        let mut parts = line.split('\t');
-        let (Some(form), Some(_), Some(count)) = (parts.next(), parts.next(), parts.next()) else {
-            continue;
-        };
-        if !pack::is_cyrillic(form) {
-            continue;
-        }
-        let Ok(count) = count.trim().parse::<u64>() else {
-            continue;
-        };
-        *counts.entry(stem(&plain(form))).or_default() += count;
+    for ((form, _), count) in met {
+        let key = lemmas.get(form).cloned().unwrap_or_else(|| light(form));
+        *counts.entry(key).or_default() += count;
     }
     let mut ranked: Vec<(String, u64)> = counts.into_iter().collect();
     ranked.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
     ranked
         .into_iter()
         .take(RANKS_KEPT)
-        .enumerate()
-        .map(|(index, (key, _))| (key, index as u64 + 1))
+        .zip(1..)
+        .map(|((key, _), rank)| (key, rank))
         .collect()
 }

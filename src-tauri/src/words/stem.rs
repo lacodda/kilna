@@ -1,10 +1,16 @@
-//! A light stemmer for Russian and English words.
+//! The key the forms of a word are grouped by, in Russian and English.
 //!
 //! Enough to say that "лестница", "лестницы" and "лестницей" are one word, and
 //! that "ladder" and "ladders" are - which is the whole of what the repeat
-//! counter and the register need. Not a lemmatiser: the stem is a key for
-//! grouping, never shown as a word, so "лестниц" is a fine answer and
-//! "лестница" would cost a dictionary. The Russian side follows the shape of
+//! counter and the register need. The key is for grouping and is never shown,
+//! so "лестниц" is a fine answer.
+//!
+//! Most words are placed by their ending, by a light stemmer. A form that is
+//! not made by an ending - "шел" of "идти", "сна" of "сон", "went" of "go" - is
+//! placed by a list (v1.38): the language pack's for Russian
+//! ([`super::pack::lemma`]), the irregular words below for English.
+//!
+//! The Russian side follows the shape of
 //! the Snowball algorithm - a region after the first vowel, one suffix class
 //! stripped in order - with the derivational step left out; the English side is
 //! Porter's first steps.
@@ -13,6 +19,9 @@
 //! this text will never be written in, and the window used to carry a copy of
 //! its own (`lib/stem.ts`) that the backend could not share. There is one now,
 //! here, and the window asks for what it needs (ADR 0044).
+
+use std::collections::HashMap;
+use std::sync::OnceLock;
 
 const RU_VOWELS: &[char] = &['а', 'е', 'и', 'о', 'у', 'ы', 'э', 'ю', 'я'];
 
@@ -123,8 +132,143 @@ fn has_vowel(word: &str) -> bool {
     word.chars().any(|letter| "aeiouy".contains(letter))
 }
 
+/// Forms no ending makes, by the word they are of. What is a word of its own
+/// as often as a form is left out: "left", "rose", "found" a city, "lives".
+const IRREGULAR: &[(&str, &[&str])] = &[
+    ("bad", &["worse", "worst"]),
+    ("bear", &["bore", "borne"]),
+    ("beat", &["beaten"]),
+    ("become", &["became"]),
+    ("begin", &["began", "begun"]),
+    ("bend", &["bent"]),
+    ("bite", &["bit", "bitten"]),
+    ("bleed", &["bled"]),
+    ("blow", &["blew", "blown"]),
+    ("break", &["broke", "broken"]),
+    ("breed", &["bred"]),
+    ("bring", &["brought"]),
+    ("build", &["built"]),
+    ("burn", &["burnt"]),
+    ("buy", &["bought"]),
+    ("catch", &["caught"]),
+    ("child", &["children"]),
+    ("choose", &["chose", "chosen"]),
+    ("cling", &["clung"]),
+    ("come", &["came"]),
+    ("creep", &["crept"]),
+    ("deal", &["dealt"]),
+    ("dig", &["dug"]),
+    ("draw", &["drew", "drawn"]),
+    ("dream", &["dreamt"]),
+    ("drink", &["drank", "drunk"]),
+    ("drive", &["drove", "driven"]),
+    ("eat", &["ate", "eaten"]),
+    ("fall", &["fell", "fallen"]),
+    ("feed", &["fed"]),
+    ("feel", &["felt"]),
+    ("fight", &["fought"]),
+    ("flee", &["fled"]),
+    ("fling", &["flung"]),
+    ("fly", &["flew", "flown"]),
+    ("foot", &["feet"]),
+    ("forget", &["forgot", "forgotten"]),
+    ("forgive", &["forgave", "forgiven"]),
+    ("freeze", &["froze", "frozen"]),
+    ("get", &["got", "gotten"]),
+    ("give", &["gave", "given"]),
+    ("go", &["goes", "went", "gone"]),
+    ("good", &["better", "best"]),
+    ("goose", &["geese"]),
+    ("grow", &["grew", "grown"]),
+    ("hang", &["hung"]),
+    ("hear", &["heard"]),
+    ("hide", &["hid", "hidden"]),
+    ("hold", &["held"]),
+    ("keep", &["kept"]),
+    ("kneel", &["knelt"]),
+    ("knife", &["knives"]),
+    ("know", &["knew", "known"]),
+    ("lead", &["led"]),
+    ("leap", &["leapt"]),
+    ("lend", &["lent"]),
+    ("lie", &["lain"]),
+    ("light", &["lit"]),
+    ("lose", &["lost"]),
+    ("make", &["made"]),
+    ("man", &["men"]),
+    ("mean", &["meant"]),
+    ("meet", &["met"]),
+    ("mouse", &["mice"]),
+    ("pay", &["paid"]),
+    ("ride", &["rode", "ridden"]),
+    ("ring", &["rang", "rung"]),
+    ("rise", &["risen"]),
+    ("run", &["ran"]),
+    ("say", &["said"]),
+    ("see", &["saw", "seen"]),
+    ("seek", &["sought"]),
+    ("sell", &["sold"]),
+    ("send", &["sent"]),
+    ("shake", &["shook", "shaken"]),
+    ("shelf", &["shelves"]),
+    ("shine", &["shone"]),
+    ("shoot", &["shot"]),
+    ("show", &["shown"]),
+    ("shrink", &["shrank", "shrunk"]),
+    ("sing", &["sang", "sung"]),
+    ("sink", &["sank", "sunk"]),
+    ("sit", &["sat"]),
+    ("sleep", &["slept"]),
+    ("slide", &["slid"]),
+    ("speak", &["spoke", "spoken"]),
+    ("spend", &["spent"]),
+    ("spin", &["spun"]),
+    ("spring", &["sprang", "sprung"]),
+    ("stand", &["stood"]),
+    ("steal", &["stole", "stolen"]),
+    ("stick", &["stuck"]),
+    ("sting", &["stung"]),
+    ("strike", &["struck", "stricken"]),
+    ("swear", &["swore", "sworn"]),
+    ("sweep", &["swept"]),
+    ("swim", &["swam", "swum"]),
+    ("swing", &["swung"]),
+    ("take", &["took", "taken"]),
+    ("teach", &["taught"]),
+    ("tear", &["tore", "torn"]),
+    ("tell", &["told"]),
+    ("thief", &["thieves"]),
+    ("think", &["thought"]),
+    ("throw", &["threw", "thrown"]),
+    ("tooth", &["teeth"]),
+    ("understand", &["understood"]),
+    ("wake", &["woke", "woken"]),
+    ("wear", &["wore", "worn"]),
+    ("weave", &["wove", "woven"]),
+    ("weep", &["wept"]),
+    ("wife", &["wives"]),
+    ("win", &["won"]),
+    ("wolf", &["wolves"]),
+    ("woman", &["women"]),
+    ("write", &["wrote", "written"]),
+];
+
+/// The word an irregular form is of.
+fn irregular(form: &str) -> Option<&'static str> {
+    static WORDS: OnceLock<HashMap<&'static str, &'static str>> = OnceLock::new();
+    WORDS
+        .get_or_init(|| {
+            IRREGULAR
+                .iter()
+                .flat_map(|(word, forms)| forms.iter().map(|form| (*form, *word)))
+                .collect()
+        })
+        .get(form)
+        .copied()
+}
+
 fn stem_english(word: &str) -> String {
-    let mut out = word.to_owned();
+    let mut out = irregular(word).unwrap_or(word).to_owned();
 
     // Plurals.
     if out.ends_with("sses") || (out.ends_with("ies") && out.len() > 4) {
@@ -180,9 +324,19 @@ fn stem_english(word: &str) -> String {
     out
 }
 
-/// The grouping key of a word: its light stem, lowercased. Scripts other than
-/// Cyrillic and Latin are returned lowercased and whole.
+/// The grouping key of a word: what the language pack says of a form whose
+/// ending does not tell, its light stem otherwise.
 pub fn stem(word: &str) -> String {
+    match super::pack::lemma(word) {
+        Some(key) => key.to_owned(),
+        None => light(word),
+    }
+}
+
+/// The key a word's ending gives, with no dictionary asked: its light stem,
+/// lowercased. Scripts other than Cyrillic and Latin are returned lowercased
+/// and whole.
+pub fn light(word: &str) -> String {
     let lower = word.to_lowercase();
     if lower.chars().any(|c| ('а'..='я').contains(&c) || c == 'ё') {
         return stem_russian(&lower);
@@ -201,7 +355,7 @@ pub fn stem(word: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::stem;
+    use super::{IRREGULAR, irregular, stem};
 
     // The stemmer is judged on one thing: forms of one word meet, and
     // different words do not. The stems themselves are keys, not words, so the
@@ -246,6 +400,32 @@ mod tests {
     }
 
     #[test]
+    fn russian_meets_the_forms_no_ending_makes() {
+        agree(&["идти", "иду", "шёл", "шла", "шли"]);
+        agree(&["день", "дня", "дней", "днём"]);
+        agree(&["сон", "сна", "снов"]);
+        agree(&["окно", "окон"]);
+        agree(&["дети", "детей", "детьми"]);
+        agree(&["петь", "пою", "поёт", "пел"]);
+        agree(&["мочь", "могу", "может", "могла"]);
+        agree(&["далёкий", "далеко", "дальше"]);
+        // As a singer's stress is written.
+        agree(&["лЁд", "льдОм", "Льда"]);
+        // Of two words it may be a form of, the one a song means.
+        agree(&["плачу", "плачет", "плакала"]);
+        agree(&["дорога", "дороги", "дорог"]);
+    }
+
+    #[test]
+    fn a_word_of_the_list_stays_apart_from_one_its_ending_would_join() {
+        differ("стал", "статья");
+        differ("лёд", "леди");
+        differ("дня", "дно");
+        differ("быта", "быстро");
+        differ("белок", "белый");
+    }
+
+    #[test]
     fn russian_does_not_merge_different_words() {
         differ("лестница", "лес");
         differ("дорога", "дорого");
@@ -264,6 +444,22 @@ mod tests {
         agree(&["love", "loves", "loved", "loving"]);
         agree(&["hope", "hopes", "hoped", "hoping"]);
         agree(&["city", "cities"]);
+        agree(&["go", "goes", "going", "went", "gone"]);
+        agree(&["sing", "sang", "sung"]);
+        agree(&["child", "children"]);
+        agree(&["break", "breaking", "broken"]);
+    }
+
+    #[test]
+    fn an_irregular_form_is_of_one_word_and_is_no_word_itself() {
+        let mut seen = std::collections::HashSet::new();
+        for (word, forms) in IRREGULAR {
+            for form in *forms {
+                assert!(seen.insert(*form), "{form} twice");
+                assert!(irregular(word).is_none(), "{word} is a form as well");
+                assert_ne!(form, word);
+            }
+        }
     }
 
     #[test]

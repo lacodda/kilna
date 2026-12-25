@@ -2,7 +2,7 @@
 //!
 //! Written into a song, "лестница" three times in different cases is one image
 //! leaned on three times, and the writer would rather know it before a listener
-//! does. The counter groups the words of a text by their light stem, keeps the
+//! does. The counter groups the words of a text by their stem, keeps the
 //! groups that occur twice or more, and hands back the places so the editor can
 //! mark them.
 //!

@@ -16,10 +16,10 @@ Each entry is a **term**:
 
 - **The word** — as you read it: *окно*, *on the edge*, *a lighthouse nobody
   keeps*.
-- **Forms** — other words that count as the same term: *окон* beside *окно*,
-  *горячий* beside *тёплый*. Cases need no form: words are compared by
-  their stems, so *окно* already finds *окна*, *окне* and *окном*, and
-  *ladder* finds *ladders*.
+- **Forms** — other words that count as the same term: *окошко* beside *окно*,
+  *горячий* beside *тёплый*. Cases and tenses need no form: *окно* already
+  finds *окне* and *окон*, *идти* finds *шёл* (since v1.38), and *ladder*
+  finds *ladders*.
 - **Kind** — a noun, an adjective, a verb or a phrase is **wording**; an image,
   a scene or a pattern is a **meaning**. The difference matters, below.
 - **Strictness** — **banned** (spent: one more use says nothing new),

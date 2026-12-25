@@ -190,9 +190,16 @@ While you edit, words the text uses more than once are tinted — the same tint
 for the same word wherever it appears — and a strip under the toolbar counts
 them: *лестница ×3*. Forms of a word count together: *лестница*, *лестницы*
 and *лестницей* are one word leaned on three times, *ladder* and *ladders*
-likewise. The matching is a light stemmer for Russian and English, not a
-dictionary, so an unusual word may occasionally be grouped with a neighbour
-it does not belong to; it is a prompt to look, not a verdict.
+likewise. Most words are matched by their endings. The forms an ending does not
+give away - *шёл* and *иду*, *сна* and *сон*, *went* and *go* - are matched by a
+list that comes with kilna (since v1.38): some 150 thousand forms of 20 thousand
+Russian words, and the irregular words of English. Other languages are counted
+word for word, each form on its own.
+
+Only forms of one word meet: *любовь* and *любить* are counted apart. A form
+that belongs to two words is given to the likelier one, whatever the line
+means, and a word the list does not hold may be grouped with a neighbour it
+does not belong to. It is a prompt to look, not a verdict.
 
 Function words — *и*, *the*, *не* — are left out, as is anything inside
 square brackets: `[Verse 2]` names a section and repeats by design. Nothing is
