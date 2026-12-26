@@ -4,7 +4,9 @@ import type { Notice, NoticeSource, SeenNotice } from '@/lib/api/types'
 // The bell: what asks to be looked at, across the spaces of this machine.
 
 /** The event the backend says when the notices of any space change, whoever
- *  wrote it - this window or an agent beside it. */
+ *  wrote it - this window, an agent beside it or the phone. It carries whether
+ *  the space on the screen was written from the phone: then anything of it may
+ *  have moved, and not the notices alone. */
 export const NOTICES_CHANGED = 'app:notices'
 
 export const listNotices = () => invoke<Notice[]>('list_notices')

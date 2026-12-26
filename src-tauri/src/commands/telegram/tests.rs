@@ -1097,3 +1097,27 @@ fn a_late_picture_follows_its_album() {
     let body = crate::note::get(&conn, &kept.note).unwrap().unwrap().body;
     assert_eq!(crate::asset::linked_from(&body).len(), 2);
 }
+
+/// The window reads its lists again after the phone wrote, and only then.
+#[test]
+fn a_press_that_wrote_is_told_from_one_that_did_not() {
+    let kilna = kilna();
+    kilna.read("Mara");
+    let message = kilna.drafted("Mara");
+    let about = About::Proposal(proposal::Asked {
+        space: kilna.state.space_id(),
+        message,
+        answered: None,
+        variant: 0,
+    });
+    let card = Card::text("One.").about(about.value());
+    let hand = kilna.hand();
+    let wrote = |key: &str| {
+        let (done, wrote) = watched(&kilna.state, || press(&hand, 1, &card, key));
+        done.unwrap();
+        wrote
+    };
+    assert!(!wrote(telegram::reply::NEXT));
+    assert!(!wrote(telegram::reply::ASK));
+    assert!(wrote(proposal::REJECT));
+}

@@ -142,7 +142,13 @@ export function RunEventsBridge({ children }: { children: ReactNode }) {
     // What asks to be looked at changed, in this space or another (v1.11):
     // an agent beside the window proposed, a comment came in, a file failed.
     // The chats go with the bell - a proposal arrives in one.
-    const notices = listen(NOTICES_CHANGED, () => {
+    const notices = listen<boolean>(NOTICES_CHANGED, ({ payload: written }) => {
+      // A proposal accepted from the phone may have moved anything, as one
+      // accepted here does.
+      if (written) {
+        void client.invalidateQueries()
+        return
+      }
       for (const key of [keys.journal, keys.pendingProposals, keys.allChats, keys.transcripts]) {
         void client.invalidateQueries({ queryKey: key })
       }

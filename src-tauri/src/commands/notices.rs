@@ -187,7 +187,18 @@ pub(super) fn look_at_every_space() {
 
 /// Say that the notices are not what they were.
 pub(super) fn changed(app: &AppHandle) {
-    let _ = app.emit(EVENT, ());
+    say(app, false);
+}
+
+/// Say that the open space was written with nobody at the window: from the
+/// phone.
+pub(super) fn written(app: &AppHandle) {
+    say(app, true);
+}
+
+/// `is_written`: whether more than the notices is to be read again.
+fn say(app: &AppHandle, is_written: bool) {
+    let _ = app.emit(EVENT, is_written);
     super::telegram::look(app);
 }
 

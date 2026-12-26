@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, render, waitFor } from '@testing-library/react'
 import { emit } from '@tauri-apps/api/event'
 import { useQuery } from '@tanstack/react-query'
+import { NOTICES_CHANGED } from '@/lib/api/notices'
 import type { Run, RunEmission } from '@/lib/api/types'
 import { Providers } from '@/app/Providers'
 import { createQueryClient } from '@/lib/query/client'
@@ -66,5 +67,29 @@ describe("the runs' one ear", () => {
     await waitFor(() => expect(backend.argsOf('active_tasks')).toHaveLength(2))
     expect(client.getQueryData<Run[]>(keys.runs('chat-1'))![0]!.state).toBe('done')
     expect(heard).toHaveBeenCalledTimes(2)
+  })
+
+  it('reads every list again after the phone wrote, and the bell alone otherwise', async () => {
+    mockBackend({ active_tasks: () => [] })
+    const client = createQueryClient()
+    render(
+      <Providers client={client}>
+        <Probe heard={vi.fn()} />
+      </Providers>,
+    )
+    const lists = [keys.catalogue, keys.notes, keys.comments]
+    const fresh = () => {
+      for (const key of [...lists, keys.pendingProposals]) client.setQueryData(key, [])
+    }
+    const stale = () => lists.map((key) => client.getQueryState(key)!.isInvalidated)
+    fresh()
+    await act(() => emit(NOTICES_CHANGED, false))
+    await waitFor(() =>
+      expect(client.getQueryState(keys.pendingProposals)!.isInvalidated).toBe(true),
+    )
+    expect(stale()).toEqual([false, false, false])
+    fresh()
+    await act(() => emit(NOTICES_CHANGED, true))
+    await waitFor(() => expect(stale()).toEqual([true, true, true]))
   })
 })

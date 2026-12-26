@@ -126,15 +126,7 @@ impl Desk for KilnaDesk {
     }
 
     fn press(&self, message: i64, card: &Card, key: &str) -> kilna_bot::Result<Turn> {
-        let state = self.0.state::<AppState>();
-        let locale = self.0.state::<tray::Words>().language();
-        let hand = Hand {
-            state: state.inner(),
-            outside: &World(&self.0),
-            asked: &self.0.state::<Telegram>().asked,
-            says: Says::of(&locale),
-        };
-        let done = press(&hand, message, card, key)
+        let done = at_hand(&self.0, |hand| press(hand, message, card, key))
             .map_err(|cause| kilna_bot::Error::Desk(cause.kind().to_owned()))?;
         if let Some(kept) = done.kept {
             super::assistant::kept_touched(&self.0, &[kept]);
@@ -148,18 +140,10 @@ impl Desk for KilnaDesk {
     fn begin(&self, message: i64, card: &Card) {
         let (app, card) = (self.0.clone(), card.clone());
         std::thread::spawn(move || {
-            let telegram = app.state::<Telegram>();
-            let locale = app.state::<tray::Words>().language();
-            let hand = Hand {
-                state: app.state::<AppState>().inner(),
-                outside: &World(&app),
-                asked: &telegram.asked,
-                says: Says::of(&locale),
-            };
-            let reads = reply::publish(&hand, &card);
+            let reads = at_hand(&app, |hand| reply::publish(hand, &card));
             // Asked for only now: the token may have been replaced meanwhile,
             // and the messages are the same.
-            let Some(running) = telegram.running() else {
+            let Some(running) = app.state::<Telegram>().running() else {
                 return;
             };
             if let Err(cause) = reads.tell(running.bot(), message) {
@@ -184,13 +168,8 @@ impl Desk for KilnaDesk {
     }
 
     fn take_in(&self, arrival: &Arrival) -> kilna_bot::Result<Option<Card>> {
-        let locale = self.0.state::<tray::Words>().language();
-        take_in(
-            self.0.state::<AppState>().inner(),
-            arrival,
-            &Says::of(&locale),
-        )
-        .map_err(|cause| kilna_bot::Error::Desk(cause.kind().to_owned()))
+        at_hand(&self.0, |hand| take_in(hand.state, arrival, &hand.says))
+            .map_err(|cause| kilna_bot::Error::Desk(cause.kind().to_owned()))
     }
 
     fn changed(&self) {
@@ -279,6 +258,32 @@ struct Hand<'a> {
     outside: &'a dyn Outside,
     asked: &'a Asked,
     says: Says<'a>,
+}
+
+/// Do something the phone asked for, and have the window read again what it
+/// shows when that wrote to the space it is in.
+fn at_hand<T>(app: &AppHandle, act: impl FnOnce(&Hand<'_>) -> T) -> T {
+    let state = app.state::<AppState>();
+    let locale = app.state::<tray::Words>().language();
+    let hand = Hand {
+        state: state.inner(),
+        outside: &World(app),
+        asked: &app.state::<Telegram>().asked,
+        says: Says::of(&locale),
+    };
+    let (done, is_written) = watched(state.inner(), || act(&hand));
+    if is_written {
+        super::notices::written(app);
+    }
+    done
+}
+
+/// Whether the open space was written while something was done.
+fn watched<T>(state: &AppState, act: impl FnOnce() -> T) -> (T, bool) {
+    let writes = || (state.space_id(), state.conn().total_changes());
+    let before = writes();
+    let done = act();
+    (done, writes() != before)
 }
 
 /// Answer a button under a message about something of kilna's.
