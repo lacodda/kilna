@@ -12,6 +12,7 @@ import { parentIn, predecessor } from '@/lib/history'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
+import { useEntryState } from '@/lib/trail'
 import { announceDeleted } from '@/lib/trash'
 import { useBodyEditing } from '@/lib/useBodyEditing'
 import { COMMENTARY, NOTHING, rolesBeside, spokesmanOf } from '@/lib/besides'
@@ -44,6 +45,14 @@ import { isString, oneOf } from '@/lib/spaceStore'
 
 interface Props {
   workId: string
+}
+
+/** What is open in the tab: picked by hand, over what `address` asked for. */
+interface Picked {
+  address: string
+  role: string | null
+  version: string | null
+  against: string | null
 }
 
 /** A window this wide holds the list, two versions and a review of them. */
@@ -84,32 +93,41 @@ export function VersionPanel({ workId }: Props) {
   // one, the lane is the asked-for version's, then the one the address
   // names (the Scenes tab sends the shared context here with
   // `?role=context`), then the profile's first.
-  const [pickedRole, setPickedRole] = useState<string | null>(null)
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const address = `${asked ?? ''}|${params.get('role') ?? ''}`
+  // Kept on the entry of the history (v1.38): the version opened and the one
+  // held against it were forgotten by a look at the Score tab and by every
+  // way back, and picked again each time.
+  const [picked, setPicked] = useEntryState<Picked>('versions.picked', {
+    address,
+    role: null,
+    version: null,
+    // A comparison named in the address, the way a version is: a link whose
+    // source moved on points here with both - the version taken and the one
+    // it is on now - and the diff is open on arrival.
+    against: params.get('compare'),
+  })
+  // A new address wins again over what was picked by hand before it came: a
+  // link to a version or a lane followed while the tab is open - from search,
+  // from a note - opened the lane picked earlier instead. Only an address
+  // that names something: picking a lane clears the address, and that is the
+  // pick winning, not a new link arriving.
+  if (address !== picked.address) {
+    setPicked(
+      address === '|'
+        ? { ...picked, address }
+        : { address, role: null, version: null, against: params.get('compare') },
+    )
+  }
+  const { role: pickedRole, version: selectedId, against: comparedId } = picked
+  const setPickedRole = (role: string | null) => setPicked((was) => ({ ...was, role }))
+  const setSelectedId = (version: string | null) => setPicked((was) => ({ ...was, version }))
+  const setComparedId = (against: string | null) => setPicked((was) => ({ ...was, against }))
   // What the last work of this kind was left on (v0.196): its
   // lane, reading or editing, what stands beside the text. Under what
   // the address asks for and what is picked here.
   const [keptLane, keepLane] = useKindChoice('versions.lane', kind, isString)
   const [keptReading, keepReading] = useKindChoice('versions.reading', kind, isReading)
   const [keptBeside, keepBeside] = useKindChoice('versions.besideWhat', kind, isString)
-  // A comparison named in the address, the way a version is: a link whose
-  // source moved on points here with both - the version taken and the one
-  // it is on now - and the diff is open on arrival.
-  const [comparedId, setComparedId] = useState<string | null>(() => params.get('compare'))
-  // A new address wins again over what was picked by hand before it came: a
-  // link to a version or a lane followed while the tab is open - from search,
-  // from a note - opened the lane picked earlier instead. Only an address
-  // that names something: picking a lane clears the address, and that is the
-  // pick winning, not a new link arriving.
-  const address = `${asked ?? ''}|${params.get('role') ?? ''}`
-  const [seenAddress, setSeenAddress] = useState(address)
-  if (address !== seenAddress) {
-    setSeenAddress(address)
-    if (address !== '|') {
-      setPickedRole(null)
-      setSelectedId(null)
-    }
-  }
   // `&edit=1` beside a version opens it already in edit (v0.166): the
   // overview's "Edit" opened the version and left the second press to the
   // reader. Read once, as the comparison is: what the address asked for on
@@ -592,33 +610,33 @@ export function VersionPanel({ workId }: Props) {
                 label: nameOf(compared.data),
                 body: compared.data.body,
                 here: openSummary === null ? '' : nameOf(openSummary),
-                // A new version out of the two. Not while the open one is being
-                // written: it is the text on disk the new one comes from.
-                tools:
-                  commentaryLane || reading === 'edit' ? undefined : (
-                    <MergeButton
-                      workId={workId}
-                      role={shown.role}
-                      a={{
-                        id: shown.id,
-                        label: `v${String(shown.revision)}`,
-                        about: `${formatDay(shown.created_at)} · ${t('merge.opened')}`,
-                        body: shown.body,
-                      }}
-                      b={{
-                        label: `v${String(compared.data.revision)}`,
-                        about: formatDay(compared.data.created_at),
-                        body: compared.data.body,
-                      }}
-                      next={`v${String(Math.max(...summaries.map((one) => one.revision)) + 1)}`}
-                      current={draftLane}
-                      face={textMetrics(false, sungRole)}
-                      onSaved={(version) => {
-                        setMade(version.id)
-                        setComparedId(null)
-                      }}
-                    />
-                  ),
+                // A new version out of the two. It comes from the text on
+                // disk, so a line just typed is waited for.
+                tools: commentaryLane ? undefined : (
+                  <MergeButton
+                    waits={reading === 'edit' && editing.text !== shown.body}
+                    workId={workId}
+                    role={shown.role}
+                    a={{
+                      id: shown.id,
+                      label: `v${String(shown.revision)}`,
+                      about: `${formatDay(shown.created_at)} · ${t('merge.opened')}`,
+                      body: shown.body,
+                    }}
+                    b={{
+                      label: `v${String(compared.data.revision)}`,
+                      about: formatDay(compared.data.created_at),
+                      body: compared.data.body,
+                    }}
+                    next={`v${String(Math.max(...summaries.map((one) => one.revision)) + 1)}`}
+                    current={draftLane}
+                    face={textMetrics(false, sungRole)}
+                    onSaved={(version) => {
+                      setMade(version.id)
+                      setComparedId(null)
+                    }}
+                  />
+                ),
                 onClose: () => setComparedId(null),
               }
             : null

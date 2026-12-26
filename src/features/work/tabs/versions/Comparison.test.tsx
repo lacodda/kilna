@@ -70,6 +70,19 @@ describe('two versions compared by the assistant', () => {
     expect(await within(main).findByText('It is seen.')).toBeVisible()
   })
 
+  it('stays put while another tab of the work is looked at', async () => {
+    const main = await openVersion(IDS.lyrics)
+    // One on the bar, one over the column.
+    const stops = () => within(main).queryAllByRole('button', { name: en.versions.stopComparing })
+    fireEvent.click(await within(main).findByRole('button', { name: /^\+\d/ }))
+    expect(stops()).not.toHaveLength(0)
+
+    fireEvent.click(within(main).getByRole('link', { name: /^Score/ }))
+    await waitFor(() => expect(stops()).toHaveLength(0))
+    fireEvent.click(within(main).getByRole('link', { name: /^Versions/ }))
+    await waitFor(() => expect(stops()).not.toHaveLength(0))
+  })
+
   it('is not offered while nothing stands beside the text', async () => {
     const main = await openVersion(IDS.lyrics)
     fireEvent.click(await within(main).findByRole('button', { name: en.assistant.actions }))

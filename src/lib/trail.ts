@@ -366,6 +366,16 @@ interface Place {
 }
 
 /**
+ * What the screens of one entry were left with goes on to the next: all of it
+ * from tab to tab of one work, which is one card (v1.38), and only what is
+ * named for a walk to the next work of a list (v0.235).
+ */
+function carryViews(from: string, to: string, named = ''): void {
+  const carried = [...(views.get(from) ?? [])].filter(([name]) => name.startsWith(named))
+  if (carried.length > 0) views.set(to, new Map(carried))
+}
+
+/**
  * Writes down the entry the window has just arrived at.
  *
  * Called while rendering, before anything on the new screen reads it, so the
@@ -430,6 +440,7 @@ function arrive(
             scroll: {},
           }
     if (before !== undefined) before.left = path
+    if (sameWork) carryViews(previous.key, location.key)
   } else if (previous !== null && type === 'REPLACE') {
     // Changed in place - a tab, a redirect, the next work of the list it
     // came from: where it came from stays, and the place it was opened
@@ -445,8 +456,9 @@ function arrive(
     }
     const origin = before?.from === undefined ? undefined : entries.get(before.from.key)
     if (origin !== undefined) origin.left = path
-    const walked = [...(views.get(previous.key) ?? [])].filter(([name]) => name.startsWith(WALKED))
-    if (walked.length > 0) views.set(location.key, new Map(walked))
+    const work = openWorkId(location.pathname)
+    const sameWork = work !== undefined && openWorkId(previous.path.split('?')[0] ?? '') === work
+    carryViews(previous.key, location.key, sameWork ? undefined : WALKED)
   } else {
     // The first entry, or one whose story this session never saw.
     entry = { path, jumped: jumped === true, depth: 0, scroll: {} }

@@ -42,6 +42,21 @@ beforeEach(() => {
   })
 })
 
+it('is there while the text is written, and waits for what is typed to be saved', async () => {
+  backend.answer('update_version_body', () => new Promise(() => undefined))
+  const { client } = renderApp(
+    `/works/${IDS.song}/versions?version=${IDS.lyrics}&compare=v-older&edit=1`,
+  )
+  await settled(client)
+  const main = await screen.findByRole('main')
+  const button = await within(main).findByRole('button', { name: en.merge.open })
+  expect(button).toBeEnabled()
+
+  const [text] = await within(main).findAllByRole('textbox')
+  fireEvent.change(text!, { target: { value: `${OPEN}\nOne more` } })
+  expect(button).toBeDisabled()
+})
+
 async function openMerge() {
   const { client } = renderApp(`/works/${IDS.song}/versions?version=${IDS.lyrics}&compare=v-older`)
   await settled(client)

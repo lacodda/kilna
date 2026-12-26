@@ -44,6 +44,8 @@ interface Props {
   /** The comparison of the two (v1.38): what it is clear about is picked
    *  before the window opens, and the rest is the person's. */
   review?: string
+  /** The open one is being typed and not on disk yet. */
+  waits?: boolean
   onSaved: (version: Version) => void
 }
 
@@ -69,7 +71,7 @@ export function MergeButton(props: Props) {
     pair,
     sides: new Map(),
   })
-  const { a, b, review } = props
+  const { a, b, review, waits = false } = props
   const advice = useMemo(
     () =>
       review === undefined
@@ -86,7 +88,7 @@ export function MergeButton(props: Props) {
         variant={byReview ? 'primary' : 'ghost'}
         size={review === undefined ? 'xs' : 'sm'}
         title={t(byReview ? 'merge.byReviewHint' : 'merge.openHint')}
-        disabled={a.body === b.body}
+        disabled={waits || a.body === b.body}
         onClick={() => setOpen(true)}
       >
         <Merge aria-hidden />

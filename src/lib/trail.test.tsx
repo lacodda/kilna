@@ -396,6 +396,13 @@ describe('what goes with a walk', () => {
     go('replace', '/works/b/cover')
     expect([read('staged'), read('open')]).toEqual(['true', 'false'])
 
+    // Another tab of the same work is the same card, and so is the way back
+    // to the first (v1.38).
+    fireEvent.click(screen.getByText('unfold'))
+    go('replace', '/works/b/score')
+    go('replace', '/works/b/cover')
+    expect([read('staged'), read('open')]).toEqual(['true', 'true'])
+
     // Opened from a list anew, a card is a card again.
     go('push', '/catalogue')
     go('push', '/works/b/cover')
