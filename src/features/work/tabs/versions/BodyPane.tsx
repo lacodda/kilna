@@ -1016,6 +1016,9 @@ function marksOf(check: TextCheck, tinted: boolean, stresses: boolean, walked?: 
   return out
 }
 
+/** How many gathered words the strip names before it is asked for all. */
+const FIRST_GATHERED = 6
+
 /**
  * The register under a version's toolbar (ADR 0044): each spent term the
  * text takes, how often, and in how many works it already stands - one press
@@ -1024,11 +1027,14 @@ function marksOf(check: TextCheck, tinted: boolean, stresses: boolean, walked?: 
  *
  * After them the words the register gathered by itself (v1.38, ADR 0196):
  * nobody has called them spent, so they stand apart, each one press away from
- * saying what it is.
+ * saying what it is. The ones this text says most come first, and the rest are
+ * named when asked for: a long lyric has two dozen, and they took the room of
+ * its first verse.
  */
 function RegisterStrip({ check }: { check: TextCheck }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const [every, setEvery] = useState(false)
   const terms = useQuery(queries.terms())
   const uses = useMemo(
     () => new Map((terms.data ?? []).map((entry) => [entry.id, entry.uses])),
@@ -1063,7 +1069,7 @@ function RegisterStrip({ check }: { check: TextCheck }) {
           {t('register.gathered.inText')}
         </span>
       )}
-      {check.gathered.map((hit) => (
+      {check.gathered.slice(0, every ? undefined : FIRST_GATHERED).map((hit) => (
         <Button
           key={hit.word}
           variant="ghost"
@@ -1081,6 +1087,11 @@ function RegisterStrip({ check }: { check: TextCheck }) {
           <span className="text-faint tabular-nums">· {hit.works}</span>
         </Button>
       ))}
+      {!every && check.gathered.length > FIRST_GATHERED && (
+        <Button variant="link" size="xs" onClick={() => setEvery(true)}>
+          {t('register.gathered.more', { count: check.gathered.length - FIRST_GATHERED })}
+        </Button>
+      )}
     </div>
   )
 }

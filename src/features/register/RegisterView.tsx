@@ -9,6 +9,7 @@ import { queries } from '@/lib/query/queries'
 import {
   FACETS,
   gatheredPath,
+  gathersWords,
   inFacet,
   strictnessStatus,
   TERM_KINDS,
@@ -29,6 +30,7 @@ import { NewTermDialog } from '@/features/register/NewTermDialog'
 import { TermDetail } from '@/features/register/TermDetail'
 import { FromTextsDialog } from '@/features/words/FromTextsDialog'
 import { useEntryState, useKeptScroll } from '@/lib/trail'
+import { useProfile } from '@/lib/useProfile'
 
 /**
  * The register of repeats (ADR 0044): what the works have spent, strictest
@@ -96,6 +98,7 @@ export function RegisterView() {
   const { shown, sentinel } = useGrowingWindow(rows.length, 'register')
 
   const gathered = useQuery(queries.gathered())
+  const gathers = gathersWords(useProfile().config)
   const found = useMemo(() => {
     const needle = text.trim().toLowerCase()
     return (gathered.data?.words ?? []).filter((one) => one.word.includes(needle))
@@ -199,11 +202,15 @@ export function RegisterView() {
               <EmptyState
                 className="flex-1"
                 title={
-                  said !== null
-                    ? t('register.gathered.settled', { word: said })
-                    : found.length > 0
-                      ? t('register.gathered.pick')
-                      : t('register.gathered.nothing')
+                  // What is true of the whole list before what is of one word:
+                  // a word is not gone while nothing is gathered at all.
+                  !gathers || (gathered.data?.counted_at ?? null) === null
+                    ? t(gathers ? 'register.gathered.uncounted' : 'register.gathered.offTitle')
+                    : said !== null
+                      ? t('register.gathered.settled', { word: said })
+                      : found.length > 0
+                        ? t('register.gathered.pick')
+                        : t('register.gathered.nothing')
                 }
                 body={t('register.gathered.about')}
               />

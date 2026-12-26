@@ -226,6 +226,8 @@ export function GatheredDot({ size }: { size?: 'sm' }) {
   )
 }
 
+const intoView = (node: HTMLElement | null) => node?.scrollIntoView({ block: 'nearest' })
+
 /** The words said not to be a repeat. Folded: they are out of the way, which
  *  is what was asked of them. */
 function Dismissed({ words }: { words: readonly string[] }) {
@@ -243,7 +245,8 @@ function Dismissed({ words }: { words: readonly string[] }) {
         {t('register.gathered.dismissed', { count: words.length })}
       </Button>
       {open && (
-        <ul className="flex flex-wrap gap-1 px-1 pt-1">
+        // At the end of a long list, where it would open under the edge.
+        <ul ref={intoView} className="flex flex-wrap gap-1 px-1 pt-1">
           {words.map((word) => (
             <li key={word}>
               <Button

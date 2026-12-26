@@ -108,7 +108,8 @@ works it stands in, and say what it is:
 
 Either way the word leaves the list and the next one opens. Until you choose, it
 bans nothing and the assistant is not told of it: it is only dotted under in a
-text and counted by the text's **Register** check, after the terms.
+text and counted by the text's **Register** check, which names the six said most
+there after the terms, and the rest when asked.
 
 The texts are counted in the background - a minute after kilna starts, and then
 when something in the space has changed, no more often than every five minutes.

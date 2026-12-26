@@ -143,6 +143,10 @@ describe('the words the register gathered', () => {
     expect(gathers).toHaveAttribute('aria-checked', 'true')
     fireEvent.click(gathers)
     await waitFor(() => expect(within(main).getByText(words.off)).toBeInTheDocument())
+    // Not of the word that was open: nothing is gathered at all.
+    found = { ...found, words: [] }
+    await client.invalidateQueries()
+    expect(await within(main).findByText(words.offTitle)).toBeInTheDocument()
     const sent = () =>
       backend
         .argsOf('update_profile_config')
@@ -164,6 +168,17 @@ describe('the words the register gathered', () => {
   })
 })
 
+describe('the register before the texts are counted', () => {
+  it('says so, rather than that there is nothing to go through', async () => {
+    found = { counted_at: null, works: 0, words: [], gone: [], dismissed: [] }
+    const { client, main } = await register()
+    fireEvent.click(within(main).getByRole('button', { name: /^Gathered/ }))
+    await settled(client)
+    expect(within(main).getByText(words.uncounted)).toBeInTheDocument()
+    expect(within(main).queryByText(words.nothing)).toBeNull()
+  })
+})
+
 describe('a gathered word in a text', () => {
   it('is dotted under, counted by the check, and one press from saying what it is', async () => {
     const lyric = '[Verse]\nThe wind on the water'
@@ -177,7 +192,14 @@ describe('a gathered word in a text', () => {
       check_text: (): TextCheck => ({
         repeats: [],
         terms: [],
-        gathered: [{ word: 'wind', count: 1, works: 46 }],
+        gathered: [
+          { word: 'wind', count: 1, works: 46 },
+          ...Array.from({ length: 7 }, (_, index) => ({
+            word: `word-${String(index)}`,
+            count: 1,
+            works: 20,
+          })),
+        ],
         marks: [{ start: at, end: at + 4, gathered: 0 }],
         stress: [],
         accents: [],
@@ -193,7 +215,12 @@ describe('a gathered word in a text', () => {
     fireEvent.click(
       within(main).getByRole('button', { name: new RegExp(`^${en.register.inText}`) }),
     )
-    fireEvent.click(await within(main).findByTitle(/wind: ×1 here, in 46 works/))
+    // The first few, and the rest when asked for.
+    expect(await within(main).findByTitle(/word-4:/)).toBeInTheDocument()
+    expect(within(main).queryByTitle(/word-5:/)).toBeNull()
+    fireEvent.click(within(main).getByRole('button', { name: '2 more' }))
+    expect(within(main).getByTitle(/word-6:/)).toBeInTheDocument()
+    fireEvent.click(within(main).getByTitle(/wind: ×1 here, in 46 works/))
     await settled(client)
     const card = await screen.findByRole('heading', { name: 'wind' })
     expect(card).toBeInTheDocument()
