@@ -9,4 +9,8 @@ export type CheckAsked = { plugin: string, command: string,
 /**
  * The plugin's version, as its manifest says it.
  */
-version: string, reads: Array<CheckReads>, };
+version: string, reads: Array<CheckReads>, 
+/**
+ * The window's language: the lines are the plugin's to word in it.
+ */
+language: string, };

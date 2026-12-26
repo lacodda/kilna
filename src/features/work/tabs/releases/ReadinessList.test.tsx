@@ -139,6 +139,7 @@ describe('a checklist plugins speak on', () => {
           command: 'loudness',
           version: '0.1.0',
           reads: ['file'],
+          language: 'en',
         },
       }),
     ])

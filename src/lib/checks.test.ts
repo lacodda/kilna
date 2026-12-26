@@ -47,7 +47,7 @@ const answer = (over: Partial<CheckAnswer>): CheckAnswer => ({
 
 describe('the checks of a work', () => {
   it('reads the finished file unless the command says otherwise', () => {
-    expect(offersAt([SOUND], 'check', 'en').map((offer) => askedOf(offer).reads)).toEqual([
+    expect(offersAt([SOUND], 'check', 'en').map((offer) => askedOf(offer, 'en').reads)).toEqual([
       ['file'],
       ['cover'],
     ])

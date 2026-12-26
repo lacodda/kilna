@@ -419,7 +419,8 @@ place, the link and the words the work goes out under, or `null`. It answers wit
 **`reads` is when it runs**: any of `file` - the finished file, and what is meant when it
 is left out - `cover`, `text` and `release`. The answer is kept, and the command is run
 again only when something of that changes, when the plugin has another version or another
-setting, or when the person presses **Check again**. Where there is nothing of it yet, it
+setting, when the window speaks another language, or when the person presses
+**Check again**. Where there is nothing of it yet, it
 is not run. A failure is kept as an answer is; one whose outcome says
 `"stop": "signed_out"`, `"quota"` or `"unreachable"` is not, and is tried again when the
 card is next opened.

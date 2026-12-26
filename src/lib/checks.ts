@@ -3,13 +3,15 @@ import { offersAt, type Offer } from '@/lib/pluginCommands'
 
 // What plugins say of a work before it goes out (v1.40, ADR 0218).
 
-/** A checking command as the backend is asked about it. A command that does
- *  not say what it reads reads the finished file. */
-export const askedOf = ({ plugin, command }: Offer): CheckAsked => ({
+/** A checking command as the backend is asked about it, in the language its
+ *  lines are to be worded in. A command that does not say what it reads reads
+ *  the finished file. */
+export const askedOf = ({ plugin, command }: Offer, language: string): CheckAsked => ({
   plugin: plugin.executable,
   command: command.key,
   version: plugin.manifest?.version ?? '',
   reads: command.reads ?? ['file'],
+  language,
 })
 
 /** One plugin that checks: what it is called on the checklist and what it

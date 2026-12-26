@@ -26,7 +26,7 @@ the checklist of the release, among kilna's own, each with the name of who says 
 **A command says what it looks at**: `reads`, any of `file`, `cover`, `text` and
 `release`; the finished file when it says nothing. The answer is kept with a stamp of
 that: the file by its path, its size and when it was written, the plugin's version, what
-is set for it. While the stamp holds, the answer is read and nothing is run. When it does
+is set for it, the language of the window. While the stamp holds, the answer is read and nothing is run. When it does
 not, the card runs the command again by itself, and shows the old line dimmed until the
 new one comes. Where there is nothing to look at yet, nothing is run.
 

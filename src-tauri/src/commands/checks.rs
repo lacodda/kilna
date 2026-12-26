@@ -32,7 +32,6 @@ pub fn run_check(
     work_id: String,
     asked: CheckAsked,
     run: String,
-    language: Option<String>,
 ) -> Result<CheckAnswer> {
     let ready = ready(&state, &asked.plugin, &asked.command)?;
     // Taken before the run: what changes while it goes on is not in its answer.
@@ -56,7 +55,7 @@ pub fn run_check(
                 target: Target::Check,
                 subject,
                 settings: ready.settings.clone(),
-                language: plugin::language_of(language.as_deref()),
+                language: plugin::language_of(Some(&asked.language)),
                 fetch: None,
                 folders: Some(plugin::publish::Folders::of(
                     state.app_dir(),

@@ -22,7 +22,10 @@ export function useWorkChecks(workId: string) {
   const client = useQueryClient()
   const plugins = useQuery(queries.plugins())
   const offers = offersAt(plugins.data ?? [], 'check', i18n.language)
-  const query = queries.workChecks(workId, offers.map(askedOf))
+  const query = queries.workChecks(
+    workId,
+    offers.map((offer) => askedOf(offer, i18n.language)),
+  )
   const answers = useQuery({ ...query, enabled: offers.length > 0 }).data ?? NONE
   const { running, follow, stop, failed } = usePluginRun()
   const tried = useRef(new Set<string>())
@@ -31,7 +34,7 @@ export function useWorkChecks(workId: string) {
     const before = answerTo(offer, answers)
     if (before !== undefined) tried.current.add(triedKey(offer, before))
     try {
-      const said = await follow((run) => runCheck(workId, askedOf(offer), run))
+      const said = await follow((run) => runCheck(workId, askedOf(offer, i18n.language), run))
       client.setQueryData<CheckAnswer[]>(query.queryKey, (now) =>
         now?.map((one) =>
           one.plugin === said.plugin && one.command === said.command ? said : one,

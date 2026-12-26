@@ -54,6 +54,8 @@ pub struct CheckAsked {
     /// The plugin's version, as its manifest says it.
     pub version: String,
     pub reads: Vec<Reads>,
+    /// The window's language: the lines are the plugin's to word in it.
+    pub language: String,
 }
 
 /// Where a command's answer about a work stands.
@@ -83,8 +85,8 @@ pub struct CheckAnswer {
 }
 
 /// What a command's answer about a work is made of: what it reads, the
-/// plugin's version and what is set for it. None when nothing it reads is
-/// there.
+/// plugin's version, what is set for it and the language it was asked in.
+/// None when nothing it reads is there.
 ///
 /// A file is known by its path, its size and when it was written: reading a
 /// video whole to see that it is the same one would cost what the check does.
@@ -121,6 +123,7 @@ pub fn stamp(
         "read": read,
         "version": asked.version,
         "settings": kept.settings,
+        "language": crate::plugin::language_of(Some(&asked.language)),
     }))))
 }
 
@@ -293,6 +296,7 @@ mod tests {
             command: "loudness".into(),
             version: "0.1.0".into(),
             reads: reads.to_vec(),
+            language: "en".into(),
         }
     }
 
@@ -339,9 +343,10 @@ mod tests {
         assert_eq!(old.lines, said, "said until the new answer comes");
     }
 
-    /// A newer plugin may judge otherwise, and so may another setting.
+    /// A newer plugin may judge otherwise, and so may another setting; another
+    /// language says the same in other words.
     #[test]
-    fn another_version_or_another_setting_asks_again() {
+    fn another_version_setting_or_language_asks_again() {
         let (conn, profile_id) = fixtures::workspace();
         let work = fixtures::work(&conn, &profile_id, "song", "The night ferry");
         fixtures::version(&conn, &work.id, "lyrics", "The ferry leaves at one.");
@@ -359,6 +364,16 @@ mod tests {
             ..asked.clone()
         };
         assert_eq!(one(&conn, &work.id, &newer).standing, CheckStanding::Stale);
+        // What was said in the language the window left is not read in it.
+        let read_in = |language: &str| {
+            let there = CheckAsked {
+                language: language.into(),
+                ..asked.clone()
+            };
+            one(&conn, &work.id, &there).standing
+        };
+        assert_eq!(read_in("ru"), CheckStanding::Stale);
+        assert_eq!(read_in("en-GB"), CheckStanding::Fresh);
 
         conn.execute(
             "INSERT INTO plugin_settings (executable, enabled, settings, updated_at)
