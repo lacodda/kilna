@@ -14,6 +14,8 @@ import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import {
   Blocks,
+  ChevronLeft,
+  ChevronRight,
   Copy,
   Eye,
   Highlighter,
@@ -56,7 +58,11 @@ import { MarkedTextarea, type Mark } from '@/components/ui/marked-text'
 import { SaveState } from '@/components/ui/save-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { StatusDot } from '@/components/ui/status-dot'
-import { ColumnHead, CompareColumn } from '@/features/work/tabs/versions/CompareColumn'
+import {
+  ColumnHead,
+  CompareColumn,
+  DifferenceSteps,
+} from '@/features/work/tabs/versions/CompareColumn'
 import { ReadingText } from '@/features/work/tabs/versions/ReadingText'
 import { StressStrip } from '@/features/work/tabs/versions/StressStrip'
 import {
@@ -90,12 +96,18 @@ import { GatheredDot } from '@/features/register/GatheredWords'
 import { NewTermDialog } from '@/features/register/NewTermDialog'
 import { ToCanonButton } from '@/features/canon/ToCanonButton'
 import { TextScroll } from '@/components/TextScroll'
-import { CHANGED_LINE, REPEAT_TINTS, textMetrics } from '@/features/work/tabs/versions/metrics'
+import {
+  CHANGED_LINE,
+  framed,
+  REPEAT_TINTS,
+  textMetrics,
+} from '@/features/work/tabs/versions/metrics'
 import { charUnderPointer, revealIndex } from '@/features/work/tabs/versions/pointer'
 import { SpeechBar } from '@/features/work/tabs/versions/SpeechBar'
 import { canSpeak } from '@/features/work/tabs/versions/useReadAloud'
 import { linesOf, useLineBoxes } from '@/features/work/tabs/versions/lineBoxes'
 import { usePickedLines } from '@/features/work/tabs/versions/pickedLines'
+import { useDifferences } from '@/features/work/tabs/versions/useDifferences'
 import { useLineDiff } from '@/features/work/tabs/versions/useLineDiff'
 
 /**
@@ -125,9 +137,11 @@ interface Props {
   /** The version standing beside this one, when one was picked, and what
    *  this one is called over its own column. */
   against?: {
+    id: string
+    number: string
     label: string
     body: string
-    here: string
+    here: { number: string; label: string }
     /** What can be done with the two texts, over the other one. */
     tools?: ReactNode
     onClose: () => void
@@ -216,13 +230,24 @@ export function BodyPane({
   // markdown body read is drawn by the renderer, where no line can be
   // marked; written, it is plain text and is marked like any other.
   const since = useLineDiff(against === null ? (previous?.body ?? null) : null, text)
+  const pane = useRef<HTMLElement>(null)
+  const column = useRef<HTMLDivElement>(null)
+  const scroller = useRef<HTMLDivElement>(null)
+  const differing = useDifferences({
+    places: diff.places,
+    pair: against === null || body === null ? null : `${against.id}/${editing.opened ?? ''}`,
+    scroller,
+    column,
+  })
+  const { place } = differing
   const added = useMemo(
     () =>
       against !== null
-        ? diff.added
+        ? framed(diff.added, place?.after)
         : since.added.map((mark) => ({ line: mark.line, className: CHANGED_LINE })),
-    [against, diff.added, since.added],
+    [against, diff.added, since.added, place],
   )
+  const gone = useMemo(() => framed(diff.removed, place?.before), [diff.removed, place])
   // A markdown body is drawn by the renderer, where an offset into the text
   // names no letter on screen: it is not marked (ADR 0044) - nor is a stress
   // on it, which would have no letter to sit over either.
@@ -254,9 +279,6 @@ export function BodyPane({
   // The column the text is drawn in, the box it scrolls in, and where each of
   // its lines stands: what the notes, the syllables and the bar over selected
   // lines are placed by.
-  const pane = useRef<HTMLElement>(null)
-  const column = useRef<HTMLDivElement>(null)
-  const scroller = useRef<HTMLDivElement>(null)
   const noMargin = useNoMargin(pane)
   const noted = margin !== null && repeats && !markdown
   const notes = useQuery({ ...queries.marginNotes(margin?.versionId ?? ''), enabled: noted })
@@ -449,6 +471,41 @@ export function BodyPane({
     const start = before.reduce((sum, one) => sum + one.length + 1, 0)
     reveal(start, start + (text.split('\n')[line]?.length ?? 0))
   }
+
+  // To the next place the two texts part. While one writes, the caret goes
+  // there too: the difference is what is about to be written over.
+  const stepTo = (by: 1 | -1) => {
+    const to = differing.step(by)
+    const field = box.current
+    if (to === undefined || reading !== 'edit' || field === null) return
+    const start = text.split('\n').slice(0, to.after.from).join('\n').length
+    const caret = to.after.from === 0 ? 0 : start + 1
+    field.setSelectionRange(caret, caret)
+  }
+  useCommands(
+    place === undefined
+      ? []
+      : [
+          {
+            id: 'difference-next',
+            label: t('versions.nextDifference'),
+            group: t('versions.title'),
+            icon: <ChevronRight aria-hidden />,
+            keys: 'F7',
+            whileTyping: true,
+            run: () => stepTo(1),
+          },
+          {
+            id: 'difference-previous',
+            label: t('versions.previousDifference'),
+            group: t('versions.title'),
+            icon: <ChevronLeft aria-hidden />,
+            keys: 'Shift+F7',
+            whileTyping: true,
+            run: () => stepTo(-1),
+          },
+        ],
+  )
 
   // `E` wherever the focus is on the tab (v1.38): it was heard in the panel
   // alone, and did nothing after a version was picked in the list. A pane
@@ -868,13 +925,16 @@ export function BodyPane({
             >
               {against !== null && (
                 <ColumnHead
-                  label={against.here}
+                  number={against.here.number}
+                  label={against.here.label}
                   count={
                     (diff.counts?.added ?? 0) > 0
                       ? t('versions.diffAdded', { count: diff.counts!.added })
                       : null
                   }
-                />
+                >
+                  {place !== undefined && <DifferenceSteps walk={differing} onStep={stepTo} />}
+                </ColumnHead>
               )}
               <div ref={column} className="relative flex min-w-0 flex-1 flex-col">
                 <div className="flex min-w-0 flex-1 flex-col *:flex-1">{content}</div>
@@ -915,9 +975,10 @@ export function BodyPane({
             {against !== null && (
               <CompareColumn
                 className={cn(pressed === 'text' && 'unselectable')}
+                number={against.number}
                 label={against.label}
                 body={against.body}
-                removed={diff.removed}
+                removed={gone}
                 counts={diff.counts}
                 metrics={metrics}
                 onClose={against.onClose}

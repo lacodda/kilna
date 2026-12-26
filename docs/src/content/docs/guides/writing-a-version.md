@@ -239,7 +239,13 @@ with the lines that are gone marked red. A line above the right column says
 how much moved. Because the left side is the live text, you can rewrite with
 the original in view, and the marks follow every keystroke.
 
-The two columns appear at any width, on the card and on the whole screen.
+A comparison opens at the first place the two part, in a frame around the lines
+of both (since v1.39). The arrows over the left column go to the next place and
+the one before, *2 of 3*, and so do <kbd>F7</kbd> and <kbd>Shift+F7</kbd>, while
+you write as well: the caret goes along. Lines next to each other are one place.
+
+The two columns appear at any width, on the card and on the whole screen, each
+under the number of its version.
 The comparison is by line rather than by word, because a version here is
 prose — a verse, a scene, a script — and prose is revised by the line; a
 word-level diff of a rewritten verse is confetti.

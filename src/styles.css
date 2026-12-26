@@ -324,6 +324,31 @@ textarea,
 }
 
 /*
+ * The difference being looked at in a comparison (v1.39): one frame around its
+ * lines, open where they meet, and outside the letters.
+ */
+.diff-place {
+  position: relative;
+}
+.diff-place::before {
+  content: '';
+  position: absolute;
+  inset: 0 -0.5rem;
+  border-inline: 2px solid var(--accent);
+  pointer-events: none;
+}
+.diff-place-first::before {
+  border-top: 2px solid var(--accent);
+  border-start-start-radius: 4px;
+  border-start-end-radius: 4px;
+}
+.diff-place-last::before {
+  border-bottom: 2px solid var(--accent);
+  border-end-start-radius: 4px;
+  border-end-end-radius: 4px;
+}
+
+/*
  * A word of a sung text the singer may get wrong (ADR 0053).
  *
  * A dashed rule along the foot of the word, drawn as a background rather

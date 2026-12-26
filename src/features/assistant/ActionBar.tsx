@@ -55,6 +55,9 @@ interface Props {
       of five is five buttons competing with everything around them for the
       eye, and the owner asked for one that opens. */
   menu?: boolean
+  /** What was typed is on its way to disk. The actions read the text there, so
+      the menu waits the moment it takes, and says so. */
+  waits?: boolean
 }
 
 /** Whether the action's message reads the style dictionary, and so cannot be
@@ -109,6 +112,7 @@ export function ActionBar({
   hint,
   compact = false,
   menu = false,
+  waits = false,
 }: Props) {
   const { t } = useTranslation()
   const taskStarted = useTaskStarted()
@@ -276,7 +280,8 @@ export function ActionBar({
             // says this in a line under its heading; with only a button there
             // is nowhere to put a line, and losing it would leave a menu that
             // does not say which version it is about.
-            title={hint}
+            title={waits ? t('assistant.actionsWait') : hint}
+            disabled={waits}
           />
         }
       >

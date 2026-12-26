@@ -9,6 +9,7 @@ import { useBodyEditing } from '@/lib/useBodyEditing'
 import { labelOf } from '@/lib/useProfile'
 import { Stage } from '@/components/Stage'
 import { BodyPane, type Reading } from '@/features/work/tabs/versions/BodyPane'
+import { WhichVersion } from '@/features/work/tabs/versions/WhichVersion'
 
 interface Props {
   workId: string
@@ -49,15 +50,15 @@ export function BesideText({ workId, roles, role, versions, staged, onStage, onC
   if (shown === null) return null
 
   const name = labelOf(roles, role.key)
-  const standing = shown.is_main ? ` · ${t('versions.main')}` : ''
   const pane = (
     <BodyPane
       label={`${name} · v${String(shown.revision)}`}
       who={
-        <span className="truncate font-mono text-xs text-faint">
-          {name} · v{shown.revision}
-          {standing}
-        </span>
+        <WhichVersion
+          role={name}
+          revision={shown.revision}
+          about={[shown.is_main ? t('versions.main') : null]}
+        />
       }
       markdown={role.body === 'markdown'}
       sung={role.sung === true}

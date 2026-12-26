@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import type { NewVersion } from '@/lib/api/types'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, IDS, studio } from '@/test/workspace'
@@ -36,7 +37,25 @@ beforeEach(() => {
   })
   backend = mockBackend(answersFor(place))
   backend.answer('start_task', () => ({ chat_id: 'c', run_id: 'r', title: 'Compare' }))
+  minting(place, 6)
 })
+
+/** Typing makes the next revision, and the studio lists it. */
+function minting(place: ReturnType<typeof studio>, revision: number) {
+  backend.answer('create_version', ({ version }) => {
+    const asked = version as NewVersion
+    const made = {
+      ...place.versions.find((one) => one.id === IDS.lyrics)!,
+      id: 'v-made',
+      revision,
+      label: null,
+      body: asked.body,
+      parent_version_id: asked.parent_version_id ?? null,
+    }
+    place.versions.push(made)
+    return made
+  })
+}
 
 async function openVersion(id: string, compare = '') {
   const { client } = renderApp(`/works/${IDS.song}/versions?version=${id}${compare}`)
@@ -83,6 +102,22 @@ describe('two versions compared by the assistant', () => {
     await waitFor(() => expect(stops()).not.toHaveLength(0))
   })
 
+  it('is asked while the text is written, once what was typed is on disk', async () => {
+    const main = await openVersion(IDS.lyrics)
+    // A pen of its own over the review beside it.
+    fireEvent.click((await within(main).findAllByRole('button', { name: en.versions.edit }))[0]!)
+    const actions = within(main).getByRole('button', { name: en.assistant.actions })
+    expect(actions).toBeEnabled()
+    fireEvent.change(within(main).getByRole('textbox', { name: en.versions.edit }), {
+      target: { value: 'The lamp is lit' },
+    })
+    expect(actions).toBeDisabled()
+    expect(actions).toHaveAttribute('title', en.assistant.actionsWait)
+    await waitFor(() =>
+      expect(within(main).getByRole('button', { name: en.assistant.actions })).toBeEnabled(),
+    )
+  })
+
   it('is not offered while nothing stands beside the text', async () => {
     const main = await openVersion(IDS.lyrics)
     fireEvent.click(await within(main).findByRole('button', { name: en.assistant.actions }))
@@ -104,5 +139,76 @@ describe('two versions compared by the assistant', () => {
     expect(line('The lamp is out')).toHaveAttribute('aria-checked', 'true')
     expect(line('The tide is out')).toHaveAttribute('aria-checked', 'false')
     expect(line('The tide is in')).toHaveAttribute('aria-checked', 'false')
+  })
+})
+
+describe('the differences of two versions', () => {
+  // Three places: a line changed, a line gone, a line come in.
+  const NEWER = 'One\nTwo, new\nThree\nFive\nSix\nSeven'
+  const OLDER = 'One\nTwo, old\nThree\nFour\nFive\nSix'
+
+  beforeEach(() => {
+    const place = studio()
+    const open = place.versions.find((version) => version.id === IDS.lyrics)!
+    open.body = NEWER
+    open.revision = 5
+    open.label = 'With the lighthouse'
+    place.versions.push({
+      ...open,
+      id: 'v-older',
+      revision: 4,
+      label: 'The first draft',
+      body: OLDER,
+    })
+    backend = mockBackend(answersFor(place))
+    minting(place, 6)
+  })
+
+  const framedLines = (main: HTMLElement) =>
+    [...main.querySelectorAll('.diff-place')].map((line) => line.textContent.trim())
+  const next = (main: HTMLElement) =>
+    within(main).getByRole('button', { name: en.versions.nextDifference })
+
+  it('are walked one place at a time, both sides of each, from the first', async () => {
+    const main = await openVersion(IDS.lyrics, '&compare=v-older')
+    const steps = await within(main).findByRole('group', { name: en.versions.differences })
+    expect(steps).toHaveTextContent('1 of 3')
+    expect(framedLines(main)).toEqual(['Two, new', 'Two, old'])
+    // Which two they are, by number, whatever they are called.
+    expect(within(main).getAllByText('v4', { selector: 'span' })).not.toHaveLength(0)
+    expect(within(main).getAllByTitle('The first draft')).not.toHaveLength(0)
+
+    fireEvent.click(next(main))
+    expect(steps).toHaveTextContent('2 of 3')
+    expect(framedLines(main)).toEqual(['Four'])
+    fireEvent.keyDown(document.body, { key: 'F7', code: 'F7' })
+    expect(framedLines(main)).toEqual(['Seven'])
+    fireEvent.keyDown(document.body, { key: 'F7', code: 'F7' })
+    expect(steps).toHaveTextContent('1 of 3')
+    fireEvent.keyDown(document.body, { key: 'F7', code: 'F7', shiftKey: true })
+    expect(steps).toHaveTextContent('3 of 3')
+  })
+
+  it('take the caret along while the text is written, and stand where they were when it is saved', async () => {
+    const main = await openVersion(IDS.lyrics, '&compare=v-older')
+    fireEvent.click(await within(main).findByRole('button', { name: en.versions.edit }))
+    const field = within(main).getByRole<HTMLTextAreaElement>('textbox', { name: en.versions.edit })
+    field.focus()
+    fireEvent.keyDown(field, { key: 'F7', code: 'F7' })
+    fireEvent.keyDown(field, { key: 'F7', code: 'F7' })
+    expect(field.selectionStart).toBe(NEWER.indexOf('Seven'))
+
+    fireEvent.change(field, { target: { value: `${NEWER} seas` } })
+    await waitFor(() => expect(backend.argsOf('create_version')).toHaveLength(1))
+    await waitFor(() => expect(within(main).getAllByText('v6')).not.toHaveLength(0))
+    expect(within(main).getByRole('group', { name: en.versions.differences })).toHaveTextContent(
+      '3 of 3',
+    )
+  })
+
+  it('are not walked where there are none', async () => {
+    const main = await openVersion('v-older', '&compare=v-older')
+    await within(main).findByText('Four')
+    expect(within(main).queryByRole('group', { name: en.versions.differences })).toBeNull()
   })
 })

@@ -1,4 +1,5 @@
 import type { LineMark } from '@/components/ui/marked-text'
+import type { LineSpan } from '@/lib/diff'
 import { sectionLines } from '@/lib/sections'
 import { cn } from '@/lib/utils'
 
@@ -40,6 +41,28 @@ export const REPEAT_TINTS = 6
  */
 export const CHANGED_LINE =
   'relative before:absolute before:inset-y-0 before:-left-3 before:w-0.5 before:rounded-full before:bg-good'
+
+/**
+ * The lines of the difference being looked at, in one frame around them all
+ * (v1.39). Drawn beside the letters rather than over them, as the bar of a
+ * changed line is.
+ */
+export function framed(marks: readonly LineMark[], span: LineSpan | undefined): LineMark[] {
+  if (span === undefined || span.count === 0) return [...marks]
+  const byLine = new Map(marks.map((mark) => [mark.line, mark.className]))
+  const last = span.from + span.count - 1
+  for (let line = span.from; line <= last; line += 1)
+    byLine.set(
+      line,
+      cn(
+        byLine.get(line),
+        'diff-place',
+        line === span.from && 'diff-place-first',
+        line === last && 'diff-place-last',
+      ),
+    )
+  return [...byLine].map(([line, className]) => ({ line, className }))
+}
 
 /** The mockup's `.lyrics .sec`: a section header in the accent. */
 const SECTION = 'text-accent-2'

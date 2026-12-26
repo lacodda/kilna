@@ -92,7 +92,11 @@ export function MergeButton(props: Props) {
         onClick={() => setOpen(true)}
       >
         <Merge aria-hidden />
-        {t(byReview ? 'merge.byReview' : 'merge.open')}
+        {/* Over a narrow column, the mark alone: the versions' numbers and
+            the steps through the differences need the room more (v1.39). */}
+        <span className={cn(review === undefined && '@max-3xl:sr-only')}>
+          {t(byReview ? 'merge.byReview' : 'merge.open')}
+        </span>
       </Button>
       {/* A press beside the window does not put it away: a dozen choices are
           behind it. */}

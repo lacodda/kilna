@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changedLines, countChanges, diffLines, diffWords } from '@/lib/diff'
+import { changedLines, countChanges, differences, diffLines, diffWords } from '@/lib/diff'
 
 /** `s:`/`a:`/`r:` prefixes, so a whole result reads on one line. */
 const kinds = (before: string, after: string) =>
@@ -109,5 +109,39 @@ describe('a diff by the word (v0.171)', () => {
   it('says nothing changed of the same text, and everything of a new one', () => {
     expect(diffWords('one two', 'one two')).toEqual([{ kind: 'same', text: 'one two' }])
     expect(diffWords('', 'one two')).toEqual([{ kind: 'added', text: 'one two' }])
+  })
+})
+
+describe('differences', () => {
+  const places = (before: string, after: string) =>
+    differences(diffLines(before, after)).map(({ before: gone, after: came }) => [
+      [gone.from, gone.count],
+      [came.from, came.count],
+    ])
+
+  it('takes lines next to each other for one place', () => {
+    expect(places('a\nb\nc\nd', 'a\nB\nC\nd')).toEqual([
+      [
+        [1, 2],
+        [1, 2],
+      ],
+    ])
+  })
+
+  it('says where each side is after lines came or went', () => {
+    expect(places('a\ngone\nb\nc', 'a\nb\ncame\nc')).toEqual([
+      [
+        [1, 1],
+        [1, 0],
+      ],
+      [
+        [3, 0],
+        [2, 1],
+      ],
+    ])
+  })
+
+  it('finds none in two texts that are the same', () => {
+    expect(places('a\nb', 'a\nb')).toEqual([])
   })
 })

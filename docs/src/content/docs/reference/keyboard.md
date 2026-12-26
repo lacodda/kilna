@@ -54,6 +54,7 @@ or the key goes nowhere, the sequence is dropped and nothing happens — a forgo
 | `PageDown` | On the calendar: the month after, or the week after |
 | `Home` | On the calendar: today |
 | `E` | On a work's Versions: write in the open text; `Esc` puts the pen down |
+| `F7`, `Shift+F7` | With two versions side by side: the next place they part, the one before. Works while you type |
 | `A` | On Proposals: accept what is ticked |
 | `D` | On Proposals: turn it down |
 | `J`, `K` | On Proposals: the next one, the one before |

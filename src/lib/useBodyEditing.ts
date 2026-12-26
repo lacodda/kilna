@@ -54,6 +54,10 @@ export function useBodyEditing({ workId, role, open, onMinted, failure, current 
 
   const [text, setTextState] = useState(open?.body ?? '')
   const [status, setStatus] = useState<EditingStatus>('idle')
+  // The version whose text was put on screen. One minted by typing does not
+  // change it: the text is the one that was there, and what is kept about it
+  // - the difference being looked at - stands.
+  const [opened, setOpened] = useState(open?.id ?? null)
 
   // Refs rather than state for everything the write chain reads: a chain
   // started on one render must see the keystrokes of the renders after it.
@@ -90,6 +94,7 @@ export function useBodyEditing({ workId, role, open, onMinted, failure, current 
     about.current = aboutOf(open)
     latest.current = open.body
     setTextState(open.body)
+    setOpened(open.id)
   }, [open])
 
   const settle = useCallback(
@@ -191,7 +196,7 @@ export function useBodyEditing({ workId, role, open, onMinted, failure, current 
     [flush],
   )
 
-  return { text, setText, status, flush }
+  return { text, setText, status, flush, opened }
 }
 
 function isFrozen(cause: unknown): boolean {

@@ -113,6 +113,50 @@ export function changedLines(changes: Change[]): { added: Set<number>; removed: 
   return { added, removed }
 }
 
+/** Lines of one side that stand together: the first of them, and how many. */
+export interface LineSpan {
+  from: number
+  count: number
+}
+
+/** One place where two texts part: the lines gone from the one, and the lines
+ *  that came in the other. Either may be none. */
+export interface Difference {
+  before: LineSpan
+  after: LineSpan
+}
+
+/**
+ * The places where two texts part, in order. Lines next to each other are one
+ * place: a verse written anew is looked at once, not line by line.
+ */
+export function differences(changes: readonly Change[]): Difference[] {
+  const places: Difference[] = []
+  let before = 0
+  let after = 0
+  let open: Difference | null = null
+  for (const change of changes) {
+    if (change.kind === 'same') {
+      open = null
+      before += 1
+      after += 1
+      continue
+    }
+    if (open === null) {
+      open = { before: { from: before, count: 0 }, after: { from: after, count: 0 } }
+      places.push(open)
+    }
+    if (change.kind === 'removed') {
+      open.before.count += 1
+      before += 1
+    } else {
+      open.after.count += 1
+      after += 1
+    }
+  }
+  return places
+}
+
 /** How many words each side may have before a word diff gives up. */
 const WORD_LIMIT = 4000
 

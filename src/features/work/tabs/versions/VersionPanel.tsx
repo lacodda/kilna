@@ -27,6 +27,7 @@ import { Skeleton, SkeletonList } from '@/components/ui/skeleton'
 import { ListDetail, Pane } from '@/components/ui/frame'
 import { Loaded } from '@/components/Loaded'
 import { ActionBar } from '@/features/assistant/ActionBar'
+import { WhichVersion } from '@/features/work/tabs/versions/WhichVersion'
 import { BodyPane, type Reading } from '@/features/work/tabs/versions/BodyPane'
 import { BesideControl, type BesideOption } from '@/features/work/tabs/versions/BesideControl'
 import { BesideText } from '@/features/work/tabs/versions/BesideText'
@@ -516,9 +517,12 @@ export function VersionPanel({ workId }: Props) {
       <BodyPane
         label={`${labelOf(roles, shown.role)} · ${nameOf(shown)}`}
         who={
-          <span className="truncate font-mono text-xs text-faint">
-            {labelOf(roles, shown.role)} · {nameOf(shown)} · {formatDay(shown.created_at)}
-          </span>
+          <WhichVersion
+            role={labelOf(roles, shown.role)}
+            revision={shown.revision}
+            about={[shown.label, formatDay(shown.created_at)]}
+            inLane
+          />
         }
         tools={
           <>
@@ -575,9 +579,9 @@ export function VersionPanel({ workId }: Props) {
             )}
             {/* The profile's actions, on this very revision: a critique or a
                 score started here reads the text and comes back bound to it.
-                Not while it is being written: the revision the action would
-                read is the one the typing is replacing. */}
-            {!commentaryLane && reading !== 'edit' && (
+                While it is being written too (v1.39), once what was typed is
+                on disk: that is the text the action reads. */}
+            {!commentaryLane && (
               <ActionBar
                 workId={workId}
                 menu
@@ -592,6 +596,7 @@ export function VersionPanel({ workId }: Props) {
                     : undefined
                 }
                 hint={t('versions.actionsOn', { name: nameOf(shown) })}
+                waits={reading === 'edit' && editing.text !== shown.body}
               />
             )}
           </>
@@ -607,9 +612,14 @@ export function VersionPanel({ workId }: Props) {
         against={
           againstId !== null && compared.data != null
             ? {
-                label: nameOf(compared.data),
+                id: compared.data.id,
+                number: `v${String(compared.data.revision)}`,
+                label: compared.data.label ?? formatDay(compared.data.created_at),
                 body: compared.data.body,
-                here: openSummary === null ? '' : nameOf(openSummary),
+                here: {
+                  number: `v${String(shown.revision)}`,
+                  label: shown.label ?? formatDay(shown.created_at),
+                },
                 // A new version out of the two. It comes from the text on
                 // disk, so a line just typed is waited for.
                 tools: commentaryLane ? undefined : (
