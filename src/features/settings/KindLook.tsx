@@ -144,7 +144,7 @@ function CardTabs({ config, kind, onChange }: PartProps) {
         label={t('editor.look.tabs')}
         help={t('editor.look.tabsHint')}
       >
-        <div className="overflow-hidden rounded-lg border border-line text-sm">
+        <div className="ring-in overflow-hidden rounded-lg border border-line text-sm">
           <div className="flex h-8 items-center gap-2 border-b border-line px-2.5">
             <span aria-hidden className="w-4 shrink-0" />
             <span className="w-28 shrink-0 truncate font-medium">
@@ -231,7 +231,7 @@ function Sketch({
   return (
     <figure className="flex flex-col gap-1.5" aria-label={heading}>
       <figcaption className="caption">{heading}</figcaption>
-      <div className="overflow-hidden rounded-xl border border-line bg-raise">
+      <div className="ring-in overflow-hidden rounded-xl border border-line bg-raise">
         <div className="flex items-center gap-2 px-3 pt-2.5 pb-1.5">
           <KindTile config={config} kind={kind.key} className="size-6" />
           <b className="truncate text-sm font-semibold">{title}</b>
