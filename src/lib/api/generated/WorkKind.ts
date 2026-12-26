@@ -2,6 +2,7 @@
 import type { Axis } from "./Axis";
 import type { Conception } from "./Conception";
 import type { Kind } from "./Kind";
+import type { KindTab } from "./KindTab";
 import type { Lab } from "./Lab";
 import type { Label } from "./Label";
 import type { Need } from "./Need";
@@ -29,6 +30,12 @@ export type WorkKind = { key: string, label: Label,
  * to, or else a neutral page.
  */
 icon?: string | null, 
+/**
+ * The colour the glyph stands on, `#RRGGBB` (v1.40, ADR 0210): what
+ * tells a clip from its short where the two are listed together. Absent
+ * is a plain ground.
+ */
+colour?: string | null, 
 /**
  * What a work of this kind is judged on.
  */
@@ -115,6 +122,15 @@ made_title?: Label | null,
  * the kinds are the craft's.
  */
 open_on?: string | null, 
+/**
+ * The tabs of the card in an order of the craft's own, and those it does
+ * without (v1.40, ADR 0210). The words are the window's tab ids, unchecked
+ * for the reason `open_on` is: one this build does not draw is passed
+ * over. A tab not named here stands after the one it follows by default,
+ * so a tab a later build adds finds its place; absent is the order kilna
+ * ships.
+ */
+tabs?: Array<KindTab>, 
 /**
  * Where a work of this kind keeps its files on disk, under the media
  * folder this machine names for the workspace: `songs/{title}`.

@@ -38,6 +38,7 @@ import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { announceEdited } from '@/lib/edited'
 import { wordOf } from '@/lib/overview'
+import { KindTile } from '@/components/KindTile'
 import { workLink } from '@/lib/wikilink'
 import { say } from '@/lib/toast'
 import {
@@ -130,6 +131,7 @@ function BackLink() {
 
 export function CardHeader({ work, tabs, counts, onDelete, folded = false, onUnfold }: Props) {
   const { t } = useTranslation()
+  const { config } = useProfile()
   const cover = useCovers(COVER_BAND).get(work.id)
   // Folding is a height, so it can be eased; not under reduced motion.
   const easing =
@@ -163,6 +165,7 @@ export function CardHeader({ work, tabs, counts, onDelete, folded = false, onUnf
           of the title. */}
       <div className="px-4 pt-2.25">
         <div className="flex flex-wrap items-center gap-x-2.25 gap-y-1.5">
+          <KindTile config={config} kind={work.kind} className="size-6" />
           <Title work={work} />
 
           {/* Pushed to the end of the row: the actions are what you reach

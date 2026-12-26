@@ -120,7 +120,8 @@ export function workIcon(config: ProfileConfig, kind: string): LucideIcon {
   return releaseIcon(glyphOf(config, kind))
 }
 
-function glyphOf(config: ProfileConfig, kind: string): string {
+/** The glyph's name: the kind's own, or the first place's. */
+export function glyphOf(config: ProfileConfig, kind: string): string {
   const entry = config.work_kinds.find((one) => one.key === kind)
   return entry?.icon ?? entry?.release_kinds?.[0]?.icon ?? 'file-text'
 }

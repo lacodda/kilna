@@ -8,6 +8,9 @@ import {
   openingTab,
   type Tab,
   TABS,
+  arrangementOf,
+  inOrder,
+  tabsToArrange,
   tabCounts,
   tabsOf,
   tabsOfKind,
@@ -44,6 +47,8 @@ function facts(
       conception: false,
       links: false,
       cover: false,
+      frame: false,
+      comments: false,
       splice: false,
       ...holds,
     },
@@ -304,5 +309,67 @@ describe("the card's tabs", () => {
       })
       expect(tabCounts({ ...none, comments: 5 }).comments).toEqual({ value: 5, waiting: false })
     })
+  })
+
+  it('stand in the order a kind asks for, the overview first (v1.40)', () => {
+    const arranged = [
+      { key: 'files' },
+      { key: 'overview' },
+      { key: 'nowhere' },
+      { key: 'versions' },
+    ]
+    expect(inOrder([])).toEqual([...TABS])
+    const order = inOrder(arranged)
+    expect(order.slice(0, 2)).toEqual(['overview', 'conception'])
+    expect(order.indexOf('files')).toBeLessThan(order.indexOf('versions'))
+    // One the kind does not name follows the tab it follows by default.
+    expect(order[order.indexOf('versions') + 1]).toBe('trials')
+    expect(order[order.indexOf('files') + 1]).toBe('links')
+    expect([...order].sort()).toEqual([...TABS].sort())
+  })
+
+  it('leave out a hidden tab, and bring it back on a work that holds something there', () => {
+    const arranged = [
+      { key: 'score', hidden: true },
+      { key: 'history', hidden: true },
+    ]
+    const names = { roles: true, axes: true }
+    expect(tabsOf({ ...facts(names), arranged })).not.toContain('score')
+    expect(tabsOf({ ...facts(names, { scores: true }), arranged })).toContain('score')
+    // The history is read elsewhere too: hidden, it stays hidden.
+    expect(tabsOf({ ...facts(names, { scores: true }), arranged })).not.toContain('history')
+    // The overview is where an empty card opens, whatever the profile says.
+    expect(tabsOf({ ...facts(), arranged: [{ key: 'overview', hidden: true }] })).toContain(
+      'overview',
+    )
+  })
+
+  it('trust the address of a hidden tab until the counts can say it is empty', () => {
+    const config = structuredClone(studio().profile.config)
+    config.work_kinds[0]!.tabs = [{ key: 'versions', hidden: true }]
+    const work = { kind: config.work_kinds[0]!.key, cover: coverOf() }
+    expect(tabsOf(factsOf(config, work))).toContain('versions')
+    expect(tabsOf(factsOf(config, work, { ...NOTHING_COUNTED }))).not.toContain('versions')
+    expect(tabsOf(factsOf(config, work, { ...NOTHING_COUNTED, versions: 1 }))).toContain('versions')
+    expect(tabsOfKind(config, work.kind)).not.toContain('versions')
+  })
+
+  it('are arranged with the hidden among them, and kept only when changed', () => {
+    const config = structuredClone(studio().profile.config)
+    const rows = tabsToArrange(config, 'short')
+    expect(rows[0]).toEqual({ tab: 'overview', hidden: false })
+    expect(rows.map((row) => row.tab)).toEqual(expect.arrayContaining(['scenes', 'build', 'cuts']))
+    expect(arrangementOf(rows)).toEqual([])
+
+    const hidden = rows.map((row) => (row.tab === 'cover' ? { ...row, hidden: true } : row))
+    const kept = arrangementOf(hidden)
+    expect(kept.find((tab) => tab.key === 'cover')).toEqual({ key: 'cover', hidden: true })
+    expect(kept.find((tab) => tab.key === 'scenes')).toEqual({ key: 'scenes' })
+    expect(kept.some((tab) => tab.key === 'overview')).toBe(false)
+    config.work_kinds.find((kind) => kind.key === 'short')!.tabs = kept
+    expect(tabsToArrange(config, 'short')).toEqual(hidden)
+
+    const moved = [rows[0]!, rows.at(-1)!, ...rows.slice(1, -1)]
+    expect(arrangementOf(moved)[0]!.key).toBe(rows.at(-1)!.tab)
   })
 })

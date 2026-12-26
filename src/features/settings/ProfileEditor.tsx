@@ -161,6 +161,7 @@ export function ProfileEditor() {
             // A part of its own per kind: what was typed for one kind's new
             // axis must not stand in the box of the next.
             key={kind.key}
+            config={config}
             kind={kind}
             onChange={(changes) => setKind(kind.key, changes)}
             problemsAt={problemsAt}

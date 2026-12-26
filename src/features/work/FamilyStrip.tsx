@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import type { Publication, Work } from '@/lib/api/types'
 import { coverFor } from '@/lib/cover'
 import { queries } from '@/lib/query/queries'
-import { WorkGlyph } from '@/lib/releaseIcon'
+import { KindTile } from '@/components/KindTile'
 import { useCovers } from '@/lib/useCovers'
 import { labelOf, useProfile } from '@/lib/useProfile'
 import { cn } from '@/lib/utils'
@@ -89,9 +89,12 @@ function FamilyMember({ member, open }: { member: Member; open: boolean }) {
   )
   const face =
     cover === undefined ? (
-      <span className="flex size-8 items-center justify-center rounded-sm border border-line bg-soft text-dim">
-        <WorkGlyph config={config} kind={member.kind} className="size-4" />
-      </span>
+      <KindTile
+        config={config}
+        kind={member.kind}
+        className="flex size-8 rounded-sm"
+        glyph="size-4"
+      />
     ) : (
       <img
         src={cover}

@@ -1664,6 +1664,45 @@ fn a_kind_keeps_the_tab_its_works_open_on() {
     assert!(config.validate().is_empty(), "{:?}", config.validate());
 }
 
+/// The colour of a kind and the tabs of its card (ADR 0210): absent from a
+/// document that never chose, a tab of a later build kept, and a colour that
+/// is not one or a tab named twice refused with its kind.
+#[test]
+fn a_kind_keeps_its_colour_and_the_tabs_of_its_card() {
+    let tab = |key: &str, hidden: bool| KindTab {
+        key: key.into(),
+        hidden,
+    };
+    let mut config = studio();
+    let written = serde_json::to_value(&config.work_kinds[0]).unwrap();
+    assert!(written.get("tabs").is_none() && written.get("colour").is_none());
+
+    config.work_kinds[0].colour = Some("#0B68CB".into());
+    config.work_kinds[0].tabs = vec![
+        tab("versions", false),
+        tab("score", true),
+        tab("a-tab-from-tomorrow", false),
+    ];
+    assert!(config.validate().is_empty(), "{:?}", config.validate());
+    let written = serde_json::to_value(&config.work_kinds[0]).unwrap();
+    assert_eq!(
+        written["tabs"][0],
+        serde_json::json!({ "key": "versions" }),
+        "a tab that is drawn says only where it stands"
+    );
+    let read: WorkKind = serde_json::from_value(written).unwrap();
+    assert_eq!(read.tabs, config.work_kinds[0].tabs);
+
+    config.work_kinds[0].colour = Some("blue".into());
+    config.work_kinds[0].tabs.push(tab("versions", true));
+    let codes: Vec<String> = config
+        .problems()
+        .iter()
+        .map(|problem| problem.key.clone())
+        .collect();
+    assert_eq!(codes, ["problem.repeatedKey", "problem.kindColour"]);
+}
+
 #[test]
 fn a_release_field_with_a_hole_in_it_is_refused_at_save() {
     let config = audio_fields(vec![

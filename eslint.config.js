@@ -22,12 +22,16 @@ export default tseslint.config(
   // a scheme of a cover's frame is drawn in the picture's own colours, which
   // the tests of the constructor and of the pack catalogue write out; a space's colour is a palette this
   // app owns too, kept in the space's file, with a white mark on each (v0.109).
+  // A kind of work's colour is one of the same, kept in the profile (v1.40).
   // (The mark, the other such exception, is dowel's ProductMark now and draws
   // itself.)
   {
     files: [
       'src/lib/cover.ts',
       'src/features/spaces/look.tsx',
+      'src/components/KindTile.tsx',
+      'src/lib/colour.test.ts',
+      'src/features/settings/KindLook.test.tsx',
       'src/lib/ideas.test.ts',
       'src/lib/styleBrick.ts',
       'src/lib/styleBrick.test.ts',

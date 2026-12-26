@@ -1,4 +1,4 @@
-import type { CardCounts, ProfileConfig, Work } from '@/lib/api/types'
+import type { CardCounts, KindTab, ProfileConfig, Work } from '@/lib/api/types'
 import { conceptionOf } from '@/lib/conception'
 import { canBeCut } from '@/lib/cuts'
 import { vocabularyOf } from '@/lib/useProfile'
@@ -91,6 +91,11 @@ export interface CardFacts {
     trials: boolean
     /** Any block of a cover prompt with words in it. */
     cover: boolean
+    /** A still, a loop or a picture framed: what a hidden Frame tab would
+        put out of reach. */
+    frame: boolean
+    /** Comments of the audience. */
+    comments: boolean
     /** Notes attached to it, or cards on a board of its conception: what
         the Conception tab lists, whatever the kind says now. */
     conception: boolean
@@ -105,6 +110,9 @@ export interface CardFacts {
   /** The simple-video plugin is installed and on (v0.149): a work that goes
       out itself can be built into a video. */
   renderer?: boolean
+  /** The tabs of the kind's card in an order of its own, and those it does
+      without (v1.40, ADR 0210). */
+  arranged?: readonly KindTab[]
 }
 
 /** Whether a tab exists for these facts; `null` for a tab every work has. */
@@ -150,6 +158,28 @@ const RULES: Readonly<Record<Tab, Rule>> = {
   assistant: null,
   history: null,
 }
+
+/**
+ * What brings a hidden tab back (v1.40): the rows only it shows. A tab that
+ * is not here holds nothing of the work's own - its history, its
+ * conversations and its builds are read elsewhere too - and stays hidden.
+ */
+const HELD: Readonly<Partial<Record<Tab, (holds: CardFacts['holds']) => boolean>>> = {
+  conception: (holds) => holds.conception,
+  versions: (holds) => holds.versions,
+  trials: (holds) => holds.trials,
+  scenes: (holds) => holds.scenes,
+  cover: (holds) => holds.cover,
+  frame: (holds) => holds.frame,
+  cuts: (holds) => holds.splice,
+  score: (holds) => holds.scores,
+  files: (holds) => holds.files,
+  links: (holds) => holds.links,
+  comments: (holds) => holds.comments,
+}
+
+/** Whether a hidden tab comes back on a work that holds what it shows. */
+export const comesBack = (tab: Tab): boolean => HELD[tab] !== undefined
 
 /**
  * The tab a card opens on when neither the URL nor the work's kind says.
@@ -220,11 +250,33 @@ export function isTab(value: string | undefined): value is Tab {
   return value !== undefined && (TABS as readonly string[]).includes(value)
 }
 
+/**
+ * Every tab in the order a kind asks for. The overview is first and always
+ * there: it is where a card with nothing in it opens. A tab the kind does not
+ * name - one a later build added - stands after the one it follows by
+ * default, wherever that was moved.
+ */
+export function inOrder(arranged: readonly KindTab[]): Tab[] {
+  const order: Tab[] = [DEFAULT_TAB]
+  for (const { key } of arranged) {
+    if (isTab(key) && !order.includes(key)) order.push(key)
+  }
+  TABS.forEach((tab, place) => {
+    if (order.includes(tab)) return
+    order.splice(order.indexOf(TABS[place - 1]!) + 1, 0, tab)
+  })
+  return order
+}
+
 /** The tabs this work draws, in order. */
 export function tabsOf(facts: CardFacts): Tab[] {
-  return TABS.filter((tab) => {
+  const arranged = facts.arranged ?? []
+  const hidden = new Set(arranged.filter((tab) => tab.hidden).map((tab) => tab.key))
+  return inOrder(arranged).filter((tab) => {
     const rule = RULES[tab]
-    return rule === null || rule(facts)
+    if (rule !== null && !rule(facts)) return false
+    if (tab === DEFAULT_TAB || !hidden.has(tab)) return true
+    return HELD[tab]?.(facts.holds) ?? false
   })
 }
 
@@ -259,7 +311,7 @@ export const NOTHING_COUNTED: CardCounts = {
  */
 export function factsOf(
   config: ProfileConfig,
-  work: Pick<Work, 'kind' | 'cover'>,
+  work: Pick<Work, 'kind' | 'cover'> & Partial<Pick<Work, 'frame'>>,
   counts?: CardCounts,
   renderer = false,
 ): CardFacts {
@@ -267,6 +319,7 @@ export function factsOf(
   const known = counts !== undefined
   return {
     renderer,
+    arranged: arrangedFor(config, work.kind),
     names: namesOf(config, work.kind),
     holds: {
       versions: !known || counts.versions > 0,
@@ -278,6 +331,8 @@ export function factsOf(
       links: !known || counts.sources + counts.derived > 0,
       // Read off the work itself, which is already here.
       cover: coverHoldsAnything(work.cover),
+      frame: work.frame !== undefined && frameHoldsAnything(work.frame),
+      comments: !known || counts.comments > 0,
       splice:
         !known ||
         canBeCut(
@@ -289,6 +344,21 @@ export function factsOf(
         ),
     },
   }
+}
+
+function arrangedFor(config: ProfileConfig, kind: string): readonly KindTab[] {
+  return config.work_kinds.find((entry) => entry.key === kind)?.tabs ?? []
+}
+
+/** Whether anything was made in a frame: a still or a loop written, or a
+ *  picture placed. */
+function frameHoldsAnything(frame: Work['frame']): boolean {
+  return (
+    frame.still.trim() !== '' ||
+    frame.motion.trim() !== '' ||
+    frame.built !== null ||
+    frame.framing !== null
+  )
 }
 
 /** What a kind names, read off its vocabulary. */
@@ -322,18 +392,63 @@ function namesOf(config: ProfileConfig, kind: string): CardFacts['names'] {
 export function tabsOfKind(config: ProfileConfig, kind: string): Tab[] {
   return tabsOf({
     names: namesOf(config, kind),
-    holds: {
-      versions: false,
-      scores: false,
-      scenes: false,
-      files: false,
-      trials: false,
-      conception: false,
-      links: false,
-      cover: false,
-      splice: false,
-    },
+    holds: NOTHING_HELD,
+    arranged: arrangedFor(config, kind),
   })
+}
+
+const NOTHING_HELD: CardFacts['holds'] = {
+  versions: false,
+  scores: false,
+  scenes: false,
+  files: false,
+  trials: false,
+  conception: false,
+  links: false,
+  cover: false,
+  frame: false,
+  comments: false,
+  splice: false,
+}
+
+/**
+ * The tabs a kind's card is arranged of (Settings -> Profile), in its order:
+ * every one a work of the kind may draw, the hidden among them. A build
+ * waits for its plugin and a splice for a work to be cut from; their places
+ * are chosen before either is there.
+ */
+export function tabsToArrange(
+  config: ProfileConfig,
+  kind: string,
+): { tab: Tab; hidden: boolean }[] {
+  const names = namesOf(config, kind)
+  const arranged = arrangedFor(config, kind)
+  const drawn = new Set(
+    tabsOf({
+      names,
+      holds: { ...NOTHING_HELD, links: true, splice: names.storyboard },
+      renderer: true,
+    }),
+  )
+  return inOrder(arranged)
+    .filter((tab) => drawn.has(tab))
+    .map((tab) => ({ tab, hidden: arranged.some((one) => one.key === tab && one.hidden) }))
+}
+
+/**
+ * What a kind keeps of an arrangement: every tab in its place and the hidden
+ * marked, or nothing where it reads as kilna ships it - so a kind put back
+ * follows the default again, whatever it becomes.
+ */
+export function arrangementOf(rows: readonly { tab: Tab; hidden: boolean }[]): KindTab[] {
+  const places = rows.map(({ tab }) => TABS.indexOf(tab))
+  const asShipped =
+    rows.every((row) => !row.hidden) &&
+    places.every((place, at) => at === 0 || place > places[at - 1]!)
+  if (asShipped) return []
+  return rows
+    .filter(({ tab }) => tab !== DEFAULT_TAB)
+    .map(({ tab, hidden }) => (hidden ? { key: tab, hidden } : { key: tab }))
 }
 
 /** The number beside a tab. */

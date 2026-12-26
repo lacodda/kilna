@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import type { WorkKind } from '@/lib/api/types'
+import type { ProfileConfig, WorkKind } from '@/lib/api/types'
 import { fileRuleProblem, folderProblem } from '@/lib/folder'
 import { AxesEditor } from '@/features/settings/AxesEditor'
 import { CheckedInput } from '@/features/settings/CheckedInput'
+import { KindLook } from '@/features/settings/KindLook'
 import {
   ReleaseKindsEditor,
   RolesEditor,
@@ -28,10 +29,13 @@ import type { ProblemsAt } from '@/features/settings/useProfileProblems'
  * versions and releases are stored under them.
  */
 export function KindVocabulary({
+  config,
   kind,
   onChange,
   problemsAt,
 }: {
+  /** The profile the kind is of, as it is being edited. */
+  config: ProfileConfig
   kind: WorkKind
   onChange: (changes: Partial<WorkKind>) => void
   /** What is wrong, by place - said under the row it is about. The places
@@ -46,6 +50,9 @@ export function KindVocabulary({
 
   return (
     <section className="flex flex-col gap-5">
+      {/* What tells the kind from another, and the card its works open as
+          (v1.40, ADR 0210). */}
+      <KindLook config={config} kind={kind} onChange={onChange} />
       <StatusesEditor
         at={`${place}/statuses`}
         statuses={kind.statuses ?? []}

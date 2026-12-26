@@ -417,10 +417,7 @@ impl ProfileConfig {
         );
         for mood in &axes.moods {
             let hex = &mood.color;
-            if !(hex.len() == 7
-                && hex.starts_with('#')
-                && hex[1..].chars().all(|c| c.is_ascii_hexdigit()))
-            {
+            if !is_colour(hex) {
                 problems.push(
                     Reason::of("problem.vibeColour")
                         .param("key", mood.key.clone())
@@ -465,9 +462,7 @@ impl ProfileConfig {
                 );
             }
             if let Some(hex) = &stage.hex
-                && !(hex.len() == 7
-                    && hex.starts_with('#')
-                    && hex[1..].chars().all(|c| c.is_ascii_hexdigit()))
+                && !is_colour(hex)
             {
                 problems.push(
                     Reason::of("problem.stageColour")

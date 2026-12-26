@@ -576,6 +576,11 @@ fn by_count(count: usize, one: Reason, many: Reason) -> Reason {
     if count == 1 { one } else { many }
 }
 
+/// Whether a colour is written the one way a profile keeps one: `#RRGGBB`.
+fn is_colour(hex: &str) -> bool {
+    hex.len() == 7 && hex.starts_with('#') && hex[1..].chars().all(|c| c.is_ascii_hexdigit())
+}
+
 /// Keys that repeat or are blank, reported with their position. `what` says
 /// which list the keys are of, as a reason (`place.workKinds`).
 fn unique(problems: &mut Vec<Reason>, what: Reason, keys: impl Iterator<Item = String>) {

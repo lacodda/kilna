@@ -125,7 +125,7 @@ const KIND_LISTS = [
 
 /** What the editor shows beside the lists, by the part it is on. */
 const CRAFT_FIELDS = ['rhythm', 'cover_ideas', 'cover_references', 'guard'] as const
-const KIND_FIELDS = ['made_title', 'folder', 'file'] as const
+const KIND_FIELDS = ['icon', 'colour', 'tabs', 'made_title', 'folder', 'file'] as const
 
 /** Every list and field a part of the editor shows. */
 function shownIn(

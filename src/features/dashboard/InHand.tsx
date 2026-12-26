@@ -6,7 +6,7 @@ import { coverStyle } from '@/lib/cover'
 import { formatDay } from '@/lib/format'
 import { badgeVariantOf } from '@/lib/markIcon'
 import { PANEL_VIEWS, type PanelView } from '@/lib/panels'
-import { WorkGlyph } from '@/lib/releaseIcon'
+import { KindTile } from '@/components/KindTile'
 import { stageAt } from '@/lib/stages'
 import { useEntryState } from '@/lib/trail'
 import { useCovers } from '@/lib/useCovers'
@@ -71,7 +71,14 @@ export function InHand({ kind, works, view, onView, onSelect }: Props) {
   const title = wide ? t('dashboard.inHand', { kind: name }) : name
   return (
     <LeadPanel
-      icon={<WorkGlyph config={profile.config} kind={kind.key} className="size-3.5 shrink-0" />}
+      icon={
+        <KindTile
+          config={profile.config}
+          kind={kind.key}
+          className="size-4.5 rounded-sm"
+          glyph="size-3"
+        />
+      }
       title={title}
       count={works.length}
       aside={

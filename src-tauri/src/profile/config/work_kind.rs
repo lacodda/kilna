@@ -27,6 +27,11 @@ pub struct WorkKind {
     /// to, or else a neutral page.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub icon: Option<String>,
+    /// The colour the glyph stands on, `#RRGGBB` (v1.40, ADR 0210): what
+    /// tells a clip from its short where the two are listed together. Absent
+    /// is a plain ground.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub colour: Option<String>,
     /// What a work of this kind is judged on.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub axes: Vec<Axis>,
@@ -107,6 +112,14 @@ pub struct WorkKind {
     /// the kinds are the craft's.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub open_on: Option<String>,
+    /// The tabs of the card in an order of the craft's own, and those it does
+    /// without (v1.40, ADR 0210). The words are the window's tab ids, unchecked
+    /// for the reason `open_on` is: one this build does not draw is passed
+    /// over. A tab not named here stands after the one it follows by default,
+    /// so a tab a later build adds finds its place; absent is the order kilna
+    /// ships.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tabs: Vec<KindTab>,
     /// Where a work of this kind keeps its files on disk, under the media
     /// folder this machine names for the workspace: `songs/{title}`.
     /// `{title}` reads the work's title and `{key}` one of its fields;
@@ -168,12 +181,24 @@ pub struct WorkKind {
     pub quiet: Vec<Need>,
 }
 
+/// A tab of the card, as a kind of work has it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+pub struct KindTab {
+    /// The window's own id of the tab: `scenes`, `score`.
+    pub key: String,
+    /// Not drawn on a work of this kind - unless the work holds something
+    /// only this tab shows, which hiding would put out of reach.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub hidden: bool,
+}
+
 impl WorkKind {
     pub fn new(key: &str, label: &str) -> Self {
         Self {
             key: key.to_owned(),
             label: Label::from(label),
             icon: None,
+            colour: None,
             axes: Vec::new(),
             tiers: Vec::new(),
             version_roles: Vec::new(),
@@ -187,6 +212,7 @@ impl WorkKind {
             frame: false,
             made_title: None,
             open_on: None,
+            tabs: Vec::new(),
             file: None,
             files_named: None,
             folder: None,
@@ -399,6 +425,20 @@ impl WorkKind {
             Reason::of("place.sceneBlocks").param("in", place.clone()),
             self.scene_blocks.iter().map(|b| b.key.clone()),
         );
+        unique(
+            problems,
+            Reason::of("place.tabs").param("in", place.clone()),
+            self.tabs.iter().map(|t| t.key.clone()),
+        );
+        if let Some(colour) = &self.colour
+            && !is_colour(colour)
+        {
+            problems.push(
+                Reason::of("problem.kindColour")
+                    .param("place", place.clone())
+                    .param("colour", colour.clone()),
+            );
+        }
 
         if self.statuses.is_empty() {
             problems.push(Reason::of("problem.noStatuses").param("place", place.clone()));

@@ -106,7 +106,9 @@ the whole document, laid out in parts:
   the stage dial, the order of
   the style dictionary's types, the pace, the cover ideas and the guard of
   repeats.
-- **One part per kind of work** — its statuses and what each means to the
+- **One part per kind of work** — its icon and colour, the tabs of its card
+  (put in order, and hidden where its works do without them, since v1.40), its
+  statuses and what each means to the
   automation, its version roles, its axes (weight, scale, the kind of answer,
   what the axis asks, the answers of a choice, the rubric), its tiers, its
   kinds of release and how each weighs the axes, what a release needs before

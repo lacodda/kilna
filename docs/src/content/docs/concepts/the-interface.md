@@ -77,6 +77,12 @@ kind opens there until you choose again - see
 profile, by kind
 ([`open_on`](/kilna/reference/profile-document/#work_kinds-release_kinds-collection_kinds)).
 
+**Which tabs a card has, and in what order**, is the kind's too (since v1.40): in
+**Settings › Profile**, on the kind's own part, a tab is dragged to its place or
+switched off. A hidden tab comes back on a work that already holds something there,
+so nothing made is out of reach. The kind's icon and colour are chosen above it;
+they stand before the name of every work of the kind.
+
 ## The title bar
 
 There is one bar rather than a system one over an application one, as in
