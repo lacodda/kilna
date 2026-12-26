@@ -85,6 +85,8 @@ pub struct PackBrick {
     pub type_key: String,
     pub label: Label,
     /// The family it is filed under: the pack's own, registered on install.
+    /// A type's style may stand under none (v1.40), said by an empty word.
+    #[serde(default)]
     pub family: String,
     /// The words that go into a prompt, in English, naming no artist.
     pub description: String,
@@ -135,8 +137,8 @@ impl PackBrick {
             type_key: &self.type_key,
             name: self.label.as_str(),
             label: Some(&self.label),
-            family: Some(&self.family),
-            description: Some(&self.description),
+            family: Some(self.family.as_str()).filter(|text| !text.is_empty()),
+            description: Some(self.description.as_str()).filter(|text| !text.is_empty()),
             when_to_use: self.when.as_deref(),
             colours: &self.colours,
             sample: self.sample.as_deref(),
@@ -165,16 +167,24 @@ impl PackBrick {
     /// The brick as kilna ships it (v0.175), from `entry`'s pack; `given`
     /// is the fingerprint of the words the space's brick was last given.
     pub fn shipped(&self, entry: &PackEntry, given: Option<&str>) -> Shipped {
-        let digest = self.digest();
-        Shipped {
-            from: ShippedFrom::Pack {
+        self.said_by(
+            ShippedFrom::Pack {
                 id: entry.id.clone(),
                 title: entry.title.clone(),
             },
+            given,
+        )
+    }
+
+    /// The same, from whoever gives it: a pack, or a type of space.
+    pub fn said_by(&self, from: ShippedFrom, given: Option<&str>) -> Shipped {
+        let digest = self.digest();
+        Shipped {
+            from,
             type_key: self.type_key.clone(),
             name: self.label.as_str().to_owned(),
             label: self.label.clone(),
-            family: Some(self.family.clone()),
+            family: Some(self.family.clone()).filter(|text| !text.is_empty()),
             description: self.description.clone(),
             when_to_use: self.when.clone(),
             explanation: self.explanation.clone(),
@@ -185,6 +195,28 @@ impl PackBrick {
             framing: self.framing,
             newer: given.is_some_and(|given| given != digest),
             digest,
+        }
+    }
+
+    /// The brick a space makes of it.
+    pub fn arriving(&self, source: String) -> NewStyleBrick {
+        NewStyleBrick {
+            type_key: self.type_key.clone(),
+            name: self.label.as_str().to_owned(),
+            label: Some(self.label.clone()),
+            description: Some(self.description.clone()).filter(|text| !text.is_empty()),
+            family: Some(self.family.clone()).filter(|text| !text.is_empty()),
+            when_to_use: self.when.clone(),
+            colours: Some(self.colours.clone()),
+            sample: self.sample.clone(),
+            explanation: self.explanation.clone(),
+            set_key: Some(self.key.clone()),
+            set_digest: Some(self.digest()),
+            source: Some(source),
+            contract: Some(self.contract()),
+            facets: Some(self.facets.clone()),
+            framing: self.framing,
+            ..NewStyleBrick::default()
         }
     }
 }
@@ -761,28 +793,7 @@ pub fn install(
                     }
                     continue;
                 }
-                crate::actions::style::create_given(
-                    conn,
-                    &id,
-                    NewStyleBrick {
-                        type_key: brick.type_key.clone(),
-                        name: brick.label.as_str().to_owned(),
-                        label: Some(brick.label.clone()),
-                        description: Some(brick.description.clone()),
-                        family: Some(brick.family.clone()),
-                        when_to_use: brick.when.clone(),
-                        colours: Some(brick.colours.clone()),
-                        sample: brick.sample.clone(),
-                        explanation: brick.explanation.clone(),
-                        set_key: Some(brick.key.clone()),
-                        set_digest: Some(brick.digest()),
-                        source: Some(source.clone()),
-                        contract: Some(brick.contract()),
-                        facets: Some(brick.facets.clone()),
-                        framing: brick.framing,
-                        ..NewStyleBrick::default()
-                    },
-                )?;
+                crate::actions::style::create_given(conn, &id, brick.arriving(source.clone()))?;
                 done.added += 1;
                 // The pack's preview is the brick's first picture (FR-05
                 // 5.2): kept in the space's own folder like any reference,

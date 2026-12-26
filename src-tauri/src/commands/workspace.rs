@@ -3,7 +3,7 @@
 use tauri::State;
 
 use crate::actions;
-use crate::error::Result;
+use crate::error::{Error, Result};
 use crate::profile::{self, Profile, Workspace};
 use crate::state::AppState;
 
@@ -26,33 +26,71 @@ pub fn update_profile_config(
     Ok(updated)
 }
 
-/// The shipped profile the space's stands on, whole: what the editor reads
-/// each entry against.
+/// What the space's profile stands on, whole - the type it was made of, or a
+/// shipped profile: what the editor reads each entry against.
 #[tauri::command]
 pub fn profile_base(
     state: State<'_, AppState>,
     id: String,
 ) -> Result<Option<profile::shipped::ProfileBase>> {
-    profile::shipped::base(&state.conn(), &id)
+    let followed = profile::follow::read(&state.conn(), &id)?;
+    let now = match followed {
+        Some(followed) => crate::space::types::words(&state.app(), &followed.words.id)?,
+        None => None,
+    };
+    profile::shipped::base(&state.conn(), &id, now.as_ref())
 }
 
-/// The profiles the space's could stand on, and what moving there does.
+/// The profiles the space's could stand on - the person's types and the
+/// shipped ones - and what moving there does.
 #[tauri::command(async)]
 pub fn profile_bases(
     state: State<'_, AppState>,
     id: String,
 ) -> Result<Vec<profile::rebase::BaseChoice>> {
-    profile::rebase::choices(&state.conn(), &id)
+    let types = crate::space::types::to_stand_on(&state.app())?;
+    profile::rebase::choices(&state.conn(), &id, &types)
 }
 
-/// Stand the profile on another shipped one, its owner's words with it.
+/// Stand the profile on another base, its owner's words with it: a shipped
+/// profile by its key, or a type of the person's by its id.
 #[tauri::command(async)]
-pub fn change_profile_base(state: State<'_, AppState>, id: String, key: String) -> Result<Profile> {
+pub fn change_profile_base(
+    state: State<'_, AppState>,
+    id: String,
+    key: String,
+    type_id: Option<String>,
+) -> Result<Profile> {
+    use crate::profile::rebase::Onto;
+    use crate::space::types;
+
+    let unknown = |base: &str| Error::refused("profile.unknownBase").param("base", base);
+    let of_type = type_id
+        .as_deref()
+        .map(|type_id| -> Result<_> {
+            let app = state.app();
+            let words = types::words(&app, type_id)?.ok_or_else(|| unknown(type_id))?;
+            Ok((
+                words,
+                types::get(&app, type_id)?.description,
+                types::styles(&app, type_id)?,
+            ))
+        })
+        .transpose()?;
+    let shipped = profile::shipped_profile(&key)?;
     let moved = {
         let conn = state.conn();
-        let moved = actions::profile::change_base(&conn, &id, &key)?;
+        let to = match (&of_type, &shipped) {
+            (Some((words, description, _)), _) => Onto::Type(words, description.as_deref()),
+            (None, Some(shipped)) => Onto::Shipped(shipped),
+            (None, None) => return Err(unknown(&key)),
+        };
+        let moved = actions::profile::change_base(&conn, &id, to)?;
         // The new base's styles, as a space of its kind is given them.
         crate::style_set::seed(&conn)?;
+        if let Some((words, _, styles)) = &of_type {
+            types::lay_styles(&conn, &moved, &words.id, styles)?;
+        }
         crate::cloud::place::settle(&conn, &id, &moved.config)?;
         moved
     };

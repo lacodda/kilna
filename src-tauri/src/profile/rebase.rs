@@ -19,8 +19,9 @@ use rusqlite::{Connection, params};
 use serde::Serialize;
 use serde_json::{Map, Value};
 
-use super::Footing;
 use super::config::{Label, ProfileConfig};
+use super::follow::{Followed, Words};
+use super::{BuiltinProfile, Footing};
 use crate::error::{Error, Result};
 
 const KINDS: &str = "work_kinds";
@@ -205,11 +206,76 @@ pub fn onto(
     Ok(serde_json::from_value(next)?)
 }
 
-/// A shipped profile a space's could stand on, and what moving there does.
+/// What a profile is moved onto: a profile kilna ships, or a type of the
+/// person's, which stands on one.
+#[derive(Debug, Clone, Copy)]
+pub enum Onto<'a> {
+    Shipped(&'a BuiltinProfile),
+    Type(&'a Words, Option<&'a str>),
+}
+
+impl<'a> Onto<'a> {
+    fn key(self) -> &'a str {
+        match self {
+            Self::Shipped(profile) => &profile.key,
+            Self::Type(words, _) => &words.extends,
+        }
+    }
+
+    fn name(self) -> &'a str {
+        match self {
+            Self::Shipped(profile) => &profile.name,
+            Self::Type(words, _) => &words.name,
+        }
+    }
+
+    fn description(self) -> Option<&'a str> {
+        match self {
+            Self::Shipped(profile) => Some(&profile.description),
+            Self::Type(_, description) => description,
+        }
+    }
+
+    fn whole(self) -> Result<ProfileConfig> {
+        match self {
+            Self::Shipped(profile) => Ok(profile.config.clone()),
+            Self::Type(words, _) => words.whole(),
+        }
+    }
+
+    /// Whether the profile stands on it now.
+    fn under(self, now: &Footing) -> bool {
+        match (self, &now.follows) {
+            (Self::Shipped(profile), None) => profile.key == now.key,
+            (Self::Type(words, _), Some(followed)) => words.id == followed.words.id,
+            _ => false,
+        }
+    }
+}
+
+/// What a profile stands on now, whole: a type's document or a shipped one's.
+/// One that grew from nothing kilna ships stands on the empty profile - all of
+/// it is its owner's.
+fn under(now: &Footing, shipped: &[BuiltinProfile]) -> Result<Option<ProfileConfig>> {
+    if let Some(followed) = &now.follows
+        && let Ok(whole) = followed.words.whole()
+    {
+        return Ok(Some(whole));
+    }
+    let find = |key: &str| shipped.iter().find(|one| one.key == key);
+    Ok(find(&now.key)
+        .or_else(|| find(super::BLANK_KIND))
+        .map(|one| one.config.clone()))
+}
+
+/// A profile a space's could stand on, and what moving there does.
 #[derive(Debug, Clone, Serialize, ts_rs::TS)]
 #[ts(optional_fields)]
 pub struct BaseChoice {
+    /// The shipped profile it is, or stands on.
     pub key: String,
+    /// The type of the person's, when it is one.
+    pub type_id: Option<String>,
     pub name: String,
     pub description: String,
     /// The one it stands on now.
@@ -226,14 +292,17 @@ pub struct BaseChoice {
     pub drops_actions: usize,
 }
 
-/// The profile's footing on another base, before it is written.
-pub fn footing(conn: &Connection, id: &str, key: &str) -> Result<Footing> {
+/// The profile's footing on another base, before it is written; none when it
+/// stands there already.
+pub fn footing(conn: &Connection, id: &str, to: Onto<'_>) -> Result<Option<Footing>> {
     let mut footing = Footing::of(conn, id)?;
+    if to.under(&footing) {
+        return Ok(None);
+    }
     let shipped = super::builtin()?;
-    let find = |key: &str| shipped.iter().find(|one| one.key == key);
-    let to = find(key).ok_or_else(|| Error::refused("profile.unknownBase").param("base", key))?;
+    let next = to.whole()?;
     let used = Used::of(conn, id)?;
-    let stranded = labels(&footing.config, &stranded(&to.config, &used));
+    let stranded = labels(&footing.config, &stranded(&next, &used));
     if !stranded.is_empty() {
         return Err(Error::refused("profile.baseLacksKinds").param(
             "kinds",
@@ -244,74 +313,89 @@ pub fn footing(conn: &Connection, id: &str, key: &str) -> Result<Footing> {
                 .join(", "),
         ));
     }
-    // A profile that grew from nothing kilna ships stands on nothing: all of
-    // it is its owner's.
-    let from = find(&footing.key);
-    let nothing = find(super::BLANK_KIND);
-    let old = from.or(nothing).map_or(&to.config, |one| &one.config);
-    footing.config = onto(old, &to.config, &footing.config, &used)?;
-    footing.given = super::shipped::given_whole(&footing.config, &to.config)?;
+    let old = under(&footing, &shipped)?.unwrap_or_else(|| next.clone());
+    footing.config = onto(&old, &next, &footing.config, &used)?;
+    footing.given = super::shipped::given_whole(&footing.config, &next)?;
     // Called by the base's name, it is called by the new one's; a name its
     // owner gave it stays.
-    if from.is_some_and(|from| from.name == footing.name) {
-        footing.name.clone_from(&to.name);
-        footing.description = Some(to.description.clone());
+    let called = match &footing.follows {
+        Some(followed) => Some(followed.words.name.as_str()),
+        None => shipped
+            .iter()
+            .find(|one| one.key == footing.key)
+            .map(|one| one.name.as_str()),
+    };
+    if called == Some(footing.name.as_str()) {
+        to.name().clone_into(&mut footing.name);
+        footing.description = to.description().map(str::to_owned);
     }
-    footing.key.clone_from(&to.key);
-    Ok(footing)
+    to.key().clone_into(&mut footing.key);
+    footing.follows = match to {
+        Onto::Shipped(_) => None,
+        Onto::Type(words, _) => Some(Followed::of(words.clone())),
+    };
+    Ok(Some(footing))
 }
 
-/// Every profile kilna ships, as what this one could stand on.
-pub fn choices(conn: &Connection, id: &str) -> Result<Vec<BaseChoice>> {
+/// Every profile kilna ships and every type of the person's, as what this one
+/// could stand on.
+pub fn choices(
+    conn: &Connection,
+    id: &str,
+    types: &[(Words, Option<String>)],
+) -> Result<Vec<BaseChoice>> {
     let now = Footing::of(conn, id)?;
     let used = Used::of(conn, id)?;
     let shipped = super::builtin()?;
-    let empty = shipped.iter().find(|one| one.key == super::BLANK_KIND);
-    let old = shipped.iter().find(|one| one.key == now.key).or(empty);
-    shipped
+    let old = under(&now, &shipped)?;
+    let all = types
         .iter()
-        .map(|to| {
-            let mut choice = BaseChoice {
-                key: to.key.clone(),
-                name: to.name.clone(),
-                description: to.description.clone(),
-                current: to.key == now.key,
-                stranded: labels(&now.config, &stranded(&to.config, &used)),
-                brings: Vec::new(),
-                drops: Vec::new(),
-                brings_actions: 0,
-                drops_actions: 0,
+        .map(|(words, description)| Onto::Type(words, description.as_deref()))
+        .chain(shipped.iter().map(Onto::Shipped));
+    let mut choices = Vec::new();
+    for to in all {
+        // A type that cannot be read is no base to stand on.
+        let Ok(base) = to.whole() else { continue };
+        let mut choice = BaseChoice {
+            key: to.key().to_owned(),
+            type_id: match to {
+                Onto::Shipped(_) => None,
+                Onto::Type(words, _) => Some(words.id.clone()),
+            },
+            name: to.name().to_owned(),
+            description: to.description().unwrap_or_default().to_owned(),
+            current: to.under(&now),
+            stranded: labels(&now.config, &stranded(&base, &used)),
+            brings: Vec::new(),
+            drops: Vec::new(),
+            brings_actions: 0,
+            drops_actions: 0,
+        };
+        if !choice.current && choice.stranded.is_empty() {
+            let next = onto(old.as_ref().unwrap_or(&base), &base, &now.config, &used)?;
+            let kinds = |config: &ProfileConfig, without: &ProfileConfig| -> Vec<Label> {
+                config
+                    .work_kinds
+                    .iter()
+                    .filter(|kind| !without.work_kinds.iter().any(|one| one.key == kind.key))
+                    .map(|kind| kind.label.clone())
+                    .collect()
             };
-            if !choice.current && choice.stranded.is_empty() {
-                let next = onto(
-                    old.map_or(&to.config, |one| &one.config),
-                    &to.config,
-                    &now.config,
-                    &used,
-                )?;
-                let kinds = |config: &ProfileConfig, without: &ProfileConfig| -> Vec<Label> {
-                    config
-                        .work_kinds
-                        .iter()
-                        .filter(|kind| !without.work_kinds.iter().any(|one| one.key == kind.key))
-                        .map(|kind| kind.label.clone())
-                        .collect()
-                };
-                let actions = |config: &ProfileConfig, without: &ProfileConfig| {
-                    config
-                        .prompts
-                        .iter()
-                        .filter(|prompt| !without.prompts.iter().any(|one| one.key == prompt.key))
-                        .count()
-                };
-                choice.brings = kinds(&next, &now.config);
-                choice.drops = kinds(&now.config, &next);
-                choice.brings_actions = actions(&next, &now.config);
-                choice.drops_actions = actions(&now.config, &next);
-            }
-            Ok(choice)
-        })
-        .collect()
+            let actions = |config: &ProfileConfig, without: &ProfileConfig| {
+                config
+                    .prompts
+                    .iter()
+                    .filter(|prompt| !without.prompts.iter().any(|one| one.key == prompt.key))
+                    .count()
+            };
+            choice.brings = kinds(&next, &now.config);
+            choice.drops = kinds(&now.config, &next);
+            choice.brings_actions = actions(&next, &now.config);
+            choice.drops_actions = actions(&now.config, &next);
+        }
+        choices.push(choice);
+    }
+    Ok(choices)
 }
 
 fn labels(config: &ProfileConfig, kinds: &[String]) -> Vec<Label> {

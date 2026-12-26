@@ -27,8 +27,9 @@ export const updateProfileConfig = (id: string, config: ProfileConfig) =>
 export const profileBase = (id: string) => invoke<ProfileBase | null>('profile_base', { id })
 /** The profiles it could stand on, and what moving there does. */
 export const profileBases = (id: string) => invoke<BaseChoice[]>('profile_bases', { id })
-export const changeProfileBase = (id: string, key: string) =>
-  invoke<Profile>('change_profile_base', { id, key })
+/** Stand it on a shipped profile by its key, or on a type by its id. */
+export const changeProfileBase = (id: string, key: string, typeId: string | null) =>
+  invoke<Profile>('change_profile_base', { id, key, typeId })
 /** Whether works of a kind are reminded of a need (v0.268). */
 export const setQuiet = (kind: string, need: Need, quiet: boolean) =>
   invoke<Profile>('set_quiet', { kind, need, quiet })

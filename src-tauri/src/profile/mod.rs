@@ -1,4 +1,6 @@
+pub mod changes;
 pub mod config;
+pub mod follow;
 pub mod over;
 mod parts;
 pub mod piece;
@@ -61,6 +63,11 @@ pub fn builtin() -> Result<Vec<BuiltinProfile>> {
     }
 }
 
+/// The shipped profile of a key.
+pub fn shipped_profile(key: &str) -> Result<Option<BuiltinProfile>> {
+    Ok(builtin()?.into_iter().find(|profile| profile.key == key))
+}
+
 fn read_builtin() -> Result<Vec<BuiltinProfile>> {
     // Six crafts against one schema (Poetry and Newsletter since v0.129). If a craft needed a schema change to fit,
     // the premise of ADR 0001 would be wrong — so far none has. And the empty
@@ -113,16 +120,17 @@ pub fn check(config: &ProfileConfig) -> Result<()> {
 /// reaches the space. Only an empty database is seeded; one that holds a
 /// profile keeps it.
 ///
-/// `whole` says the document has everything it means to have: what ships and
-/// is not in it was taken out, and stays out. A type kept before v1.40 does
-/// not say, and what it lacks arrives.
+/// `follows` is the type itself, when the space goes on following it (v1.40,
+/// ADR 0212): the document then has everything it means to have - what ships
+/// and is not in it was taken out, and stays out - and is what the profile
+/// stands on. A type kept before that does not say, and what it lacks arrives.
 pub fn seed_from(
     conn: &Connection,
     kind: &str,
     name: &str,
     description: Option<&str>,
     config: &ProfileConfig,
-    whole: bool,
+    follows: Option<follow::Words>,
 ) -> Result<()> {
     let stored: i64 = conn.query_row("SELECT count(*) FROM profile", [], |row| row.get(0))?;
     if stored == 0 {
@@ -143,6 +151,8 @@ pub fn seed_from(
         // The type's words are its maker's: given as they stand, so the
         // standard is not offered against each of them (ADR 0087).
         if let Some(id) = id_for_key(conn, kind)? {
+            let whole = follows.is_some();
+            follow::write(conn, &id, follows.map(follow::Followed::of).as_ref())?;
             shipped::settle(conn, &id, whole)?;
         }
     }
@@ -204,7 +214,12 @@ pub fn seed(conn: &Connection, kind: &str) -> Result<()> {
             .iter()
             .filter(|profile| stored.contains(&profile.key))
         {
-            carry_forward(conn, profile)?;
+            // A profile made of a type stands on it, and what ships reaches
+            // it through the type (ADR 0212).
+            if let Some(id) = id_for_key(conn, &profile.key)? {
+                let base = follow::base_of(conn, &id, &profile.config)?;
+                carry_forward(conn, profile, &base)?;
+            }
         }
     }
 
@@ -370,6 +385,9 @@ pub struct Footing {
     pub description: Option<String>,
     pub config: ProfileConfig,
     pub given: Vec<shipped::GivenRow>,
+    /// The type it follows, when it was made of one (v1.40, ADR 0212).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub follows: Option<follow::Followed>,
 }
 
 impl Footing {
@@ -384,6 +402,7 @@ impl Footing {
             description: profile.description,
             config: profile.config,
             given: shipped::Ledger::load(conn, id)?.rows(),
+            follows: follow::read(conn, id)?,
         })
     }
 
@@ -397,6 +416,7 @@ impl Footing {
             params![id, self.key, self.name, self.description],
         )?;
         let profile = update_config_at(conn, id, &self.config, at)?;
+        follow::write(conn, id, self.follows.as_ref())?;
         shipped::Ledger::replace(conn, id, &shipped::origin_of(&self.key), &self.given)?;
         Ok(profile)
     }

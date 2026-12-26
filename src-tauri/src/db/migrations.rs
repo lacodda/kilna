@@ -609,6 +609,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0098_chat_told.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 99,
+        name: "profile_type",
+        sql: include_str!("../../migrations/0099_profile_type.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what
@@ -668,6 +674,12 @@ pub const APP_MIGRATIONS: &[Migration] = &[
         version: 9,
         name: "type_extends",
         sql: include_str!("../../app-migrations/0009_type_extends.sql"),
+        rebuilds: false,
+    },
+    Migration {
+        version: 10,
+        name: "type_styles",
+        sql: include_str!("../../app-migrations/0010_type_styles.sql"),
         rebuilds: false,
     },
 ];
@@ -813,6 +825,7 @@ mod tests {
                 "registry_cache",
                 "space",
                 "space_type",
+                "space_type_picture",
                 "style_source",
             ]
         );

@@ -371,6 +371,30 @@ function fromTheSet(change: Partial<StyleBrick> = {}): StyleBrick {
 }
 
 describe('the starter set in the dictionary (v0.87)', () => {
+  it('names the type of space a style was given by', async () => {
+    workspace.bricks.push(
+      fromTheSet({ origin: 'changed', set_key: null, source: 'type:type-1', family: '' }),
+    )
+    backend.answer('list_space_types', () => [
+      {
+        id: 'type-1',
+        name: 'Night Shift',
+        description: null,
+        kind: 'music',
+        work_kinds: 1,
+        styles: 1,
+        created_at: NOW,
+        updated_at: NOW,
+      },
+    ])
+    const { client } = renderApp('/styles/b-set')
+    await settled(client)
+    expect(
+      await screen.findByText(en.styles.originType.changed.replace('{{type}}', 'Night Shift')),
+    ).toBeVisible()
+    expect(screen.getByRole('button', { name: en.styles.restoreType })).toBeVisible()
+  })
+
   it('says where a style came from, and puts a changed one back as the set has it', async () => {
     workspace.bricks.push(fromTheSet({ origin: 'changed', description: 'My own words.' }))
     backend.answer('style_brick_shipped', () => ({

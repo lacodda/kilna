@@ -109,7 +109,12 @@ impl AppState {
             },
         };
         let folder = registry::folder(&app, app_dir, &id)?;
+        // A type let go before this start is not put back any more.
+        if let Err(cause) = space::types::sweep(&app) {
+            crate::log::warn("space", &format!("could not forget old types: {cause}"));
+        }
         let (conn, held_by) = open_space(&folder, Role::Window)?;
+        follow_type(&app, &conn, held_by.as_ref());
         registry::touch(&app, &id)?;
 
         let runs = Arc::new(Runs::new());
@@ -172,6 +177,7 @@ impl AppState {
     pub fn switch(&self, id: &str) -> Result<()> {
         let folder = registry::folder(&self.app(), &self.app_dir, id)?;
         let (conn, held_by) = open_space(&folder, Role::Window)?;
+        follow_type(&self.app(), &conn, held_by.as_ref());
         let previous = {
             let mut connection = self.conn();
             let mut open = self
@@ -620,6 +626,21 @@ pub fn open_space(folder: &Folder, role: Role) -> Result<(Connection, Option<Hol
             }
             Ok((conn, None))
         }
+    }
+}
+
+/// Take what the type a space was made of has gained since it was last open
+/// (ADR 0212). A type that cannot be taken is said and passed over: the space
+/// opens with the words it has.
+fn follow_type(app: &Connection, conn: &Connection, held_by: Option<&Holder>) {
+    if held_by.is_some() {
+        return;
+    }
+    if let Err(cause) = space::types::catch_up(app, conn, false) {
+        crate::log::warn(
+            "profile",
+            &format!("the space's type could not be taken: {cause}"),
+        );
     }
 }
 

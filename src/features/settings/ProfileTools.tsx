@@ -10,6 +10,7 @@ import { say } from '@/lib/toast'
 import { useProfile } from '@/lib/useProfile'
 import { PromptDialog } from '@/components/AppDialog'
 import { Button } from '@/components/ui/button'
+import { RenewTypeDialog } from '@/features/settings/RenewTypeDialog'
 import { useProfileDraft } from '@/features/settings/useProfileDraft'
 
 /** The name a profile's file is offered under: `night-shift.kilna-profile.json`. */
@@ -36,9 +37,12 @@ export const PROFILE_FILES = [{ name: 'kilna profile', extensions: ['json'] }]
  */
 export function ProfileTools({
   dirty,
+  type = null,
   children,
 }: {
   dirty: boolean
+  /** The type the space was made of: renewed from here too. */
+  type?: { id: string; name: string } | null
   /** What stands before them in the row. */
   children?: ReactNode
 }) {
@@ -47,6 +51,7 @@ export function ProfileTools({
   const { edit } = useProfileDraft()
   const [busy, setBusy] = useState(false)
   const [naming, setNaming] = useState(false)
+  const [renewing, setRenewing] = useState(false)
 
   const keep = useAppMutation({
     mutationFn: saveSpaceType,
@@ -94,6 +99,11 @@ export function ProfileTools({
         <Button size="sm" disabled={busy || keep.isPending} onClick={() => setNaming(true)}>
           {t('editor.saveAsType')}
         </Button>
+        {type !== null && (
+          <Button size="sm" disabled={busy} onClick={() => setRenewing(true)}>
+            {t('spaces.renew.actionOf', { name: type.name })}
+          </Button>
+        )}
         <Button size="sm" disabled={busy} onClick={doExport}>
           {t('editor.exportProfile')}
         </Button>
@@ -103,6 +113,9 @@ export function ProfileTools({
       </div>
       <p className="text-xs text-dim">{t(dirty ? 'editor.toolsHintDirty' : 'editor.toolsHint')}</p>
 
+      {renewing && type !== null && (
+        <RenewTypeDialog id={type.id} onClose={() => setRenewing(false)} />
+      )}
       <PromptDialog
         open={naming}
         onOpenChange={setNaming}

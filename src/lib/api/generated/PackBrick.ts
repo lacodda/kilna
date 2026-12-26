@@ -13,6 +13,7 @@ export type PackBrick = { key: string,
 type: string, label: Label, 
 /**
  * The family it is filed under: the pack's own, registered on install.
+ * A type's style may stand under none (v1.40), said by an empty word.
  */
 family: string, 
 /**

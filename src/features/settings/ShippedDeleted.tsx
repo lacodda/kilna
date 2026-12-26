@@ -26,6 +26,7 @@ export function ShippedDeleted({ only, except }: { only?: string; except?: strin
   const { t } = useTranslation()
   const profile = useProfile()
   const [open, setOpen] = useState(false)
+  const type = useQuery(queries.profileBase(profile.id)).data?.follows ?? null
   const entries = (useQuery(queries.shippedDeleted(profile.id)).data ?? []).filter(
     (entry) =>
       (only === undefined || entry.collection === only) &&
@@ -48,7 +49,9 @@ export function ShippedDeleted({ only, except }: { only?: string; except?: strin
     >
       <FieldGroup
         label={t('settings.shipped.deleted.title')}
-        help={t('settings.shipped.deleted.hint')}
+        help={t(
+          type === null ? 'settings.shipped.deleted.hint' : 'settings.shipped.deleted.hintType',
+        )}
       >
         {!open && (
           <div>

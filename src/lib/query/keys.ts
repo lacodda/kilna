@@ -28,6 +28,8 @@ export const keys = {
   currentSpace: ['spaces', 'current'] as const,
   /** The types a space can be made of on this machine (ADR 0079). */
   spaceTypes: ['spaceTypes'] as const,
+  /** What the open space has otherwise than a type (v1.40). */
+  spaceTypeRenewal: (id: string) => ['spaceTypes', 'renewal', id] as const,
 
   works: ['works'] as const,
   work: (id: string) => ['works', 'item', id] as const,

@@ -138,6 +138,12 @@ This is what **Export…** writes and what a type is kept as. A document without
 `extends` holds everything itself, as before. A kilna older than v1.40 does not
 read one that has it.
 
+A type written to a file also has `styles`, the bricks of its
+[dictionary](/kilna/guides/styles/), each with its `type`, `family`, `label`,
+`description` and the rest of its words. Sample pictures are not in the file.
+**Import…** in the profile's section reads the profile and leaves the styles;
+**Import a type…** reads both.
+
 ## Top level
 
 | Field | Type | Meaning |

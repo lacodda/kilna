@@ -112,6 +112,9 @@ pub fn restore_style_brick(
             Some(pack) => Error::refused("style.packGone")
                 .param("name", brick.name.clone())
                 .param("pack", pack),
+            None if brick.source.is_some() => {
+                Error::refused("style.typeGone").param("name", brick.name.clone())
+            }
             None => Error::refused("style.notFromTheSet").param("name", brick.name.clone()),
         }
     })?;
@@ -127,6 +130,9 @@ fn shipped_of(
 ) -> Result<Option<ShippedStyle>> {
     if brick.source.is_none() {
         return crate::style_set::shipped(&state.conn(), brick);
+    }
+    if let Some(type_id) = crate::space::type_styles::type_of(brick) {
+        return crate::space::types::shipped_style(&state.app(), type_id, brick);
     }
     let sources = crate::packs::sources(&state.app())?;
     let builtin = super::packs::builtin(app);

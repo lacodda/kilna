@@ -24,6 +24,7 @@
 pub mod legacy;
 pub mod lock;
 pub mod registry;
+pub mod type_styles;
 pub mod types;
 
 use std::path::{Path, PathBuf};
@@ -268,11 +269,21 @@ pub fn create(
             &document.name,
             document.description.as_deref(),
             &document.config,
-            document.extends.is_some(),
+            new.type_id
+                .as_deref()
+                .map(|id| types::words(app, id))
+                .transpose()?
+                .flatten(),
         )?,
         None => crate::profile::seed(&conn, &manifest.kind)?,
     }
     crate::style_set::seed(&conn)?;
+    // After the set: a style of the set the type rewords is there to reword.
+    if let Some(id) = &new.type_id
+        && let Some(profile) = crate::profile::active(&conn)?
+    {
+        types::lay_styles(&conn, &profile, id, &types::styles(app, id)?)?;
+    }
     // The passport, named after the space, where the profile keeps one
     // (v0.141, FR-18 18.1).
     crate::actions::canon::seed_passport(&conn, &manifest.name)?;
@@ -447,6 +458,9 @@ fn folder_name(name: &str) -> String {
         out
     }
 }
+
+#[cfg(test)]
+mod type_tests;
 
 #[cfg(test)]
 mod tests {

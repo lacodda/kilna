@@ -129,7 +129,7 @@ fn take_back(
         .map_or_else(|| uuid::Uuid::new_v4().to_string(), str::to_owned);
     // A profile that was moved onto another base answers to the new one's key
     // now, not to the one the move was logged under.
-    if taken.kind == "profile.rebase" {
+    if matches!(taken.kind.as_str(), "profile.rebase" | "profile.renew") {
         let footing = |name: &str| -> Result<profile::Footing> {
             let raw = taken.params.get(name).cloned().unwrap_or_default();
             Ok(serde_json::from_value(raw)?)
@@ -231,7 +231,7 @@ fn restate(conn: &Connection, entry: &Operation) -> Result<()> {
     // Resolved through the key, not through `entry.profile_id`: that id belongs
     // to the workspace the log came from, and this one mints its own.
     // A profile moved onto another base answers to the new one's key.
-    let moved = (entry.kind == "profile.rebase")
+    let moved = matches!(entry.kind.as_str(), "profile.rebase" | "profile.renew")
         .then(|| entry.params.get("footing").and_then(|to| to.get("key")))
         .flatten()
         .and_then(Value::as_str);
@@ -480,7 +480,7 @@ pub(crate) fn apply(conn: &Connection, entry: &Operation) -> Result<bool> {
             crate::profile::update_config_at(conn, &id, &config, &at)?;
         }
 
-        "profile.rebase" => {
+        "profile.rebase" | "profile.renew" => {
             let id = profile_of(conn, params)?;
             let footing: crate::profile::Footing = from_params(params, "footing")?;
             footing.write_at(conn, &id, &required(params, "at")?)?;

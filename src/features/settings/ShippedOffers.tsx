@@ -39,6 +39,8 @@ export function ShippedOffers({
   const { t } = useTranslation()
   const profile = useProfile()
   const [open, setOpen] = useState(!folded)
+  // In a space made of a type the newer word is the type's, over kilna's.
+  const type = useQuery(queries.profileBase(profile.id)).data?.follows ?? null
   const offers = (useQuery(queries.shippedOffers(profile.id)).data ?? []).filter(
     (offer) =>
       (only === undefined || offer.collection === only) &&
@@ -60,14 +62,21 @@ export function ShippedOffers({
 
   if (offers.length === 0) return null
   const busy = take.isPending || keep.isPending
+  const title =
+    type === null
+      ? t('settings.shipped.title')
+      : t('settings.shipped.titleType', { name: type.name })
   const refOf = (offer: ShippedOffer): OfferRef => ({
     collection: offer.collection,
     key: offer.key,
   })
 
   return (
-    <section className="flex max-w-3xl flex-col gap-2" aria-label={t('settings.shipped.title')}>
-      <FieldGroup label={t('settings.shipped.title')} help={t('settings.shipped.hint')}>
+    <section className="flex max-w-3xl flex-col gap-2" aria-label={title}>
+      <FieldGroup
+        label={title}
+        help={t(type === null ? 'settings.shipped.hint' : 'settings.shipped.hintType')}
+      >
         <div>
           <Button onClick={() => keep.mutate(offers.map(refOf))} disabled={busy}>
             {t('settings.shipped.keepAll', { count: offers.length })}

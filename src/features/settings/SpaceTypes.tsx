@@ -1,4 +1,4 @@
-import { Download, Pencil, Trash2 } from 'lucide-react'
+import { Download, Pencil, RefreshCw, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -24,6 +24,7 @@ import { RowMenu, type RowAction } from '@/components/RowMenu'
 import { Button } from '@/components/ui/button'
 import { ListRow } from '@/components/ui/list-row'
 import { PROFILE_FILES, profileFileName } from '@/features/settings/ProfileTools'
+import { RenewTypeDialog } from '@/features/settings/RenewTypeDialog'
 import { SpaceGlyph } from '@/features/spaces/look'
 
 /**
@@ -38,6 +39,8 @@ export function SpaceTypes() {
   const types = useQuery(queries.spaceTypes())
   const [renaming, setRenaming] = useState<SpaceType | null>(null)
   const [busy, setBusy] = useState(false)
+  const [renewing, setRenewing] = useState<SpaceType | null>(null)
+  const space = useQuery(queries.currentSpace()).data?.space
 
   const refresh = [keys.spaceTypes]
   const rename = useAppMutation({
@@ -49,8 +52,8 @@ export function SpaceTypes() {
     mutationFn: (type: SpaceType) => deleteSpaceType(type.id),
     refresh,
     failure: 'spaces.typeDeleteFailed',
-    onSuccess: (held, type) =>
-      offerOwn(client, t('spaces.typeDeleted'), () => restoreSpaceType(held, type.created_at)),
+    onSuccess: (_, type) =>
+      offerOwn(client, t('spaces.typeDeleted'), () => restoreSpaceType(type.id)),
   })
   const add = useAppMutation({
     mutationFn: addSpaceType,
@@ -90,6 +93,17 @@ export function SpaceTypes() {
     })
 
   const actionsOf = (type: SpaceType): RowAction[] => [
+    // Of another craft the space has next to nothing to say in it.
+    ...(type.kind === space?.kind
+      ? [
+          {
+            key: 'renew',
+            icon: RefreshCw,
+            label: t('spaces.renew.action'),
+            onSelect: () => setRenewing(type),
+          },
+        ]
+      : []),
     { key: 'rename', icon: Pencil, label: t('spaces.rename'), onSelect: () => setRenaming(type) },
     {
       key: 'export',
@@ -118,7 +132,15 @@ export function SpaceTypes() {
             <ListRow
               key={type.id}
               start={<SpaceGlyph space={{ kind: type.kind, colour: null, mark: null }} />}
-              description={type.description ?? t('spaces.typeKinds', { count: type.work_kinds })}
+              description={
+                type.description ??
+                [
+                  t('spaces.typeKinds', { count: type.work_kinds }),
+                  type.styles > 0 && t('spaces.typeStyles', { count: type.styles }),
+                ]
+                  .filter((one) => one !== false)
+                  .join(' · ')
+              }
               end={
                 <>
                   <span>{t(`spaces.kinds.${type.kind}`)}</span>
@@ -140,6 +162,7 @@ export function SpaceTypes() {
         </Button>
       </div>
 
+      {renewing !== null && <RenewTypeDialog id={renewing.id} onClose={() => setRenewing(null)} />}
       <PromptDialog
         open={renaming !== null}
         onOpenChange={(next) => {

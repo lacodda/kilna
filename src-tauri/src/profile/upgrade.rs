@@ -52,7 +52,14 @@ pub(super) fn rewrite_older_formats(conn: &Connection) -> Result<()> {
 /// touched is renewed whole, and beside what somebody did the shipped version
 /// waits to be compared. The steps that filled them, for copies older than
 /// that rule (v0.125), are gone since v1.37.
-pub(super) fn carry_forward(conn: &Connection, shipped: &BuiltinProfile) -> Result<()> {
+///
+/// `base` is what the copy stands on: the shipped profile's document, or the
+/// one of the type the copy was made of (ADR 0212).
+pub(super) fn carry_forward(
+    conn: &Connection,
+    shipped: &BuiltinProfile,
+    base: &ProfileConfig,
+) -> Result<()> {
     let Some((id, raw)): Option<(String, String)> = conn
         .query_row(
             "SELECT id, config FROM profile WHERE key = ?1",
@@ -71,7 +78,7 @@ pub(super) fn carry_forward(conn: &Connection, shipped: &BuiltinProfile) -> Resu
     // conception only where the action it runs is there. An older wording a
     // step then brings up to what ships is met as untouched at the next start.
     let mut ledger = super::shipped::Ledger::load(conn, &id)?;
-    let seen = super::shipped::carry(&mut config, &shipped.config, &mut ledger)?;
+    let seen = super::shipped::carry(&mut config, base, &mut ledger)?;
     let count =
         |verdict: crate::origin::Verdict| seen.iter().filter(|one| one.verdict == verdict).count();
     let (renewed, added) = (
@@ -89,7 +96,7 @@ pub(super) fn carry_forward(conn: &Connection, shipped: &BuiltinProfile) -> Resu
         changed = true;
     }
     // A blank its owner made is not one to fill (ADR 0211).
-    let standard = super::parts::left_in(&shipped.config, &config, &ledger)?;
+    let standard = super::parts::left_in(base, &config, &ledger)?;
     for step in UPGRADE {
         if (step.carry)(&mut config, &standard) {
             // Said, because an upgrade that changed a person's profile at
@@ -102,7 +109,7 @@ pub(super) fn carry_forward(conn: &Connection, shipped: &BuiltinProfile) -> Resu
         }
     }
 
-    super::parts::note(&mut ledger, &config, &shipped.config, false)?;
+    super::parts::note(&mut ledger, &config, base, false)?;
     ledger.save(conn, &id, &super::shipped::origin_of(&shipped.key))?;
 
     // A stored copy still in format 1 was read into format 2 by the parser;

@@ -1258,6 +1258,7 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     current_space: () => ({ space: SPACE, held_by: null, portable: false, link_scheme: 'kilna' }),
     list_spaces: () => [SPACE],
     list_space_types: () => [],
+    space_type_renewal: () => null,
     // The draft of a profile is asked about as it is edited; what is wrong
     // with one is the backend's to say, and a test that wants a problem
     // answers with it.

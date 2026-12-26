@@ -14,4 +14,12 @@ kind: string,
 /**
  * How many kinds of work it names, for the line under its name.
  */
-work_kinds: number, created_at: string, };
+work_kinds: number, 
+/**
+ * How many styles it carries.
+ */
+styles: number, created_at: string, 
+/**
+ * When it was last renewed from a space, or made.
+ */
+updated_at: string, };

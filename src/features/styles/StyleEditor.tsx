@@ -198,6 +198,20 @@ export function StyleEditor({ brick, types, bricks, naming, onMade, onClose }: P
       )
     : ''
 
+  // A style the space was given by the type it was made of (v1.40).
+  const typeId = brick.source?.startsWith('type:') === true ? brick.source.slice(5) : null
+  const spaceTypes = useQuery({ ...queries.spaceTypes(), enabled: typeId !== null }).data
+  const typeName = spaceTypes?.find((one) => one.id === typeId)?.name ?? '…'
+  const cameFrom = () => {
+    if (brick.origin !== 'own' && typeId !== null) {
+      return t(`styles.originType.${brick.origin}`, { type: typeName })
+    }
+    if (brick.origin !== 'own' && pack) {
+      return t(`styles.originPack.${brick.origin}`, { pack: packName })
+    }
+    return t(`styles.origin.${brick.origin}`)
+  }
+
   const type = types.find((one) => one.key === form.type_key)
   const form_ = type?.form ?? 'picture'
   // A retired type is offered only to the style already in it.
@@ -302,12 +316,14 @@ export function StyleEditor({ brick, types, bricks, naming, onMade, onClose }: P
             ORIGIN_TONE[brick.origin],
           )}
         >
-          {pack && brick.origin !== 'own'
-            ? t(`styles.originPack.${brick.origin}`, { pack: packName })
-            : t(`styles.origin.${brick.origin}`)}
+          {cameFrom()}
           {brick.origin === 'changed' && shipped.data?.newer === true && (
             <span className="text-accent">
-              {pack ? t('styles.newerInPack') : t('styles.newerInSet')}
+              {typeId !== null
+                ? t('styles.newerInType')
+                : pack
+                  ? t('styles.newerInPack')
+                  : t('styles.newerInSet')}
             </span>
           )}
           {brick.origin === 'changed' && shipped.data != null && (
@@ -329,7 +345,11 @@ export function StyleEditor({ brick, types, bricks, naming, onMade, onClose }: P
               disabled={restore.isPending}
             >
               <RotateCcw aria-hidden />
-              {pack ? t('styles.restorePack') : t('styles.restore')}
+              {typeId !== null
+                ? t('styles.restoreType')
+                : pack
+                  ? t('styles.restorePack')
+                  : t('styles.restore')}
             </Button>
           )}
         </p>

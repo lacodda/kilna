@@ -2,9 +2,17 @@
 import type { Label } from "./Label";
 
 /**
- * A shipped profile a space's could stand on, and what moving there does.
+ * A profile a space's could stand on, and what moving there does.
  */
-export type BaseChoice = { key: string, name: string, description: string, 
+export type BaseChoice = { 
+/**
+ * The shipped profile it is, or stands on.
+ */
+key: string, 
+/**
+ * The type of the person's, when it is one.
+ */
+type_id?: string, name: string, description: string, 
 /**
  * The one it stands on now.
  */

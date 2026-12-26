@@ -6,10 +6,12 @@ import type {
   NewSpace,
   Opened,
   ProfileConfig,
+  Profile,
   ProfileDocument,
   Space,
   SpaceLook,
   SpaceType,
+  TypeRenewal,
   WelcomeChoice,
 } from '@/lib/api/types'
 import type { Reason } from '@/lib/api/generated/Reason'
@@ -39,11 +41,22 @@ export const addSpaceType = (document: ProfileDocument) =>
   invoke<SpaceType>('add_space_type', { document })
 export const renameSpaceType = (id: string, name: string) =>
   invoke<SpaceType>('rename_space_type', { id, name })
-/** Let a type go; answers what it held, for `restoreSpaceType`. */
-export const deleteSpaceType = (id: string) => invoke<ProfileDocument>('delete_space_type', { id })
-/** Put it back where it stood in the list. */
-export const restoreSpaceType = (document: ProfileDocument, createdAt: string) =>
-  invoke<SpaceType>('restore_space_type', { document, createdAt })
+/** Let a type go; `restoreSpaceType` puts it back until the next start. */
+export const deleteSpaceType = (id: string) => invoke<null>('delete_space_type', { id })
+export const restoreSpaceType = (id: string) => invoke<SpaceType>('restore_space_type', { id })
+// A type renewed from the open space, and followed (v1.40, ADR 0212).
+/** What the open space has otherwise than a type, and what renewing the type
+ *  is to the spaces made of it. */
+export const spaceTypeRenewal = (id: string) => invoke<TypeRenewal>('space_type_renewal', { id })
+export const renewSpaceType = (id: string, picked: string[], styles: boolean) =>
+  invoke<SpaceType>('renew_space_type', { id, picked, styles })
+/** Put a type back as it was before it was last renewed. */
+export const takeBackSpaceType = (id: string) => invoke<SpaceType>('take_back_space_type', { id })
+/** Whether the open space's profile goes on following its type. */
+export const pinProfileType = (id: string, pinned: boolean) =>
+  invoke<null>('pin_profile_type', { id, pinned })
+/** Take what the type has and the space was told not to take. */
+export const takeProfileType = () => invoke<Profile>('take_profile_type')
 /** A type's document as the text of its file. */
 export const spaceTypeDocument = (id: string) => invoke<string>('space_type_document', { id })
 /** The open space's profile as the text of a file. */

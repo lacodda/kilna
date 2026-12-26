@@ -2501,6 +2501,12 @@
       "set": "from the pack “{{pack}}”",
       "changed": "changed from the pack “{{pack}}”"
     },
+    "originType": {
+      "set": "from the type “{{type}}”",
+      "changed": "changed from the type “{{type}}”"
+    },
+    "restoreType": "Restore as in the type",
+    "newerInType": "the type has newer words since",
     "diff": {
       "title": "Your words beside what ships for this style",
       "same": "Your words are the ones it ships.",
@@ -2887,13 +2893,23 @@
       "drops": "takes away: {{kinds}}",
       "skills": "skills: {{more}} more, {{less}} fewer",
       "stranded": "There are works of kinds it does not have: {{kinds}}",
-      "changed": "The profile stands on “{{name}}” now."
+      "changed": "The profile stands on “{{name}}” now.",
+      "titleType": "Stands on: {{name}}, over {{kind}}",
+      "followsType": "It is your type. What you have not touched here is renewed along with it; what is yours never changes by itself.",
+      "typeGone": "The type is not on this machine any more. The profile stands on what it was given of it.",
+      "keepUp": "Take what is new in the type",
+      "typeNewer": "The type was renewed, and this space did not take it.",
+      "take": "Take it",
+      "taken": "The profile is as “{{name}}” has it now, your own words apart.",
+      "takeFailed": "Could not take what is new in the type",
+      "pinFailed": "Could not change how the space follows its type",
+      "yourType": "your type"
     },
     "exportTitle": "Where to write the profile",
     "importTitle": "A profile document",
     "profileExported": "The profile is written to {{path}}",
     "profileImported": "“{{name}}” is loaded as a draft: look it over, then save it or discard it.",
-    "toolsHint": "A file holds what is yours and the name of the base; reading one loads it as a draft. A type is this profile kept for making new spaces of.",
+    "toolsHint": "A file holds what is yours and the name of the base; reading one loads it as a draft. A type is this profile and your styles kept for making new spaces of.",
     "toolsHintDirty": "What goes into a file or a type is the profile as it is saved - not the changes waiting below.",
     "moveHint": "Drag by the grip, or press Alt with an arrow, to move the row",
     "move": "Move {{key}}",
@@ -3807,7 +3823,9 @@
     "proposal.playlists_one": "{{client}} proposed {{count}} playlist.",
     "proposal.playlists_other": "{{client}} proposed {{count}} playlists.",
     "proposal.withdrawn": "{{client}} withdrew its proposal for “{{title}}”.",
-    "proposal.withdrawnFree": "{{client}} withdrew its proposal."
+    "proposal.withdrawnFree": "{{client}} withdrew its proposal.",
+    "profile.renewed_one": "The profile took what is new in the type “{{name}}”: {{count}} thing.",
+    "profile.renewed_other": "The profile took what is new in the type “{{name}}”: {{count}} things."
   },
   "card": {
     "tab": {
@@ -3937,6 +3955,7 @@
     "style.update": "an edit to a style",
     "profile.update": "an edit to the profile",
     "profile.rebase": "a change of the profile’s base",
+    "profile.renew": "taking what is new in the type",
     "style.create": "adding a style",
     "style.describe": "a style described from its references",
     "version.create": "adding a version",
@@ -4805,7 +4824,9 @@
     },
     "shipped": {
       "title": "What kilna ships now",
+      "titleType": "What the type “{{name}}” has now",
       "hint": "These entries of your profile read otherwise than the version kilna ships now. Yours stay as they are until you choose: keep yours, or take the standard. An entry you never changed takes a newer version by itself.",
+      "hintType": "These entries of your profile read otherwise than the type this space was made of, or than what kilna ships under it. Yours stay as they are until you choose: keep yours, or take the standard. An entry you never changed takes a newer version by itself.",
       "keepAll": "Keep all mine ({{count}})",
       "keep": "Keep mine",
       "take": "Take the standard",
@@ -4816,7 +4837,7 @@
       "kept_one": "Kept yours.",
       "kept_other": "Kept yours: {{count}} entries.",
       "list": {
-        "prompts": "Action",
+        "prompts": "Skill",
         "statuses": "Status",
         "stages": "Stage",
         "marks": "Mark",
@@ -4828,7 +4849,29 @@
         "vibe_complexities": "Complexity",
         "cards": "Kind of card",
         "fields": "Field",
-        "relation_kinds": "Kind of relation"
+        "relation_kinds": "Kind of relation",
+        "work_kinds": "Kind of work",
+        "axes": "Axis",
+        "tiers": "Tier",
+        "version_roles": "Role of a version",
+        "release_kinds": "Release",
+        "shot_types": "Type of shot",
+        "layers": "Layer",
+        "scene_blocks": "Block of a scene",
+        "options": "Option",
+        "media": "Media",
+        "collection_kinds": "Kind of collection",
+        "boards": "Board",
+        "style_types": "Kind of style",
+        "families": "Set of styles",
+        "compose": "Composition",
+        "parts": "Block",
+        "vibe": "Feel of a work",
+        "moods": "Mood",
+        "characters": "Character",
+        "complexities": "Complexity",
+        "rhythm": "Release rhythm",
+        "files": "Files on disk"
       },
       "field": {
         "label": "Name",
@@ -4855,14 +4898,33 @@
         "default": "Default",
         "hint": "Hint",
         "shape": "Shape",
-        "sections": "Sections"
+        "sections": "Sections",
+        "weight": "Weight",
+        "min": "From",
+        "max": "To",
+        "scale": "Scale",
+        "rubric": "Rubric",
+        "required": "Required",
+        "requires": "What it needs",
+        "requires_cover": "Needs a cover",
+        "limit": "Limit",
+        "folder": "Folder",
+        "cover": "Cover",
+        "cover_format": "Shape of the cover",
+        "conception": "Conception",
+        "lab": "Trials",
+        "body": "Text",
+        "form": "Form",
+        "off": "Switched off",
+        "rule": "Rule"
       },
       "deleted": {
         "title": "Shipped entries you deleted",
         "hint": "kilna keeps these out because you took them away. Bring one back to have it as kilna ships it now, in its place in the list; an undo takes it away again.",
+        "hintType": "These stay out because you took them away, here or in the type this space was made of. Bring one back to have it as the type or kilna has it now, in its place in the list; an undo takes it away again.",
         "show": "Show them ({{count}})",
         "restore": "Bring back",
-        "restored": "Brought back as kilna ships it. Undo takes it away again."
+        "restored": "Brought back. Undo takes it away again."
       },
       "waiting_one": "One newer version waits beside your entries",
       "waiting_other": "{{count}} newer versions wait beside your entries",
@@ -5305,7 +5367,8 @@
       "notKept": "The profile would not keep everything said at “{{path}}”: “{{at}}” has no place in it, or is read otherwise. Read the piece with `profile` for its shape.",
       "unknownBase": "This kilna ships no profile “{{base}}”, so nothing can stand on it: a newer kilna may.",
       "baseLacksKinds": "There are works of kinds that base does not have: {{kinds}}. File them under other kinds, or choose another base.",
-      "baseTaken": "Another profile of this space stands on that base already."
+      "baseTaken": "Another profile of this space stands on that base already.",
+      "followsNoType": "This space’s profile follows no type."
     },
     "work": {
       "unknownKind": "The profile has no kind of work “{{kind}}”. Its kinds are: {{known}}.",
@@ -5728,7 +5791,8 @@
       "framingOfOtherForm": "A frame is kept only by a type of frames, not by “{{type}}”.",
       "badContractTag": "“{{tag}}” is not a tag a contract can hold: namespace:value, in lower-case letters, digits and dashes, and a crop one of detail, head, bust, waist, full.",
       "packGone": "No registry this machine reads has the pack “{{pack}}” any more, so “{{name}}” has nothing to be restored to.",
-      "unknownFacet": "No facet “{{value}}”: `styles` with no arguments lists the vocabulary."
+      "unknownFacet": "No facet “{{value}}”: `styles` with no arguments lists the vocabulary.",
+      "typeGone": "The type “{{name}}” came from is not on this machine any more, or has let go of it, so there is nothing to restore it to."
     },
     "cut": {
       "outOfItself": "A work cannot be cut out of itself.",
@@ -5961,7 +6025,9 @@
       "nameIt": "Several spaces are here - {{names}}: name the one to write to with --space.",
       "unreachable": "The space at {{path}} cannot be reached: is its drive connected?",
       "historyTooLong": "A history is kept for {{most}} days at most - or for good.",
-      "notWelcomed": "This space has been set up already: change it in Settings → Spaces."
+      "notWelcomed": "This space has been set up already: change it in Settings → Spaces.",
+      "typeNotRenewed": "This type has not been renewed since it was made: there is nothing to go back to.",
+      "typeOfOtherKind": "The type “{{name}}” is of another craft than this space."
     },
     "intake": {
       "brokenPage": "This page ends where its parcel should begin: it was cut short.",
@@ -8194,12 +8260,12 @@
     },
     "typeHint": "Your type, grown from {{kind}}: a space made of it starts with its words.",
     "types": "Types",
-    "typesDescription": "A type is a profile kept as what a new space is made of: its kinds, axes, statuses and actions as they stood when it was saved. A space made of a type holds its own copy - editing one changes neither the other. Save a space’s profile as a type in its settings, under Profile.",
+    "typesDescription": "A type is a profile kept as what a new space is made of: its kinds, axes, statuses, actions and your own styles. A space made of a type follows it: when the type is renewed, the space takes what is new wherever its owner has said nothing of their own. Save a space’s profile as a type in its settings, under Profile.",
     "typeKinds_one": "{{count}} kind of work",
     "typeKinds_other": "{{count}} kinds of work",
     "typeName": "Name of the type",
     "saveTypeTitle": "A type from this profile",
-    "saveTypeDescription": "The profile as it is saved now, kept under a name. A new space can be made of it.",
+    "saveTypeDescription": "The profile as it is saved now and the styles you wrote in this space, kept under a name. New spaces can be made of it.",
     "saveTypeConfirm": "Keep as a type",
     "typeSaved": "Kept as the type “{{name}}”",
     "typeSaveFailed": "Could not keep the profile as a type",
@@ -8284,7 +8350,46 @@
     "trashed": "In the trash",
     "forgetDescription": "A space in the trash keeps its folder. Forgetting one takes it off this list and leaves the folder where it is: double-click its space.kilna to open it again.",
     "actions": "What to do with {{name}}",
-    "fillDemo": "Fill with a demo"
+    "fillDemo": "Fill with a demo",
+    "typeStyles_one": "{{count}} style",
+    "typeStyles_other": "{{count}} styles",
+    "renew": {
+      "action": "Renew from this space…",
+      "actionOf": "Renew the type “{{name}}”…",
+      "title": "Renew the type “{{name}}”",
+      "from_one": "From the space “{{space}}”. The type was last written {{day}}; {{count}} thing reads otherwise here.",
+      "from_other": "From the space “{{space}}”. The type was last written {{day}}; {{count}} things read otherwise here.",
+      "nothing": "The type already says everything this space does.",
+      "goesIn": "What goes in",
+      "none": "Untick all",
+      "all": "Tick all",
+      "confirm": "Renew the type",
+      "done": "The type “{{name}}” is renewed.",
+      "failed": "Could not renew the type",
+      "named": "{{list}} “{{name}}”",
+      "order": "Order: {{list}}",
+      "after": "after “{{name}}”",
+      "removed": "taken out",
+      "lines_one": "{{field}}: {{count}} line",
+      "lines_other": "{{field}}: {{count}} lines",
+      "otherwise": "{{field}} reworded",
+      "became": "{{field}}: {{was}} → {{now}}",
+      "showText": "Show the text",
+      "hideText": "Hide the text",
+      "styles_one": "Styles: {{count}} brick",
+      "styles_other": "Styles: {{count}} bricks",
+      "stylesHint": "These are the styles you wrote or reworded here, and the ones packs gave. Their sample pictures go along: {{size}}.",
+      "stylesHintBare": "These are the styles you wrote or reworded here, and the ones packs gave.",
+      "madeOfIt": "Made of this type",
+      "noSpaces": "No space follows this type yet.",
+      "own_one": "{{count}} change of its own",
+      "own_other": "{{count}} changes of its own",
+      "own_zero": "no changes of its own",
+      "here": "open now",
+      "pinned": "will not change",
+      "willRenew": "will be renewed",
+      "spacesHint": "Each space takes the new words when it is next opened. What its owner changed stays: where the type says the same thing otherwise, the type’s version waits in Skills and Profile to be taken or turned down. Any of it can be undone."
+    }
   },
   "welcome": {
     "next": "Continue",

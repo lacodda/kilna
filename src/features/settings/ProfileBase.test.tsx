@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, within } from '@testing-library/react'
-import type { BaseChoice, ProfileConfig } from '@/lib/api/types'
+import type { BaseChoice, FollowedType, ProfileConfig } from '@/lib/api/types'
 import { mockBackend, type Backend } from '@/test/backend'
 import { openProfilePart } from '@/test/profile'
 import { renderApp, settled } from '@/test/render'
@@ -18,6 +18,7 @@ let backend: Backend
 let workspace: Studio
 let base: ProfileConfig
 let choices: BaseChoice[]
+let follows: FollowedType | null
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -37,6 +38,7 @@ beforeEach(() => {
   // What the owner did: a weight, an axis of their own, an axis taken out.
   const [hook, text] = config.work_kinds[0]!.axes!
   config.work_kinds[0]!.axes = [{ ...hook!, weight: 3 }, text!, { ...text!, key: 'flow' }]
+  follows = null
   choices = [
     choice('music', { current: true }),
     choice('poetry', { brings: ['Poem'], drops: ['Clip'], brings_actions: 4, drops_actions: 9 }),
@@ -45,7 +47,9 @@ beforeEach(() => {
   backend = mockBackend({
     ...answersFor(workspace),
     check_profile_config: () => [],
-    profile_base: () => ({ key: 'music', name: 'Music', config: base }),
+    pin_profile_type: () => null,
+    take_profile_type: () => workspace.profile,
+    profile_base: () => ({ key: 'music', name: 'Music', config: base, follows }),
     profile_bases: () => choices,
     change_profile_base: ({ key }) => ({ ...workspace.profile, key: key as string }),
     update_profile_config: ({ config: next }) => {
@@ -154,6 +158,48 @@ describe('the profile against its base', () => {
       expect.objectContaining({ key: 'poetry' }),
     ])
     expect(screen.queryByRole('dialog', { name: words.changeTitle })).toBeNull()
+  })
+
+  it('stands on a type of one’s own by the type, not by what it is over', async () => {
+    choices.unshift(choice('music', { type_id: 'type-1', name: 'Night Shift' }))
+    const { client } = await open()
+    fireEvent.click(screen.getByRole('button', { name: words.change }))
+    const dialog = await screen.findByRole('dialog', { name: words.changeTitle })
+    fireEvent.click(await within(dialog).findByRole('radio', { name: /Night Shift/ }))
+    fireEvent.click(within(dialog).getByRole('button', { name: words.confirm }))
+    await settled(client)
+    expect(backend.argsOf('change_profile_base')).toEqual([
+      expect.objectContaining({ key: 'music', typeId: 'type-1' }),
+    ])
+  })
+
+  it('names the type it follows, and stops following it', async () => {
+    follows = { id: 'type-1', name: 'Night Shift', pinned: false, waits: false, gone: false }
+    const { client } = await open()
+    expect(screen.getByText('Stands on: Night Shift, over Studio')).toBeVisible()
+    expect(screen.queryByRole('button', { name: words.take })).toBeNull()
+    const keepUp = screen.getByRole('switch', { name: words.keepUp })
+    expect(keepUp).toBeChecked()
+    fireEvent.click(keepUp)
+    await settled(client)
+    expect(backend.argsOf('pin_profile_type')).toEqual([{ id: workspace.profile.id, pinned: true }])
+  })
+
+  it('takes what the type has when the space did not take it by itself', async () => {
+    follows = { id: 'type-1', name: 'Night Shift', pinned: true, waits: true, gone: false }
+    const { client } = await open()
+    expect(screen.getByRole('switch', { name: words.keepUp })).not.toBeChecked()
+    fireEvent.click(screen.getByRole('button', { name: words.take }))
+    await settled(client)
+    expect(backend.argsOf('take_profile_type')).toHaveLength(1)
+  })
+
+  it('says of a type that is gone that it is, and offers nothing of it', async () => {
+    follows = { id: 'type-1', name: 'Night Shift', pinned: false, waits: false, gone: true }
+    await open()
+    expect(screen.getByText(words.typeGone)).toBeVisible()
+    expect(screen.queryByRole('switch', { name: words.keepUp })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Renew the type/ })).toBeNull()
   })
 
   it('asks for the changes to be saved before the base is another', async () => {

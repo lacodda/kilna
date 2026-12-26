@@ -18,7 +18,9 @@ const NIGHT: SpaceType = {
   description: null,
   kind: 'music',
   work_kinds: 5,
+  styles: 14,
   created_at: '2026-11-10T08:00:00.000Z',
+  updated_at: '2026-11-10T08:00:00.000Z',
 }
 
 let backend: Backend
@@ -77,7 +79,7 @@ describe('types of space', () => {
     expect(await screen.findByText('Night Shift')).toBeVisible()
     expect(screen.getByText(en.spaces.types)).toBeVisible()
     // Said by how many kinds of work it names, where it has no description.
-    expect(screen.getByText(en.spaces.typeKinds_other.replace('{{count}}', '5'))).toBeVisible()
+    expect(screen.getByText('5 kinds of work · 14 styles')).toBeVisible()
 
     fireEvent.click(
       screen.getByRole('button', {

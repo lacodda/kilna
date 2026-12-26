@@ -61,6 +61,14 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         // types.rs
         kilna_lib::space::types::SpaceType,
         kilna_lib::space::types::ProfileDocument,
+        kilna_lib::space::type_styles::TypeStyle,
+        kilna_lib::commands::types::TypeRenewal,
+        kilna_lib::commands::types::TypeStylesChange,
+        kilna_lib::commands::types::StylesOfKind,
+        kilna_lib::commands::types::SpaceOfType,
+        kilna_lib::profile::changes::Change,
+        kilna_lib::profile::changes::How,
+        kilna_lib::profile::shipped::FollowedType,
         // works.rs
         kilna_lib::work::WorkFilter,
         kilna_lib::work::Work,

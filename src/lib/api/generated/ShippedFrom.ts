@@ -4,4 +4,4 @@ import type { Label } from "./Label";
 /**
  * Who shipped the words a brick was given (v0.175).
  */
-export type ShippedFrom = { "kind": "set" } | { "kind": "pack", id: string, title: Label, };
+export type ShippedFrom = { "kind": "set" } | { "kind": "pack", id: string, title: Label, } | { "kind": "type", id: string, title: string, };

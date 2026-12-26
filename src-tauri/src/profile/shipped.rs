@@ -659,7 +659,39 @@ pub struct OfferRef {
     pub key: String,
 }
 
-/// The profile row and the shipped profile of its key, when kilna ships one.
+/// What a profile moved from `given` onto `base` was given, its entries
+/// brought up to it: one its owner changed goes on being theirs, with the
+/// base's newer version beside it. An entry neither has is forgotten, so it
+/// arrives if the base has it again.
+pub fn given_again(
+    config: &mut ProfileConfig,
+    base: &ProfileConfig,
+    given: &[GivenRow],
+) -> Result<Vec<GivenRow>> {
+    let mut ledger = Ledger::default();
+    for row in given {
+        ledger.set(
+            &row.collection,
+            &row.key,
+            Some(Given {
+                digest: row.digest.clone(),
+                kept: row.kept.clone(),
+            }),
+        );
+    }
+    let met: BTreeSet<(String, String)> = carry(config, base, &mut ledger)?
+        .into_iter()
+        .map(|one| (one.collection, one.key))
+        .collect();
+    ledger.given.retain(|(collection, key), _| {
+        collection_of(collection).is_none() || met.contains(&(collection.clone(), key.clone()))
+    });
+    super::parts::note(&mut ledger, config, base, true)?;
+    Ok(ledger.rows())
+}
+
+/// The profile row and what it stands on - the type it was made of, or the
+/// shipped profile of its key - when kilna ships one.
 fn both(
     conn: &Connection,
     profile_id: &str,
@@ -671,29 +703,64 @@ fn both(
         return Ok(None);
     };
     let stored = super::config_for(conn, profile_id)?;
-    Ok(Some((key, stored, shipped.config)))
+    let base = super::follow::base_of(conn, profile_id, &shipped.config)?.into_owned();
+    Ok(Some((key, stored, base)))
 }
 
 /// The profile a space's own stands on, whole, as this build ships it: what
 /// the editor reads each entry against.
 #[derive(Debug, Clone, Serialize, ts_rs::TS)]
 pub struct ProfileBase {
+    /// The shipped profile, under a type too.
     pub key: String,
     pub name: String,
     pub config: ProfileConfig,
+    /// The type between them, when the space was made of one.
+    pub follows: Option<FollowedType>,
 }
 
-/// The base of a profile; none for one kilna ships no profile for.
-pub fn base(conn: &Connection, profile_id: &str) -> Result<Option<ProfileBase>> {
-    let key = super::key_for_id(conn, profile_id)?;
-    Ok(super::builtin()?
-        .into_iter()
-        .find(|one| Some(&one.key) == key.as_ref())
-        .map(|one| ProfileBase {
-            key: one.key,
-            name: one.name,
-            config: one.config,
-        }))
+/// The type a profile follows, as the window tells it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
+pub struct FollowedType {
+    pub id: String,
+    pub name: String,
+    pub pinned: bool,
+    /// The type was renewed and the profile does not take it: it is pinned, or
+    /// its owner took the renewal back. One it takes by itself when the space
+    /// is next opened does not wait.
+    pub waits: bool,
+    /// The type is not kept on this machine any more.
+    pub gone: bool,
+}
+
+/// The base of a profile; none for one kilna ships no profile for. `now` is
+/// the type it follows as the type reads today.
+pub fn base(
+    conn: &Connection,
+    profile_id: &str,
+    now: Option<&super::follow::Words>,
+) -> Result<Option<ProfileBase>> {
+    use super::follow::{self, Standing};
+
+    let Some(key) = super::key_for_id(conn, profile_id)? else {
+        return Ok(None);
+    };
+    let Some(shipped) = super::shipped_profile(&key)? else {
+        return Ok(None);
+    };
+    let follows = follow::read(conn, profile_id)?.map(|followed| FollowedType {
+        waits: now.is_some_and(|now| follow::standing(&followed, now) == Standing::Waits),
+        gone: now.is_none(),
+        id: followed.words.id,
+        name: followed.words.name,
+        pinned: followed.pinned,
+    });
+    Ok(Some(ProfileBase {
+        config: follow::base_of(conn, profile_id, &shipped.config)?.into_owned(),
+        key: shipped.key,
+        name: shipped.name,
+        follows,
+    }))
 }
 
 /// The shipped versions waiting beside their owner's in a profile.
@@ -820,17 +887,45 @@ pub struct DeletedEntry {
     pub standard: Value,
 }
 
-/// The shipped entries a profile no longer has, in the order they ship.
+/// The shipped entries a profile no longer has, in the order they ship: the
+/// ones its owner took out, and the ones the type it was made of did.
 pub fn deleted(conn: &Connection, profile_id: &str) -> Result<Vec<DeletedEntry>> {
-    let Some((_, stored, shipped)) = both(conn, profile_id)? else {
+    let Some((key, stored, base)) = both(conn, profile_id)? else {
         return Ok(Vec::new());
     };
     let mut ledger = Ledger::load(conn, profile_id)?;
-    let mut doc = serde_json::to_value(&stored)?;
-    let ship = serde_json::to_value(&shipped)?;
-    Ok(sync(&mut doc, &ship, &mut ledger)
+    let mut gone = left_out(&stored, &base, &mut ledger, |one| {
+        one.verdict == Verdict::Deleted
+    })?;
+    if super::follow::read(conn, profile_id)?.is_some()
+        && let Some(shipped) = super::shipped_profile(&key)?
+    {
+        // The type stands between, and lists nothing it does not have.
+        let known: BTreeSet<(String, String)> = gone
+            .iter()
+            .map(|one| (one.collection.clone(), one.key.clone()))
+            .collect();
+        gone.extend(left_out(
+            &stored,
+            &shipped.config,
+            &mut Ledger::default(),
+            |one| one.mine.is_none() && !known.contains(&(one.collection.clone(), one.key.clone())),
+        )?);
+    }
+    Ok(gone)
+}
+
+fn left_out(
+    stored: &ProfileConfig,
+    base: &ProfileConfig,
+    ledger: &mut Ledger,
+    is: impl Fn(&Seen) -> bool,
+) -> Result<Vec<DeletedEntry>> {
+    let mut doc = serde_json::to_value(stored)?;
+    let ship = serde_json::to_value(base)?;
+    Ok(sync(&mut doc, &ship, ledger)
         .into_iter()
-        .filter(|one| one.verdict == Verdict::Deleted)
+        .filter(is)
         .map(|one| DeletedEntry {
             collection: one.collection,
             key: one.key,
@@ -849,28 +944,44 @@ pub fn restored(conn: &Connection, profile_id: &str, wanted: &OfferRef) -> Resul
         .into_iter()
         .find(|one| one.collection == wanted.collection && one.key == wanted.key)
         .ok_or_else(|| Error::refused("profile.notDeleted"))?;
-    let Some((_, stored, shipped)) = both(conn, profile_id)? else {
+    let Some((key, stored, base)) = both(conn, profile_id)? else {
         return Err(Error::refused("profile.notDeleted"));
     };
-    let ship = serde_json::to_value(&shipped)?;
     let mut doc = serde_json::to_value(&stored)?;
-    let shipped_list = pointer_to(&ship, &wanted.collection)
-        .and_then(|pointer| ship.pointer(&pointer))
-        .and_then(Value::as_array)
-        .ok_or_else(|| Error::refused("profile.notDeleted"))?;
-    let before = shipped_list
-        .iter()
-        .position(|e| key_of(e) == Some(wanted.key.as_str()))
-        .map_or(&shipped_list[..], |index| &shipped_list[..index]);
+    // What stands before it is read where it is: in the base, or, for what a
+    // type took out, in the shipped profile under it.
+    let mut before = ahead_of(&base, wanted)?;
+    if before.is_none() {
+        before = match super::shipped_profile(&key)? {
+            Some(shipped) => ahead_of(&shipped.config, wanted)?,
+            None => None,
+        };
+    }
+    let before = before.ok_or_else(|| Error::refused("profile.notDeleted"))?;
     let pointer =
         pointer_to(&doc, &wanted.collection).ok_or_else(|| Error::refused("profile.notDeleted"))?;
     let list = doc
         .pointer_mut(&pointer)
         .and_then(Value::as_array_mut)
         .ok_or_else(|| Error::refused("profile.notDeleted"))?;
-    let at = arriving_at(list, before);
+    let at = arriving_at(list, &before);
     list.insert(at, gone.standard);
     Ok(serde_json::from_value(doc)?)
+}
+
+/// The entries ahead of the one `wanted` names in a document's list; none when
+/// the document does not have it.
+fn ahead_of(config: &ProfileConfig, wanted: &OfferRef) -> Result<Option<Vec<Value>>> {
+    let doc = serde_json::to_value(config)?;
+    let list = pointer_to(&doc, &wanted.collection)
+        .and_then(|pointer| doc.pointer(&pointer))
+        .and_then(Value::as_array);
+    Ok(list.and_then(|list| {
+        let at = list
+            .iter()
+            .position(|e| key_of(e) == Some(wanted.key.as_str()))?;
+        Some(list[..at].to_vec())
+    }))
 }
 
 /// Where a list named like `work_kinds/song/statuses` stands in a document.

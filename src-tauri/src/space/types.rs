@@ -7,16 +7,22 @@
 //! vocabulary rather than with the shipped one. The document a type holds and
 //! the document a file holds are one shape - the shape kilna's own profiles
 //! ship in - so a profile exported from one machine is a type on another.
+//!
+//! Since v1.40 (ADR 0212) a type carries the space's own styles too, is
+//! renewed from the space that outgrew it, and is followed by the spaces made
+//! of it.
 
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use crate::error::{Error, Result};
 use crate::profile::config::ProfileConfig;
-use crate::profile::{BuiltinProfile, over};
+use crate::profile::{BuiltinProfile, follow, over};
+use crate::space::type_styles::{self, Gathered, TypeStyle};
 use crate::time::now;
 
 /// A profile as a document: what a file holds, and what a type is made of.
@@ -41,13 +47,16 @@ pub struct ProfileDocument {
     #[ts(optional)]
     pub extends: Option<String>,
     pub config: ProfileConfig,
+    /// The styles that come with it (v1.40, ADR 0212). A file holds their
+    /// words; their pictures stay with the type on the machine it was made on.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<TypeStyle>>")]
+    pub styles: Vec<TypeStyle>,
 }
 
 /// The shipped profile of a key.
 fn shipped(key: &str) -> Result<Option<BuiltinProfile>> {
-    Ok(crate::profile::builtin()?
-        .into_iter()
-        .find(|profile| profile.key == key.trim()))
+    crate::profile::shipped_profile(key.trim())
 }
 
 /// The shipped profile a document says it extends, refused by the name it
@@ -63,7 +72,11 @@ impl ProfileDocument {
     /// own - so the file is read by a person in a minute and takes what the
     /// base has gained by the time it is opened.
     pub fn to_text(&self) -> Result<String> {
-        let mut file = serde_json::to_value(self)?;
+        let mut out = self.clone();
+        for style in &mut out.styles {
+            style.pictures.clear();
+        }
+        let mut file = serde_json::to_value(&out)?;
         let base = shipped(self.extends.as_deref().unwrap_or(&self.key))?;
         let own = match &base {
             Some(base) => over::own(&base.config, &self.config)?,
@@ -157,130 +170,325 @@ pub struct SpaceType {
     pub kind: String,
     /// How many kinds of work it names, for the line under its name.
     pub work_kinds: usize,
+    /// How many styles it carries.
+    pub styles: usize,
     pub created_at: String,
+    /// When it was last renewed from a space, or made.
+    pub updated_at: String,
+}
+
+/// A type's row, read.
+struct Row {
+    id: String,
+    name: String,
+    description: Option<String>,
+    kind: String,
+    held: Held,
+    created_at: String,
+}
+
+/// What a renewal changes in a type, and what taking it back puts there.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+struct Held {
+    extends: Option<String>,
+    config: Value,
+    styles: Vec<TypeStyle>,
+    updated_at: String,
+}
+
+impl Held {
+    /// The whole profile: all the row holds, or what it says over the shipped
+    /// profile it extends.
+    fn config(&self) -> Result<ProfileConfig> {
+        let whole = match &self.extends {
+            Some(name) => over::whole(&base_of(name)?.config, &self.config)?,
+            None => self.config.clone(),
+        };
+        Ok(serde_json::from_value(whole)?)
+    }
+
+    /// The fingerprint a space tells a renewed type by.
+    fn digest(&self) -> String {
+        crate::origin::digest(&json!({
+            "extends": self.extends,
+            "own": self.config,
+            "styles": self.styles,
+        }))
+    }
+}
+
+fn rows(app: &Connection, id: Option<&str>) -> Result<Vec<Row>> {
+    let mut statement = app.prepare(
+        "SELECT id, name, description, kind, extends, config, styles, created_at, updated_at
+           FROM space_type
+          WHERE deleted_at IS NULL AND (?1 IS NULL OR id = ?1)
+          ORDER BY created_at, rowid",
+    )?;
+    let raw = statement
+        .query_map(params![id], |row| {
+            Ok((
+                Row {
+                    id: row.get(0)?,
+                    name: row.get(1)?,
+                    description: row.get(2)?,
+                    kind: row.get(3)?,
+                    created_at: row.get(7)?,
+                    held: Held {
+                        extends: row.get(4)?,
+                        config: Value::Null,
+                        styles: Vec::new(),
+                        updated_at: row.get::<_, Option<String>>(8)?.unwrap_or(row.get(7)?),
+                    },
+                },
+                row.get::<_, String>(5)?,
+                row.get::<_, Option<String>>(6)?,
+            ))
+        })?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    raw.into_iter()
+        .map(|(mut row, config, styles)| {
+            row.held.config = serde_json::from_str(&config)?;
+            row.held.styles = styles
+                .map(|styles| serde_json::from_str(&styles))
+                .transpose()?
+                .unwrap_or_default();
+            Ok(row)
+        })
+        .collect()
+}
+
+fn row(app: &Connection, id: &str) -> Result<Row> {
+    rows(app, Some(id))?
+        .pop()
+        .ok_or_else(|| Error::not_found("space type", id))
 }
 
 /// Every type this machine keeps, in the order they were made.
 pub fn list(app: &Connection) -> Result<Vec<SpaceType>> {
-    let mut statement = app.prepare(
-        "SELECT id, name, description, kind, extends, config, created_at
-           FROM space_type ORDER BY created_at, rowid",
-    )?;
-    let rows = statement
-        .query_map([], |row| {
-            Ok((
-                row.get::<_, String>(0)?,
-                row.get::<_, String>(1)?,
-                row.get::<_, Option<String>>(2)?,
-                row.get::<_, String>(3)?,
-                row.get::<_, Option<String>>(4)?,
-                row.get::<_, String>(5)?,
-                row.get::<_, String>(6)?,
-            ))
-        })?
-        .collect::<rusqlite::Result<Vec<_>>>()?;
-    rows.into_iter()
-        .map(
-            |(id, name, description, kind, extends, config, created_at)| {
-                let config = read_config(extends.as_deref(), &config)?;
-                Ok(SpaceType {
-                    id,
-                    name,
-                    description,
-                    kind,
-                    work_kinds: config.work_kinds.len(),
-                    created_at,
-                })
-            },
-        )
-        .collect()
+    rows(app, None)?.into_iter().map(listed).collect()
 }
 
-/// The whole profile of a type, out of what its row holds: all of it, or what
-/// differs from the shipped profile it extends.
-fn read_config(extends: Option<&str>, config: &str) -> Result<ProfileConfig> {
-    let own: Value = serde_json::from_str(config)?;
-    let whole = match extends {
-        Some(name) => over::whole(&base_of(name)?.config, &own)?,
-        None => own,
-    };
-    Ok(serde_json::from_value(whole)?)
+fn listed(row: Row) -> Result<SpaceType> {
+    Ok(SpaceType {
+        work_kinds: row.held.config()?.work_kinds.len(),
+        styles: row.held.styles.len(),
+        updated_at: row.held.updated_at,
+        id: row.id,
+        name: row.name,
+        description: row.description,
+        kind: row.kind,
+        created_at: row.created_at,
+    })
 }
 
-/// Keep a document as a type. The same document kept twice is two types:
-/// a type is named by the person, and two names are two things to pick from.
-pub fn add(app: &Connection, document: ProfileDocument) -> Result<SpaceType> {
-    add_at(app, document, &now())
-}
-
-/// Keep a document as a type made at `created_at`: the moment is its place in
-/// the list.
-pub fn add_at(app: &Connection, document: ProfileDocument, created_at: &str) -> Result<SpaceType> {
-    let document = document.checked()?;
-    let kind = document.kind()?;
-    // One that stands on a shipped profile is kept as what differs from it:
-    // what its owner took out stays out, and what ships later is not missing.
+/// What a document is kept as: what differs from the shipped profile it stands
+/// on, so what its owner took out stays out and what ships later is not
+/// missing - or all of it.
+fn held(document: &ProfileDocument, styles: Vec<TypeStyle>, at: &str) -> Result<Held> {
     let own = match &document.extends {
         Some(base) => over::own(&base_of(base)?.config, &document.config)?,
         None => None,
     };
     let (extends, config) = match own {
-        Some(own) => (document.extends, own),
+        Some(own) => (document.extends.clone(), own),
         None => (None, serde_json::to_value(&document.config)?),
     };
+    Ok(Held {
+        extends,
+        config,
+        styles,
+        updated_at: at.to_owned(),
+    })
+}
+
+/// Keep a document as a type, with the pictures of its styles. The same
+/// document kept twice is two types: a type is named by the person, and two
+/// names are two things to pick from.
+pub fn add(
+    app: &Connection,
+    document: ProfileDocument,
+    pictures: &BTreeMap<String, Vec<u8>>,
+) -> Result<SpaceType> {
+    let document = document.checked()?;
+    let kind = document.kind()?;
+    let at = now();
+    let held = held(&document, document.styles.clone(), &at)?;
     let id = uuid::Uuid::new_v4().to_string();
     app.execute(
-        "INSERT INTO space_type (id, name, description, kind, extends, config, created_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+        "INSERT INTO space_type
+             (id, name, description, kind, extends, config, styles, created_at, updated_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8)",
         params![
             id,
             document.name,
             document.description,
             kind,
-            extends,
-            serde_json::to_string(&config)?,
-            created_at,
+            held.extends,
+            serde_json::to_string(&held.config)?,
+            serde_json::to_string(&held.styles)?,
+            at,
         ],
     )?;
+    keep_pictures(app, &id, pictures)?;
     get(app, &id)
+}
+
+fn keep_pictures(app: &Connection, id: &str, pictures: &BTreeMap<String, Vec<u8>>) -> Result<()> {
+    for (name, body) in pictures {
+        app.execute(
+            "INSERT OR IGNORE INTO space_type_picture (type_id, name, body) VALUES (?1, ?2, ?3)",
+            params![id, name, body],
+        )?;
+    }
+    Ok(())
 }
 
 /// One type, as the window lists it.
 pub fn get(app: &Connection, id: &str) -> Result<SpaceType> {
-    list(app)?
-        .into_iter()
-        .find(|known| known.id == id)
-        .ok_or_else(|| Error::not_found("space type", id))
+    listed(row(app, id)?)
 }
 
 /// The document a type holds: what a space is made of, and what goes out to
 /// a file.
 pub fn document(app: &Connection, id: &str) -> Result<ProfileDocument> {
-    type Row = (String, Option<String>, String, Option<String>, String);
-    let row: Option<Row> = app
-        .query_row(
-            "SELECT name, description, kind, extends, config FROM space_type WHERE id = ?1",
-            params![id],
-            |row| {
-                Ok((
-                    row.get(0)?,
-                    row.get(1)?,
-                    row.get(2)?,
-                    row.get(3)?,
-                    row.get(4)?,
-                ))
-            },
-        )
-        .optional()?;
-    let (name, description, kind, extends, config) =
-        row.ok_or_else(|| Error::not_found("space type", id))?;
+    let row = row(app, id)?;
     Ok(ProfileDocument {
-        key: kind,
-        name,
-        description,
-        config: read_config(extends.as_deref(), &config)?,
-        extends,
+        config: row.held.config()?,
+        key: row.kind,
+        name: row.name,
+        description: row.description,
+        extends: row.held.extends,
+        styles: row.held.styles,
     })
+}
+
+/// What a type says, for a profile to follow (ADR 0212); none for one that is
+/// gone, and for one kept before v1.40 that does not say what it stands on.
+pub fn words(app: &Connection, id: &str) -> Result<Option<follow::Words>> {
+    Ok(rows(app, Some(id))?.pop().and_then(|row| {
+        Some(follow::Words {
+            digest: row.held.digest(),
+            id: row.id,
+            name: row.name,
+            extends: row.held.extends?,
+            own: row.held.config,
+        })
+    }))
+}
+
+/// Every type a profile can stand on, with its description.
+pub fn to_stand_on(app: &Connection) -> Result<Vec<(follow::Words, Option<String>)>> {
+    let mut found = Vec::new();
+    for one in list(app)? {
+        if let Some(words) = words(app, &one.id)? {
+            found.push((words, one.description));
+        }
+    }
+    Ok(found)
+}
+
+/// The styles a type carries, with their pictures.
+pub fn styles(app: &Connection, id: &str) -> Result<Gathered> {
+    let styles = row(app, id)?.held.styles;
+    let mut statement =
+        app.prepare("SELECT name, body FROM space_type_picture WHERE type_id = ?1")?;
+    let pictures = statement
+        .query_map(params![id], |row| Ok((row.get(0)?, row.get(1)?)))?
+        .collect::<rusqlite::Result<_>>()?;
+    Ok(Gathered { styles, pictures })
+}
+
+/// What a type says for a brick it gave a space; none when the type is gone or
+/// has let go of the style.
+pub fn shipped_style(
+    app: &Connection,
+    id: &str,
+    brick: &crate::style_brick::StyleBrick,
+) -> Result<Option<crate::style_set::Shipped>> {
+    Ok(rows(app, Some(id))?
+        .pop()
+        .and_then(|row| type_styles::shipped(&row.held.styles, &row.id, &row.name, brick)))
+}
+
+/// Write a document over the one a type holds, and the styles over its own
+/// when there are any to write. What stood there is kept for
+/// [`take_back`]; what stood there before that is not.
+pub fn renew(
+    app: &Connection,
+    id: &str,
+    config: ProfileConfig,
+    styles: Option<Gathered>,
+) -> Result<SpaceType> {
+    let row = row(app, id)?;
+    let document = ProfileDocument {
+        // A type kept whole stands on the profile it grew from from here on.
+        extends: Some(row.kind.clone()),
+        key: row.kind,
+        name: row.name,
+        description: row.description,
+        config,
+        styles: Vec::new(),
+    }
+    .checked()?;
+    let (styles, pictures) = match styles {
+        Some(gathered) => (gathered.styles, gathered.pictures),
+        None => (row.held.styles.clone(), BTreeMap::new()),
+    };
+    let next = held(&document, styles, &now())?;
+    keep_pictures(app, id, &pictures)?;
+    write(app, id, &next, Some(&row.held))?;
+    forget_pictures(app, id, &[&next, &row.held])?;
+    get(app, id)
+}
+
+fn write(app: &Connection, id: &str, held: &Held, before: Option<&Held>) -> Result<()> {
+    app.execute(
+        "UPDATE space_type
+            SET extends = ?2, config = ?3, styles = ?4, updated_at = ?5, before = ?6
+          WHERE id = ?1",
+        params![
+            id,
+            held.extends,
+            serde_json::to_string(&held.config)?,
+            serde_json::to_string(&held.styles)?,
+            held.updated_at,
+            before.map(serde_json::to_string).transpose()?,
+        ],
+    )?;
+    Ok(())
+}
+
+/// Let go of the pictures none of these versions of a type shows.
+fn forget_pictures(app: &Connection, id: &str, versions: &[&Held]) -> Result<()> {
+    let named: Vec<&str> = versions
+        .iter()
+        .flat_map(|held| type_styles::named(&held.styles))
+        .collect();
+    app.execute(
+        "DELETE FROM space_type_picture
+          WHERE type_id = ?1 AND name NOT IN (SELECT value FROM json_each(?2))",
+        params![id, serde_json::to_string(&named)?],
+    )?;
+    Ok(())
+}
+
+/// Put a type back as it was before it was last renewed.
+pub fn take_back(app: &Connection, id: &str) -> Result<SpaceType> {
+    let before: Option<String> = app
+        .query_row(
+            "SELECT before FROM space_type WHERE id = ?1",
+            params![id],
+            |row| row.get(0),
+        )
+        .optional()?
+        .flatten();
+    let before: Held = before
+        .map(|text| serde_json::from_str(&text))
+        .transpose()?
+        .ok_or_else(|| Error::refused("space.typeNotRenewed"))?;
+    write(app, id, &before, None)?;
+    forget_pictures(app, id, &[&before])?;
+    get(app, id)
 }
 
 /// Call a type something else.
@@ -297,14 +505,101 @@ pub fn rename(app: &Connection, id: &str, name: &str) -> Result<SpaceType> {
 }
 
 /// Let a type go. The spaces made of it keep what they hold: each has had
-/// its own copy since it was made. Answers what it held, to be put back.
-pub fn delete(app: &Connection, id: &str) -> Result<ProfileDocument> {
-    let held = document(app, id)?;
-    let changed = app.execute("DELETE FROM space_type WHERE id = ?1", params![id])?;
+/// its own copy since it was made. The row stays, marked, until the next
+/// start, for [`restore`].
+pub fn delete(app: &Connection, id: &str) -> Result<()> {
+    mark_deleted(app, id, Some(&now()))
+}
+
+/// Put back a type just let go, where it stood in the list.
+pub fn restore(app: &Connection, id: &str) -> Result<SpaceType> {
+    mark_deleted(app, id, None)?;
+    get(app, id)
+}
+
+fn mark_deleted(app: &Connection, id: &str, at: Option<&str>) -> Result<()> {
+    let changed = app.execute(
+        "UPDATE space_type SET deleted_at = ?2 WHERE id = ?1",
+        params![id, at],
+    )?;
     if changed == 0 {
         return Err(Error::not_found("space type", id));
     }
-    Ok(held)
+    Ok(())
+}
+
+/// Forget the types let go before this start.
+pub fn sweep(app: &Connection) -> Result<usize> {
+    Ok(app.execute("DELETE FROM space_type WHERE deleted_at IS NOT NULL", [])?)
+}
+
+/// Bring the profile of an open space up to the type it follows, when the
+/// type was renewed since (ADR 0212), and say so in its journal. `asked` takes
+/// what the space was told not to take by itself.
+///
+/// Answers whether anything in the space changed.
+pub fn catch_up(app: &Connection, conn: &Connection, asked: bool) -> Result<bool> {
+    let Some(profile) = crate::profile::active(conn)? else {
+        return Ok(false);
+    };
+    let Some(followed) = follow::read(conn, &profile.id)? else {
+        return Ok(false);
+    };
+    let Some(words) = words(app, &followed.words.id)? else {
+        return Ok(false);
+    };
+    match follow::standing(&followed, &words) {
+        follow::Standing::Newer => {}
+        follow::Standing::Waits if asked => {}
+        _ => return Ok(false),
+    }
+    let was = profile.config.clone();
+    let renewed = crate::actions::profile::follow_type(conn, &profile.id, &words)?;
+    let landed = lay_styles(conn, &profile, &words.id, &styles(app, &words.id)?)?;
+    let changes = match &renewed {
+        Some(now) => crate::profile::changes::between(&was, &now.config)?.len(),
+        None => 0,
+    };
+    if changes + landed.wrote() == 0 {
+        return Ok(renewed.is_some());
+    }
+    crate::journal::record(
+        conn,
+        &profile.id,
+        crate::journal::Record::new("profile.renewed")
+            .param("name", words.name)
+            .param("count", changes + landed.wrote()),
+    );
+    Ok(true)
+}
+
+/// Give a space a type's styles, and write down what it was given of them.
+pub fn lay_styles(
+    conn: &Connection,
+    profile: &crate::profile::Profile,
+    id: &str,
+    gathered: &Gathered,
+) -> Result<type_styles::Landed> {
+    let mut followed = follow::read(conn, &profile.id)?.filter(|one| one.words.id == id);
+    let mut taken = followed
+        .as_ref()
+        .map(|one| one.styles.clone())
+        .unwrap_or_default();
+    let landed = type_styles::land(
+        conn,
+        profile,
+        id,
+        &gathered.styles,
+        &gathered.pictures,
+        &mut taken,
+    )?;
+    if let Some(followed) = &mut followed
+        && followed.styles != taken
+    {
+        followed.styles = taken;
+        follow::write(conn, &profile.id, Some(followed))?;
+    }
+    Ok(landed)
 }
 
 #[cfg(test)]
@@ -324,6 +619,7 @@ mod tests {
             description: Some("  Songs of the second channel.  ".into()),
             extends: None,
             config: shipped.config,
+            styles: Vec::new(),
         }
     }
 
@@ -333,7 +629,7 @@ mod tests {
         let mut document = studio();
         document.config.work_kinds[0].label = "Track".into();
 
-        let kept = add(&app, document).unwrap();
+        let kept = add(&app, document, &BTreeMap::new()).unwrap();
 
         assert_eq!(kept.name, "Night Shift");
         assert_eq!(kept.kind, "music");
@@ -352,7 +648,7 @@ mod tests {
         let mut document = studio();
         document.config.work_kinds[0].statuses.clear();
 
-        let refused = add(&app, document).unwrap_err();
+        let refused = add(&app, document, &BTreeMap::new()).unwrap_err();
 
         assert_eq!(refused.refusal().unwrap().code, "profile.invalid");
         assert!(list(&app).unwrap().is_empty());
@@ -365,7 +661,7 @@ mod tests {
         document.key = "opera".into();
 
         assert_eq!(
-            add(&app, document).unwrap().kind,
+            add(&app, document, &BTreeMap::new()).unwrap().kind,
             crate::profile::BLANK_KIND
         );
     }
@@ -380,7 +676,7 @@ mod tests {
             .config
             .prompts
             .retain(|prompt| prompt.key != "titles");
-        let kept = add(&app, document).unwrap();
+        let kept = add(&app, document, &BTreeMap::new()).unwrap();
 
         let made = space::create(
             &app,
@@ -429,7 +725,7 @@ mod tests {
             .config
             .prompts
             .retain(|prompt| prompt.key != "titles");
-        let kept = add(&app, document).unwrap();
+        let kept = add(&app, document, &BTreeMap::new()).unwrap();
 
         let (extends, stored): (Option<String>, String) = app
             .query_row("SELECT extends, config FROM space_type", [], |row| {
@@ -465,6 +761,12 @@ mod tests {
         );
         let gone = crate::profile::shipped::deleted(&conn, &profile.id).unwrap();
         assert_eq!(gone.len(), 1, "and can be brought back");
+        let wanted = crate::profile::shipped::OfferRef {
+            collection: gone[0].collection.clone(),
+            key: gone[0].key.clone(),
+        };
+        let back = crate::profile::shipped::restored(&conn, &profile.id, &wanted).unwrap();
+        assert!(back.prompts.iter().any(|one| one.key == "titles"));
     }
 
     #[test]
@@ -548,7 +850,7 @@ mod tests {
     #[test]
     fn a_type_is_renamed_and_let_go_without_touching_a_space() {
         let app = crate::db::open_app_in_memory().unwrap();
-        let kept = add(&app, studio()).unwrap();
+        let kept = add(&app, studio(), &BTreeMap::new()).unwrap();
 
         assert_eq!(
             rename(&app, &kept.id, " Late Shift ").unwrap().name,
@@ -557,6 +859,16 @@ mod tests {
         assert!(rename(&app, &kept.id, "  ").is_err());
         delete(&app, &kept.id).unwrap();
         assert!(list(&app).unwrap().is_empty());
-        assert!(delete(&app, &kept.id).is_err());
+        assert!(document(&app, &kept.id).is_err());
+        assert_eq!(restore(&app, &kept.id).unwrap().name, "Late Shift");
+        sweep(&app).unwrap();
+        assert_eq!(
+            list(&app).unwrap().len(),
+            1,
+            "only what was let go is swept"
+        );
+        delete(&app, &kept.id).unwrap();
+        sweep(&app).unwrap();
+        assert!(restore(&app, &kept.id).is_err());
     }
 }

@@ -191,7 +191,7 @@ import {
   shippedStanding,
   skillTriggers,
 } from '@/lib/api/workspace'
-import { currentSpace, listSpaceTypes, listSpaces } from '@/lib/api/spaces'
+import { currentSpace, listSpaceTypes, listSpaces, spaceTypeRenewal } from '@/lib/api/spaces'
 import { activity, batches } from '@/lib/api/shell'
 import { keys } from '@/lib/query/keys'
 
@@ -226,7 +226,8 @@ export const queries = {
     queryOptions({
       queryKey: keys.profileBase(profileId),
       queryFn: () => profileBase(profileId),
-      // Compiled into the build: it is another only when the base is changed.
+      // Compiled into the build, or kept in the space: it is another only when
+      // the base is changed or its type taken.
       staleTime: Infinity,
     }),
   profileBases: (profileId: string) =>
@@ -248,6 +249,12 @@ export const queries = {
   spaces: () => queryOptions({ queryKey: keys.spaces, queryFn: listSpaces }),
   currentSpace: () => queryOptions({ queryKey: keys.currentSpace, queryFn: currentSpace }),
   spaceTypes: () => queryOptions({ queryKey: keys.spaceTypes, queryFn: listSpaceTypes }),
+  spaceTypeRenewal: (id: string) =>
+    queryOptions({
+      queryKey: keys.spaceTypeRenewal(id),
+      queryFn: () => spaceTypeRenewal(id),
+      staleTime: 0,
+    }),
 
   works: () => queryOptions({ queryKey: keys.works, queryFn: () => listWorks() }),
   work: (id: string) => queryOptions({ queryKey: keys.work(id), queryFn: () => getWork(id) }),

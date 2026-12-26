@@ -71,25 +71,83 @@ pub fn update_config(conn: &Connection, id: &str, config: &ProfileConfig) -> Res
     })
 }
 
-/// Stand the profile on another shipped one (v1.40, ADR 0209).
+/// Stand the profile on another base (v1.40, ADR 0209): a shipped profile, or
+/// a type of the person's, which it follows from then on.
 ///
 /// Its owner's words come along, what they never touched becomes the new
 /// base's. One gesture with the whole footing before and after - the document
 /// and what the space was given of its base - so an undo leaves no trace of
 /// it.
-pub fn change_base(conn: &Connection, id: &str, key: &str) -> Result<Profile> {
-    let next = profile::rebase::footing(conn, id, key)?;
-    let before = profile::Footing::of(conn, id)?;
-    if before.key == next.key {
+pub fn change_base(conn: &Connection, id: &str, to: profile::rebase::Onto<'_>) -> Result<Profile> {
+    let Some(next) = profile::rebase::footing(conn, id, to)? else {
         return profile::active(conn)?.ok_or_else(|| Error::refused("profile.noneActive"));
-    }
+    };
+    let before = profile::Footing::of(conn, id)?;
     gesture_in(conn, id, "profile.rebase", |act| {
-        act.param("id", id);
-        act.json("footing", &next)?;
-        act.json("before", &before)?;
-        act.stamped();
-        next.write_at(act, id, act.at())
+        stand(act, id, &before, &next)
     })
+}
+
+/// Bring the profile up to the type it follows as the type reads now (v1.40,
+/// ADR 0212). None when nothing in the profile reads otherwise for it: the
+/// type is noted as taken, and there is nothing to take back.
+///
+/// The footing before is written down as having turned this version of the
+/// type down: a renewal its owner takes back is not made again at the next
+/// start.
+pub fn follow_type(
+    conn: &Connection,
+    id: &str,
+    now: &profile::follow::Words,
+) -> Result<Option<Profile>> {
+    let mut before = profile::Footing::of(conn, id)?;
+    let next = profile::follow::renewed(conn, id, now)?;
+    let same = serde_json::to_value(&before.config)? == serde_json::to_value(&next.config)?;
+    if same && before.name == next.name {
+        super::atomically(conn, |conn| {
+            profile::follow::write(conn, id, next.follows.as_ref())?;
+            profile::shipped::Ledger::replace(
+                conn,
+                id,
+                &profile::shipped::origin_of(&next.key),
+                &next.given,
+            )
+        })?;
+        return Ok(None);
+    }
+    if let Some(follows) = &mut before.follows {
+        follows.kept = Some(now.digest.clone());
+    }
+    gesture_in(conn, id, "profile.renew", |act| {
+        stand(act, id, &before, &next)
+    })
+    .map(Some)
+}
+
+/// The one gesture both of them are: the footing before, and the one after.
+fn stand(
+    act: &super::Act<'_>,
+    id: &str,
+    before: &profile::Footing,
+    next: &profile::Footing,
+) -> Result<Profile> {
+    act.param("id", id);
+    act.json("footing", next)?;
+    act.json("before", before)?;
+    act.stamped();
+    next.write_at(act, id, act.at())
+}
+
+/// Whether the profile goes on following its type. Told to again, what the
+/// type has gained meanwhile is no longer turned down.
+pub fn pin_type(conn: &Connection, id: &str, pinned: bool) -> Result<()> {
+    let mut followed =
+        profile::follow::read(conn, id)?.ok_or_else(|| Error::refused("profile.followsNoType"))?;
+    followed.pinned = pinned;
+    if !pinned {
+        followed.kept = None;
+    }
+    profile::follow::write(conn, id, Some(&followed))
 }
 
 #[cfg(test)]

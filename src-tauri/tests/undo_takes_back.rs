@@ -21,6 +21,7 @@ use rusqlite::Connection;
 
 use kilna_lib::actions;
 use kilna_lib::minted::Minted;
+use kilna_lib::profile::rebase::Onto;
 use kilna_lib::work::version;
 use kilna_lib::work::{NewWork, WorkPatch};
 use kilna_lib::{db, fixtures, operation, profile, undo, work};
@@ -1022,6 +1023,10 @@ fn a_profile_edit_is_taken_back_whole() {
     );
 }
 
+fn shipped(key: &str) -> profile::BuiltinProfile {
+    profile::shipped_profile(key).unwrap().unwrap()
+}
+
 /// A profile moved onto another base, with words of its owner's in it, is
 /// taken back whole: the document, its name, and what the space was given of
 /// the base it left - so nothing kept before is offered again.
@@ -1036,7 +1041,9 @@ fn a_profile_moved_onto_another_base_goes_back() {
     actions::profile::update_config(&conn, &profile_id, &edited).unwrap();
     let before = profile::Footing::of(&conn, &profile_id).unwrap();
 
-    let moved = actions::profile::change_base(&conn, &profile_id, "newsletter").unwrap();
+    let moved =
+        actions::profile::change_base(&conn, &profile_id, Onto::Shipped(&shipped("newsletter")))
+            .unwrap();
     assert_eq!(moved.key, "newsletter");
     assert_eq!(moved.name, "Newsletter", "it was called by its base's name");
     assert!(

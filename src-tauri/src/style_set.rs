@@ -467,6 +467,8 @@ pub enum ShippedFrom {
     Set,
     /// A pack of a registry, by its id and its title.
     Pack { id: String, title: Label },
+    /// A type of space the person keeps (v1.40), by its id and its name.
+    Type { id: String, title: String },
 }
 
 /// What kilna ships for a brick it gave, as it ships now (v0.175): the words

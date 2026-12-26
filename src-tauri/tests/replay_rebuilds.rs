@@ -20,6 +20,8 @@ use rusqlite::Connection;
 use rusqlite::types::ValueRef;
 use serde_json::{Map, Value, json};
 
+use kilna_lib::profile::follow::Words;
+use kilna_lib::profile::rebase::Onto;
 use kilna_lib::{actions, fixtures, operation, profile, release, replay, undo, work};
 
 /// Tables a rebuilt workspace has to match on. Everything the person's work
@@ -49,6 +51,10 @@ const COMPARED: [&str; 23] = [
     "pairing",
     "tombstone",
 ];
+
+fn shipped(key: &str) -> profile::BuiltinProfile {
+    profile::shipped_profile(key).unwrap().unwrap()
+}
 
 /// Every profile id in the workspace, against the key that does not move.
 fn profile_keys(conn: &Connection) -> Vec<(String, String)> {
@@ -1564,7 +1570,7 @@ fn a_profile_moved_between_bases_rebuilds() {
     edited.prompts[0].label = "Mine".into();
     actions::profile::update_config(&source, &profile_id, &edited).unwrap();
 
-    actions::profile::change_base(&source, &profile_id, "poetry").unwrap();
+    actions::profile::change_base(&source, &profile_id, Onto::Shipped(&shipped("poetry"))).unwrap();
     let offer = undo::last(&source).unwrap().unwrap();
     undo::undo(&source, &offer.operation_id).unwrap();
     assert_eq!(profile_keys(&source)[0].1, "music");
@@ -1578,12 +1584,61 @@ fn a_profile_moved_between_bases_rebuilds() {
     assert!(report.unknown.is_empty(), "{:?}", report.unknown);
     assert_eq!(stands(&rebuilt), stands(&source), "moved and taken back");
 
-    actions::profile::change_base(&source, &profile_id, "poetry").unwrap();
+    actions::profile::change_base(&source, &profile_id, Onto::Shipped(&shipped("poetry"))).unwrap();
     let mut rebuilt = workspace();
     let report = replay::rebuild(&source, &mut rebuilt).unwrap();
     assert!(report.unknown.is_empty(), "{:?}", report.unknown);
     assert_eq!(stands(&rebuilt), stands(&source), "moved again");
     assert_eq!(profile_keys(&rebuilt)[0].1, "poetry");
+}
+
+/// A profile that stands on a type and took what is new in it, once undone
+/// and once kept (ADR 0212): the rebuilt one follows the same words of the
+/// type, and remembers which it was told not to take.
+#[test]
+fn a_profile_renewed_from_its_type_rebuilds() {
+    let type_of = |weight: f64| {
+        let base = shipped("music");
+        let mut config = base.config.clone();
+        config.work_kinds[0].label = format!("Track {weight}").into();
+        Words {
+            id: "type-1".to_owned(),
+            name: "Night Shift".to_owned(),
+            extends: base.key.clone(),
+            own: kilna_lib::profile::over::own(&base.config, &config)
+                .unwrap()
+                .unwrap(),
+            digest: format!("digest {weight}"),
+        }
+    };
+    let source = workspace();
+    let profile_id = profile_keys(&source)[0].0.clone();
+    actions::profile::change_base(&source, &profile_id, Onto::Type(&type_of(1.0), None)).unwrap();
+    actions::profile::follow_type(&source, &profile_id, &type_of(2.0))
+        .unwrap()
+        .expect("the kind is called otherwise in it");
+    let stands = |conn: &Connection| {
+        let id = profile_keys(conn)[0].0.clone();
+        let mut footing = serde_json::to_value(profile::Footing::of(conn, &id).unwrap()).unwrap();
+        // When it was taken is the moment of the write, as a row's dates are.
+        footing["follows"]["taken_at"] = serde_json::Value::Null;
+        footing
+    };
+
+    let mut rebuilt = workspace();
+    let report = replay::rebuild(&source, &mut rebuilt).unwrap();
+    assert!(report.unknown.is_empty(), "{:?}", report.unknown);
+    assert_eq!(stands(&rebuilt), stands(&source), "renewed");
+
+    let offer = undo::last(&source).unwrap().unwrap();
+    assert_eq!(offer.action, "undo.profile.renew");
+    undo::undo(&source, &offer.operation_id).unwrap();
+    assert_eq!(stands(&source)["follows"]["kept"], "digest 2");
+
+    let mut rebuilt = workspace();
+    let report = replay::rebuild(&source, &mut rebuilt).unwrap();
+    assert!(report.unknown.is_empty(), "{:?}", report.unknown);
+    assert_eq!(stands(&rebuilt), stands(&source), "renewed and taken back");
 }
 
 /// The folder a song's kind names, read off a workspace's active profile.

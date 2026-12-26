@@ -195,6 +195,11 @@ used: a status its works stand at, an axis they were judged on. A base that lack
 a kind you have works of cannot be chosen, and names the kind. One undo takes the
 whole move back.
 
+A space made of a [type](/kilna/guides/spaces/#types) stands on that type, and
+the type on the profile kilna ships. **From the base** then means from either of
+them, and what is new in the type reaches the space the way kilna's own news
+does. Your types are among the bases to choose from.
+
 ## A profile as a file, and as a type
 
 At the head of the section:
@@ -205,8 +210,10 @@ At the head of the section:
 - **Import…** reads such a file and loads it as the draft — look it over, then
   save it or discard it. A file with anything wrong in it is refused, with
   every problem named.
-- **Save as a type…** keeps the profile, under a name, as something a new
-  [space](/kilna/guides/spaces/#types) can be made of.
+- **Save as a type…** keeps the profile and the styles you wrote, under a name,
+  as something a new [space](/kilna/guides/spaces/#types) can be made of.
+- **Renew the type…** is there in a space made of one: it writes what this space
+  has otherwise [back into the type](/kilna/guides/spaces/#renewing-a-type).
 
 All three take the profile as it is saved, not the changes still waiting in
 the draft.

@@ -42,17 +42,48 @@ and **New space…** offers it beside the shipped kinds. A second channel then
 starts with the first one's words instead of the shipped ones.
 
 A type lives on this machine, in kilna's own data, and is listed in
-**Settings → Spaces → Types**, where it can be renamed, written out to a file
-or deleted - and where **Import a type…** reads one from a file, so a
+**Settings → Spaces → Types**, where it can be renewed, renamed, written out to
+a file or deleted - and where **Import a type…** reads one from a file, so a
 vocabulary travels between machines as one document.
 
-A space made of a type holds its own copy from the moment it is made: editing
-the type's source space, or deleting the type, changes nothing in it. A type
-keeps what is your own and the name of the shipped profile under it (since
-v1.40), so a space made of it a year later starts with that year's kilna and
-your words. It stays a space of the kind the type grew from, so what a later version of kilna adds
-to that kind - a new action, a new field - reaches it as it reaches any space
-of that kind. Works are not part of a type: a space made of one is empty.
+A type keeps what is your own and the name of the shipped profile under it
+(since v1.40), so a space made of it a year later starts with that year's kilna
+and your words. It stays a space of the kind the type grew from, so what a later
+version of kilna adds to that kind - a new action, a new field - reaches it as
+it reaches any space of that kind. Works are not part of a type: a space made of
+one is empty.
+
+The [styles](/kilna/guides/styles/) go along (since v1.40): the ones you wrote
+or reworded in the space, and the ones that came with packs, with their sample
+pictures. A type written to a file holds the words of the styles and not the
+pictures.
+
+### Renewing a type
+
+The space a type came from goes on growing. **Renew from this space…** in the
+type's menu, or **Renew the type…** in **Settings → Profile** of a space made of
+it, lists everything the open space has otherwise: what was added, reworded,
+taken out or moved, and the styles. Untick what is this space's alone, and
+**Renew the type** writes the rest. **Undo** puts the type back as it was.
+
+Beside the list stand the spaces made of the type, and what the renewal is to
+each. A space takes it when you next open it:
+
+- what you have not touched there is renewed by itself;
+- what you changed there stays yours, and where the type says the same thing
+  otherwise, its version waits in **Skills** and **Profile** to be taken or
+  turned down;
+- a space told not to follow stays as it is.
+
+The history of the space says how much it took, and one undo takes it back. It
+is not taken again by itself after that: **Take it** in **Settings → Profile**
+does.
+
+**Take what is new in the type** in the same place is the switch that stops a
+space following. A type can be renewed only from a space of its own kind. A
+space made before v1.40 follows nothing: **Change the base…** there offers your
+types beside the shipped profiles. Deleting a type changes nothing in the spaces
+made of it.
 
 ## The first start
 
