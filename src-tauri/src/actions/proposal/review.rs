@@ -1186,7 +1186,7 @@ impl Reading<'_> {
                         .iter()
                         .map(|change| {
                             Part::new(self.word_field(&change.field), change.becomes.clone())
-                                .was(Some(change.was.clone()))
+                                .was(Some(change.was.clone()).filter(|was| !was.is_empty()))
                         })
                         .collect()),
                 };

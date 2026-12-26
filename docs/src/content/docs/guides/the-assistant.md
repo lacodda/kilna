@@ -277,12 +277,15 @@ offers the whole answer as a version in that role, with the same *Insert as
 version* button an agent's proposal gets. Studio's critique does, so a
 critique is kept beside the text it read rather than lost in a chat.
 
-So does Studio's **Neighbours in meaning**, into the *Neighbours* role. It
-reads the lyric beside the [register of repeats](/kilna/guides/the-register/)
+An action can produce **words** for the
+[register of repeats](/kilna/guides/the-register/): `"produces": "words"`
+offers what the answer found as a package kept word by word. Studio's
+**Neighbours in meaning** does. It reads the lyric beside the register
 (`{register}`) and beside the few works whose words stand closest to it
-(`{neighbours}`), and answers with the lines that say a spent image in other
-words and the works this one says the same thing as. The register catches
-words; this is the check for meanings. Studio's critique and revision read
+(`{neighbours}`), says which lines repeat a spent image in other words and
+which works say the same thing, and proposes the links: the meaning, the
+works it is in, and the line that says it in each. The register catches words;
+this is the check for meanings. Studio's critique and revision read
 `{register}` too, so a banned word is a finding rather than a suggestion.
 
 An action about a style — `"scope": "style"`, started from the

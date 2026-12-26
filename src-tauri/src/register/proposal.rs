@@ -19,6 +19,8 @@
 //! against the record when it is made and said field by field - was, becomes
 //! - and a field that could not be written when it is kept is said too.
 
+use std::collections::HashSet;
+
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -122,11 +124,24 @@ pub struct ProposedWord {
     pub seen_in: Vec<String>,
 }
 
+impl ProposedWord {
+    /// Whether keeping it would leave everything as it is: the record says
+    /// all of it already.
+    pub fn says_nothing_new(&self) -> bool {
+        self.known && self.action.is_upsert() && !self.phrase && self.changes.is_empty()
+    }
+}
+
 /// A work a proposed word names, with the title it was read under.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
 pub struct NamedWork {
     pub id: String,
     pub title: String,
+    /// The line that says it there, as the work's text has it. Shown, never
+    /// kept: the text may be rewritten.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub line: Option<String>,
 }
 
 /// What was proposed, and what of it was left out on reading.
@@ -152,7 +167,7 @@ impl WordsPackage {
 /// How an answer gives words for the record: appended to an action that
 /// produces `words`, as the canon's instruction is to one that produces
 /// `canon`.
-pub const INSTRUCTION: &str = "\n\nAnswer with your reasoning, then one fenced json block the application reads:\n\n```json\n{\"words\": [{\"word\": \"a lighthouse nobody keeps\", \"kind\": \"image\", \"strictness\": \"limit\", \"works\": [\"<exact title>\", \"<exact title>\"], \"note\": \"<the line here> / <the line there>\"}]}\n```\n\n`word` is the meaning in a few plain words - when the register already names it, its words exactly as the register writes them, so the works are named for that entry. `kind` is image, scene or pattern for a meaning; noun, adjective, verb or phrase for a word. `works` are the titles of every work it is in - this one and the ones it shares it with - exactly as you were given them. Leave the block's list empty when there is nothing to propose.";
+pub const INSTRUCTION: &str = "\n\nAnswer with your reasoning, then one fenced json block the application reads:\n\n```json\n{\"words\": [\n  {\"word\": \"a lighthouse nobody keeps\", \"works\": [{\"title\": \"<exact title>\", \"line\": \"<the line that says it there>\"}]},\n  {\"word\": \"a letter that is never sent\", \"kind\": \"image\", \"strictness\": \"limit\", \"works\": [{\"title\": \"<exact title>\", \"line\": \"<the line>\"}, {\"title\": \"<exact title>\", \"line\": \"<the line>\"}]}\n]}\n```\n\n`word` is the meaning in a few plain words. When the register already names it, write its words exactly as the register does and give the works alone: any other field changes what the register says of it. A new one says its `kind` - image, scene or pattern for a meaning; noun, adjective, verb or phrase for a word - and its `strictness`: ban, limit or rare. `works` are all the works it is in - this one and the ones it shares it with - by their titles exactly as you were given them, each with the line that says it there, copied word for word. Leave the list empty when there is nothing to propose.";
 
 /// The item key of the `index`-th word, as an apply names it.
 pub fn item(index: usize) -> String {
@@ -181,13 +196,18 @@ pub fn read(conn: &Connection, profile_id: &str, value: &Value) -> Result<WordsP
             Value::String(word) => serde_json::json!({ "word": word, "phrase": true }),
             other => other,
         };
-        let mut works: Vec<String> = Vec::new();
+        let mut works: Vec<(String, Option<String>)> = Vec::new();
         if let Some(Value::Array(named)) = raw.get("works") {
             for one in named {
                 if let Some(text) = one.as_str() {
-                    works.push(text.to_owned());
-                } else if let Some(id) = one.get("id").and_then(Value::as_str) {
-                    works.push(id.to_owned());
+                    works.push((text.to_owned(), None));
+                } else if let Some(name) = one
+                    .get("id")
+                    .or_else(|| one.get("title"))
+                    .and_then(Value::as_str)
+                {
+                    let line = one.get("line").and_then(Value::as_str);
+                    works.push((name.to_owned(), line.map(str::to_owned)));
                 }
             }
         }
@@ -217,11 +237,23 @@ pub fn read(conn: &Connection, profile_id: &str, value: &Value) -> Result<WordsP
                 .push(Reason::of("refusal.words.noLetters").param("word", word.word.clone()));
             continue;
         }
-        for named in works {
+        let found = super::find_word(conn, profile_id, &word.word, None)?;
+        word.known = found.is_some();
+        let named_already = match &found {
+            Some(term) => super::works_named(conn, &term.id)?,
+            None => HashSet::new(),
+        };
+        for (named, line) in works {
             match find_work(conn, profile_id, &named)? {
+                // Named for the word already: nothing to propose.
+                Some(found) if named_already.contains(&found.id) => {}
                 Some(found) => {
                     if !word.works.iter().any(|known| known.id == found.id) {
                         word.works.push(NamedWork {
+                            line: match line {
+                                Some(line) => quoted(conn, &found, &line)?,
+                                None => None,
+                            },
                             id: found.id,
                             title: found.title,
                         });
@@ -242,8 +274,6 @@ pub fn read(conn: &Connection, profile_id: &str, value: &Value) -> Result<WordsP
             .map(|part| part.trim().to_owned())
             .filter(|part| !crate::words::words(part).is_empty())
             .collect();
-        let found = super::find_word(conn, profile_id, &word.word, None)?;
-        word.known = found.is_some();
         match (word.action, &found) {
             (WordAction::Delete | WordAction::Split, None) => {
                 package
@@ -263,7 +293,7 @@ pub fn read(conn: &Connection, profile_id: &str, value: &Value) -> Result<WordsP
             (WordAction::Upsert, None) => {
                 // One word of the record is one thing a text can say. Two
                 // written as one are counted as neither.
-                if word.word.contains([',', '/']) && !word.phrase {
+                if reads_as_several(&word.word) && !word.phrase {
                     package.warnings.push(
                         Reason::of("refusal.words.separator").param("word", word.word.clone()),
                     );
@@ -409,15 +439,9 @@ impl Plan {
             push("sung", list(&found.sung), list(sung));
         }
         if !word.works.is_empty() {
-            push(
-                "works",
-                none(),
-                word.works
-                    .iter()
-                    .map(|work| work.title.clone())
-                    .collect::<Vec<_>>()
-                    .join(", "),
-            );
+            // They join the ones it has, which stay: there is no "was".
+            let titles: Vec<&str> = word.works.iter().map(|work| work.title.as_str()).collect();
+            push("works", String::new(), format!("+ {}", titles.join(", ")));
         }
         out
     }
@@ -482,6 +506,42 @@ impl Plan {
         }
         out
     }
+}
+
+/// Whether what is written as one word is a list of them: "candle / candles",
+/// "spacesuit, isotope". A comma inside a sentence is not a list - "a house,
+/// where nobody lives" is one image.
+fn reads_as_several(word: &str) -> bool {
+    word.contains([',', '/'])
+        && word
+            .split([',', '/'])
+            .all(|part| crate::words::words(part).len() <= 2)
+}
+
+/// The line as it was quoted, when the work's current text says it, whatever
+/// its case, stresses and stops. One the text does not say is no evidence.
+fn quoted(conn: &Connection, work: &crate::work::Work, line: &str) -> Result<Option<String>> {
+    let plain = |text: &str| -> Vec<String> {
+        crate::words::words(text)
+            .iter()
+            .map(|word| crate::words::plain(word.text))
+            .collect()
+    };
+    let said = plain(line);
+    if said.is_empty() {
+        return Ok(None);
+    }
+    let body: Option<String> = rusqlite::OptionalExtension::optional(conn.query_row(
+        "SELECT v.body FROM work w JOIN work_version v ON v.id = w.current_version_id
+          WHERE w.id = ?1",
+        [&work.id],
+        |row| row.get(0),
+    ))?;
+    let text = plain(&body.unwrap_or_default());
+    Ok(text
+        .windows(said.len())
+        .any(|run| run == said)
+        .then(|| line.trim().to_owned()))
 }
 
 fn find_work(
@@ -717,6 +777,15 @@ pub(crate) fn split(
     Ok(parts)
 }
 
+/// Where each of the works says it, a line per work.
+fn lines_of(word: &ProposedWord) -> String {
+    word.works
+        .iter()
+        .filter_map(|work| Some((work, work.line.as_deref()?)))
+        .map(|(work, line)| format!("\n  “{}”: {}", work.title, line.replace('\n', " / ")))
+        .collect()
+}
+
 /// The package as a person reads it before keeping it: a line per word with
 /// what would change.
 pub fn render(package: &WordsPackage) -> String {
@@ -733,15 +802,17 @@ pub fn render(package: &WordsPackage) -> String {
         // of the line would say again what the changes say.
         if word.known && word.action == WordAction::Upsert {
             for change in &word.changes {
-                said.push(format!(
-                    "{}: {} → {}",
-                    change.field, change.was, change.becomes
-                ));
+                said.push(if change.was.is_empty() {
+                    format!("{}: {}", change.field, change.becomes)
+                } else {
+                    format!("{}: {} → {}", change.field, change.was, change.becomes)
+                });
             }
             if word.changes.is_empty() {
                 said.push("nothing to change: the record already says this".to_owned());
             }
             line.push_str(&format!(" — {}", said.join("; ")));
+            line.push_str(&lines_of(word));
             out.push_str(&line);
             out.push('\n');
             continue;
@@ -771,6 +842,7 @@ pub fn render(package: &WordsPackage) -> String {
         if !said.is_empty() {
             line.push_str(&format!(" — {}", said.join("; ")));
         }
+        line.push_str(&lines_of(word));
         if let Some(note) = &word.note {
             line.push_str(&format!("\n  {}", note.replace('\n', "\n  ")));
         }
@@ -1008,6 +1080,62 @@ mod tests {
         assert_eq!(package.dropped.len(), 2, "{:?}", package.dropped);
     }
 
+    /// The links of a meaning come with the line that says it: only one the
+    /// text has, and only a work not named for it yet.
+    #[test]
+    fn a_link_is_proposed_once_and_with_the_line_the_text_says() {
+        let (conn, profile_id) = fixtures::workspace();
+        let tide = fixtures::song(&conn, &profile_id, "Tide");
+        fixtures::version(
+            &conn,
+            &tide.id,
+            "lyrics",
+            "The lamp is OUT,\nno keeper came",
+        );
+        let shore = fixtures::song(&conn, &profile_id, "Shore");
+        fixtures::version(&conn, &shore.id, "lyrics", "Nobody climbs the stairs");
+        let term = register::create(
+            &conn,
+            &profile_id,
+            register::NewTerm {
+                word: "a lighthouse nobody keeps".into(),
+                kind: Some(register::TermKind::Image),
+                note: Some("mine".into()),
+                ..register::NewTerm::default()
+            },
+        )
+        .unwrap();
+        let answer = json!({ "words": [{
+            "word": "a lighthouse nobody keeps",
+            "works": [
+                { "title": "Tide", "line": "the lamp is out - no keeper came" },
+                { "title": "Shore", "line": "a line nobody wrote" }
+            ]
+        }] });
+
+        let package = read(&conn, &profile_id, &answer).unwrap();
+        let works: Vec<(&str, Option<&str>)> = package.words[0]
+            .works
+            .iter()
+            .map(|work| (work.title.as_str(), work.line.as_deref()))
+            .collect();
+        assert_eq!(
+            works,
+            [
+                ("Tide", Some("the lamp is out - no keeper came")),
+                ("Shore", None)
+            ]
+        );
+        assert_eq!(package.words[0].changes.len(), 1, "the works and no more");
+        assert!(render(&package).contains("“Tide”: the lamp is out"));
+
+        register::link(&conn, &term.id, &tide.id).unwrap();
+        let after = read(&conn, &profile_id, &answer).unwrap();
+        assert_eq!(after.words[0].changes[0].becomes, "+ Shore");
+        register::link(&conn, &term.id, &shore.id).unwrap();
+        assert!(read(&conn, &profile_id, &answer).unwrap().words[0].says_nothing_new());
+    }
+
     #[test]
     fn keeping_adds_to_a_word_the_record_holds_and_makes_what_it_does_not() {
         let (conn, profile_id) = fixtures::workspace();
@@ -1116,7 +1244,7 @@ mod tests {
                 ("forms", "lighthouses", "beacon"),
                 ("topic", "-", "sea"),
                 ("note", "first note", "second note"),
-                ("works", "-", "Harbour lights"),
+                ("works", "", "+ Harbour lights"),
             ]
         );
         let body = render(&package);
@@ -1256,11 +1384,12 @@ mod tests {
             &json!([
                 { "word": "candle / candles", "strictness": "limit" },
                 { "word": "lantern", "strictness": "limit" },
+                { "word": "a castle, where nobody lives", "kind": "image" },
                 "a line, with a comma, kept as a phrase"
             ]),
         )
         .unwrap();
-        assert_eq!(package.words.len(), 3);
+        assert_eq!(package.words.len(), 4);
         assert_eq!(package.warnings.len(), 1);
         assert_eq!(package.warnings[0].key, "refusal.words.separator");
         assert!(render(&package).contains("Mind:"));

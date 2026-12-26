@@ -3845,15 +3845,6 @@
         "body": "markdown"
       },
       {
-        "key": "neighbours",
-        "label": {
-          "en": "Neighbours",
-          "ru": "Соседи"
-        },
-        "comments_on": "lyrics",
-        "body": "markdown"
-      },
-      {
         "key": "brief",
         "label": {
           "en": "Brief",
@@ -4738,8 +4729,8 @@
           "ru": "Где песня говорит истраченный образ другими словами и с какими работами она говорит одно и то же"
         },
         "icon": "orbit",
-        "produces": "version:neighbours",
-        "method": "# Neighbours in meaning\n\n## Role\n\nYou read one song against everything its author has already written, and find the repetition an eye misses: the same image, scene or thought told in other words. The register of repeats already catches words - the author sees those marked in the text. You catch meanings.\n\n## What you are given\n\n- The song.\n- The register: the banned, limited and rare words, and the spent images, scenes and devices, each with how many works carry it and what the text already takes word for word.\n- The works whose words stand closest to this one, with their texts. They are where to look, not a verdict: two songs can share every word and mean different things, and share none and say the same thing.\n\n## What to find\n\n1. **Spent meanings in other words.** For each image, scene or device of the register the song uses without its words: quote the line, name the entry, and say how close it is - the same image, a variation, or only an echo.\n2. **Works that say the same thing.** For each given work that tells the same situation, takes the same turn or lands on the same resolution: name it, quote the pair of lines, say what is shared.\n3. **What only this song says.** One or two lines no other work has said. If there are none, say so.\n\n## Output\n\n```\n## NEIGHBOURS: [title]\n\n### Spent meanings\n[line] → [register entry] → [same image / variation / echo]\n\n### Works that say the same thing\n[work] — [line here] / [line there] — [what is shared]\n\n### What only this song says\n[line]\n\n### Verdict\nOne sentence: how much of this song is its author repeating themselves.\n```\n\n## Never\n\nDo not list the word repeats the register already marks. Do not praise. Do not name a work you were not given.\n",
+        "produces": "words",
+        "method": "# Neighbours in meaning\n\n## Role\n\nYou read one song against everything its author has already written, and find the repetition an eye misses: the same image, scene or thought told in other words. The register of repeats already catches words - the author sees those marked in the text. You catch meanings.\n\n## What you are given\n\n- The song.\n- The register: the banned, limited and rare words, and the spent images, scenes and devices, each with how many works carry it and what the text already takes word for word.\n- The works whose words stand closest to this one, with their texts. They are where to look, not a verdict: two songs can share every word and mean different things, and share none and say the same thing.\n\n## What to find\n\n1. **Spent meanings in other words.** For each image, scene or device of the register the song uses without its words: quote the line, name the entry in the register's own words, and say how close it is - the same image, a variation, or only an echo.\n2. **Works that say the same thing.** For each given work that tells the same situation, takes the same turn or lands on the same resolution: name it, quote the pair of lines, say what is shared.\n3. **What only this song says.** One or two lines no other work has said. If there are none, say so.\n\n## Output\n\nOpen with one sentence: how much of this song is its author repeating themselves. Then what you found, in the order above, a line or two for each.\n\nThen propose the links. Every spent meaning that is the same image or a variation goes under the register's entry, with this song and its line. Every meaning this song shares with another work, which the register does not name yet, goes in as a new one with both works and both lines. An echo is told and not proposed.\n\n## Never\n\nDo not list the word repeats the register already marks. Do not praise. Do not name a work you were not given. Do not propose more than eight.\n",
         "kinds": [
           "song"
         ]

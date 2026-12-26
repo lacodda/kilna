@@ -7592,6 +7592,7 @@
     "forms": "формы: {{forms}}",
     "works": "произведения: {{works}}",
     "workTitle": "«{{title}}»",
+    "workLine": "«{{title}}»: {{line}}",
     "leftOut": "Не вошло",
     "keptFromChat": "Слова сохранены.",
     "keptMark_one": "Сохранено {{count}} слово.",

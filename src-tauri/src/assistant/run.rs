@@ -948,8 +948,15 @@ fn proposed(conn: &Connection, run: &Run, body: &str) -> Read {
                 }
             };
             match crate::register::proposal::read(conn, &profile.id, &raw) {
-                Ok(package) if package.is_empty() => Read::Nothing,
-                Ok(package) => value(super::proposal::Proposal::Words { package }),
+                Ok(mut package) => {
+                    // A link that is there already is no proposal.
+                    package.words.retain(|word| !word.says_nothing_new());
+                    if package.is_empty() {
+                        Read::Nothing
+                    } else {
+                        value(super::proposal::Proposal::Words { package })
+                    }
+                }
                 Err(error) => Read::Refused(error.to_string()),
             }
         }

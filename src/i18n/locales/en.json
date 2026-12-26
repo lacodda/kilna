@@ -7116,6 +7116,7 @@
     "forms": "forms: {{forms}}",
     "works": "works: {{works}}",
     "workTitle": "“{{title}}”",
+    "workLine": "“{{title}}”: {{line}}",
     "leftOut": "Left out",
     "keptFromChat": "Words kept.",
     "keptMark_one": "{{count}} word kept.",

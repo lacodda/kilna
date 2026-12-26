@@ -31,7 +31,7 @@ pub mod proposal;
 pub mod scope;
 pub mod sheet;
 
-use std::collections::{BTreeSet, HashMap};
+use std::collections::{BTreeSet, HashMap, HashSet};
 
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
@@ -677,6 +677,13 @@ pub fn unlink(conn: &Connection, term_id: &str, work_id: &str) -> Result<bool> {
         "DELETE FROM term_work WHERE term_id = ?1 AND work_id = ?2",
         params![term_id, work_id],
     )? > 0)
+}
+
+/// The works named as carrying one term.
+fn works_named(conn: &Connection, term_id: &str) -> Result<HashSet<String>> {
+    let mut statement = conn.prepare("SELECT work_id FROM term_work WHERE term_id = ?1")?;
+    let rows = statement.query_map([term_id], |row| row.get(0))?;
+    Ok(rows.collect::<rusqlite::Result<_>>()?)
 }
 
 /// The works named as carrying each term of a profile.

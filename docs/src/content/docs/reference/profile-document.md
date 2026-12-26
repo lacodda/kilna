@@ -870,9 +870,8 @@ it is written *about* another role, so it opens **beside** what it discusses
 rather than in its own lane, matched revision for revision. A review of
 revision 2 says nothing about revision 5, so it is not shown there.
 
-Music ships `review` (a read against the axes), `critique` (line-by-line)
-and `neighbours` (where the lyric says a spent image in other words, and which
-works it says the same thing as), all commenting on `lyrics`. A profile that names no commentary role keeps the
+Music ships `review` (a read against the axes) and `critique` (line-by-line),
+both commenting on `lyrics`. A profile that names no commentary role keeps the
 Versions tab exactly as it was.
 
 `counts_as_version` answers a different question: how many times the *work*
@@ -1745,9 +1744,11 @@ An action with `"produces": "words"` answers with a package of words for
 the record: meanings and the works they are in, phrases to keep, ways of
 singing, terms for the register - the same shape an agent's
 `propose_words` gives, kept whole or word by word. kilna appends the shape
-of the json block. Studio ships `meanings` (on a song): the images and
-scenes it shares with the songs that went out, named for the register's
-entries where they are one. See
+of the json block. Studio ships two, both about a song: `meanings` reads it
+against the songs that went out, and `neighbours` against the works whose
+words stand closest to it. Each names the images and scenes the song shares
+with them, by the register's entry where there is one, with the line that says
+it in each work. See
 [The guard of repeats](/kilna/guides/the-guard-of-repeats/#meanings).
 
 An action with `"scope": "release"` and `"produces": "release"` writes what a

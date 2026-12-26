@@ -163,7 +163,7 @@ pub(super) fn propose_words_told() -> Told {
          (`sung`: [{written, sung}] - the stress as a capital vowel, a respelling as a \
          changed letter; for a homograph, the reading the song means), a term for the \
          register (`strictness`: ban, limit or rare), and the works a meaning is in \
-         (`works`: ids or exact titles, for an image or a scene the texts say in other \
+         (`works`: ids, exact titles or `{title, line}` with the line that says it, for an image or a scene the texts say in other \
          words). A plain string is a phrase to keep. A word the record already keeps is \
          CHANGED by what is proposed: a `strictness` takes the place of the one it has \
          (`null` unspends it), `forms` join the ones it has (or take their place with \

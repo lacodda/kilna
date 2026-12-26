@@ -3,4 +3,9 @@
 /**
  * A work a proposed word names, with the title it was read under.
  */
-export type NamedWork = { id: string, title: string, };
+export type NamedWork = { id: string, title: string, 
+/**
+ * The line that says it there, as the work's text has it. Shown, never
+ * kept: the text may be rewritten.
+ */
+line?: string, };

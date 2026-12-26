@@ -131,14 +131,15 @@ images and scenes. The Studio profile's **Neighbours in meaning** action
 reads a lyric beside the register and beside the few works whose words stand
 closest to it (shared words weighed by how rare each one is), and answers
 with the lines that say a spent image in other words and the works this one
-says the same thing as. Its answer is kept as a **Neighbours** version beside
-the text, like a critique.
+says the same thing as. Under the answer are the links it proposes: an entry
+of the register, or a meaning it does not name yet, with the works that carry
+it and the line that says it in each. Tick the ones that are right and keep
+them. A line the text does not have is not shown, and a work already named for
+an entry is not proposed again.
 
 **Meanings**, Studio's other action on a song, reads it against the songs
-that already went out (`{released}`) and answers with links instead of
-prose: each image or scene the song shares with them, named for the
-register's entry when it is one, with the songs that carry it - a package
-of words you keep in one click. The links it keeps feed the
+that already went out (`{released}`) and proposes links the same way. The
+links you keep feed the
 [guard of repeats](/kilna/guides/the-guard-of-repeats/).
 
 Any action can read the register: `{register}` in a template is the whole

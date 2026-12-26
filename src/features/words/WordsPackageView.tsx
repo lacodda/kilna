@@ -112,16 +112,22 @@ function Word({ word }: { word: ProposedWord }) {
               <span className="text-faint">
                 {t(FIELD_KEYS[change.field] ?? 'words.field.other')}
               </span>
-              <span className="text-faint line-through">{change.was}</span>
-              <span aria-hidden className="text-faint">
-                →
-              </span>
+              {/* Works join the ones a word has: nothing gives way to them. */}
+              {change.was !== '' && (
+                <>
+                  <span className="text-faint line-through">{change.was}</span>
+                  <span aria-hidden className="text-faint">
+                    →
+                  </span>
+                </>
+              )}
               <span className="text-text">{change.becomes}</span>
             </span>
           ))}
         {action === 'upsert' && changes.length === 0 && (
           <span className="text-faint">{t('words.nothingChanges')}</span>
         )}
+        <Lines word={word} />
         {word.note !== undefined && word.note !== '' && action !== 'upsert' && (
           <span className="text-faint">{word.note}</span>
         )}
@@ -173,6 +179,7 @@ function Word({ word }: { word: ProposedWord }) {
           </span>
         ))}
       {writes.length > 0 && <span className="text-dim">{writes.join(' · ')}</span>}
+      <Lines word={word} />
       {word.note !== undefined && word.note !== '' && (
         <span className="text-faint">{word.note}</span>
       )}
@@ -190,6 +197,20 @@ function Word({ word }: { word: ProposedWord }) {
         </span>
       )}
     </span>
+  )
+}
+
+/** The line that says a meaning in each work it is linked to: what a person
+ *  judges the link by. */
+function Lines({ word }: { word: ProposedWord }) {
+  const { t } = useTranslation()
+  return (word.works ?? []).map(
+    (work) =>
+      work.line !== undefined && (
+        <span key={work.id} className="text-faint">
+          {t('words.workLine', { title: work.title, line: work.line })}
+        </span>
+      ),
   )
 }
 
