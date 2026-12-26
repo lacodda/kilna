@@ -12,12 +12,16 @@ use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 
 use crate::api::Account;
 use crate::error::{Error, Result};
+use crate::outbox;
 
 /// The name of the file, beside whatever keeps the bot.
 pub const FILE: &str = "telegram.db";
 
 /// Every step the file has gone through. Appended to, never changed.
-const STEPS: [&str; 1] = [include_str!("../migrations/0001_first.sql")];
+const STEPS: [&str; 2] = [
+    include_str!("../migrations/0001_first.sql"),
+    include_str!("../migrations/0002_message.sql"),
+];
 
 /// How long Telegram keeps what a bot has not heard, in seconds.
 pub const KEPT_FOR: i64 = 24 * 60 * 60;
@@ -102,7 +106,7 @@ impl Store {
             return Ok(false);
         }
         let tx = conn.transaction()?;
-        for table in ["heard", "binding", "bot"] {
+        for table in ["message", "heard", "binding", "bot"] {
             tx.execute(&format!("DELETE FROM {table}"), [])?;
         }
         tx.execute("INSERT INTO bot (one, id) VALUES (1, ?1)", [bot])?;
@@ -130,7 +134,7 @@ impl Store {
     }
 
     /// Bind the bot to an account and its chat, in the place of whoever it was
-    /// bound to: who that was.
+    /// bound to: who that was. What was to be said to another is not said.
     pub fn bind(&self, who: &Account, chat: i64, at: i64) -> Result<Option<Binding>> {
         let mut conn = self.conn();
         let tx = conn.transaction()?;
@@ -140,6 +144,9 @@ impl Store {
              VALUES (1, ?1, ?2, ?3, ?4)",
             params![who.id, chat, who.name, at],
         )?;
+        if let Some(before) = before.as_ref().filter(|before| before.chat != chat) {
+            outbox::clear(&tx, before.chat)?;
+        }
         tx.commit()?;
         Ok(before)
     }
@@ -150,6 +157,9 @@ impl Store {
         let tx = conn.transaction()?;
         let before = binding(&tx)?;
         tx.execute("DELETE FROM binding", [])?;
+        if let Some(before) = &before {
+            outbox::clear(&tx, before.chat)?;
+        }
         tx.commit()?;
         Ok(before)
     }

@@ -27,4 +27,13 @@ pub enum Error {
 
     #[error("the system gave no random numbers")]
     NoRandomness,
+
+    /// Whoever keeps the desk could not do it now; it will be asked again.
+    #[error("{0}")]
+    Desk(String),
+
+    /// A mistake in the program. It is caught where it happens: one message
+    /// must not end the bot.
+    #[error("the bot stumbled over a mistake in the program")]
+    Panicked,
 }

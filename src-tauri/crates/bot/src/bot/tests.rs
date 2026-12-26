@@ -1,6 +1,7 @@
 use std::time::Duration;
 
 use super::*;
+use crate::api::Fault;
 use crate::fake::{NOW, OWNER, Stand, message};
 
 const STRANGER: i64 = 42;
@@ -114,6 +115,7 @@ fn what_is_given_twice_is_acted_on_once() {
     let start = Some(Heard::Message(message(OWNER, "/start")));
     stand.api.happens(5, start.clone());
     stand.bot.read(Duration::ZERO).unwrap();
+    stand.speaks();
     assert_eq!(said(&stand).len(), 1);
 
     let after = Stand::over(std::sync::Arc::clone(&stand.store));
@@ -126,6 +128,7 @@ fn what_is_given_twice_is_acted_on_once() {
         .execute("UPDATE bot SET next_update = NULL", [])
         .unwrap();
     assert_eq!(after.bot.read(Duration::ZERO).unwrap(), 1);
+    after.speaks();
     assert_eq!(said(&after), Vec::<String>::new());
     assert_eq!(after.store.offset(NOW).unwrap(), Some(6));
 }
@@ -134,18 +137,78 @@ fn what_is_given_twice_is_acted_on_once() {
 fn what_could_not_be_done_is_given_again() {
     let stand = Stand::new();
     stand.door.open(NOW).unwrap();
-    stand.api.fail([Fault::Unreachable("no network")]);
+    // The file takes nothing for a while.
+    let step = |sql: &str| stand.store.conn().execute_batch(sql).unwrap();
+    step("ALTER TABLE message RENAME TO gone");
     stand
         .api
         .happens(5, Some(Heard::Message(message(OWNER, "/start"))));
     stand.api.happens(6, None);
     assert!(stand.bot.read(Duration::ZERO).is_err());
     assert_eq!(stand.store.offset(NOW).unwrap(), None);
+    step("ALTER TABLE gone RENAME TO message");
     stand.bot.read(Duration::ZERO).unwrap();
+    stand.speaks();
     assert_eq!(said(&stand).len(), 1);
     assert_eq!(
         stand.store.offset(NOW).unwrap(),
         Some(7),
         "a kind it does not know is heard as well"
     );
+}
+
+/// A mistake in what is done with one message must not end the bot, nor hold
+/// up the messages after it for ever.
+#[test]
+fn what_ends_in_a_mistake_is_let_go_after_a_few_tries() {
+    let stand = Stand::new();
+    stand.door.open(NOW).unwrap();
+    stand
+        .api
+        .happens(5, Some(Heard::Message(message(OWNER, "/start"))));
+    stand
+        .api
+        .happens(6, Some(Heard::Message(message(OWNER, "/start"))));
+    stand
+        .store
+        .conn()
+        .execute_batch(
+            "CREATE TRIGGER broken BEFORE INSERT ON message
+             WHEN (SELECT count(*) FROM heard) = 1
+             BEGIN SELECT RAISE(ABORT, 'broken'); END",
+        )
+        .unwrap();
+    for _ in 0..5 {
+        assert!(stand.bot.read(Duration::ZERO).is_err());
+    }
+    stand.bot.read(Duration::ZERO).unwrap();
+    stand.speaks();
+    assert_eq!(said(&stand).len(), 1, "the second is answered");
+    assert!(
+        stand
+            .desk
+            .log
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|line| line.contains("let go"))
+    );
+}
+
+#[test]
+fn the_owner_is_told_again_what_the_bot_does() {
+    let stand = Stand::bound();
+    stand.writes(OWNER, "/start");
+    assert_eq!(said(&stand)[0], "Bound. I answer only you.");
+}
+
+#[test]
+fn a_token_that_stopped_working_is_seen() {
+    let stand = Stand::bound();
+    assert_eq!(stand.bot.standing(), Standing::Starting);
+    stand.bot.read(Duration::ZERO).unwrap();
+    assert_eq!(stand.bot.standing(), Standing::Working);
+    stand.api.fail_reading(Fault::Unauthorised);
+    assert!(stand.bot.read(Duration::ZERO).is_err());
+    assert_eq!(stand.bot.standing(), Standing::TokenRefused);
 }

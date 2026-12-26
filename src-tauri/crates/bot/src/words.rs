@@ -151,6 +151,31 @@ words! {
         "Я работаю, пока kilna запущена на компьютере: если он выключен дольше 24 часов, \
          присланное мне за это время пропадёт, потому что дольше Telegram сообщения не хранит."
     }
+    InAnHour { "In an hour", "Через час" }
+    /// Under a message put off: when it comes again.
+    WillRemind { "I will remind you at {time}", "Напомню в {time}" }
+    /// The title of a digest.
+    Held {
+        "{count} message was held|{count} messages were held",
+        "Отложено {count} сообщение|Отложено {count} сообщения|Отложено {count} сообщений"
+    }
+    /// The title of a digest the network kept back, not the hours.
+    Several {
+        "{count} notice|{count} notices",
+        "{count} оповещение|{count} оповещения|{count} оповещений"
+    }
+    AndMore { "... and {count} more|... and {count} more", "... и ещё {count}|... и ещё {count}|... и ещё {count}" }
+    OneByOne { "Show one by one", "Показать по одному" }
+    /// Over the chat, when a digest is opened and nothing of it is left.
+    AllDealtWith {
+        "All of it has been dealt with already.",
+        "Со всем этим уже разобрались."
+    }
+    /// Over the chat, to a button that was not taken away in time.
+    PastButton {
+        "This button no longer does anything.",
+        "Эта кнопка уже не действует."
+    }
     /// To the account the bot answered until another was bound.
     BoundElsewhere {
         "This bot answers another account now.",

@@ -1,12 +1,17 @@
 //! A Telegram and a desk made up for the tests.
 
 use std::collections::VecDeque;
-use std::sync::atomic::{AtomicI64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
+use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use crate::api::{Account, Api, Command, Fault, Heard, Me, Message, Outgoing, Update};
-use crate::bot::Bot;
+use serde_json::Value;
+
+use crate::api::{
+    Account, Api, Command, Fault, Heard, KeyDoes, Me, Message, Outgoing, Press, Update,
+};
+use crate::bot::{Bot, Next};
 use crate::desk::Desk;
 use crate::door::Door;
 use crate::store::Store;
@@ -22,8 +27,16 @@ pub(crate) struct FakeApi {
     /// The offsets it was asked with.
     pub offsets: Mutex<Vec<Option<i64>>>,
     pub sent: Mutex<Vec<(i64, Outgoing)>>,
+    /// What messages were made to read, by their numbers.
+    pub edited: Mutex<Vec<(i64, Outgoing)>>,
+    /// The presses answered, with what was shown.
+    pub answered: Mutex<Vec<(String, Option<String>)>>,
+    numbers: AtomicI64,
     /// What the next calls that send come to; then they go through.
     faults: Mutex<VecDeque<Fault>>,
+    unread: Mutex<Option<Fault>>,
+    /// Set, questions are held open until it is taken away; told of each.
+    pub held: Mutex<Option<Sender<()>>>,
 }
 
 impl FakeApi {
@@ -34,6 +47,11 @@ impl FakeApi {
 
     pub fn fail(&self, faults: impl IntoIterator<Item = Fault>) {
         self.faults.lock().unwrap().extend(faults);
+    }
+
+    /// The next question comes to this.
+    pub fn fail_reading(&self, fault: Fault) {
+        *self.unread.lock().unwrap() = Some(fault);
     }
 
     fn fault(&self) -> Result<(), Fault> {
@@ -59,6 +77,16 @@ impl Api for FakeApi {
 
     fn updates(&self, offset: Option<i64>, _: Duration) -> Result<Vec<Update>, Fault> {
         self.offsets.lock().unwrap().push(offset);
+        if let Some(fault) = self.unread.lock().unwrap().take() {
+            return Err(fault);
+        }
+        let is_held = || self.held.lock().unwrap().is_some();
+        if let Some(asked) = self.held.lock().unwrap().as_ref() {
+            let _ = asked.send(());
+        }
+        while is_held() {
+            std::thread::sleep(Duration::from_millis(5));
+        }
         let mut waiting = self.waiting.lock().unwrap();
         if let Some(offset) = offset {
             waiting.retain(|one| one.id >= offset);
@@ -68,16 +96,21 @@ impl Api for FakeApi {
 
     fn send(&self, chat: i64, message: &Outgoing) -> Result<i64, Fault> {
         self.fault()?;
-        let mut sent = self.sent.lock().unwrap();
-        sent.push((chat, message.clone()));
-        Ok(i64::try_from(sent.len()).unwrap())
+        self.sent.lock().unwrap().push((chat, message.clone()));
+        Ok(1000 + self.numbers.fetch_add(1, Ordering::SeqCst))
     }
 
-    fn edit(&self, _: i64, _: i64, _: &Outgoing) -> Result<(), Fault> {
-        self.fault()
+    fn edit(&self, _: i64, message: i64, becomes: &Outgoing) -> Result<(), Fault> {
+        self.fault()?;
+        self.edited.lock().unwrap().push((message, becomes.clone()));
+        Ok(())
     }
 
-    fn answer(&self, _: &str, _: Option<&str>) -> Result<(), Fault> {
+    fn answer(&self, press: &str, said: Option<&str>) -> Result<(), Fault> {
+        self.answered
+            .lock()
+            .unwrap()
+            .push((press.to_owned(), said.map(str::to_owned)));
         Ok(())
     }
 
@@ -93,6 +126,11 @@ impl Api for FakeApi {
 pub(crate) struct FakeDesk {
     pub now: AtomicI64,
     pub log: Mutex<Vec<String>>,
+    pub quiet: AtomicBool,
+    /// Asked whether something stands, it stumbles.
+    pub stumbles: AtomicBool,
+    /// What has been dealt with, by what it was about.
+    pub past: Mutex<Vec<Value>>,
 }
 
 impl Default for FakeDesk {
@@ -100,6 +138,9 @@ impl Default for FakeDesk {
         Self {
             now: AtomicI64::new(NOW),
             log: Mutex::default(),
+            quiet: AtomicBool::new(false),
+            stumbles: AtomicBool::new(false),
+            past: Mutex::default(),
         }
     }
 }
@@ -117,6 +158,24 @@ impl Desk for FakeDesk {
 
     fn now(&self) -> i64 {
         self.now.load(Ordering::SeqCst)
+    }
+
+    fn is_quiet(&self) -> bool {
+        self.quiet.load(Ordering::SeqCst)
+    }
+
+    /// By a clock that began with the tests.
+    fn clock(&self, at: i64) -> String {
+        let minutes = (at - NOW) / 60;
+        format!("{:02}:{:02}", 9 + minutes / 60, minutes % 60)
+    }
+
+    fn stands(&self, about: &Value) -> bool {
+        assert!(
+            !self.stumbles.load(Ordering::SeqCst),
+            "made up for the test"
+        );
+        !self.past.lock().unwrap().contains(about)
     }
 
     fn log(&self, line: &str) {
@@ -184,6 +243,39 @@ impl Stand {
         self.api
             .happens(self.number(), Some(Heard::Message(message)));
         self.bot.read(Duration::ZERO).unwrap();
+        self.speaks();
+    }
+
+    /// Say everything that can be said now: what came of the last.
+    pub fn speaks(&self) -> Next {
+        loop {
+            match self.bot.say_next().unwrap() {
+                Next::Go => {}
+                next => return next,
+            }
+        }
+    }
+
+    /// An account presses a button that says `data`: what is shown to it.
+    pub fn presses(&self, who: i64, data: &str) -> Option<Option<String>> {
+        self.api.happens(
+            self.number(),
+            Some(Heard::Press(Press {
+                id: "press".into(),
+                from: account(who),
+                chat: who,
+                private: true,
+                message: 1,
+                data: data.to_owned(),
+            })),
+        );
+        self.bot.read(Duration::ZERO).unwrap();
+        self.api
+            .answered
+            .lock()
+            .unwrap()
+            .pop()
+            .map(|(_, said)| said)
     }
 }
 
@@ -204,5 +296,19 @@ pub(crate) fn message(who: i64, text: &str) -> Message {
         text: Some(text.to_owned()),
         file: None,
         album: None,
+    }
+}
+
+/// What a button of a message says when it is pressed.
+pub(crate) fn data(message: &Outgoing, label: &str) -> String {
+    let key = message
+        .buttons
+        .iter()
+        .flatten()
+        .find(|key| key.label == label)
+        .unwrap_or_else(|| panic!("no {label} under {message:?}"));
+    match &key.does {
+        KeyDoes::Press(data) => data.clone(),
+        KeyDoes::Open(url) => panic!("{label} opens {url}"),
     }
 }

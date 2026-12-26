@@ -12,7 +12,10 @@
 //!   what is to be said;
 //! - [`door`] - the one-time code an account is bound by;
 //! - [`words`] - everything the bot says, in one place;
-//! - [`bot`] - what it does with what it hears.
+//! - [`outbox`] - what is to be said, kept before it is sent;
+//! - [`bot`] - what it does with what it hears, and how it says things;
+//! - [`run`] - the two threads it does it on, and [`gate`] - how they stop;
+//! - [`health`] - how it fares.
 
 pub mod api;
 pub mod bot;
@@ -21,7 +24,11 @@ pub mod door;
 pub mod error;
 #[cfg(test)]
 mod fake;
+pub mod gate;
+pub mod health;
 pub mod http;
+pub mod outbox;
+pub mod run;
 pub mod store;
 pub mod token;
 pub mod words;
