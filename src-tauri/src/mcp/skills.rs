@@ -56,6 +56,11 @@ fn answer_with(prompt: &crate::assistant::prompt::PromptTemplate) -> String {
         Produces::Scenes(_) => "`propose_scenes`".into(),
         Produces::Canon => "`propose_canon`".into(),
         Produces::Words => "`propose_words`".into(),
+        Produces::Properties => {
+            "`propose_work` with what you would change of its title, `tags`, `marks`, `tier`, \
+             `vibe` and `collection`"
+                .into()
+        }
         Produces::Release => "`propose_release`".into(),
         Produces::CoverIdeas => "`propose_cover`".into(),
         Produces::Trials => "`propose_trials`".into(),

@@ -67,6 +67,7 @@ export function SkillEditor({
     { value: 'release', label: t('editor.producesRelease') },
     { value: 'cover-ideas', label: t('editor.producesCoverIdeas') },
     { value: 'words', label: t('editor.producesWords') },
+    { value: 'properties', label: t('editor.producesProperties') },
     { value: 'bricks', label: t('editor.producesBricks') },
     { value: 'trials', label: t('editor.producesTrials') },
     ...boards.map((board) => ({

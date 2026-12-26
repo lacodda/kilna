@@ -1,6 +1,7 @@
 pub mod apply;
 pub mod auto_score;
 pub mod cli;
+pub mod filing;
 pub mod prompt;
 pub mod property;
 pub mod proposal;

@@ -1036,6 +1036,10 @@ impl ProfileConfig {
                 Produces::Words if prompt.scope() != Scope::Work => {
                     problems.push(Reason::of("problem.wordsScope").param("place", place.clone()));
                 }
+                Produces::Properties if prompt.scope() != Scope::Work => {
+                    problems
+                        .push(Reason::of("problem.propertiesScope").param("place", place.clone()));
+                }
                 Produces::Bricks if prompt.scope() != Scope::Phrases => {
                     problems.push(Reason::of("problem.bricksScope").param("place", place.clone()));
                 }
@@ -1105,6 +1109,7 @@ impl ProfileConfig {
                 | Produces::Release
                 | Produces::CoverIdeas
                 | Produces::Words
+                | Produces::Properties
                 | Produces::Bricks
                 | Produces::Trials => {}
             }

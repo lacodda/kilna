@@ -444,6 +444,9 @@ fn compose_with_pair(
         }
         Produces::Canon => prompt.push_str(&crate::canon::proposal::instruction(&profile.config)),
         Produces::Words => prompt.push_str(crate::register::proposal::INSTRUCTION),
+        Produces::Properties => {
+            prompt.push_str(&super::filing::instruction(conn, &profile.config, &work)?);
+        }
         // Only an action about a card describes one, or sums it up.
         Produces::CardPrompt | Produces::CardNote => {
             return Err(

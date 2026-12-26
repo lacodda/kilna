@@ -953,6 +953,28 @@ fn proposed(conn: &Connection, run: &Run, body: &str) -> Read {
                 Err(error) => Read::Refused(error.to_string()),
             }
         }
+        // What the work is filed under, read as an agent's package is and
+        // kept change by change (ADR 0205). No block is an answer: all of it
+        // should stay.
+        super::prompt::Produces::Properties => {
+            let Some(work) = work_of_chat(conn, &run.chat_id) else {
+                return Read::Nothing;
+            };
+            let Some(block) = super::proposal::fenced_json(body) else {
+                return Read::Nothing;
+            };
+            let raw: Value = match serde_json::from_str(&block) {
+                Ok(raw) => raw,
+                Err(error) => {
+                    return Read::Refused(format!("the json block is not a proposal: {error}"));
+                }
+            };
+            match super::filing::read(conn, &profile.config, &work, &raw) {
+                Ok(Some(package)) => value(super::proposal::Proposal::Work(Box::new(package))),
+                Ok(None) => Read::Nothing,
+                Err(error) => Read::Refused(error.to_string()),
+            }
+        }
         // The whole answer is the description; the proposal says of which
         // card, and which facts it answers to as they stand now.
         super::prompt::Produces::CardPrompt => match super::task::card_of_key(task_key) {

@@ -170,6 +170,9 @@ pub enum Produces {
     /// Bricks for the dictionary - a phrase, its type, what it means - in a
     /// block the application reads (v0.94).
     Bricks,
+    /// What the work is filed under - its title, tags, marks, tier, vibe,
+    /// collection - in a block the application reads (v1.39, ADR 0205).
+    Properties,
     /// Trials for an experiment's board - a series, what each moves, its
     /// text - in a block the application reads (v0.95, ADR 0061).
     Trials,
@@ -293,6 +296,7 @@ impl PromptTemplate {
             Some("release") => Produces::Release,
             Some(COVER_IDEAS) => Produces::CoverIdeas,
             Some("words") => Produces::Words,
+            Some(super::filing::PROPERTIES) => Produces::Properties,
             Some(BRICKS) => Produces::Bricks,
             Some(TRIALS) => Produces::Trials,
             Some(CONCEPTION) => Produces::Conception,
