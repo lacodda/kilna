@@ -6,9 +6,10 @@ import { useState } from 'react'
  */
 
 /** What a dialog focuses when it opens: a field to type into first, anything
- * else that can be focused in the body after that. */
+ * else that can be focused in the body after that. A segment, a switch and a
+ * tick each carry a hidden `input` of their own, and none is typed into. */
 const FIELD =
-  'input:not([type=hidden]):not(:disabled), textarea:not(:disabled), select:not(:disabled), [contenteditable="true"]'
+  'input:not([type=hidden], [type=radio], [type=checkbox], :disabled), textarea:not(:disabled), select:not(:disabled), [contenteditable="true"]'
 const FOCUSABLE = 'button:not(:disabled), [href], [tabindex]:not([tabindex="-1"]), ' + FIELD
 
 /** The element a dialog should open on - its first field, else the first
