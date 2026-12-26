@@ -250,7 +250,7 @@ mod tests {
     }
 
     fn versions(conn: &Connection) -> i64 {
-        conn.query_row("SELECT count(*) FROM version", [], |row| row.get(0))
+        conn.query_row("SELECT count(*) FROM work_version", [], |row| row.get(0))
             .unwrap()
     }
 

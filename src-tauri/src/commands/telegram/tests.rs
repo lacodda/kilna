@@ -190,7 +190,7 @@ impl Kilna {
     fn versions(&self) -> i64 {
         self.state
             .conn()
-            .query_row("SELECT count(*) FROM version", [], |row| row.get(0))
+            .query_row("SELECT count(*) FROM work_version", [], |row| row.get(0))
             .unwrap()
     }
 }
@@ -398,7 +398,7 @@ fn an_acceptance_something_stands_on_is_not_taken_back() {
         let conn = kilna.state.conn();
         let version: String = conn
             .query_row(
-                "SELECT id FROM version ORDER BY created_at DESC, rowid DESC LIMIT 1",
+                "SELECT id FROM work_version ORDER BY created_at DESC, rowid DESC LIMIT 1",
                 [],
                 |row| row.get(0),
             )
