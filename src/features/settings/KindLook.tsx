@@ -159,7 +159,7 @@ function CardTabs({ config, kind, onChange }: PartProps) {
                 {...reorder.rowProps(tab)}
                 title={t('editor.moveHint')}
                 className={cn(
-                  'flex h-8 items-center gap-2 px-2.5',
+                  'flex min-h-8 items-center gap-2 px-2.5 py-1',
                   reorder.dragging === tab && 'opacity-50',
                 )}
               >
@@ -170,7 +170,7 @@ function CardTabs({ config, kind, onChange }: PartProps) {
                 <span className={cn('w-28 shrink-0 truncate font-medium', hidden && 'text-dim')}>
                   {t(`card.tab.${tab}`)}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-xs text-dim">
+                <span className="min-w-0 flex-1 text-xs text-dim">
                   {hidden ? t('editor.look.hidden') : t(`editor.look.tabHint.${tab}`)}
                 </span>
                 <Switch
