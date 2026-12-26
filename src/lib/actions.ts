@@ -107,8 +107,7 @@ export function gatherAction(actions: PromptTemplate[]): PromptTemplate | undefi
 const CONCEPTION = ['conception', 'prepared', 'starred', 'order']
 
 /** The forms of a kind an action reads or answers into, and so cannot do
- *  without: a storyboard, a cover, a conception, a board of trials. The
- *  backend's `held_by`. */
+ *  without: a storyboard, a cover, a conception, a board of trials. */
 export function needsOf(action: PromptTemplate): Form[] {
   const reads = [...action.template.matchAll(/\{([a-z_]+)(?::[^{}]*)?\}/g)].map(
     (found) => found[1]!,
@@ -129,11 +128,21 @@ export function needsOf(action: PromptTemplate): Form[] {
   return needs
 }
 
-/** Whether a kind lacks what an action works with. A board of cards has to be
- *  one its conception lays out. */
+/** The roles whose texts an action reads or writes a version of. */
+function rolesOf(action: PromptTemplate): string[] {
+  const read = [...action.template.matchAll(/\{role:([^{}]+)\}/g)].map((found) => found[1]!)
+  const written = /^version:(.+)$/.exec(action.produces?.trim() ?? '')?.[1]?.trim()
+  return written === undefined ? read : [...read, written]
+}
+
+/** Whether a kind lacks what an action works with: a form, or a text by its
+ *  role. A board of cards has to be one its conception lays out. The
+ *  backend's `held_by`. */
 export function lacksFor(kind: WorkKind, action: PromptTemplate): boolean {
   const board = /^cards:(.+)$/.exec(action.produces?.trim() ?? '')?.[1]
+  const roles = (kind.version_roles ?? []).map((role) => role.key)
   return (
+    rolesOf(action).some((role) => !roles.includes(role)) ||
     needsOf(action).some((form) => !hasForm(kind, form)) ||
     (board !== undefined && !(kind.conception?.boards ?? []).includes(board))
   )

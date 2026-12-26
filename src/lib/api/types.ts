@@ -245,6 +245,7 @@ export type { RelinkTo } from './generated/RelinkTo'
 // The board of trials of an experiment (v0.95, ADR 0061).
 export type { Lab } from './generated/Lab'
 export type { TrialBoard } from './generated/TrialBoard'
+export type { Judged } from './generated/Judged'
 export type { TrialCard } from './generated/TrialCard'
 export type { Trial } from './generated/Trial'
 export type { NewTrial } from './generated/NewTrial'

@@ -176,8 +176,9 @@ down keeps the ones already linked. A line the text does not have is not shown,
 and a work already named for an entry is not proposed again.
 
 **Meanings**, Studio's other action on a song, reads it against the songs
-that already went out (`{released}`) and proposes links the same way. The
-links you keep feed the
+that already went out (`{released}`) and proposes links the same way. Novel,
+Blog and Podcast have it since v1.40, for a scene that turns the way another did,
+a case brought as proof twice, a story told before. The links you keep feed the
 [guard of repeats](/kilna/guides/the-guard-of-repeats/).
 
 Any action can read the register: `{register}` in a template is the whole

@@ -187,7 +187,10 @@ const namedByBackend = (key) =>
   // and holds every role to every locale.
   key.startsWith('files.naming.role.')
 for (const key of sourceStems) {
-  if (namedByBackend(key) || whole.has(key)) continue
+  // What i18next picks by context (`trials.body_read`) is asked for with the
+  // message it is a wording of. A key that merely has an underscore in it has
+  // no such message, and is held to its whole name.
+  if (namedByBackend(key) || whole.has(key) || whole.has(key.replace(/_\w+$/, ''))) continue
   if (built.some((prefix) => key.startsWith(prefix))) continue
   problems.push(`${SOURCE}: asked for by nothing  ${key}`)
 }

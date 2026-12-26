@@ -17,8 +17,8 @@ pub(super) fn trials_told() -> Told {
          its anchors (what every trial keeps, word for word), and every trial by series, in \
          order - its id, `parent` (the trial it varies), `angle` (what it moves), `body` (the \
          text tried out), the bricks it was picked from, `reference` (who to listen to), \
-         `outcome` (what came out once heard), `verdict` (keep, drop, or null - not judged), \
-         `source` (the song's style it reworks), the anchors it has lost, how many takes it \
+         `outcome` (what came out once heard or read), `verdict` (keep, drop, or null - not judged), \
+         `source` (the version of a work it reworks), the anchors it has lost, how many takes it \
          has, and where a kept one went. Plus `choices`: the phrases of the dictionary a \
          trial is written from, with their ids. The trials come a page at a time \
          (`total`, `limit`, `offset`, `has_more`); `summary` leaves the texts out; `trial` \
@@ -99,6 +99,7 @@ pub(super) fn trials(call: &Call) -> Result<String> {
     answer.insert("anchors".into(), json!(board.anchors));
     answer.insert("harvest_role".into(), json!(board.harvest_role));
     answer.insert("harvest_kinds".into(), json!(board.harvest_kinds));
+    answer.insert("judged".into(), json!(board.judged));
     answer.insert("series".into(), json!(board.series));
     // The phrases a trial is written from are the long half of the
     // board: left out of a summary, like the texts.
@@ -115,13 +116,15 @@ pub(super) fn trials(call: &Call) -> Result<String> {
 pub(super) fn propose_trials_told() -> Told {
     Told::new(
         "Propose trials for an experiment's board, put on it with one click. Each trial is \
-         its text (`body` - the line the generator reads, the most important phrase first), \
+         its text (`body` - in a lab whose trials are heard, the line the generator reads, the \
+         most important phrase first; in one whose trials are read (`judged` of the board), \
+         the text itself, whole), \
          `angle` (what it moves, or where on the field it stands), `series` (the group it \
          stands in), `bricks` (ids or exact phrases of the dictionary it uses), `reference` \
          (who to listen to - never in the body), and optionally `parent` (the id of a trial on \
          the board, or the number of an earlier trial in this list, that it varies), `source` \
-         (the id of a song's style version it reworks), `outcome` and `verdict` (keep or drop) \
-         for a trial already heard, and `run_first`. Every anchor of the experiment belongs \
+         (the id of the version of a work it reworks), `outcome` and `verdict` (keep or drop) \
+         for a trial already tried, and `run_first`. Every anchor of the experiment belongs \
          in every body. What is not in the workspace is left out and said.",
         json!({
             "work": work_arg(),
@@ -135,8 +138,8 @@ pub(super) fn propose_trials_told() -> Told {
                     "bricks": { "type": "array", "items": { "type": "string" }, "description": "Ids or exact phrases of the dictionary it uses" },
                     "reference": text_arg("Who to listen to; never part of the body"),
                     "parent": { "description": "The trial it varies: an id on the board, or the number (from 1) of an earlier trial in this list" },
-                    "source": text_arg("The id of a song's style version it reworks"),
-                    "outcome": text_arg("What came out, for a trial already heard"),
+                    "source": text_arg("The id of the version of a work it reworks"),
+                    "outcome": text_arg("What came out, for a trial already tried"),
                     "verdict": text_arg("keep or drop, for a trial already judged"),
                     "run_first": { "type": "boolean", "description": "Where a run starts" },
                 }, "required": ["body"] },

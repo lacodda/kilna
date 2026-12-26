@@ -172,8 +172,11 @@ export function PublicationEditor({
       {kind.lab != null && (
         <p className="text-xs text-dim">
           {kind.lab.harvest == null
-            ? t('editor.labLine')
-            : t('editor.labHarvestLine', { role: kind.lab.harvest })}
+            ? t('editor.labLine', { context: kind.lab.judged === 'read' ? 'read' : undefined })
+            : t('editor.labHarvestLine', {
+                role: kind.lab.harvest,
+                context: kind.lab.judged === 'read' ? 'read' : undefined,
+              })}
         </p>
       )}
     </>

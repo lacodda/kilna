@@ -29,13 +29,15 @@ rather than code:
 - **Novel** — chapters, scenes and short stories with text, outline and
   working notes kept separately, judged on pull, prose, character, structure
   and tension, shipped to beta readers, as serial instalments, submissions or
-  publications.
+  publications. A passage is tried out several ways in its
+  [laboratory](/kilna/guides/the-lab/#trying-out-a-text).
 - **Podcast** — episodes, segments and trailers with script, show notes and a
   research outline, judged on hook, clarity, pacing, insight, delivery and
   shareability, shipped as feed releases, clips or video uploads.
 - **Blog** — posts, newsletter issues and guides with a draft and an angle
   kept separately, judged on hook, usefulness, clarity, angle and
   shareability, shipped as site publishes, newsletter sends or syndication.
+  Openings are tried out in its laboratory.
 - **Poetry** — poems, translations and reading sets kept as drafts with the
   image they grew from, judged on image, sound, compression, the turn and
   voice, taken to journals, online and to readings. Its boards prepare a poem

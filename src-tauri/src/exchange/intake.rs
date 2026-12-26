@@ -274,16 +274,14 @@ fn first_line(body: &str) -> Option<String> {
     Some(cut.trim().to_owned()).filter(|title| !title.is_empty())
 }
 
-/// The role a text from outside lands in: the first of the kind's roles
-/// that is a draft of the work.
+/// The role a text from outside lands in: the one works of the kind are
+/// written in.
 fn text_role<'c>(config: &'c ProfileConfig, kind: &str) -> Result<&'c str> {
-    let Some(found) = config.kind(kind) else {
+    if config.kind(kind).is_none() {
         return Err(Error::refused("parcel.unknownKind").param("kind", kind));
-    };
-    found
-        .version_roles
-        .iter()
-        .find(|role| role.counts_as_a_version())
+    }
+    config
+        .text_role(kind)
         .map(|role| role.key.as_str())
         .ok_or_else(|| Error::refused("intake.kindHasNoText").param("kind", kind))
 }

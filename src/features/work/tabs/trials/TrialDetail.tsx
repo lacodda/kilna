@@ -18,7 +18,14 @@ import {
 } from 'lucide-react'
 import { attachAsset } from '@/lib/api/assets'
 import { judgeTrial, pasteTrialTake, updateTrial } from '@/lib/api/trials'
-import type { Composition, TrialBoard, TrialCard, TrialPatch, TrialVerdict } from '@/lib/api/types'
+import type {
+  Composition,
+  Judged,
+  TrialBoard,
+  TrialCard,
+  TrialPatch,
+  TrialVerdict,
+} from '@/lib/api/types'
 import { keys } from '@/lib/query/keys'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { mediaKindOf, SOUNDS } from '@/lib/media'
@@ -89,6 +96,12 @@ export function TrialDetail({
 }: Props) {
   const { t } = useTranslation()
   const { trial } = card
+  // A text is read where it stands: nothing is run anywhere, so there is
+  // nobody to listen to and no take to add (v1.40, ADR 0214). A trial that
+  // has takes from before keeps showing them.
+  const heard = board.judged === 'heard'
+  const context = heard ? undefined : 'read'
+  const withTakes = heard || card.takes.length > 0 || card.offered.length > 0
   const refresh = [keys.trialBoard(trial.work_id)]
   const about = useAboutWork(trial.work_id, 'trials')
 
@@ -122,15 +135,20 @@ export function TrialDetail({
   // Takes let go on the open trial are its takes (v0.243): the generator's
   // download lies in a folder that is open beside kilna.
   const zone = useRef<HTMLDivElement>(null)
-  const over = useDesktopDrop(zone, (paths) => {
-    const sounds = paths.filter((path) => mediaKindOf(path) === 'sound')
-    const others = paths.length - sounds.length
-    if (others > 0) say.warn(t('trials.notSounds', { count: others }))
-    if (sounds.length > 0) takes.mutate(sounds)
-  })
+  const over = useDesktopDrop(
+    zone,
+    (paths) => {
+      const sounds = paths.filter((path) => mediaKindOf(path) === 'sound')
+      const others = paths.length - sounds.length
+      if (others > 0) say.warn(t('trials.notSounds', { count: others }))
+      if (sounds.length > 0) takes.mutate(sounds)
+    },
+    { enabled: heard },
+  )
   // So is a sound pasted while the trial is open, wherever the caret stands:
   // a box of text has no use for a file.
   useEffect(() => {
+    if (!heard) return undefined
     const onPaste = (event: ClipboardEvent) => {
       const sounds = soundsIn(event)
       if (sounds.length === 0) return
@@ -139,7 +157,7 @@ export function TrialDetail({
     }
     window.addEventListener('paste', onPaste)
     return () => window.removeEventListener('paste', onPaste)
-  }, [pasteMutate])
+  }, [heard, pasteMutate])
 
   const addTakes = async () => {
     const chosen = await openFiles({
@@ -214,7 +232,12 @@ export function TrialDetail({
                 <SlidersHorizontal aria-hidden />
               </Button>
             )}
-            <Button size="sm" variant="soft" onClick={copy} title={t('trials.copyHint')}>
+            <Button
+              size="sm"
+              variant="soft"
+              onClick={copy}
+              title={t('trials.copyHint', { context })}
+            >
               <Copy aria-hidden />
               {t('trials.copy')}
             </Button>
@@ -284,15 +307,20 @@ export function TrialDetail({
           role={board.harvest_role}
           body={trial.body}
           composition={composition}
+          judged={board.judged}
           onSave={(body) => patch.mutate({ body })}
         />
 
-        <InlineField
-          label={t('trials.reference')}
-          placeholder={t('trials.referencePlaceholder')}
-          value={trial.reference}
-          onCommit={(reference) => patch.mutateAsync({ reference: reference ?? '' }).then(() => {})}
-        />
+        {(heard || trial.reference !== '') && (
+          <InlineField
+            label={t('trials.reference')}
+            placeholder={t('trials.referencePlaceholder')}
+            value={trial.reference}
+            onCommit={(reference) =>
+              patch.mutateAsync({ reference: reference ?? '' }).then(() => {})
+            }
+          />
+        )}
         {card.source !== null && (
           <p className="text-xs text-dim">
             {t('trials.reworks')}{' '}
@@ -303,39 +331,44 @@ export function TrialDetail({
           </p>
         )}
 
-        <section aria-label={t('trials.takesTitle')} className="flex flex-col gap-1.5">
-          <div className="flex items-center gap-2">
-            <span className="caption">{t('trials.takesTitle')}</span>
-            <Button
-              size="xs"
-              variant="ghost"
-              disabled={takes.isPending || paste.isPending}
-              onClick={() => void addTakes()}
-            >
-              <FilePlus2 aria-hidden />
-              {t('trials.addTakes')}
-            </Button>
-          </div>
-          {card.takes.length > 0 ? (
-            <Takes card={card} about={about} />
-          ) : (
-            card.offered.length === 0 && <p className="text-xs text-faint">{t('trials.noTakes')}</p>
-          )}
-          {/* What a generator makes of the trial's text (v0.231): its takes
-            wait here, each with the link it is heard at, until one is
-            fetched in or let go. */}
-          <PluginBar target="trial" id={trial.id} />
-          {card.offered.length > 0 && (
-            <div className="flex flex-col gap-1.5">
-              <span className="caption">{t('takes.onTrial')}</span>
-              <TakeList takes={card.offered} about={about} length={null} refresh={refresh} />
+        {withTakes && (
+          <section aria-label={t('trials.takesTitle')} className="flex flex-col gap-1.5">
+            <div className="flex items-center gap-2">
+              <span className="caption">{t('trials.takesTitle')}</span>
+              <Button
+                size="xs"
+                variant="ghost"
+                disabled={takes.isPending || paste.isPending}
+                onClick={() => void addTakes()}
+              >
+                <FilePlus2 aria-hidden />
+                {t('trials.addTakes')}
+              </Button>
             </div>
-          )}
-        </section>
+            {card.takes.length > 0 ? (
+              <Takes card={card} about={about} />
+            ) : (
+              card.offered.length === 0 && (
+                <p className="text-xs text-faint">{t('trials.noTakes')}</p>
+              )
+            )}
+            {/* What a generator makes of the trial's text (v0.231): its takes
+              wait here, each with the link it is heard at, until one is
+              fetched in or let go. */}
+            <PluginBar target="trial" id={trial.id} />
+            {card.offered.length > 0 && (
+              <div className="flex flex-col gap-1.5">
+                <span className="caption">{t('takes.onTrial')}</span>
+                <TakeList takes={card.offered} about={about} length={null} refresh={refresh} />
+              </div>
+            )}
+          </section>
+        )}
 
         <Outcome
           key={`outcome-${trial.id}`}
           outcome={trial.outcome}
+          judged={board.judged}
           onSave={(outcome) => patch.mutate({ outcome })}
         />
 
@@ -401,12 +434,14 @@ function TrialText({
   role,
   body,
   composition,
+  judged,
   onSave,
 }: {
   workId: string
   role: string | null
   body: string
   composition: Composition | null
+  judged: Judged
   onSave: (body: string) => void
 }) {
   const { t } = useTranslation()
@@ -460,7 +495,9 @@ function TrialText({
     <div className="selectable flex flex-col overflow-hidden ring-in rounded-md border border-line bg-bg">
       <MarkedTextarea
         aria-label={t('trials.body')}
-        placeholder={t('trials.bodyPlaceholder')}
+        placeholder={t('trials.bodyPlaceholder', {
+          context: judged === 'read' ? 'read' : undefined,
+        })}
         value={text}
         onChange={setText}
         onFocus={() => {
@@ -474,7 +511,10 @@ function TrialText({
           }
         }}
         marks={marks}
-        className="block min-h-16 w-full px-3 py-2 font-mono text-sm leading-relaxed whitespace-pre-wrap break-words"
+        className={cn(
+          'block min-h-16 w-full px-3 py-2 text-sm leading-relaxed whitespace-pre-wrap break-words',
+          judged === 'heard' && 'font-mono',
+        )}
       />
       {composition !== null && check !== undefined && (
         <PhraseStrip
@@ -489,8 +529,16 @@ function TrialText({
   )
 }
 
-/** What came out once the trial was heard, saved as it is written. */
-function Outcome({ outcome, onSave }: { outcome: string; onSave: (outcome: string) => void }) {
+/** What came out once the trial was heard or read, saved as it is written. */
+function Outcome({
+  outcome,
+  judged,
+  onSave,
+}: {
+  outcome: string
+  judged: Judged
+  onSave: (outcome: string) => void
+}) {
   const { t } = useTranslation()
   const [text, setText] = useState(outcome)
   const saved = useRef(outcome)
@@ -510,7 +558,9 @@ function Outcome({ outcome, onSave }: { outcome: string; onSave: (outcome: strin
         autoResize
         maxRows={10}
         value={text}
-        placeholder={t('trials.outcomePlaceholder')}
+        placeholder={t('trials.outcomePlaceholder', {
+          context: judged === 'read' ? 'read' : undefined,
+        })}
         onChange={(event) => setText(event.target.value)}
         onBlur={() => {
           if (text !== saved.current) {

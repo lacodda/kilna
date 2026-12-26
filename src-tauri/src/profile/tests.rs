@@ -1320,13 +1320,16 @@ fn every_builtin_profile_is_internally_consistent() {
             assert!(sane, "{key} has a usual hour of `{time}`, not HH:MM");
         }
 
-        // Prompts may only ask for roles every kind they are for has;
-        // `validate` refuses otherwise, and a shipped file must pass it.
+        // Prompts may only ask for roles every kind they are for has: the
+        // kinds they name, or, naming none, the ones they are offered on.
         for prompt in &config.prompts {
             let kinds: Vec<_> = config
                 .work_kinds
                 .iter()
-                .filter(|kind| prompt.applies_to(&kind.key))
+                .filter(|kind| match prompt.kinds.is_empty() {
+                    true => config.offers(prompt, &kind.key),
+                    false => prompt.applies_to(&kind.key),
+                })
                 .collect();
             assert!(
                 !kinds.is_empty(),

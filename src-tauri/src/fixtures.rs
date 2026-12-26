@@ -25,8 +25,13 @@ use crate::{db, profile};
 /// An empty workspace in memory, with the shipped profile active, and that
 /// profile's id.
 pub fn workspace() -> (Connection, String) {
+    workspace_of(profile::DEFAULT_KIND)
+}
+
+/// [`workspace`] of another craft kilna ships.
+pub fn workspace_of(kind: &str) -> (Connection, String) {
     let conn = db::open_in_memory().expect("an in-memory workspace opens");
-    profile::seed(&conn, profile::DEFAULT_KIND).expect("the shipped profiles seed");
+    profile::seed(&conn, kind).expect("the shipped profiles seed");
     let profile_id = profile::active(&conn)
         .expect("the active profile reads")
         .expect("seeding activates a profile")

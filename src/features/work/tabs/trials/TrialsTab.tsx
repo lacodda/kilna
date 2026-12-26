@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Eye, FilePlus2, Music, Plus, SlidersHorizontal, Sparkles } from 'lucide-react'
+import { Eye, FilePlus2, FileText, Music, Plus, SlidersHorizontal, Sparkles } from 'lucide-react'
 import {
   arrangeTrialSeries,
   createTrial,
@@ -13,7 +13,7 @@ import {
   trialFromVersion,
   varyTrial,
 } from '@/lib/api/trials'
-import type { NewTrial, ScoredWork, TrialBoard, TrialRequest, Work } from '@/lib/api/types'
+import type { Judged, NewTrial, ScoredWork, TrialBoard, TrialRequest, Work } from '@/lib/api/types'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { useAppMutation } from '@/lib/query/useAppMutation'
@@ -110,6 +110,8 @@ function Board({ work, board }: { work: Work; board: TrialBoard }) {
   const [count, setCount] = useState<number>(TRIALS_ON_SWEEP)
   const [dialog, setDialog] = useState<Dialogs | null>(null)
   const refresh = [keys.trialBoard(work.id)]
+  /** The words for a board whose trials are read, not heard. */
+  const context = board.judged === 'read' ? 'read' : undefined
 
   const composition = useMemo(
     () => (config.compose ?? []).find((one) => one.key === board.composition) ?? null,
@@ -237,8 +239,11 @@ function Board({ work, board }: { work: Work; board: TrialBoard }) {
               </MenuAction>
             )}
             {board.harvest_kinds.length > 0 && (
-              <MenuAction icon={Music} onClick={() => setDialog({ kind: 'fromSong' })}>
-                {t('trials.newFromSong')}
+              <MenuAction
+                icon={board.judged === 'read' ? FileText : Music}
+                onClick={() => setDialog({ kind: 'fromSong' })}
+              >
+                {t('trials.newFromSong', { context })}
               </MenuAction>
             )}
           </MenuPopup>
@@ -387,6 +392,7 @@ function Board({ work, board }: { work: Work; board: TrialBoard }) {
 
       {dialog?.kind === 'vary' && (
         <VaryDialog
+          context={context}
           onClose={() => setDialog(null)}
           onVary={(angle) => {
             vary.mutate({ id: dialog.trialId, angle })
@@ -399,7 +405,7 @@ function Board({ work, board }: { work: Work; board: TrialBoard }) {
         onOpenChange={(next) => {
           if (!next) setDialog(null)
         }}
-        title={t('trials.pickSong')}
+        title={t('trials.pickSong', { context })}
         kinds={board.harvest_kinds}
         onPick={(song) => setDialog({ kind: 'version', song })}
       />
@@ -407,6 +413,7 @@ function Board({ work, board }: { work: Work; board: TrialBoard }) {
         <VersionDialog
           song={dialog.song}
           role={board.harvest_role}
+          judged={board.judged}
           onClose={() => setDialog(null)}
           onPick={(versionId) => {
             fromVersion.mutate({ versionId, title: dialog.song.title })
@@ -505,7 +512,15 @@ function EmptyBoard({ onEmpty, onSweep }: { onEmpty: () => void; onSweep?: () =>
 }
 
 /** What a variation moves, asked before it is made. */
-function VaryDialog({ onClose, onVary }: { onClose: () => void; onVary: (angle: string) => void }) {
+function VaryDialog({
+  context,
+  onClose,
+  onVary,
+}: {
+  context: 'read' | undefined
+  onClose: () => void
+  onVary: (angle: string) => void
+}) {
   const { t } = useTranslation()
   const [angle, setAngle] = useState('')
   return (
@@ -515,7 +530,7 @@ function VaryDialog({ onClose, onVary }: { onClose: () => void; onVary: (angle: 
         if (!next) onClose()
       }}
       title={t('trials.varyTitle')}
-      description={t('trials.varyBody')}
+      description={t('trials.varyBody', { context })}
       footer={
         <Button variant="primary" onClick={() => onVary(angle.trim())}>
           {t('trials.vary')}
@@ -526,7 +541,7 @@ function VaryDialog({ onClose, onVary }: { onClose: () => void; onVary: (angle: 
         <Input
           autoFocus
           value={angle}
-          placeholder={t('trials.varyPlaceholder')}
+          placeholder={t('trials.varyPlaceholder', { context })}
           onChange={(event) => setAngle(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === 'Enter') onVary(angle.trim())
@@ -542,15 +557,18 @@ function VaryDialog({ onClose, onVary }: { onClose: () => void; onVary: (angle: 
 function VersionDialog({
   song,
   role,
+  judged,
   onClose,
   onPick,
 }: {
   song: ScoredWork
   role: string
+  judged: Judged
   onClose: () => void
   onPick: (versionId: string) => void
 }) {
   const { t } = useTranslation()
+  const context = judged === 'read' ? 'read' : undefined
   const versions = useQuery(queries.versions(song.work_id))
   const ofRole = (versions.data ?? []).filter((version) => version.role === role)
   return (
@@ -559,13 +577,13 @@ function VersionDialog({
       onOpenChange={(next) => {
         if (!next) onClose()
       }}
-      title={t('trials.versionTitle', { title: song.title })}
+      title={t('trials.versionTitle', { title: song.title, context })}
       description={t('trials.versionBody')}
     >
       {versions.isPending ? (
         <SkeletonList rows={3} />
       ) : ofRole.length === 0 ? (
-        <p className="text-sm text-dim">{t('trials.noVersions')}</p>
+        <p className="text-sm text-dim">{t('trials.noVersions', { context })}</p>
       ) : (
         <ul className="flex flex-col">
           {ofRole.map((version) => (

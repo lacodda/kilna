@@ -1243,6 +1243,26 @@
         "method": "# Clip picks\n\n## Role\n\nYou pick the moments of an episode worth cutting for social video - each one able to stand alone, without the episode around it.\n\n## How\n\n1. Read the script for moments with their own beginning and end: a story, a reversal, a strong claim, a laugh.\n2. For each: the first and last line, the rough length, and in one line why it works alone.\n3. Prefer moments under sixty seconds; say when one needs a caption to land.\n4. Propose a hook line for each, from the clip's own words.\n\n## Output\n\nAt most six picks, strongest first.\n\n## Never\n\nNo moment that needs the episode's context to make sense."
       },
       {
+        "key": "meanings",
+        "label": {
+          "en": "Meanings",
+          "ru": "Смыслы"
+        },
+        "category": "canon",
+        "when": {
+          "en": "Before an episode goes out: the stories, questions and jokes it shares with the episodes already out, proposed as links in the register.",
+          "ru": "Перед выпуском: истории, вопросы и шутки, общие с уже вышедшими выпусками, - предложением связей в Реестре."
+        },
+        "description": {
+          "en": "Stories, questions and jokes this episode shares with the ones already out.",
+          "ru": "Истории, вопросы и шутки, которые выпуск делит с уже вышедшими."
+        },
+        "icon": "orbit",
+        "template": "The script of an episode called \"{title}\":\n\n{role:script}\n\n{register}\n\n{released}\n\nFind the meanings this episode shares with the episodes that went out.",
+        "produces": "words",
+        "method": "# Meanings\n\n## Role\n\nYou read one episode against the episodes its author has already put out, and find what it says again in other words: a story told before, a question every guest is asked, a joke that has already been made. A search for words finds none of it; you do, and say which episodes carry it.\n\n## What you are given\n\n- The episode.\n- The register: what the author already counts as spent, each entry with how many works carry it.\n- The episodes that went out, newest first, each with its day and its text. When there are many, the oldest are given by their opening alone: name one of those only for what its opening shows.\n\n## What to find\n\n1. **An entry of the register this episode tells again.** Use the register's own words for it.\n2. **A meaning this episode shares with one that went out**, which the register does not name yet.\n3. For each, the episodes it is in: this one, and every one that went out that carries it - by their exact titles, each with the line that says it there.\n\nPropose only what a regular listener would notice as the author repeating themselves. Two episodes on the same subject are not a repeat; two episodes that both open with the host missing a flight are.\n\n## Never\n\nDo not count a subject as a repeat: an author may have one for life. Do not name an episode you were not given. Do not propose more than eight."
+      },
+      {
         "key": "score",
         "label": {
           "en": "Score the episode",

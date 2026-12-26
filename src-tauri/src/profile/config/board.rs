@@ -191,4 +191,31 @@ pub struct Lab {
     /// lost one is marked on the board. Absent: an experiment has none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub anchors: Option<String>,
+    /// How a trial is judged: heard, by the takes a generator gave of it, or
+    /// read as it stands (v1.40, ADR 0214).
+    #[serde(default, skip_serializing_if = "Judged::is_heard")]
+    #[ts(optional, as = "Option<Judged>")]
+    pub judged: Judged,
+}
+
+/// How the trials of a lab are judged (v1.40, ADR 0214). Said by the profile
+/// and not guessed from the role a kept one goes into: a role has no word for
+/// it, and a craft may sing what another prints.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+#[serde(rename_all = "lowercase")]
+pub enum Judged {
+    /// The text is run in a generator outside kilna, and what came back is
+    /// listened to: a trial has takes, and who to listen to.
+    #[default]
+    Heard,
+    /// The text is the thing itself - a paragraph, an opening, a headline:
+    /// nothing is run and nothing comes back.
+    Read,
+}
+
+impl Judged {
+    /// What a lab that says nothing is, and so what is left unwritten.
+    pub fn is_heard(&self) -> bool {
+        *self == Self::Heard
+    }
 }

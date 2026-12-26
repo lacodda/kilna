@@ -1704,7 +1704,12 @@ pub fn compose_for_lab(
             "{choices}",
             &crate::lab::answer::choices_sheet(conn, &work)?,
         );
-    prompt.push_str(&crate::lab::answer::instruction(request));
+    let judged = profile
+        .config
+        .lab(&work.kind)
+        .map(|lab| lab.judged)
+        .unwrap_or_default();
+    prompt.push_str(&crate::lab::answer::instruction(request, judged));
     let prompt = super::waiting::instruct(&prompt);
 
     Ok((
@@ -2281,6 +2286,64 @@ mod tests {
         );
         assert!(prompt.contains("exactly 3 trials"));
         assert!(!prompt.contains("{trials}") && !prompt.contains("{choices}"));
+    }
+
+    /// A lab whose trials are read asks for texts: the ones on the board stand
+    /// in the request with their paragraphs, and nothing speaks of a generator
+    /// or of who to listen to.
+    #[test]
+    fn a_lab_of_texts_asks_for_texts() {
+        let (conn, profile_id) = fixtures::workspace_of("novel");
+        let lab = fixtures::work(&conn, &profile_id, "experiment", "Whose eyes");
+        let put = |body: &str, verdict: Option<crate::lab::Verdict>, outcome: &str| {
+            crate::actions::trial::create(
+                &conn,
+                crate::lab::NewTrial {
+                    work_id: lab.id.clone(),
+                    series: Some("sweep".into()),
+                    angle: Some("the keeper".into()),
+                    body: Some(body.into()),
+                    outcome: Some(outcome.into()),
+                    verdict,
+                    ..crate::lab::NewTrial::default()
+                },
+            )
+            .unwrap()
+        };
+        let core = put(
+            "He counted the stairs.\n\nThere was one more.",
+            Some(crate::lab::Verdict::Keep),
+            "the last line is too neat",
+        );
+        put("She never counted.", Some(crate::lab::Verdict::Drop), "");
+
+        let six = crate::lab::answer::TrialRequest {
+            count: 6,
+            ..Default::default()
+        };
+        let (swept, _) = compose_for_lab(&conn, &lab.id, "propose-trials", &six).unwrap();
+        let fix = crate::lab::answer::TrialRequest {
+            around: Some(core.id.clone()),
+            fix: true,
+            ..Default::default()
+        };
+        let (fixed, _) = compose_for_lab(&conn, &lab.id, "propose-trials", &fix).unwrap();
+
+        for prompt in [&swept.prompt, &fixed.prompt] {
+            assert!(
+                prompt.contains(
+                    "(the keeper) - read, and: the last line is too neat\n\n  > He counted the stairs.\n  >\n  > There was one more.\n"
+                ),
+                "{prompt}"
+            );
+            assert!(prompt.contains("as it would stand in the work"));
+            for word in ["generator", "listen", "heard", "band names", "bricks"] {
+                assert!(!prompt.contains(word), "{word} in {prompt}");
+            }
+        }
+        assert!(swept.prompt.contains("exactly 6 trials"));
+        assert!(fixed.prompt.contains("The trial below was read"));
+        assert!(fixed.prompt.contains("exactly 1 trial:"));
     }
 
     #[test]

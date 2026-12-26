@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use crate::asset::Asset;
 use crate::error::{Error, Result};
 use crate::minted::Minted;
-use crate::profile::config::{Lab, ProfileConfig};
+use crate::profile::config::{Judged, Lab, ProfileConfig};
 use crate::work::Work;
 
 /// What the person said about a trial once it was heard. None of them is
@@ -584,6 +584,8 @@ pub struct TrialBoard {
     /// The composition a trial is written and read by, when the role has
     /// one: what "From the dictionary" picks from.
     pub composition: Option<String>,
+    /// Whether a trial is heard by its takes, or read as it stands.
+    pub judged: Judged,
     /// The series, in the order each began.
     pub series: Vec<String>,
     pub trials: Vec<TrialCard>,
@@ -715,6 +717,7 @@ pub fn board(conn: &Connection, work_id: &str) -> Result<TrialBoard> {
         harvest_role,
         harvest_kinds,
         composition,
+        judged: lab.judged,
         series,
         trials,
     })
