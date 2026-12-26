@@ -12,8 +12,9 @@ use crate::api::{
     Account, Api, Command, Fault, Heard, KeyDoes, Me, Message, Outgoing, Press, Update,
 };
 use crate::bot::{Bot, Next};
-use crate::desk::Desk;
+use crate::desk::{Card, Desk, Turn};
 use crate::door::Door;
+use crate::error::{Error, Result};
 use crate::store::Store;
 use crate::words::Language;
 
@@ -54,7 +55,7 @@ impl FakeApi {
         *self.unread.lock().unwrap() = Some(fault);
     }
 
-    fn fault(&self) -> Result<(), Fault> {
+    fn fault(&self) -> std::result::Result<(), Fault> {
         self.faults.lock().unwrap().pop_front().map_or(Ok(()), Err)
     }
 
@@ -68,14 +69,14 @@ impl FakeApi {
 }
 
 impl Api for FakeApi {
-    fn me(&self) -> Result<Me, Fault> {
+    fn me(&self) -> std::result::Result<Me, Fault> {
         Ok(Me {
             id: 7,
             username: "made_up_bot".into(),
         })
     }
 
-    fn updates(&self, offset: Option<i64>, _: Duration) -> Result<Vec<Update>, Fault> {
+    fn updates(&self, offset: Option<i64>, _: Duration) -> std::result::Result<Vec<Update>, Fault> {
         self.offsets.lock().unwrap().push(offset);
         if let Some(fault) = self.unread.lock().unwrap().take() {
             return Err(fault);
@@ -94,19 +95,19 @@ impl Api for FakeApi {
         Ok(waiting.clone())
     }
 
-    fn send(&self, chat: i64, message: &Outgoing) -> Result<i64, Fault> {
+    fn send(&self, chat: i64, message: &Outgoing) -> std::result::Result<i64, Fault> {
         self.fault()?;
         self.sent.lock().unwrap().push((chat, message.clone()));
         Ok(1000 + self.numbers.fetch_add(1, Ordering::SeqCst))
     }
 
-    fn edit(&self, _: i64, message: i64, becomes: &Outgoing) -> Result<(), Fault> {
+    fn edit(&self, _: i64, message: i64, becomes: &Outgoing) -> std::result::Result<(), Fault> {
         self.fault()?;
         self.edited.lock().unwrap().push((message, becomes.clone()));
         Ok(())
     }
 
-    fn answer(&self, press: &str, said: Option<&str>) -> Result<(), Fault> {
+    fn answer(&self, press: &str, said: Option<&str>) -> std::result::Result<(), Fault> {
         self.answered
             .lock()
             .unwrap()
@@ -114,11 +115,11 @@ impl Api for FakeApi {
         Ok(())
     }
 
-    fn commands(&self, _: &[Command]) -> Result<(), Fault> {
+    fn commands(&self, _: &[Command]) -> std::result::Result<(), Fault> {
         Ok(())
     }
 
-    fn file(&self, _: &str, _: u64) -> Result<Vec<u8>, Fault> {
+    fn file(&self, _: &str, _: u64) -> std::result::Result<Vec<u8>, Fault> {
         Err(Fault::TooLarge)
     }
 }
@@ -131,6 +132,8 @@ pub(crate) struct FakeDesk {
     pub stumbles: AtomicBool,
     /// What has been dealt with, by what it was about.
     pub past: Mutex<Vec<Value>>,
+    /// The words of the desk's own that were pressed.
+    pub pressed: Mutex<Vec<String>>,
 }
 
 impl Default for FakeDesk {
@@ -141,6 +144,7 @@ impl Default for FakeDesk {
             quiet: AtomicBool::new(false),
             stumbles: AtomicBool::new(false),
             past: Mutex::default(),
+            pressed: Mutex::default(),
         }
     }
 }
@@ -176,6 +180,22 @@ impl Desk for FakeDesk {
             "made up for the test"
         );
         !self.past.lock().unwrap().contains(about)
+    }
+
+    /// Knows three words: one that changes the message, one that only says
+    /// something, and one that cannot be done now.
+    fn press(&self, card: &Card, key: &str) -> Result<Turn> {
+        self.pressed.lock().unwrap().push(key.to_owned());
+        match key {
+            "accept" => Ok(Turn::reads(
+                card.clone()
+                    .done()
+                    .noted("Accepted.")
+                    .button("Undo", "undo"),
+            )),
+            "busy" => Err(Error::Desk("the space is held".into())),
+            _ => Ok(Turn::told("Not today")),
+        }
     }
 
     fn log(&self, line: &str) {

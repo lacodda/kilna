@@ -10,7 +10,7 @@ use crate::door::{Door, Knock};
 use crate::error::{Error, Result};
 use crate::gate::Gate;
 use crate::health::{Health, Side, Standing};
-use crate::outbox::{Kept, Kind};
+use crate::outbox::{Kept, Kind, Mark};
 use crate::store::{Begun, Binding, Store};
 use crate::words::Word;
 
@@ -48,6 +48,40 @@ impl Bot {
 
     pub fn standing(&self) -> Standing {
         self.health.standing()
+    }
+
+    /// Whom the bot answers.
+    pub fn binding(&self) -> Result<Option<Binding>> {
+        self.store.binding()
+    }
+
+    /// The bot's own name in Telegram, once it is known.
+    pub fn username(&self) -> Result<Option<String>> {
+        self.store.username()
+    }
+
+    /// How many notices should have been said by now and were not.
+    pub fn waiting(&self) -> Result<usize> {
+        self.store.waiting(self.desk.now())
+    }
+
+    /// Answer nobody from here on; what was to be said is not said.
+    pub fn unbind(&self) -> Result<()> {
+        self.door.shut();
+        self.store.unbind()?;
+        self.desk.log("unbound");
+        self.desk.changed();
+        Ok(())
+    }
+
+    /// Show that the bot reaches the phone: whether there is one.
+    pub fn try_out(&self) -> Result<bool> {
+        self.answer(&Card::text(self.desk.language().say(Word::Trial)))
+    }
+
+    /// Whether a thing was told of as of a mark, or of a later one.
+    pub fn is_told(&self, mark: Mark<'_>) -> Result<bool> {
+        self.store.is_told(mark)
     }
 
     pub(crate) fn log(&self, line: &str) {
@@ -163,6 +197,7 @@ impl Bot {
     fn bind(&self, who: &Account, chat: i64, before: Option<&Binding>) -> Result<()> {
         self.store.bind(who, chat, self.desk.now())?;
         self.desk.log("bound to an account");
+        self.desk.changed();
         if let Some(before) = before.filter(|before| before.chat != chat) {
             self.say(before.chat, self.desk.language().say(Word::BoundElsewhere))?;
         }
@@ -229,9 +264,10 @@ impl Bot {
         match does {
             Does::Later => {
                 let due = now + AN_HOUR;
-                let left = kept.card.clone().without(&Does::Later).noted(
-                    &language.say_with(Word::WillRemind, &[("time", &self.desk.clock(due))]),
-                );
+                let left =
+                    kept.card.clone().without(&Does::Later).noted(
+                        language.say_with(Word::WillRemind, &[("time", &self.desk.clock(due))]),
+                    );
                 self.store.put_off(&kept, &left, due, now)?;
                 self.gate.ring();
                 Ok(None)
@@ -251,7 +287,15 @@ impl Bot {
                 self.gate.ring();
                 Ok((left == 0).then(|| language.say(Word::AllDealtWith)))
             }
-            Does::Press(_) | Does::Open(_) => Ok(None),
+            Does::Press(key) => {
+                let turn = self.desk.press(&kept.card, key)?;
+                if let Some(card) = turn.card {
+                    self.store.rewrite(kept.id, &card)?;
+                    self.gate.ring();
+                }
+                Ok(turn.told)
+            }
+            Does::Open(_) => Ok(None),
         }
     }
 

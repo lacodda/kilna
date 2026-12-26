@@ -18,9 +18,10 @@ use crate::outbox;
 pub const FILE: &str = "telegram.db";
 
 /// Every step the file has gone through. Appended to, never changed.
-const STEPS: [&str; 2] = [
+const STEPS: [&str; 3] = [
     include_str!("../migrations/0001_first.sql"),
     include_str!("../migrations/0002_message.sql"),
+    include_str!("../migrations/0003_told.sql"),
 ];
 
 /// How long Telegram keeps what a bot has not heard, in seconds.
@@ -106,7 +107,7 @@ impl Store {
             return Ok(false);
         }
         let tx = conn.transaction()?;
-        for table in ["message", "heard", "binding", "bot"] {
+        for table in ["message", "told", "heard", "binding", "bot"] {
             tx.execute(&format!("DELETE FROM {table}"), [])?;
         }
         tx.execute("INSERT INTO bot (one, id) VALUES (1, ?1)", [bot])?;

@@ -9,7 +9,7 @@ use crate::api::{Fault, Key, KeyDoes, Outgoing};
 use crate::desk::{Button, Card, Does};
 use crate::error::Result;
 use crate::health::{Side, Standing};
-use crate::outbox::{Kept, Kind};
+use crate::outbox::{Kept, Kind, Mark};
 use crate::words::Word;
 
 /// The pauses after a failure, in seconds: the first, and the longest.
@@ -81,6 +81,23 @@ impl Bot {
         self.store
             .put(bound.chat, Kind::Notice, thing, card, now, now)?;
         self.gate.ring();
+        self.desk.changed();
+        Ok(true)
+    }
+
+    /// Tell of these things together, unasked, unless the first was told of
+    /// already as of its mark or a later one: whether it is told now.
+    pub fn tell_new(&self, things: &[Mark<'_>], card: &Card) -> Result<bool> {
+        let (Some(bound), Some(own)) = (self.store.binding()?, things.first()) else {
+            return Ok(false);
+        };
+        if self.store.is_told(*own)? {
+            return Ok(false);
+        }
+        self.store
+            .put_new(bound.chat, things, card, self.desk.now())?;
+        self.gate.ring();
+        self.desk.changed();
         Ok(true)
     }
 
@@ -148,6 +165,7 @@ impl Bot {
             Ok(there) => {
                 self.store.is_said(&kept, there)?;
                 self.goes_through();
+                self.desk.changed();
                 Ok(Next::Go)
             }
             Err(fault) => self.failed(&kept, &fault, now),
@@ -286,7 +304,7 @@ fn outgoing(kept: &Kept) -> Outgoing {
     }
     Outgoing {
         title: kept.card.title.clone(),
-        text: kept.card.text.clone(),
+        text: kept.card.body(),
         buttons,
         standing: Vec::new(),
     }

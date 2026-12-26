@@ -446,3 +446,90 @@ fn a_press_that_stumbles_is_given_again() {
     stand.speaks();
     assert_eq!(said(&stand.api), ["One", "Two"]);
 }
+
+#[test]
+fn a_thing_is_told_again_only_when_something_came_to_it() {
+    let stand = Stand::bound();
+    let tell = |things: &[Mark<'_>], name: &str| {
+        let told = stand.bot.tell_new(things, &notice(name)).unwrap();
+        stand.speaks();
+        told
+    };
+    assert!(tell(&[("all", "2"), ("a", "1"), ("b", "2")], "Two at once"));
+    assert!(!tell(&[("all", "2")], "The same"));
+    assert!(!tell(&[("a", "1")], "One of them"));
+    assert!(tell(&[("a", "3")], "A newer one"));
+    assert!(!tell(&[("a", "2")], "An older one"));
+    assert_eq!(said(&stand.api), ["Two at once", "A newer one"]);
+    assert!(stand.bot.is_told(("b", "2")).unwrap());
+    assert!(!stand.bot.is_told(("b", "3")).unwrap());
+}
+
+#[test]
+fn an_unbound_bot_says_nothing_more_and_forgets_what_waited() {
+    let stand = Stand::bound();
+    is_quiet(&stand, true);
+    stand.bot.tell(None, &notice("One")).unwrap();
+    stand.door.open(crate::fake::NOW).unwrap();
+    stand.bot.unbind().unwrap();
+    is_quiet(&stand, false);
+    stand.speaks();
+    assert_eq!(said(&stand.api), Vec::<String>::new());
+    assert!(!stand.bot.try_out().unwrap());
+    assert!(!stand.door.is_open(crate::fake::NOW));
+}
+
+#[test]
+fn a_button_of_the_desks_own_changes_the_message_it_is_under() {
+    let stand = Stand::bound();
+    let card = Card::titled("A version was proposed", "Night Ferry")
+        .button("Accept", "accept")
+        .button("Ask", "ask")
+        .later(Language::English);
+    stand.bot.tell(None, &card).unwrap();
+    stand.speaks();
+    let first = stand.api.sent.lock().unwrap()[0].1.clone();
+    assert_eq!(
+        stand.presses(OWNER, &data(&first, "Ask")),
+        Some(Some("Not today".into()))
+    );
+    stand.speaks();
+    assert!(stand.api.edited.lock().unwrap().is_empty());
+
+    let accept = data(&first, "Accept");
+    assert_eq!(stand.presses(OWNER, &accept), Some(None));
+    stand.speaks();
+    let edited = stand.api.edited.lock().unwrap()[0].1.clone();
+    assert_eq!(edited.text, "Night Ferry\n\nAccepted.");
+    data(&edited, "Undo");
+    // A second tap on the button that is gone does not accept twice.
+    assert!(stand.presses(OWNER, &accept).unwrap().is_some());
+    assert_eq!(*stand.desk.pressed.lock().unwrap(), ["ask", "accept"]);
+}
+
+#[test]
+fn what_the_desk_cannot_do_now_is_asked_again() {
+    let stand = Stand::bound();
+    stand
+        .bot
+        .answer(&Card::text("x").button("Accept", "busy"))
+        .unwrap();
+    stand.speaks();
+    let first = stand.api.sent.lock().unwrap()[0].1.clone();
+    stand.api.happens(
+        5,
+        Some(crate::api::Heard::Press(crate::api::Press {
+            id: "press".into(),
+            from: crate::fake::account(OWNER),
+            chat: OWNER,
+            private: true,
+            message: 1,
+            data: data(&first, "Accept"),
+        })),
+    );
+    for _ in 0..5 {
+        assert!(stand.bot.read(Duration::ZERO).is_err());
+    }
+    stand.bot.read(Duration::ZERO).unwrap();
+    assert_eq!(stand.desk.pressed.lock().unwrap().len(), 5);
+}

@@ -39,6 +39,21 @@ impl Language {
         }
     }
 
+    /// A day of the calendar, `2026-12-27`, as a sentence says it: `27
+    /// December`. What is no day is left as it is.
+    pub fn date(self, day: &str) -> String {
+        let read = || {
+            let mut parts = day.splitn(3, '-').skip(1).map(str::parse::<usize>);
+            let (month, day) = (parts.next()?.ok()?, parts.next()?.ok()?);
+            Some((MONTHS.get(month.checked_sub(1)?)?, day))
+        };
+        match (read(), self) {
+            (Some(((english, _), day)), Self::English) => format!("{day} {english}"),
+            (Some(((_, russian), day)), Self::Russian) => format!("{day} {russian}"),
+            (None, _) => day.to_owned(),
+        }
+    }
+
     #[cfg(test)]
     fn forms(self) -> usize {
         match self {
@@ -64,6 +79,22 @@ impl Language {
         put_in(&said.replace("{count}", &count.to_string()), values)
     }
 }
+
+/// The months, as a day of one is said.
+const MONTHS: [(&str, &str); 12] = [
+    ("January", "января"),
+    ("February", "февраля"),
+    ("March", "марта"),
+    ("April", "апреля"),
+    ("May", "мая"),
+    ("June", "июня"),
+    ("July", "июля"),
+    ("August", "августа"),
+    ("September", "сентября"),
+    ("October", "октября"),
+    ("November", "ноября"),
+    ("December", "декабря"),
+];
 
 /// Values go in in one pass: a title that holds `{url}` stays a title.
 fn put_in(sentence: &str, values: &[(&str, &str)]) -> String {
@@ -151,7 +182,32 @@ words! {
         "Я работаю, пока kilna запущена на компьютере: если он выключен дольше 24 часов, \
          присланное мне за это время пропадёт, потому что дольше Telegram сообщения не хранит."
     }
+    /// What is sent when the settings are asked to try the bot out.
+    Trial {
+        "This is a trial message from kilna. Notices will come here.",
+        "Это пробное сообщение из kilna. Оповещения будут приходить сюда."
+    }
+    OpenPage { "Open page", "Открыть страницу" }
     InAnHour { "In an hour", "Через час" }
+    Accept { "Accept", "Принять" }
+    Reject { "Reject", "Отклонить" }
+    Undo { "Undo", "Отменить" }
+    Accepted { "Accepted.", "Принято." }
+    Rejected { "Rejected.", "Отклонено." }
+    TakenBack { "Taken back.", "Отменено." }
+    /// To an answer that comes after the proposal was settled in the window.
+    AnsweredAtTheDesk {
+        "It was answered in kilna already.",
+        "На это уже ответили в kilna."
+    }
+    /// Under a proposal the phone cannot take on: files to be moved, or what
+    /// could not be taken back from here.
+    OnlyAtTheDesk {
+        "This one can be accepted only in kilna.",
+        "Принять это можно только в kilna."
+    }
+    Was { "was: {text}", "было: {text}" }
+    Becomes { "becomes: {text}", "станет: {text}" }
     /// Under a message put off: when it comes again.
     WillRemind { "I will remind you at {time}", "Напомню в {time}" }
     /// The title of a digest.
@@ -276,6 +332,15 @@ mod tests {
             "{time} flies at 19:00, {nobody}"
         );
         assert_eq!(put_in("an open { stays", &[]), "an open { stays");
+    }
+
+    #[test]
+    fn a_day_is_said_as_people_say_it() {
+        assert_eq!(Language::English.date("2026-12-07"), "7 December");
+        assert_eq!(Language::Russian.date("2026-05-09"), "9 мая");
+        for none in ["", "soon", "2026-13-01", "2026-00-01", "2026-05"] {
+            assert_eq!(Language::Russian.date(none), none);
+        }
     }
 
     #[test]

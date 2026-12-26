@@ -14,6 +14,13 @@ use crate::store::Store;
 /// How long what was said is remembered, so that its buttons work: two months.
 const REMEMBERED: i64 = 60 * 24 * 60 * 60;
 
+/// How long it is remembered that a thing was told of: a year. What still
+/// stands after that may well be told again.
+const TOLD: i64 = 365 * 24 * 60 * 60;
+
+/// A thing, and as of when it is told.
+pub type Mark<'a> = (&'a str, &'a str);
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
     /// To what the person did, at any hour.
@@ -103,36 +110,38 @@ impl Store {
     ) -> Result<i64> {
         let mut conn = self.conn();
         let tx = conn.transaction()?;
-        let card = serde_json::to_string(card)?;
-        let waits: Option<i64> = tx
-            .query_row(
-                &format!("SELECT id FROM message WHERE chat = ?1 AND thing = ?2 AND {WAITS}"),
-                params![chat, thing],
-                |row| row.get(0),
-            )
-            .optional()?;
-        let id = if let Some(id) = waits {
-            tx.execute(
-                "UPDATE message SET card = ?2, kind = ?3, version = version + 1, due_at = ?4
-                  WHERE id = ?1",
-                params![id, card, kind.as_str(), due],
-            )?;
-            id
-        } else {
-            tx.execute(
-                "INSERT INTO message (chat, kind, thing, card, due_at, created_at)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
-                params![chat, kind.as_str(), thing, card, due, now],
-            )?;
-            tx.last_insert_rowid()
-        };
-        // Not by its age alone: what was never said is not forgotten.
-        tx.execute(
-            "DELETE FROM message WHERE unsaid = 0 AND created_at < ?1",
-            [now - REMEMBERED],
-        )?;
+        let id = put(&tx, chat, kind, thing, card, due, now)?;
         tx.commit()?;
         Ok(id)
+    }
+
+    /// Keep a notice of these things, the first of them its own, and that they
+    /// were told of: both or neither.
+    pub fn put_new(&self, chat: i64, things: &[Mark<'_>], card: &Card, now: i64) -> Result<()> {
+        let mut conn = self.conn();
+        let tx = conn.transaction()?;
+        let own = things.first().map(|(thing, _)| *thing);
+        put(&tx, chat, Kind::Notice, own, card, now, now)?;
+        for (thing, mark) in things {
+            tx.execute(
+                "INSERT INTO told (thing, mark, at) VALUES (?1, ?2, ?3)
+                 ON CONFLICT (thing) DO UPDATE SET mark = max(mark, excluded.mark),
+                                                   at = excluded.at",
+                params![thing, mark, now],
+            )?;
+        }
+        tx.execute("DELETE FROM told WHERE at < ?1", [now - TOLD])?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Whether a thing was told of as of `mark`, or of a later one.
+    pub fn is_told(&self, (thing, mark): Mark<'_>) -> Result<bool> {
+        Ok(self.conn().query_row(
+            "SELECT EXISTS (SELECT 1 FROM told WHERE thing = ?1 AND mark >= ?2)",
+            [thing, mark],
+            |row| row.get(0),
+        )?)
     }
 
     /// A message by its number.
@@ -318,4 +327,44 @@ impl Store {
 pub(crate) fn clear(conn: &Connection, chat: i64) -> rusqlite::Result<()> {
     conn.execute("DELETE FROM message WHERE chat = ?1", [chat])?;
     Ok(())
+}
+
+fn put(
+    tx: &Connection,
+    chat: i64,
+    kind: Kind,
+    thing: Option<&str>,
+    card: &Card,
+    due: i64,
+    now: i64,
+) -> Result<i64> {
+    let card = serde_json::to_string(card)?;
+    let waits: Option<i64> = tx
+        .query_row(
+            &format!("SELECT id FROM message WHERE chat = ?1 AND thing = ?2 AND {WAITS}"),
+            params![chat, thing],
+            |row| row.get(0),
+        )
+        .optional()?;
+    let id = if let Some(id) = waits {
+        tx.execute(
+            "UPDATE message SET card = ?2, kind = ?3, version = version + 1, due_at = ?4
+                  WHERE id = ?1",
+            params![id, card, kind.as_str(), due],
+        )?;
+        id
+    } else {
+        tx.execute(
+            "INSERT INTO message (chat, kind, thing, card, due_at, created_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            params![chat, kind.as_str(), thing, card, due, now],
+        )?;
+        tx.last_insert_rowid()
+    };
+    // Not by its age alone: what was never said is not forgotten.
+    tx.execute(
+        "DELETE FROM message WHERE unsaid = 0 AND created_at < ?1",
+        [now - REMEMBERED],
+    )?;
+    Ok(id)
 }

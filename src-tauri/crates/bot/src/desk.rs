@@ -7,6 +7,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::error::Result;
 use crate::words::{Language, Word};
 
 pub trait Desk: Send + Sync {
@@ -29,6 +30,11 @@ pub trait Desk: Send + Sync {
     /// a comment answered meanwhile is no news.
     fn stands(&self, about: &Value) -> bool;
 
+    /// Do what a button of the desk's own says, `key` being the word it was
+    /// given with. What cannot be done and never will is a line in the
+    /// [`Turn`]; an error is tried again.
+    fn press(&self, card: &Card, key: &str) -> Result<Turn>;
+
     /// What the settings show of the bot is not what it was: it was bound, the
     /// token stopped working, the queue moved.
     fn changed(&self) {}
@@ -36,6 +42,31 @@ pub trait Desk: Send + Sync {
     /// Write a line into the log. What a person wrote is never in it, nor the
     /// token.
     fn log(&self, line: &str);
+}
+
+/// What came of a press.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Turn {
+    /// How the message reads from here on; none leaves it as it is.
+    pub card: Option<Card>,
+    /// A line shown over the chat for a moment.
+    pub told: Option<String>,
+}
+
+impl Turn {
+    pub fn reads(card: Card) -> Self {
+        Self {
+            card: Some(card),
+            told: None,
+        }
+    }
+
+    pub fn told(line: impl Into<String>) -> Self {
+        Self {
+            card: None,
+            told: Some(line.into()),
+        }
+    }
 }
 
 /// What a message says, and what can be done under it.
@@ -46,6 +77,9 @@ pub struct Card {
     pub title: Option<String>,
     #[serde(default)]
     pub text: String,
+    /// What became of it, under the text: accepted, put off until an hour.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub note: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub buttons: Vec<Button>,
     /// What it is about, in the desk's own terms. The bot keeps it and gives it
@@ -129,13 +163,26 @@ impl Card {
         self
     }
 
-    /// The card with a line under it that says what became of it.
-    pub fn noted(mut self, line: &str) -> Self {
-        if !self.text.is_empty() {
-            self.text.push_str("\n\n");
-        }
-        self.text.push_str(line);
+    /// The card with a line under it that says what became of it, in the
+    /// place of the one before.
+    pub fn noted(mut self, line: impl Into<String>) -> Self {
+        self.note = Some(line.into());
         self
+    }
+
+    /// The card with nothing left to press.
+    pub fn done(mut self) -> Self {
+        self.buttons.clear();
+        self
+    }
+
+    /// Everything under its title.
+    pub(crate) fn body(&self) -> String {
+        match (&self.note, self.text.is_empty()) {
+            (None, _) => self.text.clone(),
+            (Some(note), true) => note.clone(),
+            (Some(note), false) => format!("{}\n\n{note}", self.text),
+        }
     }
 
     /// What it says, in one line.
@@ -186,7 +233,8 @@ mod tests {
         assert_eq!(Card::titled("One", "Two\nThree").headline(), "One");
         assert_eq!(Card::text("Two\nThree").headline(), "Two");
         assert_eq!(Card::default().headline(), "");
-        assert_eq!(Card::titled("One", "").noted("Three").text, "Three");
-        assert_eq!(Card::text("Two").noted("Three").text, "Two\n\nThree");
+        assert_eq!(Card::titled("One", "").noted("Three").body(), "Three");
+        let twice = Card::text("Two").noted("Three").noted("Four");
+        assert_eq!(twice.body(), "Two\n\nFour");
     }
 }
