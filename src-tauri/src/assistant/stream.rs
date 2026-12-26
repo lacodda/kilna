@@ -22,8 +22,14 @@ use crate::error::{Error, Result};
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, ts_rs::TS)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum Event {
-    /// The CLI accepted the prompt and named the session. Arrives first.
-    Started { session_id: String },
+    /// The CLI accepted the prompt and named the session, and the model that
+    /// answers in it. Arrives first.
+    Started {
+        session_id: String,
+        #[ts(optional)]
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        model: Option<String>,
+    },
     /// A block of the answer. Blocks arrive whole, in order.
     Text { body: String },
     /// The assistant is using a tool. `detail` is the most telling argument —
@@ -71,6 +77,10 @@ pub fn parse_line(line: &str) -> Option<Event> {
             let session_id = value.get("session_id").and_then(Value::as_str)?;
             Some(Event::Started {
                 session_id: session_id.to_owned(),
+                model: value
+                    .get("model")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned),
             })
         }
         "assistant" => {
@@ -546,13 +556,14 @@ mod tests {
     // Shapes below are trimmed from real `stream-json` output (CLI 2.1.241).
 
     #[test]
-    fn the_init_line_names_the_session() {
+    fn the_init_line_names_the_session_and_the_model() {
         let line = r#"{"type":"system","subtype":"init","session_id":"2f653af5","model":"claude-opus-5","tools":["Read"]}"#;
 
         assert_eq!(
             parse_line(line),
             Some(Event::Started {
-                session_id: "2f653af5".into()
+                session_id: "2f653af5".into(),
+                model: Some("claude-opus-5".into()),
             })
         );
     }

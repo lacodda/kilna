@@ -1692,6 +1692,8 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     batches: () => [],
     set_tray_words: () => null,
     assistant_spend: () => ({ today: 0, week: 0, budget: null }),
+    action_costs: () => [],
+    preview_question: () => ({ persona: null, methods: [] }),
     check_spend: () => ({ spend: { today: 0, week: 0, budget: null }, crossed: false }),
     set_weekly_budget: ({ budget }) => budget ?? null,
     list_plugins: () => [],

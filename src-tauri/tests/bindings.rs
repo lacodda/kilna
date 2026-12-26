@@ -75,6 +75,7 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::profile::shipped::EntryStanding,
         kilna_lib::profile::shipped::Standing,
         kilna_lib::assistant::task::SkillPreview,
+        kilna_lib::assistant::task::QuestionPreview,
         kilna_lib::mcp::MethodEntity,
         kilna_lib::trigger::TriggerFile,
         kilna_lib::trigger::Client,
@@ -377,6 +378,7 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::commands::assistant::StartedBatch,
         kilna_lib::actions::Skipped,
         kilna_lib::assistant::spend::Spend,
+        kilna_lib::assistant::spend::ModelCost,
         kilna_lib::assistant::spend::SpendCheck,
         // activity.rs and the tray
         kilna_lib::activity::Activity,

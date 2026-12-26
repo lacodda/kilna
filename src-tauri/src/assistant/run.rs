@@ -630,8 +630,11 @@ where
         events.push(event.clone());
         if let Some(conn) = open() {
             let _ = store_events(&conn, &run.id, &events);
-            if let Event::Started { session_id } = &event {
+            if let Event::Started { session_id, model } = &event {
                 let _ = remember_session(&conn, &run.chat_id, session_id);
+                if let Some(model) = model {
+                    let _ = remember_model(&conn, &run.id, model);
+                }
             }
             if let Event::Finished {
                 body, duration_ms, ..
@@ -1273,6 +1276,16 @@ fn store_events(conn: &Connection, run_id: &str, events: &[Event]) -> Result<()>
     Ok(())
 }
 
+/// The model that answers, as the CLI named it: what an action's runs cost is
+/// read by it (`spend::by_model`).
+fn remember_model(conn: &Connection, run_id: &str, model: &str) -> Result<()> {
+    conn.execute(
+        "UPDATE chat_run SET model = ?2 WHERE id = ?1",
+        params![run_id, model],
+    )?;
+    Ok(())
+}
+
 fn remember_session(conn: &Connection, chat_id: &str, session_id: &str) -> Result<()> {
     conn.execute(
         "UPDATE chat SET session_id = ?2, updated_at = ?3 WHERE id = ?1",
@@ -1498,6 +1511,7 @@ mod tests {
         let events = vec![
             Event::Started {
                 session_id: "s".into(),
+                model: None,
             },
             Event::Tool {
                 name: "Read".into(),
@@ -1677,6 +1691,7 @@ mod tests {
             vec![
                 Event::Started {
                     session_id: "sess-1".into(),
+                    model: Some("claude-haiku".into()),
                 },
                 Event::Tool {
                     name: "Read".into(),
@@ -1719,6 +1734,14 @@ mod tests {
             "the price is the run's, not a second copy on the answer: {meta}"
         );
         assert_eq!(cost_of_run(&conn, &run.id), Some(0.12));
+        let model: Option<String> = conn
+            .query_row(
+                "SELECT model FROM chat_run WHERE id = ?1",
+                params![run.id],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(model.as_deref(), Some("claude-haiku"));
     }
 
     fn cost_of_run(conn: &Connection, run_id: &str) -> Option<f64> {
@@ -1842,6 +1865,7 @@ mod tests {
             vec![
                 Event::Started {
                     session_id: "s".into(),
+                    model: None,
                 },
                 Event::Text { body: "one".into() },
                 Event::Finished {
@@ -1865,6 +1889,7 @@ mod tests {
         let (run, _, conn, _dir) = pumped(
             vec![Event::Started {
                 session_id: "sess-2".into(),
+                model: None,
             }],
             |_, _| {},
         );
@@ -1888,6 +1913,7 @@ mod tests {
         let (run, emitted, _conn, _dir) = pumped(
             vec![Event::Started {
                 session_id: "sess-3".into(),
+                model: None,
             }],
             |_, _| {},
         );

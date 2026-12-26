@@ -9,7 +9,8 @@
  */
 export type SkillPreview = { 
 /**
- * The method as it reaches the model; none when the skill has none.
+ * Who answers in the space and the method, as they reach the model; none
+ * when neither is said.
  */
 method: string | null, 
 /**

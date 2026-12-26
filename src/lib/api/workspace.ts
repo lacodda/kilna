@@ -8,6 +8,7 @@ import type {
   Profile,
   ProfileConfig,
   PromptTemplate,
+  QuestionPreview,
   ShippedOffer,
   SkillPreview,
   Client,
@@ -40,6 +41,9 @@ export const shippedStanding = (id: string, collection: string) =>
  *  read from the profile's draft, so what is edited and not saved is in it. */
 export const previewSkill = (config: ProfileConfig, kind: string, action: PromptTemplate) =>
   invoke<SkillPreview>('preview_skill', { config, kind, action })
+/** What a question typed in the panel is answered with (v1.39), by the draft. */
+export const previewQuestion = (config: ProfileConfig) =>
+  invoke<QuestionPreview>('preview_question', { config })
 /** The tools a skill's method may name: what the MCP server serves. */
 export const methodEntities = () => invoke<MethodEntity[]>('method_entities')
 /** The skills a file holds, to lay over the profile's draft. */

@@ -15,6 +15,7 @@ import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { LabelInput } from '@/features/settings/LabelInput'
 import { MethodEditor } from '@/features/settings/MethodEditor'
+import { SkillModel } from '@/features/settings/SkillModel'
 
 /**
  * One skill, whole (FR-17): its name, when to reach for it and its group,
@@ -210,6 +211,15 @@ export function SkillEditor({
           {t('editor.actionWeb')}
         </Switch>
       </div>
+
+      {/* A playbook is read by an agent, on whatever model the agent is. */}
+      {shown && (
+        <SkillModel
+          action={action.key}
+          model={action.model ?? null}
+          onChange={(model) => set({ model })}
+        />
+      )}
 
       <Field
         label={t('editor.actionTemplate')}

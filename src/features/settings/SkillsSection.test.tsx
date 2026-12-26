@@ -283,3 +283,65 @@ describe('reading skills', () => {
     expect(keys(movedAmong(all, ['critique', 'critique-two'], 'critique', 0))).toEqual(keys(all))
   })
 })
+
+describe('who answers, and on which model', () => {
+  const config = () => {
+    const sent = backend.argsOf('update_profile_config')
+    return sent[sent.length - 1]!.config as ProfileConfig
+  }
+  const save = async () => {
+    fireEvent.click(await screen.findByRole('button', { name: en.editor.save }))
+    await waitFor(() => expect(backend.argsOf('update_profile_config')).not.toHaveLength(0))
+  }
+
+  it('is written over the skills, and read as a question would be handed it', async () => {
+    backend.answer('preview_question', ({ config }) => ({
+      persona: (config as ProfileConfig).persona,
+      methods: ['Critique the lyrics. After a draft, before polishing'],
+    }))
+    await open()
+    fireEvent.change(screen.getByRole('textbox', { name: en.skills.persona.title }), {
+      target: { value: 'An editor who sings.' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: en.skills.persona.preview }))
+    const handed = await screen.findByRole('region', { name: en.skills.persona.preview })
+    expect(within(handed).getByText('An editor who sings.')).toBeInTheDocument()
+    expect(within(handed).getByText(/^Critique the lyrics\./)).toBeInTheDocument()
+
+    await save()
+    expect(config().persona).toBe('An editor who sings.')
+  })
+
+  it('is a model of the skill, said at its row, with what its runs came to', async () => {
+    backend.answer('action_costs', ({ action }) =>
+      action === 'critique'
+        ? [
+            { model: 'claude-haiku-5-5-20260901', runs: 40, cost_usd: 0.021, seconds: 14.2 },
+            { model: null, runs: 6, cost_usd: 0.07, seconds: 31 },
+          ]
+        : [],
+    )
+    await open()
+    const row = () => screen.getByRole('button', { name: /critique.*Critique the lyrics/ })
+    fireEvent.click(row())
+    expect(await screen.findByText('In 30 days: 46 runs')).toBeInTheDocument()
+    expect(screen.getByText('$0.02, 14s')).toBeInTheDocument()
+    expect(screen.getByText(new RegExp(en.skills.model.unkept))).toHaveTextContent('$0.07, 31s')
+
+    const models = screen.getByRole('radiogroup', { name: en.skills.model.title })
+    fireEvent.click(within(models).getByRole('radio', { name: 'opus' }))
+    expect(within(row()).getByText('opus')).toBeInTheDocument()
+
+    fireEvent.click(within(models).getByRole('radio', { name: en.skills.model.own }))
+    fireEvent.change(screen.getByRole('textbox', { name: en.skills.model.name }), {
+      target: { value: 'claude-opus-5-6' },
+    })
+    expect(within(row()).getByText('opus 5.6')).toBeInTheDocument()
+    await save()
+    expect(config().prompts.map((action) => action.model)).toEqual([
+      'claude-opus-5-6',
+      undefined,
+      undefined,
+    ])
+  })
+})

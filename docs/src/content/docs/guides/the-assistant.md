@@ -152,12 +152,11 @@ running task and its chat are recognised by it. An action can also be added
 there, or removed.
 
 What holds for every action - whose editor this is, the language to answer in,
-what never to praise - need not be said in each. It is the profile's
-[persona](/kilna/reference/profile-document/#persona) (v1.38): every run is
-briefed with it before the method, and so is a question you type. An action may
-also name the
-[model](/kilna/reference/profile-document/#prompts) its runs start
-with, over the one in **Settings → Assistant**.
+what never to praise - need not be said in each. It is written once, at the top
+of **Settings → Skills** as **Who answers** (since v1.39; the profile's
+[persona](/kilna/reference/profile-document/#persona)): every run is briefed
+with it before the method, and so is a question you type. **What a run is
+handed** under it reads it back with the methods a typed question has at hand.
 
 A question typed on a work's card is told of the work (v1.38): its title, kind
 and status, its filled fields and its text - the current version, or the one the
@@ -192,7 +191,8 @@ one by a word of its key, name, trigger or method, and narrow by kind, by
 what it is about, by button or method, and by where it stands.
 
 A row opens into the whole skill: its name, description and trigger, its
-group, kinds and scope, what it answers with - every one of the eleven
+group, kinds and scope, its [model](#the-model-of-a-skill), what it answers
+with - every one of the eleven
 things a skill can be about and every answer kilna reads - the button switch
 and the message, and the method. **Preview what the assistant is handed**
 shows the method and the shape of the answer said with the profile's live
@@ -215,6 +215,19 @@ braces button beside it lists what a method can name - what an agent reads,
 what it proposes through, what it records what happened outside kilna with,
 the profile's other skills - each in one line, and puts the name in at the
 caret.
+
+### The model of a skill
+
+Marking two hundred songs and taking one apart are different work, and need not
+be done by one model (since v1.39). A button's **Model** is the one in
+**Settings → Assistant** until you say otherwise: the newest **opus**,
+**sonnet** or **haiku**, or one by its full name. It holds for every answer in a
+chat the button opened, and its name stands at the skill's row.
+
+The line under it says what that comes to: how many times the skill ran in
+thirty days, and the average price and time of a run on each model that
+answered. Runs from before v1.39 did not keep their model, and stand apart as
+*model not kept*.
 
 A shipped skill you deleted is not lost: **Shipped entries you deleted** at the
 foot of the section lists them, and **Bring back** puts one back where it

@@ -6,6 +6,7 @@ import type { EntryStanding, PromptTemplate } from '@/lib/api/types'
 import { writeTextFile } from '@/lib/api/data'
 import { readSkillSet } from '@/lib/api/workspace'
 import { ACTION_SCOPES, scopeOf, type ActionScope } from '@/lib/actions'
+import { modelName } from '@/lib/models'
 import { queries } from '@/lib/query/queries'
 import {
   answers,
@@ -36,6 +37,7 @@ import { StatusDot } from '@/components/ui/status-dot'
 import { ShippedDeleted } from '@/features/settings/ShippedDeleted'
 import { ShippedOffers } from '@/features/settings/ShippedOffers'
 import { SkillEditor } from '@/features/settings/SkillEditor'
+import { WhoAnswers } from '@/features/settings/WhoAnswers'
 import { useProfileDraft } from '@/features/settings/useProfileDraft'
 import { useProfileProblems, useSaidProblems } from '@/features/settings/useProfileProblems'
 
@@ -148,6 +150,11 @@ export function SkillsSection() {
       <ShippedOffers only="prompts" folded />
       <ShippedDeleted only="prompts" />
 
+      <WhoAnswers
+        config={config}
+        onChange={(persona) => edit((current) => ({ ...current, persona }))}
+      />
+
       <FieldGroup label={t('skills.title')} help={t('skills.hint')}>
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -217,7 +224,8 @@ export function SkillsSection() {
       </FieldGroup>
 
       <p className="text-xs text-dim">
-        {t('skills.count', { shown: shown.length, count: actions.length })}
+        {t('skills.count', { shown: shown.length, count: actions.length })}.{' '}
+        {t('skills.model.named')}
       </p>
 
       {grouped(shown).map((group) => (
@@ -256,6 +264,11 @@ export function SkillsSection() {
                     <span className="flex items-center gap-1.5">
                       {wrong.length > 0 && (
                         <StatusDot status="bad" size="sm" label={t('editor.partWrong')} />
+                      )}
+                      {action.model != null && (
+                        <Badge variant="accent" className="font-mono">
+                          {modelName(action.model)}
+                        </Badge>
                       )}
                       <Badge variant={modeOf(action) === 'button' ? 'outline' : 'info'}>
                         {t(`skills.mode.${modeOf(action)}`)}

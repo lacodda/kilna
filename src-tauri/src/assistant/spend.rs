@@ -155,6 +155,48 @@ pub fn of_chat(conn: &Connection, chat_id: &str) -> Result<f64> {
     )?)
 }
 
+/// How far back an action's runs are read, to say what one costs.
+const LATELY_DAYS: i64 = 30;
+
+/// What an action's runs took on one model, the middle of them all.
+#[derive(Debug, Clone, PartialEq, Serialize, ts_rs::TS)]
+pub struct ModelCost {
+    /// The CLI's full name of it; none for the runs from before it was kept.
+    pub model: Option<String>,
+    pub runs: u32,
+    /// In US dollars, over the runs the CLI priced; none when it priced none.
+    pub cost_usd: Option<f64>,
+    pub seconds: Option<f64>,
+}
+
+/// What the runs of an action came to over the last thirty days, by the model
+/// that answered, the one asked most first (v1.39). Of this space: an action
+/// is its profile's. Only the runs that answered: a stopped one says how long
+/// the person waited, not how long it takes.
+pub fn by_model(conn: &Connection, action: &str) -> Result<Vec<ModelCost>> {
+    let since = (time::OffsetDateTime::now_utc() - time::Duration::days(LATELY_DAYS))
+        .format(&time::format_description::well_known::Rfc3339)
+        .ok()
+        .and_then(|text| crate::time::instant(&text))
+        .unwrap_or_default();
+    let mut statement = conn.prepare(
+        "SELECT r.model, count(*), avg(r.cost_usd),
+                avg((julianday(r.ended_at) - julianday(r.started_at)) * 86400.0)
+           FROM chat_run r JOIN chat c ON c.id = r.chat_id
+          WHERE c.action = ?1 AND r.state = 'done' AND r.ended_at >= ?2
+          GROUP BY r.model ORDER BY count(*) DESC, r.model",
+    )?;
+    let rows = statement.query_map(params![action, since], |row| {
+        Ok(ModelCost {
+            model: row.get(0)?,
+            runs: row.get(1)?,
+            cost_usd: row.get(2)?,
+            seconds: row.get(3)?,
+        })
+    })?;
+    Ok(rows.collect::<rusqlite::Result<Vec<_>>>()?)
+}
+
 /// The week's budget, when one is set.
 pub fn budget(conn: &Connection) -> Result<Option<f64>> {
     Ok(conn
@@ -305,6 +347,66 @@ mod tests {
 
         assert!((read(&[&here, &odd], &app, SINCE).unwrap().today - 1.0).abs() < 1e-9);
         assert!(read(&[&odd, &here], &app, SINCE).is_err());
+    }
+
+    /// What a run of an action takes is said by the model that answered it: an
+    /// action given a cheaper one is told what that changed.
+    #[test]
+    fn an_action_is_priced_by_the_model_that_answered() {
+        let (conn, profile_id) = fixtures::workspace();
+        let scoring = chat(&conn, &profile_id);
+        let other = chat(&conn, &profile_id);
+        conn.execute("UPDATE chat SET action = 'score' WHERE id = ?1", [&scoring])
+            .unwrap();
+        let ran = |chat_id: &str, model: Option<&str>, days_ago: i64, state: &str, cost: f64| {
+            let ended = time::OffsetDateTime::now_utc() - time::Duration::days(days_ago);
+            let started = ended - time::Duration::seconds(20);
+            let text = |at: time::OffsetDateTime| {
+                crate::time::instant(
+                    &at.format(&time::format_description::well_known::Rfc3339)
+                        .unwrap(),
+                )
+                .unwrap()
+            };
+            conn.execute(
+                "INSERT INTO chat_run (id, chat_id, prompt, state, events, started_at, ended_at, cost_usd, model)
+                 VALUES (?1, ?2, 'q', ?3, '[]', ?4, ?5, ?6, ?7)",
+                params![
+                    uuid::Uuid::new_v4().to_string(),
+                    chat_id,
+                    state,
+                    text(started),
+                    text(ended),
+                    cost,
+                    model
+                ],
+            )
+            .unwrap();
+        };
+        ran(&scoring, Some("claude-haiku"), 1, "done", 0.01);
+        ran(&scoring, Some("claude-haiku"), 2, "done", 0.03);
+        ran(&scoring, Some("claude-haiku"), 2, "cancelled", 9.0);
+        ran(&scoring, None, 9, "done", 0.07);
+        ran(&scoring, None, 40, "done", 9.0);
+        ran(&other, Some("claude-haiku"), 1, "done", 9.0);
+
+        let costs = by_model(&conn, "score").unwrap();
+        let read: Vec<_> = costs
+            .iter()
+            .map(|one| {
+                (
+                    one.model.as_deref(),
+                    one.runs,
+                    (one.cost_usd.unwrap() * 100.0).round(),
+                    one.seconds.unwrap().round(),
+                )
+            })
+            .collect();
+        assert_eq!(
+            read,
+            vec![(Some("claude-haiku"), 2, 2.0, 20.0), (None, 1, 7.0, 20.0)]
+        );
+        assert!(by_model(&conn, "critique").unwrap().is_empty());
     }
 
     #[test]

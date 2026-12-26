@@ -35,4 +35,6 @@ its words.
 
 - No profile ships with a persona or a model: a critique worded for one kind of
   writer is an opinion, and what a run costs is the person's to decide.
-- Both are fields of the document until their place in Settings is drawn.
+- Both were fields of the document until v1.39 drew them in Settings → Skills. A
+  run keeps the model the CLI said it started with (`chat_run.model`), so what a
+  cheaper model saves is read off the runs rather than promised.

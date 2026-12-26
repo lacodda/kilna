@@ -27,6 +27,7 @@ import {
   activeRuns,
   activeTasks,
   assistantSpend,
+  actionCosts,
   assistantSettings,
   assistantStatus,
   runSight,
@@ -668,6 +669,8 @@ export const queries = {
   assistantStatus: () => queryOptions({ queryKey: keys.assistantStatus, queryFn: assistantStatus }),
   assistantSettings: () =>
     queryOptions({ queryKey: keys.assistantSettings, queryFn: assistantSettings }),
+  actionCosts: (action: string) =>
+    queryOptions({ queryKey: keys.actionCosts(action), queryFn: () => actionCosts(action) }),
   runSight: (workId: string) =>
     queryOptions({ queryKey: keys.runSight(workId), queryFn: () => runSight(workId) }),
   waitingScores: (workId: string) =>

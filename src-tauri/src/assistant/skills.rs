@@ -30,16 +30,7 @@ given, ask for it.";
 /// The methods a chat about a work of `kind` may need - about no work, every
 /// kind's - written out for one run. None when there is nothing to give.
 pub fn write(config: &ProfileConfig, kind: Option<&str>) -> Result<Option<TempDir>> {
-    let mut given: Vec<(String, &PromptTemplate, &str)> = Vec::new();
-    for action in &config.prompts {
-        let Some(method) = action.method().filter(|_| serves(action, kind)) else {
-            continue;
-        };
-        let name = name_of(&action.key);
-        if !name.is_empty() && !given.iter().any(|(taken, ..)| *taken == name) {
-            given.push((name, action, method));
-        }
-    }
+    let given = given(config, kind);
     if given.is_empty() {
         return Ok(None);
     }
@@ -65,6 +56,33 @@ pub fn write(config: &ProfileConfig, kind: Option<&str>) -> Result<Option<TempDi
         )?;
     }
     Ok(Some(dir))
+}
+
+/// The methods themselves, each by the name it is called by.
+fn given<'a>(
+    config: &'a ProfileConfig,
+    kind: Option<&str>,
+) -> Vec<(String, &'a PromptTemplate, &'a str)> {
+    let mut given: Vec<(String, &PromptTemplate, &str)> = Vec::new();
+    for action in &config.prompts {
+        let Some(method) = action.method().filter(|_| serves(action, kind)) else {
+            continue;
+        };
+        let name = name_of(&action.key);
+        if !name.is_empty() && !given.iter().any(|(taken, ..)| *taken == name) {
+            given.push((name, action, method));
+        }
+    }
+    given
+}
+
+/// What a question typed in the panel is told of the methods at hand, a line
+/// each: the rest of one is read when the question asks for it.
+pub fn lines(config: &ProfileConfig, kind: Option<&str>) -> Vec<String> {
+    given(config, kind)
+        .into_iter()
+        .map(|(_, action, _)| describe(action))
+        .collect()
 }
 
 /// Whether a conversation can do it: it is about a work or its text, and does
@@ -173,6 +191,7 @@ mod tests {
 
         let song = write(&config, Some("song")).unwrap().unwrap();
         assert_eq!(names(&song), ["hard-look"]);
+        assert_eq!(lines(&config, Some("song")).len(), 1);
         let text = std::fs::read_to_string(song.path().join("skills/hard-look/SKILL.md")).unwrap();
         let label = critique.label.as_str();
         assert!(

@@ -404,6 +404,8 @@ export const keys = {
   /** When each running task began (v0.163), under the runs' prefix. */
   activeTaskTimes: ['runs', 'times'] as const,
   taskQueue: ['runs', 'queue'] as const,
+  /** What an action's runs came to (v1.39), under the runs' prefix. */
+  actionCosts: (action: string) => ['runs', 'costs', action] as const,
   /** The armed receiver: which work waits for which file (v0.156). */
   armedReceiver: ['receiver', 'armed'] as const,
   /** What each plugin's service was spent this month (v0.158). */

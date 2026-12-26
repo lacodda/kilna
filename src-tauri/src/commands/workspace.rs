@@ -71,6 +71,14 @@ pub fn preview_skill(
     crate::assistant::task::preview(&config, &kind, &action)
 }
 
+/// What a question typed in the panel is answered with, read from a draft.
+#[tauri::command]
+pub fn preview_question(
+    config: profile::config::ProfileConfig,
+) -> crate::assistant::task::QuestionPreview {
+    crate::assistant::task::preview_question(&config)
+}
+
 /// The tools a skill's method may name, as the MCP server serves them: what
 /// the method editor offers and marks (FR-17).
 #[tauri::command]

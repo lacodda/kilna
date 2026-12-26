@@ -413,6 +413,15 @@ pub fn set_weekly_budget(state: State<'_, AppState>, budget: Option<f64>) -> Res
     assistant::spend::set_budget(&state.app(), budget)
 }
 
+/// What an action's runs have cost and how long they took lately, by model.
+#[tauri::command]
+pub fn action_costs(
+    state: State<'_, AppState>,
+    action: String,
+) -> Result<Vec<assistant::spend::ModelCost>> {
+    assistant::spend::by_model(&state.conn(), &action)
+}
+
 /// Sends run events to the window.
 ///
 /// A failed emit is not worth failing a run over: the panel replays from the

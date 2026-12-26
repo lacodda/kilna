@@ -71,7 +71,8 @@ pub const SCORE: &str = "score";
 /// since the axes and the roles are a kind's.
 #[derive(Debug, Clone, serde::Serialize, ts_rs::TS)]
 pub struct SkillPreview {
-    /// The method as it reaches the model; none when the skill has none.
+    /// Who answers in the space and the method, as they reach the model; none
+    /// when neither is said.
     pub method: Option<String>,
     /// What is appended to its message so the answer comes back in a shape
     /// kilna reads; none for prose, or for an answer whose shape depends on
@@ -125,9 +126,26 @@ pub fn preview(
         _ => None,
     };
     SkillPreview {
-        method: action.method().map(str::to_owned),
+        method: config.brief(Some(action)),
         answer: answer.map(|text| text.trim().to_owned()),
         placeholders: action.placeholders(),
+    }
+}
+
+/// What a question typed in the panel is answered with, as a profile's draft
+/// says it (v1.39): who answers, and the methods it has at hand.
+#[derive(Debug, Clone, serde::Serialize, ts_rs::TS)]
+pub struct QuestionPreview {
+    pub persona: Option<String>,
+    /// A line for each: its name and when to reach for it.
+    pub methods: Vec<String>,
+}
+
+/// Read a draft as a question typed in the panel would be handed it.
+pub fn preview_question(config: &crate::profile::config::ProfileConfig) -> QuestionPreview {
+    QuestionPreview {
+        persona: config.brief(None),
+        methods: super::skills::lines(config, None),
     }
 }
 

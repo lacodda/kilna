@@ -597,6 +597,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0096_pairing.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 97,
+        name: "run_model",
+        sql: include_str!("../../migrations/0097_run_model.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what

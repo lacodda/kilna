@@ -8,6 +8,7 @@ import type {
   Chat,
   ChatSummary,
   ComposedTask,
+  ModelCost,
   PendingProposal,
   ProposalOverrides,
   ProposalReview,
@@ -123,6 +124,9 @@ export const assistantSpend = (since: Since = spendSince()) =>
 /** The same, writing the week's crossing of its budget into the history the
  *  first time it is seen; `crossed` says this call was that time. */
 export const checkSpend = (since: Since = spendSince()) => invoke<SpendCheck>('check_spend', since)
+/** What an action's runs cost and took over thirty days, by the model that
+ *  answered, the one asked most first (v1.39). */
+export const actionCosts = (action: string) => invoke<ModelCost[]>('action_costs', { action })
 /** Set what a week of runs may cost, or clear it with null. */
 export const setWeeklyBudget = (budget: number | null) =>
   invoke<number | null>('set_weekly_budget', { budget })

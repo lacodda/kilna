@@ -1106,7 +1106,7 @@ and so is a question typed in the panel. An action's preview shows it above the
 method. An agent of yours that reads kilna over MCP is not told: it has its own.
 
 Absent, the assistant is Claude Code as it comes. A document without it is the
-same document.
+same document. **Settings → Skills** writes it, as **Who answers** (v1.39).
 
 ## `shorts`
 
