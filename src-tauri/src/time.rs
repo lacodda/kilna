@@ -27,6 +27,14 @@ pub fn now() -> String {
         .unwrap_or_else(|_| String::from("1970-01-01T00:00:00.000Z"))
 }
 
+/// A moment given in seconds since 1970, in the shape every stored one has.
+pub fn moment(seconds: i64) -> String {
+    OffsetDateTime::from_unix_timestamp(seconds)
+        .ok()
+        .and_then(|at| at.format(&Iso8601::<STAMP>).ok())
+        .unwrap_or_else(|| String::from("1970-01-01T00:00:00.000Z"))
+}
+
 /// The day it is where the person is, `YYYY-MM-DD`. Asked of `SQLite`, which
 /// knows the machine's offset on every system and in every thread.
 pub fn today(conn: &rusqlite::Connection) -> String {

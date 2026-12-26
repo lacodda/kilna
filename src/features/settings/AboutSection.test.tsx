@@ -63,7 +63,7 @@ afterEach(() => {
 
 describe('about kilna', () => {
   it('says the version and the machine, and copies the diagnostics on a press', async () => {
-    mount({ current: '0.162.0', latest: '0.162.0', url: null, newer: false })
+    mount({ current: '0.162.0', latest: '0.162.0', url: null, newer: false, again_at: null })
     expect(await screen.findByText('kilna 0.162.0')).toBeInTheDocument()
     expect(
       screen.getByText('windows (x86_64) · WebView 131.0 · Claude Code 2.1.306'),
@@ -83,6 +83,7 @@ describe('about kilna', () => {
       latest: '0.163.0',
       url: 'https://github.com/lacodda/kilna/releases/tag/v0.163.0',
       newer: true,
+      again_at: null,
     })
     fireEvent.click(await screen.findByRole('button', { name: 'Check for updates' }))
     await waitFor(() => expect(backend.argsOf('check_update')).toHaveLength(1))
@@ -97,6 +98,24 @@ describe('about kilna', () => {
     expect(await screen.findByText('Mended.')).toBeInTheDocument()
   })
 
+  it('tells a network that is down from one that asked too often', async () => {
+    const silent: UpdateCheck = {
+      current: '0.162.0',
+      latest: null,
+      url: null,
+      newer: false,
+      again_at: null,
+    }
+    mount(silent)
+    fireEvent.click(await screen.findByRole('button', { name: 'Check for updates' }))
+    expect(await screen.findByText(/offline, or the page is down/)).toBeInTheDocument()
+
+    const at = new Date(2026, 11, 26, 19, 5).toISOString()
+    backend.answer('check_update', () => ({ ...silent, again_at: at }))
+    fireEvent.click(screen.getByRole('button', { name: 'Check for updates' }))
+    expect(await screen.findByText(/Ask again after .*0?7:05/)).toBeInTheDocument()
+  })
+
   it('writes a crash’s issue with no home folder in it', () => {
     const error = new Error('cannot read C:\\Users\\someone\\media\\a.mp4')
     error.stack = 'Error: x\n    at Screen (C:/Users/someone/app/index.js:1:1)'
@@ -108,7 +127,13 @@ describe('about kilna', () => {
 })
 
 describe('the update channel (v1.38)', () => {
-  const none: UpdateCheck = { current: '1.41.0', latest: '1.41.0', url: null, newer: false }
+  const none: UpdateCheck = {
+    current: '1.41.0',
+    latest: '1.41.0',
+    url: null,
+    newer: false,
+    again_at: null,
+  }
 
   it('asks before the alpha, and brings what is new there once it is chosen', async () => {
     mount(none)
@@ -122,6 +147,7 @@ describe('the update channel (v1.38)', () => {
       latest: '2.0.0-alpha.1',
       url: null,
       newer: true,
+      again_at: null,
     }))
     fireEvent.click(within(asked).getByRole('button', { name: 'Go over to the alpha' }))
     expect(
@@ -144,7 +170,7 @@ describe('the update channel (v1.38)', () => {
 
   it('says why an alpha stays where it is once the stable channel is chosen', async () => {
     mount(
-      { current: '2.0.0-alpha.2', latest: '1.41.0', url: null, newer: false },
+      { current: '2.0.0-alpha.2', latest: '1.41.0', url: null, newer: false, again_at: null },
       { ...STABLE, channel: 'alpha', early: true },
     )
     expect(await screen.findByText('alpha')).toBeInTheDocument()

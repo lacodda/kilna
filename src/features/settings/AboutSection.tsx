@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { checkUpdate, diagnostics, diagnosticsText } from '@/lib/api/diagnostics'
 import { openExternal } from '@/lib/link'
 import type { UpdateCheck } from '@/lib/api/types'
+import { formatTime } from '@/lib/format'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { useAppMutation } from '@/lib/query/useAppMutation'
@@ -42,7 +43,12 @@ export function AboutSection() {
     failure: 'about.checkFailed',
     onSuccess: (update, asked) => {
       if (asked === 'channel') return
-      if (update.latest === null) say.info(t('about.cannotTell'))
+      if (update.latest === null)
+        say.info(
+          update.again_at === null
+            ? t('about.cannotTell')
+            : t('about.askedTooOften', { time: formatTime(update.again_at) }),
+        )
       else if (update.newer) say.ok(t('about.newer', { version: update.latest }))
       // Off the alpha channel the newest given is older than this one.
       else if (channel?.early === true && channel.channel === 'stable')
