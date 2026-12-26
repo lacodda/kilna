@@ -192,6 +192,7 @@ import {
   skillTriggers,
 } from '@/lib/api/workspace'
 import { currentSpace, listSpaceTypes, listSpaces, spaceTypeRenewal } from '@/lib/api/spaces'
+import { profileRegistry, registryProfile } from '@/lib/api/profiles'
 import { activity, batches } from '@/lib/api/shell'
 import { keys } from '@/lib/query/keys'
 
@@ -254,6 +255,12 @@ export const queries = {
       queryKey: keys.spaceTypeRenewal(id),
       queryFn: () => spaceTypeRenewal(id),
       staleTime: 0,
+    }),
+  profileRegistry: () => queryOptions({ queryKey: keys.profileRegistry, queryFn: profileRegistry }),
+  registryProfile: (id: string, digest: string) =>
+    queryOptions({
+      queryKey: keys.registryProfile(id, digest),
+      queryFn: () => registryProfile(id),
     }),
 
   works: () => queryOptions({ queryKey: keys.works, queryFn: () => listWorks() }),

@@ -99,8 +99,9 @@ describe('types of space', () => {
 
     fireEvent.click(screen.getByRole('button', { name: en.spaces.new }))
     const dialog = await screen.findByRole('dialog', { name: en.spaces.newTitle })
-    // The shipped kinds, the empty one among them, and the type.
+    // The shipped kinds, the empty one among them; the types stand beside.
     expect(within(dialog).getByRole('button', { name: en.spaces.kinds.blank })).toBeVisible()
+    fireEvent.click(within(dialog).getByRole('radio', { name: 'Yours · 1' }))
     fireEvent.click(within(dialog).getByRole('button', { name: 'Night Shift' }))
     expect(
       within(dialog).getByText(en.spaces.typeHint.replace('{{kind}}', en.spaces.kinds.music)),
@@ -121,6 +122,7 @@ describe('types of space', () => {
           mark: null,
           type_id: 'type-1',
         },
+        folder: null,
       },
     ])
   })

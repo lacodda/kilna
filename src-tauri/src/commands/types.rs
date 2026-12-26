@@ -16,7 +16,7 @@ use crate::profile::changes::{self, Change};
 use crate::profile::config::{Label, ProfileConfig};
 use crate::profile::{Profile, follow};
 use crate::space::registry;
-use crate::space::type_styles::{self, Gathered};
+use crate::space::type_styles::{self, Gathered, TypeStyle};
 use crate::space::types::{self, ProfileDocument, SpaceType};
 use crate::state::AppState;
 
@@ -88,6 +88,24 @@ pub fn restore_space_type(state: State<'_, AppState>, id: String) -> Result<Spac
 pub struct StylesOfKind {
     pub label: Label,
     pub count: usize,
+}
+
+/// How many of these styles there are of each kind, in the profile's order.
+pub(super) fn by_kind(config: &ProfileConfig, styles: &[TypeStyle]) -> Vec<StylesOfKind> {
+    config
+        .style_types
+        .iter()
+        .filter_map(|kind| {
+            let count = styles
+                .iter()
+                .filter(|style| style.brick.type_key == kind.key)
+                .count();
+            (count > 0).then(|| StylesOfKind {
+                label: kind.label.clone(),
+                count,
+            })
+        })
+        .collect()
 }
 
 /// The styles of a type beside the ones the space would give it.
@@ -190,28 +208,12 @@ pub fn space_type_renewal(state: State<'_, AppState>, id: String) -> Result<Type
     };
     let (open, gathered) = open_profile(&state.conn())?;
     of_one_kind(&held, &open)?;
-    let of = open
-        .config
-        .style_types
-        .iter()
-        .filter_map(|kind| {
-            let count = gathered
-                .styles
-                .iter()
-                .filter(|style| style.brick.type_key == kind.key)
-                .count();
-            (count > 0).then(|| StylesOfKind {
-                label: kind.label.clone(),
-                count,
-            })
-        })
-        .collect();
     Ok(TypeRenewal {
         changes: changes::between(&held.config, &open.config)?,
         styles: TypeStylesChange {
             was: held.styles.len(),
             count: gathered.styles.len(),
-            of,
+            of: by_kind(&open.config, &gathered.styles),
             bytes: gathered.bytes(),
             changed: serde_json::to_value(&held.styles)? != serde_json::to_value(&open.styles)?,
         },

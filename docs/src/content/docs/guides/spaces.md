@@ -85,6 +85,29 @@ space made before v1.40 follows nothing: **Change the base…** there offers you
 types beside the shipped profiles. Deleting a type changes nothing in the spaces
 made of it.
 
+### Profiles other people made
+
+**New space… → From the registry** (since v1.40) lists profiles written by other
+people: kilna's own registry is
+[github.com/lacodda/kilna-profiles](https://github.com/lacodda/kilna-profiles),
+and anyone can add to it. The list is read when you open it; nothing is asked of
+the network before that. A copy is kept, so a profile you have looked at is there
+without a network too.
+
+A profile says who made it, what it stands on, what it adds, what it takes out
+and which kilna it needs. **Read** opens the skills its author wrote or reworded,
+with their whole text: that text goes to your assistant when you press the
+button, so look through it first. The ones that may go to the web are marked.
+
+Taken, the profile is a type like your own, and the space follows it. When the
+registry has a newer version, the list says **newer version**: **Renew now**, or
+making a space of it, brings your type up to date. What you changed in the type
+stays, and **Undo** puts the type back as it was.
+
+**Another address…** at the foot of the list reads another registry in place of
+kilna's: a repository on GitHub, a site that serves an `index.json` over https,
+or a folder on this machine. An empty address is kilna's own again.
+
 ## The first start
 
 On a new machine kilna makes a space so the window has somewhere to stand,
@@ -122,9 +145,10 @@ restart and stays on the screen you are on (v0.236): from the calendar of
 one channel to the same month of the next. A work that was open gives way to
 its list. The rest is the next space's own, as you left it there (v0.245): its
 filters, its open note, the works opened lately. And kilna started again opens
-each space where you closed it. **New space…** asks for a name, what the
-space is made of - a shipped kind or one of your types - a colour and a mark,
-makes the folder and opens it. **Manage spaces** opens
+each space where you closed it. **New space…** asks what the space is
+made of - a shipped kind, one of your types or a profile from the registry - a
+name, a folder if you want it elsewhere than beside the others, a colour and a
+mark, makes it and opens it. **Manage spaces** opens
 **Settings → Spaces**, where each can be renamed, given another look, shown in
 its folder, or put in the trash.
 

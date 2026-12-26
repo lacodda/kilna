@@ -425,6 +425,22 @@ fn checked_mark(mark: Option<&str>) -> Result<Option<String>> {
     }
 }
 
+/// The folder a person picked to keep a space in: one that is there, and not
+/// inside another space, whose folder is copied and thrown away whole.
+pub fn checked_place(folder: String) -> Result<PathBuf> {
+    let place = PathBuf::from(&folder);
+    if !place.is_absolute() || !place.is_dir() {
+        return Err(Error::refused("space.noFolder").param("path", folder));
+    }
+    if place
+        .ancestors()
+        .any(|above| above.join(MANIFEST_FILE).is_file())
+    {
+        return Err(Error::refused("space.insideAnother").param("path", folder));
+    }
+    Ok(place)
+}
+
 /// A folder under `parent` named after `name` that is not taken yet.
 pub fn free_folder(parent: &Path, name: &str) -> PathBuf {
     let base = folder_name(name);
@@ -481,6 +497,25 @@ mod tests {
         std::fs::create_dir(dir.path().join("blog-2")).unwrap();
 
         assert_eq!(free_folder(dir.path(), "Blog"), dir.path().join("blog-3"));
+    }
+
+    #[test]
+    fn a_space_is_kept_in_a_folder_that_is_there_and_not_in_another_space() {
+        let dir = tempfile::tempdir().unwrap();
+        let place = |path: &Path| checked_place(path.to_string_lossy().into_owned());
+        let code = |refused: Result<PathBuf>| refused.unwrap_err().refusal().unwrap().code;
+        assert_eq!(place(dir.path()).unwrap(), dir.path());
+        assert_eq!(code(place(&dir.path().join("none"))), "space.noFolder");
+        assert_eq!(code(place(Path::new("beside"))), "space.noFolder");
+
+        let inside = dir.path().join("one/files");
+        std::fs::create_dir_all(&inside).unwrap();
+        Manifest::new("One", "music")
+            .unwrap()
+            .write(&dir.path().join("one"))
+            .unwrap();
+        assert_eq!(code(place(&inside)), "space.insideAnother");
+        assert_eq!(place(dir.path()).unwrap(), dir.path());
     }
 
     #[test]

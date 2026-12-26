@@ -331,6 +331,9 @@ enum Fetched {
 const CONNECT: std::time::Duration = std::time::Duration::from_secs(6);
 /// How long a file may take to arrive whole.
 const WHOLE: std::time::Duration = std::time::Duration::from_secs(20);
+/// The largest file taken from a registry: a document or a small picture is
+/// far under it, and what a site sends is not trusted to end.
+const LARGEST: u64 = 16 * 1024 * 1024;
 
 fn fetch(target: &str) -> Fetched {
     let response = ureq::get(target)
@@ -349,11 +352,26 @@ fn fetch(target: &str) -> Fetched {
         Err(ureq::Error::StatusCode(code)) => return Fetched::Answered(format!("HTTP {code}")),
         Err(cause) => return Fetched::Unreachable(cause.to_string()),
     };
-    let mut bytes = Vec::new();
-    match std::io::Read::read_to_end(&mut response.into_body().into_reader(), &mut bytes) {
-        Ok(_) => Fetched::Bytes(bytes),
+    match response
+        .into_body()
+        .with_config()
+        .limit(LARGEST)
+        .read_to_vec()
+    {
+        Ok(bytes) => Fetched::Bytes(bytes),
+        Err(cause @ ureq::Error::BodyExceedsLimit(_)) => Fetched::Answered(cause.to_string()),
         Err(cause) => Fetched::Unreachable(cause.to_string()),
     }
+}
+
+/// Whether a path an index gives is relative and stays in its folder. An
+/// index is written by somebody else, and what it names is read by kilna.
+pub fn within(relative: &str) -> bool {
+    !relative.is_empty()
+        && !relative.contains([':', '\\', '?', '#'])
+        && Path::new(relative)
+            .components()
+            .all(|part| matches!(part, std::path::Component::Normal(_)))
 }
 
 /// The registries as one reading sees them (v0.175): the snapshot's folder,
@@ -384,6 +402,9 @@ impl<'a> Registry<'a> {
                 .param("source", source.id())
                 .param("cause", cause)
         };
+        if !within(relative) {
+            return Err(unreadable(format!("`{relative}` is not a path of its own")));
+        }
         let local = |folder: &Path| -> Result<Vec<u8>> {
             let bytes =
                 std::fs::read(folder.join(relative)).map_err(|e| unreadable(e.to_string()))?;

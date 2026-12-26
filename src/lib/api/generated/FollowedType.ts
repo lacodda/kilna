@@ -5,8 +5,9 @@
  */
 export type FollowedType = { id: string, name: string, pinned: boolean, 
 /**
- * The type was renewed and the profile did not take it: it is pinned, or
- * its owner took the renewal back.
+ * The type was renewed and the profile does not take it: it is pinned, or
+ * its owner took the renewal back. One it takes by itself when the space
+ * is next opened does not wait.
  */
 waits: boolean, 
 /**

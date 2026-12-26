@@ -682,6 +682,12 @@ pub const APP_MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../app-migrations/0010_type_styles.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 11,
+        name: "profile_registry",
+        sql: include_str!("../../app-migrations/0011_profile_registry.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The newest schema this build understands.
@@ -822,6 +828,7 @@ mod tests {
                 "notice_quiet",
                 "notice_seen",
                 "pack_known",
+                "profile_registry",
                 "registry_cache",
                 "space",
                 "space_type",

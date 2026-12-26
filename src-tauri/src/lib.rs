@@ -73,6 +73,7 @@ pub mod plan_import;
 pub mod playlist;
 pub mod plugin;
 pub mod profile;
+pub mod profile_registry;
 pub mod publication;
 pub mod readiness;
 pub mod receiver;
@@ -423,6 +424,10 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
             commands::types::profile_document,
             commands::types::read_profile_document,
             commands::types::check_profile_config,
+            commands::profiles::profile_registry,
+            commands::profiles::set_profile_registry,
+            commands::profiles::registry_profile,
+            commands::profiles::take_registry_profile,
             commands::workspace::update_profile_config,
             commands::workspace::set_quiet,
             commands::workspace::shipped_offers,

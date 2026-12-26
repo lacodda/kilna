@@ -105,6 +105,7 @@ const KIND_KEYS = {
   trash: 'journal.kind.trash',
   undo: 'journal.kind.undo',
   mixtape: 'journal.kind.mixtape',
+  profile: 'journal.kind.profile',
 } as const
 
 type Kind = keyof typeof KIND_KEYS
@@ -152,6 +153,7 @@ const KIND_OF_PREFIX: Readonly<Record<string, Kind>> = {
   undo: 'undo',
   mixtape: 'mixtape',
   marginNote: 'version',
+  profile: 'profile',
 }
 
 /**
@@ -286,6 +288,8 @@ const LOOKS: Readonly<Record<string, readonly [JournalTone, LucideIcon]>> = {
   'proposal.profile': ['accent', Sparkles],
   'assistant.batchStarted': ['accent', Sparkles],
   'assistant.overBudget': ['warn', Wallet],
+
+  'profile.renewed': ['dim', RefreshCw],
 
   'take.offered': ['accent', Sparkles],
   'take.offeredOnTrial': ['accent', Sparkles],

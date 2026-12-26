@@ -1,18 +1,23 @@
-import { say } from '@/lib/toast'
-import { Checkbox } from '@/components/ui/checkbox'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
+import { open as pickFolder } from '@tauri-apps/plugin-dialog'
+import { FolderOpen } from 'lucide-react'
+import { takeRegistryProfile } from '@/lib/api/profiles'
 import { createSpace, seedDemo } from '@/lib/api/spaces'
 import { keys } from '@/lib/query/keys'
-import { queries } from '@/lib/query/queries'
+import { refresh } from '@/lib/query/refresh'
 import { useAppMutation } from '@/lib/query/useAppMutation'
+import { say } from '@/lib/toast'
+import { say as sayLabel } from '@/lib/useProfile'
 import { Dialog } from '@/components/AppDialog'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldGroup } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Chip, ChipGroup } from '@/components/ui/chip'
 import { LookPicker } from '@/features/spaces/LookPicker'
+import { RegistryFacts } from '@/features/spaces/RegistryFacts'
+import { SpaceSources, type MadeOf } from '@/features/spaces/SpaceSources'
 import { SPACE_KINDS, kindLook } from '@/features/spaces/look'
 import { useOpenSpace } from '@/features/spaces/useOpenSpace'
 
@@ -21,11 +26,17 @@ interface Props {
   onOpenChange: (open: boolean) => void
 }
 
+/** The kind a space made of it is. */
+const kindOf = (madeOf: MadeOf): string => {
+  if (madeOf.from === 'kilna') return madeOf.kind
+  return madeOf.from === 'mine' ? madeOf.type.kind : madeOf.profile.entry.extends
+}
+
 /**
- * Make a space: a name, what it is made of - Studio, Blog, Novel, Podcast or
- * the empty kind, the shipped profiles as templates, or a type kept on this
- * machine (v0.112, ADR 0079) - and how it looks. Made and opened at once: a space
- * is made to work in it, not to admire it in a list (ADR 0077).
+ * Make a space: what it is made of - a profile kilna ships, a type kept on
+ * this machine (v0.112, ADR 0079) or one from the registry (v1.40, ADR 0213) -
+ * a name, a place and how it looks. Made and opened at once: a space is made
+ * to work in it, not to admire it in a list (ADR 0077).
  *
  * Two spaces of one kind are the point, not an edge: two channels of songs
  * are two registers of repeats, two canons and two calendars that never mix.
@@ -33,12 +44,9 @@ interface Props {
 export function NewSpaceDialog({ open, onOpenChange }: Props) {
   const { t, i18n } = useTranslation()
   const [name, setName] = useState('')
-  // What it is made of: a shipped kind by its key, or a type as `type:<id>`.
-  const [madeOf, setMadeOf] = useState<string>(SPACE_KINDS[0])
-  const types = useQuery(queries.spaceTypes()).data ?? []
-  const type = types.find((entry) => `type:${entry.id}` === madeOf)
-  // A space made of a type is of the kind the type grew from.
-  const kind = type?.kind ?? (madeOf.startsWith('type:') ? SPACE_KINDS[0] : madeOf)
+  const [madeOf, setMadeOf] = useState<MadeOf>({ from: 'kilna', kind: SPACE_KINDS[0] })
+  const kind = kindOf(madeOf)
+  const [folder, setFolder] = useState<string | null>(null)
   const [look, setLook] = useState<{ colour: string | null; mark: string | null }>({
     colour: null,
     mark: null,
@@ -46,20 +54,41 @@ export function NewSpaceDialog({ open, onOpenChange }: Props) {
   const enter = useOpenSpace('/dashboard')
   const [demo, setDemo] = useState(false)
   const client = useQueryClient()
+  const language = i18n.resolvedLanguage ?? 'en'
 
   const make = useAppMutation({
-    mutationFn: createSpace,
-    refresh: [keys.spaces],
+    // One of the registry is kept as a type first, and the space made of that:
+    // it follows the type like any other.
+    mutationFn: async (called: string) => {
+      const type =
+        madeOf.from === 'registry'
+          ? await takeRegistryProfile(madeOf.profile.entry.id, language)
+          : madeOf.from === 'mine'
+            ? madeOf.type
+            : null
+      return createSpace(
+        {
+          name: called,
+          kind,
+          colour: look.colour,
+          mark: look.mark,
+          ...(type === null ? {} : { type_id: type.id }),
+        },
+        folder,
+      )
+    },
+    refresh: [keys.spaces, ...refresh.spaceTypes],
     failure: 'spaces.createFailed',
     onSuccess: (space) => {
       onOpenChange(false)
       setName('')
+      setFolder(null)
       setLook({ colour: null, mark: null })
       enter.mutate(space.id, {
         onSuccess: () => {
           if (!demo) return
           setDemo(false)
-          seedDemo(i18n.resolvedLanguage ?? 'en')
+          seedDemo(language)
             .then(async (report) => {
               await client.resetQueries()
               say.ok(t('welcome.demoAdded', { count: report.works }))
@@ -70,16 +99,18 @@ export function NewSpaceDialog({ open, onOpenChange }: Props) {
     },
   })
 
+  const unread = madeOf.from === 'registry' && !madeOf.profile.fits
+  const ready = name.trim() !== '' && !unread && !make.isPending
   const submit = () => {
-    if (name.trim() === '' || make.isPending) return
-    make.mutate({
-      name: name.trim(),
-      kind,
-      colour: look.colour,
-      mark: look.mark,
-      ...(type === undefined ? {} : { type_id: type.id }),
-    })
+    if (ready) make.mutate(name.trim())
   }
+
+  const title =
+    madeOf.from === 'kilna'
+      ? t(`spaces.kinds.${madeOf.kind}`)
+      : madeOf.from === 'mine'
+        ? madeOf.type.name
+        : sayLabel(madeOf.profile.entry.name)
 
   return (
     <Dialog
@@ -87,72 +118,79 @@ export function NewSpaceDialog({ open, onOpenChange }: Props) {
       onOpenChange={onOpenChange}
       title={t('spaces.newTitle')}
       description={t('spaces.newDescription')}
-      size="lg"
+      size="xl"
       dirty={look.colour !== null || look.mark !== null}
       footer={
-        <Button
-          variant="primary"
-          disabled={name.trim() === '' || make.isPending || enter.isPending}
-          onClick={submit}
-        >
+        <Button variant="primary" disabled={!ready || enter.isPending} onClick={submit}>
           {t('spaces.create')}
         </Button>
       }
     >
-      <form
-        className="flex flex-col gap-4"
-        onSubmit={(event) => {
-          event.preventDefault()
-          submit()
-        }}
-      >
-        <Field label={t('spaces.name')}>
-          <Input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder={t('spaces.namePlaceholder')}
-            maxLength={80}
-          />
-        </Field>
-        <FieldGroup
-          label={t('spaces.kind')}
-          help={
-            type === undefined
-              ? t(`spaces.kindHint.${kind}`)
-              : (type.description ?? t('spaces.typeHint', { kind: t(`spaces.kinds.${type.kind}`) }))
-          }
+      <div className="grid gap-6 sm:grid-cols-2">
+        <SpaceSources picked={madeOf} onPick={setMadeOf} />
+        <form
+          className="flex min-w-0 flex-col gap-4 self-start sm:sticky sm:top-0"
+          onSubmit={(event) => {
+            event.preventDefault()
+            submit()
+          }}
         >
-          {/* Chips rather than a segment since v0.112: the shipped kinds and
-              the person's own types are one choice, and a row of them wraps. */}
-          <ChipGroup
-            aria-label={t('spaces.kind')}
-            value={[madeOf]}
-            onValueChange={(next) => {
-              const picked = next.find((entry) => entry !== madeOf)
-              if (picked !== undefined) setMadeOf(picked)
-            }}
-          >
-            {SPACE_KINDS.map((entry) => (
-              <Chip key={entry} value={entry}>
-                {t(`spaces.kinds.${entry}`)}
-              </Chip>
-            ))}
-            {types.map((entry) => (
-              <Chip key={entry.id} value={`type:${entry.id}`}>
-                {entry.name}
-              </Chip>
-            ))}
-          </ChipGroup>
-        </FieldGroup>
-        <LookPicker
-          colour={look.colour ?? kindLook(kind).colour}
-          mark={look.mark ?? kindLook(kind).mark}
-          onChange={(next) => setLook({ ...look, ...next })}
-        />
-        <Checkbox checked={demo} onCheckedChange={(next) => setDemo(next === true)}>
-          {t('welcome.space.demo')}
-        </Checkbox>
-      </form>
+          <section className="flex flex-col gap-1.5" aria-label={title}>
+            <h3 className="text-base font-semibold">{title}</h3>
+            {madeOf.from === 'registry' ? (
+              <RegistryFacts profile={madeOf.profile} />
+            ) : (
+              <p className="text-sm text-dim">
+                {madeOf.from === 'kilna'
+                  ? t(`spaces.kindHint.${madeOf.kind}`)
+                  : (madeOf.type.description ??
+                    t('spaces.typeHint', { kind: t(`spaces.kinds.${madeOf.type.kind}`) }))}
+              </p>
+            )}
+          </section>
+          <Field label={t('spaces.name')}>
+            <Input
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder={t('spaces.namePlaceholder')}
+              maxLength={80}
+            />
+          </Field>
+          <FieldGroup label={t('spaces.folder')}>
+            <div className="flex items-center gap-2">
+              <span className="min-w-0 flex-1 truncate text-sm" title={folder ?? undefined}>
+                {folder ?? t('spaces.folderOwn')}
+              </span>
+              {folder !== null && (
+                <Button variant="ghost" size="sm" onClick={() => setFolder(null)}>
+                  {t('spaces.folderReset')}
+                </Button>
+              )}
+              <Button
+                size="sm"
+                onClick={() => {
+                  pickFolder({ directory: true, title: t('spaces.folderTitle') })
+                    .then((picked) => {
+                      if (typeof picked === 'string') setFolder(picked)
+                    })
+                    .catch((cause: unknown) => say.failed(cause))
+                }}
+              >
+                <FolderOpen aria-hidden />
+                {t('spaces.folderChoose')}
+              </Button>
+            </div>
+          </FieldGroup>
+          <LookPicker
+            colour={look.colour ?? kindLook(kind).colour}
+            mark={look.mark ?? kindLook(kind).mark}
+            onChange={(next) => setLook({ ...look, ...next })}
+          />
+          <Checkbox checked={demo} onCheckedChange={(next) => setDemo(next === true)}>
+            {t('welcome.space.demo')}
+          </Checkbox>
+        </form>
+      </div>
     </Dialog>
   )
 }

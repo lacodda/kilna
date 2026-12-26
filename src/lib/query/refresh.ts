@@ -169,7 +169,7 @@ export const refresh = {
     keys.spaces,
     ['profileBase'],
   ] as readonly QueryKey[],
-  /** A type of space renewed: the list, and how the open profile stands to
-   *  it. */
-  spaceTypes: [keys.spaceTypes, ['profileBase']] as readonly QueryKey[],
+  /** A type of space renewed: the list, how the open profile stands to it,
+   *  and which of the registry's profiles are held. */
+  spaceTypes: [keys.spaceTypes, keys.profileRegistry, ['profileBase']] as readonly QueryKey[],
 }

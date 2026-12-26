@@ -103,10 +103,16 @@ pub fn current_space(state: State<'_, AppState>) -> Result<CurrentSpace> {
 }
 
 /// Make a space: a name and a kind, a colour and a mark if chosen. Made and
-/// listed, not opened - opening is its own gesture.
+/// listed, not opened - opening is its own gesture. Its folder stands beside
+/// kilna's other spaces, or in the `folder` the person picked (v1.40).
 #[tauri::command]
-pub fn create_space(state: State<'_, AppState>, space: NewSpace) -> Result<Space> {
-    space::create(&state.app(), state.app_dir(), &space, None)
+pub fn create_space(
+    state: State<'_, AppState>,
+    space: NewSpace,
+    folder: Option<String>,
+) -> Result<Space> {
+    let parent = folder.map(space::checked_place).transpose()?;
+    space::create(&state.app(), state.app_dir(), &space, parent.as_deref())
 }
 
 /// Open another space in the window.

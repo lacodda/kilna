@@ -30,6 +30,10 @@ export const keys = {
   spaceTypes: ['spaceTypes'] as const,
   /** What the open space has otherwise than a type (v1.40). */
   spaceTypeRenewal: (id: string) => ['spaceTypes', 'renewal', id] as const,
+  /** The profiles other people made (ADR 0213). */
+  profileRegistry: ['profileRegistry'] as const,
+  /** One of them read whole; another version of it is another document. */
+  registryProfile: (id: string, digest: string) => ['registryProfile', id, digest] as const,
 
   works: ['works'] as const,
   work: (id: string) => ['works', 'item', id] as const,

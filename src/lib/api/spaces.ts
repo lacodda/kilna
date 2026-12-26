@@ -21,7 +21,9 @@ import type { Reason } from '@/lib/api/generated/Reason'
 
 export const listSpaces = () => invoke<Space[]>('list_spaces')
 export const currentSpace = () => invoke<CurrentSpace>('current_space')
-export const createSpace = (space: NewSpace) => invoke<Space>('create_space', { space })
+/** Make a space in kilna's own folder of spaces, or in the one given. */
+export const createSpace = (space: NewSpace, folder: string | null = null) =>
+  invoke<Space>('create_space', { space, folder })
 export const openSpace = (id: string) => invoke<CurrentSpace>('open_space', { id })
 export const renameSpace = (id: string, name: string) => invoke<Space>('rename_space', { id, name })
 export const restyleSpace = (id: string, look: SpaceLook) =>

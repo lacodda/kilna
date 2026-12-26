@@ -22,6 +22,7 @@ use serde_json::{Value, json};
 use crate::error::{Error, Result};
 use crate::profile::config::ProfileConfig;
 use crate::profile::{BuiltinProfile, follow, over};
+use crate::profile_registry::Taken;
 use crate::space::type_styles::{self, Gathered, TypeStyle};
 use crate::time::now;
 
@@ -65,6 +66,15 @@ fn base_of(name: &str) -> Result<BuiltinProfile> {
     shipped(name)?.ok_or_else(|| Error::refused("profile.unknownBase").param("base", name))
 }
 
+/// The lists that belong to a kind of work.
+const OF_A_KIND: [&str; 5] = [
+    "axes",
+    "tiers",
+    "version_roles",
+    "release_kinds",
+    "statuses",
+];
+
 impl ProfileDocument {
     /// The document as the text of its file: indented, ending in a newline,
     /// its words as they are rather than escaped. One that grew from a
@@ -94,6 +104,11 @@ impl ProfileDocument {
     /// A document out of the text of its file. One that extends a profile is
     /// filled in from it; one that extends a profile this build does not ship
     /// is refused by the name it gave, since half of it is not here.
+    ///
+    /// What a work is judged and sent out by belongs to its kind. A document
+    /// that holds everything itself may still write such a list beside the
+    /// kinds, for all of them; one that stands on a base may not: the base's
+    /// kinds have lists of their own, and it would be laid over nothing.
     pub fn from_text(text: &str) -> Result<Self> {
         let mut file: Value = serde_json::from_str(text.trim_start_matches('\u{feff}'))?;
         let base = file
@@ -103,6 +118,9 @@ impl ProfileDocument {
         if let (Some(name), Some(fields)) = (base, file.as_object_mut()) {
             let base = base_of(&name)?;
             let own = fields.get("config").cloned().unwrap_or_default();
+            if let Some(list) = OF_A_KIND.into_iter().find(|list| own.get(list).is_some()) {
+                return Err(Error::refused("profile.listOutsideItsKind").param("list", list));
+            }
             fields.insert("config".to_owned(), over::whole(&base.config, &own)?);
             fields.insert("extends".to_owned(), base.key.clone().into());
             fields
@@ -194,6 +212,9 @@ struct Held {
     config: Value,
     styles: Vec<TypeStyle>,
     updated_at: String,
+    /// What a registry said when the type was taken from it (ADR 0213).
+    #[serde(default)]
+    taken: Option<Taken>,
 }
 
 impl Held {
@@ -219,7 +240,8 @@ impl Held {
 
 fn rows(app: &Connection, id: Option<&str>) -> Result<Vec<Row>> {
     let mut statement = app.prepare(
-        "SELECT id, name, description, kind, extends, config, styles, created_at, updated_at
+        "SELECT id, name, description, kind, extends, config, styles, created_at, updated_at,
+                taken
            FROM space_type
           WHERE deleted_at IS NULL AND (?1 IS NULL OR id = ?1)
           ORDER BY created_at, rowid",
@@ -238,20 +260,23 @@ fn rows(app: &Connection, id: Option<&str>) -> Result<Vec<Row>> {
                         config: Value::Null,
                         styles: Vec::new(),
                         updated_at: row.get::<_, Option<String>>(8)?.unwrap_or(row.get(7)?),
+                        taken: None,
                     },
                 },
                 row.get::<_, String>(5)?,
                 row.get::<_, Option<String>>(6)?,
+                row.get::<_, Option<String>>(9)?,
             ))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     raw.into_iter()
-        .map(|(mut row, config, styles)| {
+        .map(|(mut row, config, styles, taken)| {
             row.held.config = serde_json::from_str(&config)?;
             row.held.styles = styles
                 .map(|styles| serde_json::from_str(&styles))
                 .transpose()?
                 .unwrap_or_default();
+            row.held.taken = taken.map(|said| serde_json::from_str(&said)).transpose()?;
             Ok(row)
         })
         .collect()
@@ -298,6 +323,7 @@ fn held(document: &ProfileDocument, styles: Vec<TypeStyle>, at: &str) -> Result<
         config,
         styles,
         updated_at: at.to_owned(),
+        taken: None,
     })
 }
 
@@ -309,6 +335,25 @@ pub fn add(
     document: ProfileDocument,
     pictures: &BTreeMap<String, Vec<u8>>,
 ) -> Result<SpaceType> {
+    keep(app, document, pictures, None)
+}
+
+/// Keep a profile of a registry as a type, with what the registry said.
+pub fn add_taken(
+    app: &Connection,
+    document: ProfileDocument,
+    pictures: &BTreeMap<String, Vec<u8>>,
+    taken: Taken,
+) -> Result<SpaceType> {
+    keep(app, document, pictures, Some(taken))
+}
+
+fn keep(
+    app: &Connection,
+    document: ProfileDocument,
+    pictures: &BTreeMap<String, Vec<u8>>,
+    taken: Option<Taken>,
+) -> Result<SpaceType> {
     let document = document.checked()?;
     let kind = document.kind()?;
     let at = now();
@@ -316,8 +361,8 @@ pub fn add(
     let id = uuid::Uuid::new_v4().to_string();
     app.execute(
         "INSERT INTO space_type
-             (id, name, description, kind, extends, config, styles, created_at, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8)",
+             (id, name, description, kind, extends, config, styles, created_at, updated_at, taken)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8, ?9)",
         params![
             id,
             document.name,
@@ -327,6 +372,7 @@ pub fn add(
             serde_json::to_string(&held.config)?,
             serde_json::to_string(&held.styles)?,
             at,
+            taken.as_ref().map(serde_json::to_string).transpose()?,
         ],
     )?;
     keep_pictures(app, &id, pictures)?;
@@ -376,6 +422,18 @@ pub fn words(app: &Connection, id: &str) -> Result<Option<follow::Words>> {
     }))
 }
 
+/// The types taken from a registry, in the order they were made, each with
+/// what the registry said.
+pub fn taken(app: &Connection) -> Result<Vec<(SpaceType, Taken)>> {
+    let mut found = Vec::new();
+    for mut row in rows(app, None)? {
+        if let Some(said) = row.held.taken.take() {
+            found.push((listed(row)?, said));
+        }
+    }
+    Ok(found)
+}
+
 /// Every type a profile can stand on, with its description.
 pub fn to_stand_on(app: &Connection) -> Result<Vec<(follow::Words, Option<String>)>> {
     let mut found = Vec::new();
@@ -420,6 +478,30 @@ pub fn renew(
     styles: Option<Gathered>,
 ) -> Result<SpaceType> {
     let row = row(app, id)?;
+    let taken = row.held.taken.clone();
+    put(app, row, config, styles, taken)
+}
+
+/// Bring a type up to the version its registry has now; goes back with
+/// [`take_back`] like any renewal.
+pub fn renew_taken(
+    app: &Connection,
+    id: &str,
+    config: ProfileConfig,
+    styles: Gathered,
+    taken: Taken,
+) -> Result<SpaceType> {
+    put(app, row(app, id)?, config, Some(styles), Some(taken))
+}
+
+fn put(
+    app: &Connection,
+    row: Row,
+    config: ProfileConfig,
+    styles: Option<Gathered>,
+    taken: Option<Taken>,
+) -> Result<SpaceType> {
+    let id = row.id;
     let document = ProfileDocument {
         // A type kept whole stands on the profile it grew from from here on.
         extends: Some(row.kind.clone()),
@@ -434,17 +516,20 @@ pub fn renew(
         Some(gathered) => (gathered.styles, gathered.pictures),
         None => (row.held.styles.clone(), BTreeMap::new()),
     };
-    let next = held(&document, styles, &now())?;
-    keep_pictures(app, id, &pictures)?;
-    write(app, id, &next, Some(&row.held))?;
-    forget_pictures(app, id, &[&next, &row.held])?;
-    get(app, id)
+    let next = Held {
+        taken,
+        ..held(&document, styles, &now())?
+    };
+    keep_pictures(app, &id, &pictures)?;
+    write(app, &id, &next, Some(&row.held))?;
+    forget_pictures(app, &id, &[&next, &row.held])?;
+    get(app, &id)
 }
 
 fn write(app: &Connection, id: &str, held: &Held, before: Option<&Held>) -> Result<()> {
     app.execute(
         "UPDATE space_type
-            SET extends = ?2, config = ?3, styles = ?4, updated_at = ?5, before = ?6
+            SET extends = ?2, config = ?3, styles = ?4, updated_at = ?5, before = ?6, taken = ?7
           WHERE id = ?1",
         params![
             id,
@@ -453,6 +538,7 @@ fn write(app: &Connection, id: &str, held: &Held, before: Option<&Held>) -> Resu
             serde_json::to_string(&held.styles)?,
             held.updated_at,
             before.map(serde_json::to_string).transpose()?,
+            held.taken.as_ref().map(serde_json::to_string).transpose()?,
         ],
     )?;
     Ok(())
@@ -806,6 +892,19 @@ mod tests {
             serde_json::to_value(&read.config).unwrap(),
             serde_json::to_value(&document.config).unwrap()
         );
+    }
+
+    #[test]
+    fn a_list_of_a_kind_is_refused_beside_the_kinds_of_a_base() {
+        for list in OF_A_KIND {
+            let text = serde_json::json!({
+                "key": "rap", "name": "Rap", "extends": "music",
+                "config": { list: [{ "key": "hook", "label": "Hook" }] },
+            });
+            let refused = ProfileDocument::from_text(&text.to_string()).unwrap_err();
+            let reason = refused.refusal().unwrap();
+            assert_eq!(reason.code, "profile.listOutsideItsKind", "{list}");
+        }
     }
 
     #[test]

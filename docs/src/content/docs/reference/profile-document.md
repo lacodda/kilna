@@ -133,6 +133,10 @@ hold only what is its own:
 - An entry of nothing but its key changes nothing and says where it stands: write
   the keys in an order of your own to have them in that order.
 - A list of anything without keys is replaced whole.
+- `axes`, `tiers`, `version_roles`, `release_kinds` and `statuses` are written
+  under their kind. Beside `work_kinds`, where a document that holds everything
+  itself may still have them, they are refused: which of the base's kinds they
+  are for, nothing would say.
 
 This is what **Export…** writes and what a type is kept as. A document without
 `extends` holds everything itself, as before. A kilna older than v1.40 does not

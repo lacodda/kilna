@@ -46,6 +46,7 @@ pub mod pictures;
 pub mod pins;
 pub mod playlists;
 pub mod plugins;
+pub mod profiles;
 pub mod publish;
 pub mod receiver;
 pub mod register;

@@ -3657,7 +3657,8 @@
       "lab": "Lab",
       "conception": "Conception",
       "playlist": "Playlist",
-      "mixtape": "mixtape"
+      "mixtape": "Mixtape",
+      "profile": "Profile"
     },
     "work.created": "“{{title}}” added.",
     "work.cloned": "“{{title}}” started as a second attempt, with {{scenes}} scenes copied.",
@@ -5366,6 +5367,7 @@
       "badShape": "What the changes make is not a profile kilna can read: {{why}}",
       "notKept": "The profile would not keep everything said at “{{path}}”: “{{at}}” has no place in it, or is read otherwise. Read the piece with `profile` for its shape.",
       "unknownBase": "This kilna ships no profile “{{base}}”, so nothing can stand on it: a newer kilna may.",
+      "listOutsideItsKind": "“{{list}}” belongs to a kind of work: write it under the kind, in `work_kinds`.",
       "baseLacksKinds": "There are works of kinds that base does not have: {{kinds}}. File them under other kinds, or choose another base.",
       "baseTaken": "Another profile of this space stands on that base already.",
       "followsNoType": "This space’s profile follows no type."
@@ -6027,7 +6029,9 @@
       "historyTooLong": "A history is kept for {{most}} days at most - or for good.",
       "notWelcomed": "This space has been set up already: change it in Settings → Spaces.",
       "typeNotRenewed": "This type has not been renewed since it was made: there is nothing to go back to.",
-      "typeOfOtherKind": "The type “{{name}}” is of another craft than this space."
+      "typeOfOtherKind": "The type “{{name}}” is of another craft than this space.",
+      "noFolder": "There is no folder “{{path}}” any more: pick another.",
+      "insideAnother": "“{{path}}” is inside another space. Pick a folder outside it."
     },
     "intake": {
       "brokenPage": "This page ends where its parcel should begin: it was cut short.",
@@ -6263,6 +6267,13 @@
       "needsName": "A mixtape needs a name.",
       "exists": "There is a mixtape called “{{name}}” already.",
       "empty": "There is nothing to keep in a mixtape yet."
+    },
+    "profiles": {
+      "badAddress": "“{{address}}” is not an address kilna reads: name a repository on GitHub, a site by https, or a folder.",
+      "notAnIndex": "{{source}} has no index of profiles kilna reads: {{cause}}",
+      "notADocument": "The profile “{{profile}}” could not be read: {{cause}}",
+      "digestMismatch": "The profile “{{profile}}” does not match the fingerprint its registry gives: it was changed in transit or on the site.",
+      "needsNewer": "This profile needs kilna {{version}} or newer with the base “{{base}}”: update kilna."
     }
   },
   "proposalBody": {
@@ -8389,6 +8400,58 @@
       "pinned": "will not change",
       "willRenew": "will be renewed",
       "spacesHint": "Each space takes the new words when it is next opened. What its owner changed stays: where the type says the same thing otherwise, the type’s version waits in Skills and Profile to be taken or turned down. Any of it can be undone."
+    },
+    "madeOf": "What the space is made of",
+    "over": "Over {{kind}}",
+    "folder": "Folder",
+    "folderOwn": "Beside kilna’s other spaces",
+    "folderChoose": "Choose…",
+    "folderReset": "kilna’s own",
+    "folderTitle": "Where the space’s folder will stand",
+    "sources": {
+      "which": "Which profiles to show",
+      "kilna": "From kilna · {{count}}",
+      "mine": "Yours · {{count}}",
+      "registry": "From the registry",
+      "registryOf": "From the registry · {{count}}",
+      "search": "Find a profile",
+      "notFound": "Nothing by these words.",
+      "noTypes": "No types of your own yet. Save a space’s profile as one in its settings, under Profile."
+    },
+    "registry": {
+      "refresh": "Refresh",
+      "empty": "The registry has no profiles yet.",
+      "taken": "yours",
+      "newer": "newer version",
+      "address": "Registry:",
+      "change": "Another address…",
+      "changeTitle": "Where profiles are read from",
+      "changeHint": "A repository on GitHub, a site that serves an index.json, or a folder on this machine. Empty is kilna’s own registry.",
+      "addressLabel": "Address",
+      "changeConfirm": "Read from here",
+      "changeFailed": "Could not change the registry",
+      "made": "version {{version}} · by {{author}} · updated {{day}}",
+      "needsNewer": "This profile needs kilna {{version}} or newer. Update kilna to take it.",
+      "willRenew": "You have version {{was}} as the type “{{name}}”. Making a space brings the type to version {{now}}; or renew it without one. What you changed in the type stays, and the spaces made of it take what is new.",
+      "isTaken": "You have this version as the type “{{name}}”. The space will be made of it.",
+      "base": "Base",
+      "baseHolds": "{{name}}: {{kinds}}, {{skills}}",
+      "skills_one": "{{count}} skill",
+      "skills_other": "{{count}} skills",
+      "own": "Its own",
+      "gone": "Takes out",
+      "styles": "Styles",
+      "needs": "Needs kilna",
+      "andNewer": "{{version}} or newer",
+      "notKilnas_one": "{{count}} skill is not kilna’s",
+      "notKilnas_other": "{{count}} skills are not kilna’s",
+      "notKilnasHint": "Their text goes to the assistant when you press the button. Read it before that.",
+      "read": "Read",
+      "readTitle": "Skills of “{{name}}”",
+      "readHint": "Everything the author wrote for the assistant: what it is asked, and how it is to work.",
+      "reworded": "one of kilna’s, reworded",
+      "web": "goes to the web",
+      "renewNow": "Renew now"
     }
   },
   "welcome": {
