@@ -489,6 +489,9 @@ export const keys = {
   /** What bringing works in would do, by what was handed over. Never
    *  refreshed by a write of its own: the dialog asks again when it opens. */
   intake: (request: unknown) => ['intake', request] as const,
+  /** Whose each row a plugin found is, by the rows and what a new work
+   *  becomes (v1.40). */
+  finds: (found: unknown, kind: string | null) => ['finds', kind, found] as const,
   /** What a task would send, composed against what the person has picked. */
   taskPreview: (parts: readonly unknown[]) => ['task-preview', ...parts] as const,
 } as const

@@ -1,7 +1,10 @@
+pub mod found;
 pub mod manifest;
 pub mod publish;
 pub mod settings;
 pub mod storage;
+
+pub use found::Found;
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -345,6 +348,10 @@ pub struct Outcome {
     /// of the plugin's `quota` (v0.253).
     #[serde(default)]
     pub prices: std::collections::BTreeMap<String, f64>,
+    /// What an importing command read (v1.40, ADR 0217), in the order it
+    /// stands there. What it could not read it says in `left`.
+    #[serde(default)]
+    pub found: Vec<Found>,
 }
 
 /// One result of several a command offers to choose from.

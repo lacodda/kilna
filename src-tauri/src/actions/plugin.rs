@@ -19,6 +19,43 @@ use crate::profile::config::ProfileConfig;
 use crate::release::{self, ReleasePatch};
 use crate::work::{self, Work, WorkPatch, version};
 
+/// The newest text of each role a work is written in, by the role's key.
+fn newest_bodies(conn: &Connection, work_id: &str) -> Result<Map<String, Value>> {
+    let mut bodies = Map::new();
+    for summary in version::list(conn, work_id)? {
+        if bodies.contains_key(&summary.role) {
+            continue;
+        }
+        if let Some(full) = version::get(conn, &summary.id)? {
+            bodies.insert(summary.role.clone(), Value::String(full.body));
+        }
+    }
+    Ok(bodies)
+}
+
+/// What an exporting command is handed (v1.40, ADR 0217): the works of the
+/// open space, each as the window holds it with its newest texts and its
+/// release, and `place` - where the person said to write.
+pub fn works_subject(conn: &Connection, place: Option<&str>) -> Result<Value> {
+    let profile_id = super::active_profile_id(conn)?;
+    let mut works = Vec::new();
+    for found in work::list(conn, &profile_id, &work::WorkFilter::default())? {
+        let mut value = serde_json::to_value(&found)?;
+        if let Some(object) = value.as_object_mut() {
+            object.insert(
+                "bodies".into(),
+                Value::Object(newest_bodies(conn, &found.id)?),
+            );
+            object.insert(
+                "release".into(),
+                serde_json::to_value(release::of_work(conn, &found.id)?)?,
+            );
+        }
+        works.push(value);
+    }
+    Ok(json!({ "place": place, "works": works }))
+}
+
 /// The row a plugin is run against, as it is sent.
 ///
 /// A plugin acting on a work almost always wants its text, so a work travels
@@ -49,19 +86,13 @@ pub fn subject(conn: &Connection, target: Target, id: &str) -> Result<Value> {
             release::get(conn, id)?.ok_or_else(|| Error::not_found("release", id))?,
         )?),
         Target::Trial => trial_subject(conn, id),
+        // Of the space, not of a row: run by commands of their own.
+        Target::Import | Target::Export => Err(Error::refused("plugin.notOnARow")),
         Target::Work | Target::Cuts | Target::Score | Target::Cover => {
             let found = work::get(conn, id)?.ok_or_else(|| Error::not_found("work", id))?;
             let config = crate::profile::config_for(conn, &found.profile_id)?;
             let mut value = serde_json::to_value(&found)?;
-            let mut bodies = Map::new();
-            for summary in version::list(conn, id)? {
-                if bodies.contains_key(&summary.role) {
-                    continue;
-                }
-                if let Some(full) = version::get(conn, &summary.id)? {
-                    bodies.insert(summary.role.clone(), Value::String(full.body));
-                }
-            }
+            let bodies = newest_bodies(conn, id)?;
 
             let place = crate::folder::locate(conn, &config, &found)?;
             let mut donors = Vec::new();
@@ -342,7 +373,7 @@ pub fn keep(
         }
         // A trial has no fields of its own to merge into: what a run on it
         // offers waits on it as takes (v0.231).
-        Target::Trial => {}
+        Target::Trial | Target::Import | Target::Export => {}
         Target::Work | Target::Cuts | Target::Score | Target::Cover => {
             // Only the plugin's own keys: a work's fields merge by key, so the
             // rest cannot be cleared and the undo takes back exactly what the

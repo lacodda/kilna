@@ -206,8 +206,9 @@ fn is_the_facts(cause: &Error) -> bool {
 }
 
 /// Record one fact, as the mark, or the edit of the link, a person would
-/// make.
-fn one(
+/// make. For a caller with a gesture of its own; the rest go through
+/// [`releases`].
+pub(crate) fn one(
     conn: &Connection,
     profile_id: &str,
     config: &ProfileConfig,

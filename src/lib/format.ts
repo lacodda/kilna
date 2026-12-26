@@ -332,3 +332,8 @@ export function formatAbout(ms: number, language = current()): string | null {
     ? unit(rounded / 60, 'hour')
     : `${unit(Math.floor(rounded / 60), 'hour')} ${unit(rest, 'minute')}`
 }
+
+/** Several things named in a row: `a, b and c`. */
+export function formatList(words: readonly string[], language = current()): string {
+  return new Intl.ListFormat(language, { type: 'conjunction' }).format(words)
+}

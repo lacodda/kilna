@@ -28,6 +28,7 @@ pub mod cuts;
 pub mod data;
 mod desk;
 pub mod diagnostics;
+pub mod finds;
 pub mod focus;
 pub mod folders;
 pub mod ideas;

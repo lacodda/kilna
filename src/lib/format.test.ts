@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   formatAbout,
+  formatList,
   formatCost,
   formatDay,
   formatDayOfMonth,
@@ -159,5 +160,12 @@ describe('an estimate (v0.178)', () => {
   it('has nothing to say about a time that is not one', () => {
     expect(formatAbout(Number.NaN)).toBeNull()
     expect(formatAbout(-5)).toBeNull()
+  })
+})
+
+describe('formatList', () => {
+  it('names things in a row as the language does', () => {
+    expect(formatList(['Tide', 'Salt', 'Sand'], 'ru')).toBe('Tide, Salt и Sand')
+    expect(formatList(['Tide'], 'en')).toBe('Tide')
   })
 })

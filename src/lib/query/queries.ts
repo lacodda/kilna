@@ -81,6 +81,7 @@ import {
   cutsBefore,
 } from '@/lib/api/cuts'
 import { workChanges } from '@/lib/api/undo'
+import { surveyFinds } from '@/lib/api/finds'
 import { canExportPackage, logPath, surveyIntake, workspacePath } from '@/lib/api/data'
 import { dismissedFindings, listFocusNotes } from '@/lib/api/focus'
 import {
@@ -160,6 +161,7 @@ import type {
   Lens,
   LinePick,
   NoteFilter,
+  PluginFound,
   QuotaSubject,
   TaskAbout,
 } from '@/lib/api/types'
@@ -815,6 +817,15 @@ export const queries = {
       queryKey: keys.intake(request),
       queryFn: () => surveyIntake(request),
       staleTime: 0,
+    }),
+  surveyFinds: (found: readonly PluginFound[], kind: string | null) =>
+    queryOptions({
+      queryKey: keys.finds(found, kind),
+      queryFn: () => surveyFinds(found, kind),
+      staleTime: 0,
+      // Another kind for the new works changes a word on some rows: the list
+      // stands while it is read again.
+      placeholderData: keepPreviousData,
     }),
   logPath: () => queryOptions({ queryKey: keys.logPath, queryFn: logPath }),
   // Read from the disk each time the screen opens: a copy is taken at start,

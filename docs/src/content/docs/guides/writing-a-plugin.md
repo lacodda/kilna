@@ -74,7 +74,13 @@ where a picture generator does - see
 [Generating pictures](#generating-pictures). Since v0.231 `"trial"` is offered
 on a trial of an [experiment's board](/kilna/guides/the-lab/), where a
 generator makes what the trial is heard by - see
-[Takes to choose from](#takes-to-choose-from).
+[Takes to choose from](#takes-to-choose-from). Since v1.40 `"import"` and
+`"export"` are offered in **Settings → Data** - see [Bringing in](#bringing-in) and
+[Taking out](#taking-out).
+
+A command whose target kilna does not know is left out, and the rest of the plugin
+works. A kilna before v1.40 cannot read a manifest that names a target it does not
+know, so a plugin with an `import` or an `export` command needs v1.40 or later.
 
 `timeout` is how many seconds the command may run - see
 [How long a plugin may take](#how-long-a-plugin-may-take). `"batch": true`
@@ -367,6 +373,80 @@ A plugin need not change anything to be run in a batch: the progress lines it
 writes for a single run are what the batch shows beside its work. Since
 v0.231 the takes a run offers wait on its work, to be kept there one by one;
 a batch used to drop them.
+
+## Bringing in
+
+An `import` command (v1.40) reads a table, a service's library or a folder, and says
+what it found. It writes nothing into the space, and is not shown it: kilna finds
+whose each row is, shows the rows, and brings in the ones the person leaves ticked, as
+one gesture that one undo takes back.
+
+```jsonc
+{
+  "key": "table",
+  "label": "Channel table",
+  "description": "a .csv of numbers",
+  "target": "import",
+  "place": { "type": "file", "extensions": ["csv"] },
+}
+```
+
+`place` is what the person chooses before the run: a `file`, with the endings the
+dialog offers, or a `folder`. Leave it out for a command that reads its service. The
+subject of the run is `{ "place": "C:/…/numbers.csv" }`, or `null` in it for none.
+
+The answer lists the rows under `found`, in the order they stand there:
+
+```jsonc
+{
+  "found": [
+    {
+      "title": "The night ferry",
+      "url": "https://youtu.be/…",
+      "date": "2026-11-02",
+      "numbers": { "views": 1204, "avg_view_pct": 41 },
+    },
+    {
+      "title": "Sand and salt",
+      "kind": "song",
+      "text": "Salt on the stairs…",
+      "tags": ["sea"],
+      "meta": { "bpm": 96 },
+    },
+  ],
+  "left": [{ "title": "Line 14", "why": "no title and no link" }],
+}
+```
+
+| Field     | What it says                                                                                                                                                                                 |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `title`   | What it is called there. A row of no title is called by its link; one of neither is passed over.                                                                                             |
+| `url`     | Where it is out. A work is known by it before its title.                                                                                                                                     |
+| `date`    | The day it went out, `YYYY-MM-DD`. Say it when you know it: without it a new release waits to be marked out, since kilna makes no day up.                                                    |
+| `numbers` | What its platform counted: `views`, `impressions`, `watch_hours`, `avg_view_seconds`, `avg_view_pct`, `likes`, `subscribers`, `comments`, `ctr`. Another key is left out.                     |
+| `kind`    | The kind of work it would become, by its key in the profile. Without one, or with one the space does not have, the person chooses.                                                            |
+| `text`    | The text the new work begins with.                                                                                                                                                           |
+| `tags`    | Its tags.                                                                                                                                                                                    |
+| `meta`    | Fields of the new work, by their keys. One its kind does not have is left out.                                                                                                               |
+| `note`    | A line about the row, shown under its title.                                                                                                                                                 |
+
+Everything but `title` is optional. What could not be read goes in `left`, each with
+`title` and `why`, in your own words.
+
+A row is of a work when its link is the link of the work's release, or its title is
+the whole title of one work. A row with numbers whose title only looks like some is
+asked about. The rest become new works. Nothing merges: a row of a work that is here
+gives its release the numbers and leaves the rest of the work alone. A work that went
+out nowhere is given the release the row tells of, at the place its `url` names - the
+first in the profile where it names two, as it does a video and a premiere.
+
+## Taking out
+
+An `export` command (v1.40) is handed the works of the space and writes them where the
+person said, or at its service. Its `place` is as an importing command's. The subject
+is `{ "place": "…", "works": […] }`, each work as a `work` command's is handed its
+own, with `bodies` - the newest text of each role - and `release`, or `null` for a work
+that goes out nowhere. Answer with the `files` you made and a `message`.
 
 ## Signing in to a service
 

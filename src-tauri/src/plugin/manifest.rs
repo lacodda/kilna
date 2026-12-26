@@ -34,7 +34,11 @@ pub struct Manifest {
     pub repository: Option<String>,
     /// Actions the plugin offers. Each becomes a button where its point of
     /// extension is drawn.
-    #[serde(default)]
+    ///
+    /// One whose target this kilna does not have is left out, and the rest
+    /// still run (v1.40): until then a plugin that learnt a new place was no
+    /// plugin at all to a kilna one version older.
+    #[serde(default, deserialize_with = "known_commands")]
     pub commands: Vec<Command>,
     /// What the person can set for it (v0.108). The window draws them, keeps
     /// what was set, and hands every run the values (ADR 0075).
@@ -126,6 +130,18 @@ impl Manifest {
             return Some(
                 Reason::of("plugins.why.commandTwice").param("command", command.key.as_str()),
             );
+        }
+        for command in &self.commands {
+            let Some(Place::File { extensions }) = &command.place else {
+                continue;
+            };
+            if let Some(ending) = extensions.iter().find(|ending| !is_ending(ending)) {
+                return Some(
+                    Reason::of("plugins.why.badPlace")
+                        .param("command", command.key.as_str())
+                        .param("ending", ending.as_str()),
+                );
+            }
         }
         let mut settings = BTreeSet::new();
         for setting in &self.settings {
@@ -342,6 +358,44 @@ pub struct Command {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     #[ts(as = "Option<bool>", optional)]
     pub batch: bool,
+    /// The file or the folder an `import` command reads, or an `export` one
+    /// writes (v1.40, ADR 0217): the person chooses it before the run. None
+    /// for a command that reads its service, and for every other target.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub place: Option<Place>,
+}
+
+/// What on this machine an importing or exporting command is about.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+#[serde(tag = "type", rename_all = "snake_case")]
+#[ts(rename = "PluginPlace")]
+pub enum Place {
+    /// One file. `extensions` are the endings the system's dialog offers,
+    /// without the dot; none offers every file.
+    File {
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        #[ts(as = "Option<Vec<String>>", optional)]
+        extensions: Vec<String>,
+    },
+    Folder,
+}
+
+/// The commands of a manifest whose target this kilna has.
+fn known_commands<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> std::result::Result<Vec<Command>, D::Error> {
+    Vec::<Value>::deserialize(deserializer)?
+        .into_iter()
+        .filter(|command| {
+            // A target that is no word at all is a mistake, not a new place.
+            command
+                .get("target")
+                .and_then(Value::as_str)
+                .is_none_or(|target| Target::deserialize(Value::from(target)).is_ok())
+        })
+        .map(|command| Command::deserialize(command).map_err(serde::de::Error::custom))
+        .collect()
 }
 
 /// What a command may take when its manifest names no allowance: two minutes,
@@ -397,6 +451,13 @@ pub enum Target {
     /// and the `source` it reworks; the takes it offers wait on the trial,
     /// each with the link it is heard at.
     Trial,
+    /// Offered in Settings - Data (v1.40, ADR 0217): reads a file, a folder
+    /// or its service, and says what it `found`. It writes nothing: kilna
+    /// shows whose each row is, and brings in what the person ticks.
+    Import,
+    /// Offered in Settings - Data (v1.40, ADR 0217): handed the works of the
+    /// space, writes them where the person said.
+    Export,
 }
 
 impl Target {
@@ -449,6 +510,32 @@ mod tests {
             serde_json::from_str(r#"{"protocol_version":1,"name":"demo","version":"0.1.0"}"#)
                 .unwrap();
         assert!(plain.publish.is_none());
+    }
+
+    /// A target of a later kilna is no reason to lose the plugin whole; a
+    /// command that names none is still a mistake.
+    #[test]
+    fn a_command_of_a_place_unknown_here_is_left_out_alone() {
+        let raw = r#"{"protocol_version":1,"name":"demo","version":"0.1.0","commands":[
+            {"key":"bring","label":"Bring","target":"import","place":{"type":"file","extensions":["csv"]}},
+            {"key":"later","label":"Later","target":"hologram"}]}"#;
+        let manifest: Manifest = serde_json::from_str(raw).unwrap();
+        assert_eq!(manifest.commands.len(), 1);
+        assert_eq!(manifest.commands[0].target, Target::Import);
+        assert_eq!(
+            manifest.commands[0].place,
+            Some(Place::File {
+                extensions: vec!["csv".into()]
+            })
+        );
+        assert!(manifest.fault().is_none());
+
+        let nameless = r#"{"protocol_version":1,"name":"demo","version":"0.1.0",
+            "commands":[{"key":"bring","label":"Bring"}]}"#;
+        assert!(serde_json::from_str::<Manifest>(nameless).is_err());
+        let dotted = raw.replace("csv", ".csv");
+        let manifest: Manifest = serde_json::from_str(&dotted).unwrap();
+        assert_eq!(manifest.fault().unwrap().key, "plugins.why.badPlace");
     }
 
     #[test]
@@ -748,15 +835,5 @@ mod tests {
         assert_eq!(manifest.commands[0].target, Target::Score);
         assert!(manifest.commands[0].target.is_work());
         assert_eq!(manifest.commands[0].labels["ru"], "Оценить");
-    }
-
-    #[test]
-    fn an_unknown_target_is_refused_rather_than_guessed() {
-        let raw = r#"{
-            "protocol_version": 1, "name": "demo", "version": "0.1.0",
-            "commands": [{"key": "x", "label": "X", "target": "somewhere_else"}]
-        }"#;
-
-        assert!(serde_json::from_str::<Manifest>(raw).is_err());
     }
 }

@@ -188,25 +188,36 @@ pub fn is_link_at(url: &str, links: &[String]) -> bool {
 /// The window reads a pasted link the same way before the press (`readLink`),
 /// and both are held to one table of cases, `src/lib/releaseLink.cases.json`.
 pub fn door_of_link<'d>(url: &str, doors: &'d [ReleaseKind]) -> Option<&'d ReleaseKind> {
-    let mut best: Option<(&ReleaseKind, (usize, usize))> = None;
-    let mut tied = false;
-    for door in doors {
-        for pattern in door.links.iter().filter(|pattern| link_fits(url, pattern)) {
-            let weight = match pattern.find('/') {
-                Some(at) => (at, pattern.len() - at),
-                None => (pattern.len(), 0),
-            };
-            match best {
-                Some((_, held)) if weight < held => {}
-                Some((holder, held)) if weight == held => tied |= holder.key != door.key,
-                _ => {
-                    best = Some((door, weight));
-                    tied = false;
-                }
-            }
-        }
+    match doors_of_link(url, doors).as_slice() {
+        [only] => Some(only),
+        _ => None,
     }
-    best.filter(|_| !tied).map(|(door, _)| door)
+}
+
+/// The doors a link names equally well, in the profile's order: two where a
+/// kind goes out to one place in two ways, as a video and as a premiere.
+pub fn doors_of_link<'d>(url: &str, doors: &'d [ReleaseKind]) -> Vec<&'d ReleaseKind> {
+    let weighed: Vec<(&ReleaseKind, (usize, usize))> = doors
+        .iter()
+        .filter_map(|door| {
+            let nearest = door
+                .links
+                .iter()
+                .filter(|pattern| link_fits(url, pattern))
+                .map(|pattern| match pattern.find('/') {
+                    Some(at) => (at, pattern.len() - at),
+                    None => (pattern.len(), 0),
+                })
+                .max()?;
+            Some((door, nearest))
+        })
+        .collect();
+    let best = weighed.iter().map(|(_, weight)| *weight).max();
+    weighed
+        .into_iter()
+        .filter(|(_, weight)| Some(*weight) == best)
+        .map(|(door, _)| door)
+        .collect()
 }
 
 /// Whether `pattern` is a link pattern a door can name: a host with a dot

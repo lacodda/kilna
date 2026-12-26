@@ -413,6 +413,13 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::exchange::intake::IntakeRequest,
         kilna_lib::exchange::intake::IntakeFound,
         kilna_lib::exchange::intake::IntakeBrought,
+        kilna_lib::plugin::Found,
+        kilna_lib::plugin::manifest::Place,
+        kilna_lib::commands::finds::PluginRead,
+        kilna_lib::commands::finds::PluginWrote,
+        kilna_lib::exchange::finds::Find,
+        kilna_lib::exchange::finds::ChosenFind,
+        kilna_lib::exchange::finds::FindsKept,
         kilna_lib::exchange::import::ImportReport,
         // upkeep.rs
         kilna_lib::exchange::backup::KeptBackup,

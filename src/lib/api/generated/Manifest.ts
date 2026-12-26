@@ -21,6 +21,10 @@ repository?: string,
 /**
  * Actions the plugin offers. Each becomes a button where its point of
  * extension is drawn.
+ *
+ * One whose target this kilna does not have is left out, and the rest
+ * still run (v1.40): until then a plugin that learnt a new place was no
+ * plugin at all to a kilna one version older.
  */
 commands: Array<Command>, 
 /**
