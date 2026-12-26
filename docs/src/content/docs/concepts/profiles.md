@@ -104,15 +104,17 @@ the whole document, laid out in parts:
 - **The craft** — the kinds of work and the order they are offered in, the
   kinds of collection and the fields each keeps, the flags and the stops of
   the stage dial, the order of
-  the style dictionary's types, the pace, the cover ideas and the guard of
-  repeats.
+  the style dictionary's types, the [boards](/kilna/reference/profile-document/#boards)
+  a conception is laid out on (since v1.40), the pace, the cover ideas and the
+  guard of repeats.
 - **One part per kind of work** — its icon and colour, the tabs of its card
   (put in order, and hidden where its works do without them, since v1.40), its
   statuses and what each means to the
   automation, its version roles, its axes (weight, scale, the kind of answer,
   what the axis asks, the answers of a choice, the rubric), its tiers, its
-  kinds of release and how each weighs the axes, what a release needs before
-  it goes out, and the words of its storyboard.
+  kinds of release and how each weighs the axes, what a release goes out as,
+  field by field, and what it needs before it goes out. And
+  [what its works have](#what-works-of-a-kind-have) beside their text.
 - **Fields** — what a work carries beside its text: each field's type, the
   kinds that have it, the answers of a choice, and what the
   [register](/kilna/guides/the-register/#titles-pictures-and-sound) reads it
@@ -122,7 +124,7 @@ the whole document, laid out in parts:
   a public text) and, for a section of relations, the kinds of card it
   gathers. A plain kind of note is made a card here - its notes move to the
   Canon screen - and the kinds of relation between cards are named here
-  (since v0.203).
+  (since v0.203). A new kind of card is added here too (since v1.40).
 - **Vibe** — the words of the vibe a work carries: its moods, characters and
   complexities.
 - **Actions** — the assistant's actions: the message, the method, what the
@@ -142,6 +144,31 @@ is in carries a mark, so Save is never a surprise.
 Existing works keep the status and kind they were given even if you later
 edit the vocabulary that named them: an old value stays visible rather than
 being silently rewritten when the profile changes underneath it.
+
+## What works of a kind have
+
+Since v1.40 the forms a kind of work may have are switched on and off on the
+kind's own part of the editor:
+
+- **Storyboard** — scenes with their kinds of shot, layers and prompt blocks,
+  all named under the switch, and **how long a scene lasts**: the assistant
+  keeps to it, and the storyboard names the scenes that do not.
+- **Cover** and **Frame** — the picture a release goes out with, and the still a
+  track plays under.
+- **Conception** — the brief, the field it is refined into, what goes to the
+  writer with it, and the boards it is laid out on.
+- **Trials** — the board an experiment is run on, where a kept trial goes, and
+  what every trial must keep.
+- **Excerpt** — works of the kind are a piece of a longer one.
+
+**Switching a form off takes nothing from the works that have something in it.**
+They keep it, with its tab, and the switch says how many they are. The
+assistant's actions that work with the form are not offered while it is off, and
+are again when it is back. Your choice stays: a new version of kilna does not
+switch it on again.
+
+A storyboard switched on starts with the words another kind of the profile has;
+a conception, with a version for its brief.
 
 ## What it stands on
 

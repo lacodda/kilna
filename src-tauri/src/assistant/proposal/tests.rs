@@ -616,4 +616,14 @@ fn the_scenes_instruction_names_the_kinds_words_and_the_change() {
 
     let added = scenes_instruction(kind, BoardChange::Add, None, None);
     assert!(added.contains("leave `position` out"), "{added}");
+
+    // How long a scene lasts is said only where the kind says it.
+    assert!(!whole.contains("A scene lasts"), "{whole}");
+    let mut timed = kind.clone();
+    timed.scene_seconds = Some(crate::profile::config::SceneSeconds { min: 2.0, max: 8.0 });
+    let whole = scenes_instruction(&timed, BoardChange::Replace, None, None);
+    assert!(
+        whole.contains("A scene lasts from 2 to 8 seconds"),
+        "{whole}"
+    );
 }

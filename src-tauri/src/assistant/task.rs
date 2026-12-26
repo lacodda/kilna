@@ -277,7 +277,7 @@ fn compose_with_pair(
         .and_then(sendable)?;
 
     let work = work::get(conn, work_id)?.ok_or_else(|| Error::not_found("work", work_id))?;
-    if !template.applies_to(&work.kind) {
+    if !profile.config.offers(template, &work.kind) {
         return Err(Error::refused("task.wrongKindForAction")
             .param("action", template.label.as_str())
             .param("kind", work.kind.clone()));
@@ -1381,7 +1381,7 @@ pub fn compose_for_release(
         .ok_or_else(|| Error::not_found("release", release_id))?;
     let work = work::get(conn, &release.work_id)?
         .ok_or_else(|| Error::not_found("work", &release.work_id))?;
-    if !template.applies_to(&work.kind) {
+    if !profile.config.offers(template, &work.kind) {
         return Err(Error::refused("task.wrongKindForAction")
             .param("action", template.label.as_str())
             .param("kind", work.kind.clone()));
@@ -1484,7 +1484,7 @@ pub fn compose_for_cover(
         return Err(Error::refused("task.notCoverAction").param("action", template.label.as_str()));
     }
     let work = work::get(conn, work_id)?.ok_or_else(|| Error::not_found("work", work_id))?;
-    if !template.applies_to(&work.kind) || !profile.config.vocabulary(&work.kind).cover {
+    if !profile.config.offers(template, &work.kind) {
         return Err(Error::refused("task.wrongKindForAction")
             .param("action", template.label.as_str())
             .param("kind", work.kind.clone()));
@@ -1685,7 +1685,7 @@ pub fn compose_for_lab(
         return Err(Error::refused("task.notLabAction").param("action", template.label.as_str()));
     }
     let work = work::get(conn, work_id)?.ok_or_else(|| Error::not_found("work", work_id))?;
-    if !template.applies_to(&work.kind) || profile.config.lab(&work.kind).is_none() {
+    if !profile.config.offers(template, &work.kind) {
         return Err(Error::refused("task.wrongKindForAction")
             .param("action", template.label.as_str())
             .param("kind", work.kind.clone()));
@@ -1802,7 +1802,7 @@ pub fn compose_for_board(
         return Err(Error::refused("task.notBoardAction").param("action", template.label.as_str()));
     }
     let work = work::get(conn, work_id)?.ok_or_else(|| Error::not_found("work", work_id))?;
-    if !template.applies_to(&work.kind) {
+    if !profile.config.offers(template, &work.kind) {
         return Err(Error::refused("task.wrongKindForAction")
             .param("action", template.label.as_str())
             .param("kind", work.kind.clone()));

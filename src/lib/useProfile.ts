@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react'
+import { offeredOn } from '@/lib/actions'
 import { useQuery } from '@tanstack/react-query'
 import i18n from '@/i18n'
 import type {
@@ -11,6 +12,7 @@ import type {
   PromptTemplate,
   ReleaseKind,
   SceneBlock,
+  SceneSeconds,
   Status,
   StyleType,
   Tier,
@@ -75,6 +77,8 @@ export interface Vocabulary {
   frame: boolean
   /** What a work of this kind is called when it is made from another. */
   made_title: Label | null
+  /** How long a scene of the kind's board lasts, where it says (v1.40). */
+  scene_seconds: SceneSeconds | null
 }
 
 const NOTHING: Vocabulary = {
@@ -89,6 +93,7 @@ const NOTHING: Vocabulary = {
   cover: false,
   frame: false,
   made_title: null,
+  scene_seconds: null,
 }
 
 /**
@@ -115,6 +120,7 @@ export function vocabularyOf(config: ProfileConfig, kind: string | undefined): V
     cover: found.cover ?? false,
     frame: found.frame ?? false,
     made_title: found.made_title ?? null,
+    scene_seconds: found.scene_seconds ?? null,
   }
 }
 
@@ -159,7 +165,8 @@ export function releaseActionOf(
     (prompt) =>
       prompt.scope === 'release' &&
       prompt.produces === 'release' &&
-      ((prompt.kinds ?? []).length === 0 || (kind !== undefined && prompt.kinds!.includes(kind))),
+      kind !== undefined &&
+      offeredOn(config, prompt, kind),
   )
 }
 

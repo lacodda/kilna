@@ -329,6 +329,9 @@ and lists what is missing:
 - **A hole or an overlap** between two scenes, with how big it is.
 - **Scenes with no seconds**, counted once rather than listed, while the
   board is only partly timed.
+- **A scene shorter or longer than a scene here lasts**, where the kind says how
+  long that is (**Settings › Profile**, since v1.40): a generator that makes
+  eight seconds makes no twelve.
 - **The board and the work's length** parting company.
 
 **A stretch saying the same thing is one line.** A board moves through its

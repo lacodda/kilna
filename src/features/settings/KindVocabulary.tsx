@@ -3,13 +3,9 @@ import type { ProfileConfig, WorkKind } from '@/lib/api/types'
 import { fileRuleProblem, folderProblem } from '@/lib/folder'
 import { AxesEditor } from '@/features/settings/AxesEditor'
 import { CheckedInput } from '@/features/settings/CheckedInput'
+import { KindForms } from '@/features/settings/KindForms'
 import { KindLook } from '@/features/settings/KindLook'
-import {
-  ReleaseKindsEditor,
-  RolesEditor,
-  StatusesEditor,
-  WordsEditor,
-} from '@/features/settings/KindWords'
+import { ReleaseKindsEditor, RolesEditor, StatusesEditor } from '@/features/settings/KindWords'
 import { OwnBlock } from '@/features/settings/OwnBlock'
 import { PublicationEditor } from '@/features/settings/PublicationEditor'
 import { ReadinessEditor } from '@/features/settings/ReadinessEditor'
@@ -46,13 +42,13 @@ export function KindVocabulary({
   const at = (what: string) => (key: string) => problemsAt(['workKind', kind.key], [what, key])
   const place = `work_kinds/${kind.key}`
   const { onlyOwn } = useFooting()
-  const hasBoard = (kind.shot_types ?? []).length > 0 || (kind.scene_blocks ?? []).length > 0
 
   return (
     <section className="flex flex-col gap-5">
       {/* What tells the kind from another, and the card its works open as
           (v1.40, ADR 0210). */}
       <KindLook config={config} kind={kind} onChange={onChange} />
+      <KindForms config={config} kind={kind} onChange={onChange} />
       <StatusesEditor
         at={`${place}/statuses`}
         statuses={kind.statuses ?? []}
@@ -84,11 +80,11 @@ export function KindVocabulary({
         problems={at('releaseKind')}
       />
       {/* What a release of each kind says about itself. Under the release
-          kinds because that is what it belongs to, and only for the kinds
-          that have any: a profile that says nothing about its releases
-          should show an empty screen, not an invitation. */}
-      {!onlyOwn && (kind.release_kinds ?? []).some((entry) => (entry.fields ?? []).length > 0) && (
+          kinds because that is what it belongs to: a kind that goes out
+          nowhere has none to fill in. */}
+      {!onlyOwn && (kind.release_kinds ?? []).length > 0 && (
         <ReleaseFieldsEditor
+          at={place}
           kinds={kind.release_kinds ?? []}
           onChange={(release_kinds) => onChange({ release_kinds })}
         />
@@ -131,37 +127,6 @@ export function KindVocabulary({
           onCommit={(text) => onChange({ file: text.trim() === '' ? null : text.trim() })}
         />
       </OwnBlock>
-      {/* The storyboard's words, for a kind that has a board: a song has
-          none and shows nothing here. A board itself is a fact of the kind's
-          shape - its works have a Scenes tab - and is given in the profile
-          document; its words are edited here. */}
-      {hasBoard && (
-        <>
-          <WordsEditor
-            at={`${place}/shot_types`}
-            label={t('editor.shotTypes')}
-            entries={kind.shot_types ?? []}
-            onChange={(shot_types) => onChange({ shot_types })}
-            make={(key) => ({ key, label: key })}
-          />
-          <WordsEditor
-            at={`${place}/layers`}
-            label={t('editor.layers')}
-            help={t('editor.layersHint')}
-            entries={kind.layers ?? []}
-            onChange={(layers) => onChange({ layers })}
-            make={(key) => ({ key, label: key })}
-          />
-          {(kind.scene_blocks ?? []).length > 0 && (
-            <WordsEditor
-              at={`${place}/scene_blocks`}
-              label={t('editor.sceneBlocks')}
-              entries={kind.scene_blocks ?? []}
-              onChange={(scene_blocks) => onChange({ scene_blocks })}
-            />
-          )}
-        </>
-      )}
     </section>
   )
 }

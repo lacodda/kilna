@@ -481,6 +481,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
             commands::works::catalogue,
             commands::works::shown_vibe,
             commands::works::card_counts,
+            commands::works::forms_held,
             commands::works::work_timeline,
             commands::works::clone_work,
             commands::versions::list_versions,

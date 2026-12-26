@@ -11,7 +11,7 @@ import type {
   PromptTemplate,
   WorkedIn,
 } from '@/lib/api/types'
-import { isButton } from '@/lib/actions'
+import { isButton, offeredOn } from '@/lib/actions'
 
 /**
  * The boards of a work's conception (v0.99, ADR 0065), as the window reads
@@ -262,7 +262,8 @@ export function boardActionOf(
       (prompt) =>
         prompt.scope === 'board' &&
         prompt.produces?.trim() === `cards:${board}` &&
-        ((prompt.kinds ?? []).length === 0 || (kind !== undefined && prompt.kinds!.includes(kind))),
+        kind !== undefined &&
+        offeredOn(config, prompt, kind),
     )
 }
 

@@ -1125,14 +1125,10 @@ fn an_action_about_a_cover_is_held_to_boards() {
     about.produces = Some("cover-ideas".into());
     about.kinds = vec!["song".into()];
     config.prompts = vec![about.clone()];
-    assert!(
-        config
-            .validate()
-            .iter()
-            .any(|p| p.contains("is about a cover, but `song` has no cover")),
-        "{:?}",
-        config.validate()
-    );
+    assert!(config.validate().is_empty(), "{:?}", config.validate());
+    assert!(!config.offers(&about, "song"), "a song has no cover");
+    about.kinds = vec!["video".into()];
+    assert!(config.offers(&about, "video"));
 
     let mut loose = action("Ideas for {title}: {ideas}");
     loose.produces = Some("cover-ideas".into());
@@ -1238,15 +1234,10 @@ fn an_action_about_a_board_is_held_to_the_board() {
     about.produces = Some("cards:scenarios".into());
     about.kinds = vec!["audio".into()];
     config.prompts = vec![about.clone()];
-    let problems = config.validate().join("\n");
-    assert!(
-        problems.contains("`audio` lays out no such board"),
-        "{problems}"
-    );
-    assert!(
-        problems.contains("reads `{conception}`, but `audio` is not prepared"),
-        "{problems}"
-    );
+    assert!(config.validate().is_empty(), "{:?}", config.validate());
+    assert!(!config.offers(&about, "audio"), "it lays out no such board");
+    about.kinds = vec!["song".into()];
+    assert!(config.offers(&about, "song"));
 
     let mut loose = action("Ideas for {title}: {cards}");
     loose.produces = Some("cards:scenarios".into());
@@ -1928,19 +1919,46 @@ fn an_action_with_a_hole_in_it_is_refused_at_save() {
             .any(|p| p.contains("produces `version:critique`, but `video` has no `critique` role")),
         "{problems:?}"
     );
+}
 
+/// An action works with what a kind may lack - a storyboard, a cover, a
+/// conception, a board of trials: it is not offered where that is missing,
+/// and the profile saves all the same (v1.40, ADR 0211).
+#[test]
+fn an_action_is_not_offered_on_a_kind_that_lacks_what_it_works_with() {
     let mut config = studio();
-    let mut a = action("{scenes}");
-    a.kinds = vec!["song".into()];
-    config.prompts = vec![a];
-    assert!(
+    for action in &config.prompts {
+        for kind in &action.kinds {
+            assert!(config.offers(action, kind), "{} on {kind}", action.key);
+        }
+    }
+    for kind in &mut config.work_kinds {
+        kind.shot_types.clear();
+        kind.layers.clear();
+        kind.scene_blocks.clear();
+        kind.cover = false;
+        kind.conception = None;
+        kind.lab = None;
+    }
+    assert!(config.validate().is_empty(), "{:?}", config.validate());
+    let offered = |key: &str| {
+        let action = config.prompts.iter().find(|one| one.key == key).unwrap();
         config
-            .validate()
+            .work_kinds
             .iter()
-            .any(|p| p.contains("reads `{scenes}`, but `song` has no storyboard")),
-        "{:?}",
-        config.validate()
-    );
+            .any(|kind| config.offers(action, &kind.key))
+    };
+    for key in [
+        "storyboard",
+        "prompts",
+        "cover-ideas",
+        "propose-trials",
+        "refine",
+        "research",
+    ] {
+        assert!(!offered(key), "{key}");
+    }
+    assert!(offered("critique"));
 }
 
 #[test]

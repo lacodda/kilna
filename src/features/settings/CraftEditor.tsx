@@ -16,6 +16,7 @@ import { GuardEditor } from '@/features/settings/GuardEditor'
 import { KeyedList } from '@/features/settings/KeyedList'
 import { useColourOptions, WordsEditor } from '@/features/settings/KindWords'
 import { LabelInput } from '@/features/settings/LabelInput'
+import { BoardsEditor } from '@/features/settings/BoardsEditor'
 import { CollectionFieldsEditor } from '@/features/settings/MetaFieldsEditor'
 import { OwnBlock } from '@/features/settings/OwnBlock'
 import { RhythmEditor } from '@/features/settings/RhythmEditor'
@@ -167,6 +168,29 @@ export function CraftEditor({
           problems={(key) => problemsAt(['styleType', key])}
         />
       )}
+
+      {/* A board taken out leaves the conceptions that laid it out. */}
+      <BoardsEditor
+        boards={config.boards ?? []}
+        onChange={(boards) =>
+          patch({
+            boards,
+            work_kinds: config.work_kinds.map((kind) =>
+              kind.conception?.boards?.some((key) => !boards.some((board) => board.key === key))
+                ? {
+                    ...kind,
+                    conception: {
+                      ...kind.conception,
+                      boards: kind.conception.boards.filter((key) =>
+                        boards.some((board) => board.key === key),
+                      ),
+                    },
+                  }
+                : kind,
+            ),
+          })
+        }
+      />
 
       <OwnBlock fields={['rhythm']} of={config} onChange={patch}>
         <RhythmEditor config={config} onChange={(rhythm) => patch({ rhythm })} />

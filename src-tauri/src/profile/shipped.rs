@@ -236,7 +236,7 @@ impl Ledger {
         self.given.get(&(collection.to_owned(), key.to_owned()))
     }
 
-    fn set(&mut self, collection: &str, key: &str, given: Option<Given>) {
+    pub(super) fn set(&mut self, collection: &str, key: &str, given: Option<Given>) {
         let at = (collection.to_owned(), key.to_owned());
         if self.given.get(&at) == given.as_ref() {
             return;
@@ -579,7 +579,7 @@ fn settled(
         };
         ledger.set(&one.collection, &one.key, next);
     }
-    Ok(())
+    super::parts::note(ledger, stored, shipped, whole)
 }
 
 /// Where an entry of a list stands against what ships.

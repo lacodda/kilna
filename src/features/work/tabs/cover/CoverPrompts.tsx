@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, ScanSearch } from 'lucide-react'
 import { startTask } from '@/lib/api/assistant'
-import { isButton } from '@/lib/actions'
+import { isButton, offeredOn } from '@/lib/actions'
 import { keys } from '@/lib/query/keys'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { useAssistant } from '@/lib/useAssistant'
@@ -164,13 +164,10 @@ export function CoverPromptBar({
   const { copied, whole } = useCopied(view, change)
   // The profile's action that reads this prompt for contradictions, found by
   // what it reads rather than by its key: a profile names its own.
-  const check = useProfile()
-    .config.prompts.filter(isButton)
-    .find(
-      (prompt) =>
-        prompt.template.includes('{cover_prompt}') &&
-        (prompt.kinds == null || prompt.kinds.length === 0 || prompt.kinds.includes(kind)),
-    )
+  const { config } = useProfile()
+  const check = config.prompts
+    .filter(isButton)
+    .find((prompt) => prompt.template.includes('{cover_prompt}') && offeredOn(config, prompt, kind))
   const assistant = useAssistant()
   const start = useAppMutation({
     mutationFn: (action: string) => startTask(workId, action),

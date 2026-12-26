@@ -8,6 +8,7 @@ import type { Label } from "./Label";
 import type { Need } from "./Need";
 import type { ReleaseKind } from "./ReleaseKind";
 import type { SceneBlock } from "./SceneBlock";
+import type { SceneSeconds } from "./SceneSeconds";
 import type { Status } from "./Status";
 import type { Tier } from "./Tier";
 import type { VersionRole } from "./VersionRole";
@@ -77,6 +78,12 @@ layers?: Array<Kind>,
  * negative — each edited and copied on its own.
  */
 scene_blocks?: Array<SceneBlock>, 
+/**
+ * How long a scene of this kind's board lasts (v1.40): what the assistant
+ * keeps to when it gives seconds, and what the board's check names a
+ * scene by that does not. Absent is any length.
+ */
+scene_seconds?: SceneSeconds | null, 
 /**
  * Whether a work of this kind goes out under a cover it builds itself - a
  * clip, an audio release, a short - and so has the Cover tab. The

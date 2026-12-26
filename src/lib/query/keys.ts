@@ -400,6 +400,8 @@ export const keys = {
   // list of which writes move which number. One cheap query refetched too
   // often is cheaper than a count left stale by the list that forgot it.
   cardCounts: (workId: string) => ['journal', 'counts', workId] as const,
+  /** What the works of each kind hold, form by form (v1.40). */
+  formsHeld: ['journal', 'forms'] as const,
 
   // One coarse prefix over every chat list: a finished run moves captions and
   // prices in the card's list and the drawer's alike.

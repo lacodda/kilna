@@ -44,9 +44,9 @@ describe('one kind of work', () => {
 
   it('reads a kind the profile does not know as empty rather than as another', () => {
     const nothing = vocabularyOf(studio, 'sculpture')
-    const { cover, frame, made_title, ...lists } = nothing
+    const { cover, frame, made_title, scene_seconds, ...lists } = nothing
     expect(Object.values(lists).every((list) => list.length === 0)).toBe(true)
-    expect([cover, frame, made_title]).toEqual([false, false, null])
+    expect([cover, frame, made_title, scene_seconds]).toEqual([false, false, null, null])
     expect(vocabularyOf(studio, undefined)).toEqual(nothing)
   })
 

@@ -167,6 +167,7 @@ import { getVersion, listVersions } from '@/lib/api/versions'
 import { nextPair, scoreCalibration, workPlaces } from '@/lib/api/pairs'
 import {
   cardCounts,
+  formsHeld,
   catalogue,
   shownVibe,
   coverView,
@@ -259,6 +260,7 @@ export const queries = {
     queryOptions({ queryKey: keys.nextPair(kind), queryFn: () => nextPair(kind) }),
   workPlaces: (kind: string) =>
     queryOptions({ queryKey: keys.workPlaces(kind), queryFn: () => workPlaces(kind) }),
+  formsHeld: () => queryOptions({ queryKey: keys.formsHeld, queryFn: formsHeld }),
   cardCounts: (workId: string) =>
     queryOptions({ queryKey: keys.cardCounts(workId), queryFn: () => cardCounts(workId) }),
   timeline: (workId: string) =>

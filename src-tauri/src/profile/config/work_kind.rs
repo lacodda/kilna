@@ -65,6 +65,11 @@ pub struct WorkKind {
     /// negative — each edited and copied on its own.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub scene_blocks: Vec<SceneBlock>,
+    /// How long a scene of this kind's board lasts (v1.40): what the assistant
+    /// keeps to when it gives seconds, and what the board's check names a
+    /// scene by that does not. Absent is any length.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scene_seconds: Option<SceneSeconds>,
     /// Whether a work of this kind goes out under a cover it builds itself - a
     /// clip, an audio release, a short - and so has the Cover tab. The
     /// cover's parts are the application's since v0.88 (ADR 0049): the
@@ -207,6 +212,7 @@ impl WorkKind {
             shot_types: Vec::new(),
             layers: Vec::new(),
             scene_blocks: Vec::new(),
+            scene_seconds: None,
             cover: false,
             blocks_before_v088: Vec::new(),
             frame: false,
@@ -221,6 +227,12 @@ impl WorkKind {
             excerpt: false,
             quiet: Vec::new(),
         }
+    }
+
+    /// Whether works of the kind have a storyboard: words to call its shots
+    /// by, or prompts to write scene by scene.
+    pub fn has_storyboard(&self) -> bool {
+        !self.shot_types.is_empty() || !self.scene_blocks.is_empty()
     }
 
     /// Whether a work of this kind goes out itself - names a kind of
@@ -430,6 +442,16 @@ impl WorkKind {
             Reason::of("place.tabs").param("in", place.clone()),
             self.tabs.iter().map(|t| t.key.clone()),
         );
+        if let Some(SceneSeconds { min, max }) = self.scene_seconds
+            && !(min > 0.0 && max >= min && max.is_finite())
+        {
+            problems.push(
+                Reason::of("problem.sceneSeconds")
+                    .param("place", place.clone())
+                    .param("min", min)
+                    .param("max", max),
+            );
+        }
         if let Some(colour) = &self.colour
             && !is_colour(colour)
         {
@@ -833,6 +855,13 @@ impl WorkKind {
 /// roleless rather than crashing the screen it is on.
 pub(super) static NO_KIND: std::sync::LazyLock<WorkKind> =
     std::sync::LazyLock::new(|| WorkKind::new("", ""));
+
+/// The shortest and the longest a scene lasts, in seconds.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize, ts_rs::TS)]
+pub struct SceneSeconds {
+    pub min: f64,
+    pub max: f64,
+}
 
 /// One prompt block a scene carries: a still frame, an animation, a
 /// negative. The key is what the scene stores its text under and what a

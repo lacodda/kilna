@@ -193,6 +193,16 @@ pub fn works_media(
     work::media::of_profile(&conn, &active(&conn)?)
 }
 
+/// How many works of each kind hold something in each form the kind may have
+/// - a storyboard, a cover - for the editor that switches them (v1.40).
+#[tauri::command(async)]
+pub fn forms_held(
+    state: State<'_, AppState>,
+) -> Result<std::collections::BTreeMap<String, work::forms::FormsHeld>> {
+    let conn = state.conn();
+    work::forms::held(&conn, &active(&conn)?)
+}
+
 /// The number beside each of a work's tabs, in one answer.
 #[tauri::command]
 pub fn card_counts(state: State<'_, AppState>, work_id: String) -> Result<card::Counts> {

@@ -22,6 +22,13 @@ export type Standing = 'base' | 'own' | 'added'
 
 const listName = (at: string) => at.split('/').at(-1) ?? at
 
+/** The field of an entry that is a list of rows of its own. */
+const OWN_LISTS: Readonly<Record<string, string>> = {
+  collection_kinds: 'fields',
+  release_kinds: 'fields',
+  note_kinds: 'sections',
+}
+
 /**
  * What a row of a list shows of its entry: all of it, but for the parts that
  * are lists of their own elsewhere on the screen. A kind of work is its word
@@ -30,7 +37,7 @@ const listName = (at: string) => at.split('/').at(-1) ?? at
 function shown(at: string, entry: Keyed): Record<string, unknown> {
   const fields = Object.entries(entry).filter(([field]) => {
     if (listName(at) === 'work_kinds') return field === 'key' || field === 'label'
-    return !(listName(at) === 'collection_kinds' && field === 'fields')
+    return OWN_LISTS[listName(at)] !== field
   })
   return Object.fromEntries(fields)
 }
@@ -125,7 +132,20 @@ const KIND_LISTS = [
 
 /** What the editor shows beside the lists, by the part it is on. */
 const CRAFT_FIELDS = ['rhythm', 'cover_ideas', 'cover_references', 'guard'] as const
-const KIND_FIELDS = ['icon', 'colour', 'tabs', 'made_title', 'folder', 'file'] as const
+const KIND_FIELDS = [
+  'icon',
+  'colour',
+  'tabs',
+  'cover',
+  'frame',
+  'conception',
+  'lab',
+  'excerpt',
+  'scene_seconds',
+  'made_title',
+  'folder',
+  'file',
+] as const
 
 /** Every list and field a part of the editor shows. */
 function shownIn(
@@ -141,6 +161,7 @@ function shownIn(
         'marks',
         'stages',
         'style_types',
+        'boards',
       ],
       fields: CRAFT_FIELDS,
       of: '',
@@ -153,14 +174,26 @@ function shownIn(
   if (part === 'canon') {
     const cards = (config.note_kinds ?? []).filter(isCard)
     return {
-      lists: [...cards.map((kind) => `note_kinds/${kind.key}/sections`), 'relation_kinds'],
+      lists: [
+        'note_kinds',
+        ...cards.map((kind) => `note_kinds/${kind.key}/sections`),
+        'relation_kinds',
+      ],
       fields: [],
       of: '',
     }
   }
   if (part.startsWith('kind:')) {
     const at = `work_kinds/${part.slice('kind:'.length)}`
-    return { lists: KIND_LISTS.map((list) => `${at}/${list}`), fields: KIND_FIELDS, of: at }
+    const doors = listAt(config, `${at}/release_kinds`)
+    return {
+      lists: [
+        ...KIND_LISTS.map((list) => `${at}/${list}`),
+        ...doors.map((door) => `${at}/release_kinds/${door.key}/fields`),
+      ],
+      fields: KIND_FIELDS,
+      of: at,
+    }
   }
   return { lists: [], fields: [], of: '' }
 }
@@ -175,6 +208,14 @@ export function partAt(config: ProfileConfig, at: string): Record<string, unknow
     Record<string, unknown> | undefined
 }
 
+/** The rows the editor draws of a list: the stops a profile leaves out filled
+ *  in, and of the kinds of note the cards alone. */
+function rowsOf(config: ProfileConfig, at: string): readonly Keyed[] {
+  if (at === 'stages') return stagesOf(config)
+  if (at === 'note_kinds') return (config.note_kinds ?? []).filter(isCard)
+  return listAt(config, at)
+}
+
 /** How much of a part is the base's, and how much its owner's: rows changed,
  *  added and taken out. */
 export function counted(
@@ -185,8 +226,8 @@ export function counted(
   const { lists, fields, of } = shownIn(part, mine)
   const sum = { base: 0, own: 0 }
   for (const at of lists) {
-    const theirs = at === 'stages' ? stagesOf(base) : listAt(base, at)
-    const entries = at === 'stages' ? stagesOf(mine) : listAt(mine, at)
+    const theirs = rowsOf(base, at)
+    const entries = rowsOf(mine, at)
     for (const entry of entries) {
       const standing = standingOf(
         at,

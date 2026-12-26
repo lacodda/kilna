@@ -1,5 +1,6 @@
 pub mod config;
 pub mod over;
+mod parts;
 pub mod piece;
 pub mod rebase;
 pub mod shipped;

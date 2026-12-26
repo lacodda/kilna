@@ -849,7 +849,10 @@ impl ProfileConfig {
                 );
             }
 
-            // The kinds the action is offered on: the ones it names, or all.
+            // The kinds the action names, or all. One that has not the form
+            // the action works with - a storyboard, a cover - is no problem:
+            // the action is not offered there (`ProfileConfig::offers`), and a
+            // form switched off asks for nothing else to be put right.
             let kinds: Vec<&WorkKind> = if prompt.kinds.is_empty() {
                 self.work_kinds.iter().collect()
             } else {
@@ -865,8 +868,6 @@ impl ProfileConfig {
             fn has_role<'a>(role: &'a str) -> impl Fn(&WorkKind) -> bool + 'a {
                 move |kind: &WorkKind| kind.version_roles.iter().any(|r| r.key == role)
             }
-            let has_board =
-                |kind: &WorkKind| !kind.shot_types.is_empty() || !kind.scene_blocks.is_empty();
 
             let placeholders = prompt.placeholders();
             for name in &placeholders {
@@ -910,21 +911,6 @@ impl ProfileConfig {
                 if (name == "styles" || name == "style_library") && self.style_types.is_empty() {
                     problems
                         .push(Reason::of("problem.readsNoStyles").param("place", place.clone()));
-                }
-                if name == "scenes" || name == "scene" {
-                    let missing = lacking(&has_board);
-                    if !missing.is_empty() {
-                        problems.push(
-                            by_count(
-                                missing.len(),
-                                Reason::of("problem.readsNoStoryboardOne"),
-                                Reason::of("problem.readsNoStoryboardMany"),
-                            )
-                            .param("place", place.clone())
-                            .param("placeholder", placeholder.clone())
-                            .param("kinds", missing.join(", ")),
-                        );
-                    }
                 }
             }
             let reads_scene = placeholders.iter().any(|name| name == "scene");
@@ -978,18 +964,6 @@ impl ProfileConfig {
                     }
                 }
                 Produces::Scenes(change) => {
-                    let missing = lacking(&has_board);
-                    if !missing.is_empty() {
-                        problems.push(
-                            by_count(
-                                missing.len(),
-                                Reason::of("problem.producesScenesLackedOne"),
-                                Reason::of("problem.producesScenesLackedMany"),
-                            )
-                            .param("place", place.clone())
-                            .param("kinds", missing.join(", ")),
-                        );
-                    }
                     if prompt.scope() == Scope::Scene
                         && change != crate::assistant::proposal::BoardChange::Revise
                     {
@@ -1044,8 +1018,7 @@ impl ProfileConfig {
                 Produces::Cards(_) if prompt.scope() != Scope::Board => {
                     problems.push(Reason::of("problem.cardsScope").param("place", place.clone()));
                 }
-                // A board's cards land on the board the action names, on
-                // every kind it is offered on.
+                // A board's cards land on the board the action names.
                 Produces::Cards(board) => {
                     if self.board(&board).is_none() {
                         problems.push(
@@ -1054,42 +1027,13 @@ impl ProfileConfig {
                                 .param("board", board.as_str()),
                         );
                     }
-                    let missing = lacking(&|kind: &WorkKind| {
-                        kind.conception
-                            .as_ref()
-                            .is_some_and(|conception| conception.boards.contains(&board))
-                    });
-                    if !missing.is_empty() {
-                        problems.push(
-                            by_count(
-                                missing.len(),
-                                Reason::of("problem.cardsNoBoardOne"),
-                                Reason::of("problem.cardsNoBoardMany"),
-                            )
-                            .param("place", place.clone())
-                            .param("board", board.as_str())
-                            .param("kinds", missing.join(", ")),
-                        );
-                    }
                 }
                 // The idea and the brief, refined: a revision of the brief of
-                // a work prepared on a conception, offered on such kinds only.
+                // a work prepared on a conception.
                 Produces::Conception => {
                     if prompt.scope() != Scope::Work {
                         problems.push(
                             Reason::of("problem.conceptionScope").param("place", place.clone()),
-                        );
-                    }
-                    let missing = lacking(&|kind: &WorkKind| kind.conception.is_some());
-                    if !missing.is_empty() {
-                        problems.push(
-                            by_count(
-                                missing.len(),
-                                Reason::of("problem.conceptionLackedOne"),
-                                Reason::of("problem.conceptionLackedMany"),
-                            )
-                            .param("place", place.clone())
-                            .param("kinds", missing.join(", ")),
                         );
                     }
                 }
@@ -1124,27 +1068,7 @@ impl ProfileConfig {
                 problems
                     .push(Reason::of("problem.cardsNotAboutBoard").param("place", place.clone()));
             }
-            // The conception is read only off a work prepared on one: on
-            // another kind the action would be refused every time it ran.
-            if let Some(name) = placeholders.iter().find(|name| {
-                matches!(
-                    name.as_str(),
-                    "conception" | "prepared" | "starred" | "order"
-                ) || name.starts_with("starred:")
-            }) {
-                let missing = lacking(&|kind: &WorkKind| kind.conception.is_some());
-                if !missing.is_empty() {
-                    problems.push(
-                        by_count(
-                            missing.len(),
-                            Reason::of("problem.readsConceptionLackedOne"),
-                            Reason::of("problem.readsConceptionLackedMany"),
-                        )
-                        .param("place", place.clone())
-                        .param("placeholder", format!("{{{name}}}"))
-                        .param("kinds", missing.join(", ")),
-                    );
-                }
+            for name in &placeholders {
                 if let Some(board) = name.strip_prefix("starred:")
                     && self.board(board.trim()).is_none()
                 {
@@ -1190,25 +1114,9 @@ impl ProfileConfig {
                         .param("placeholder", format!("{{{name}}}")),
                 );
             }
-            // An action about a cover's board proposes ideas for it, and is
-            // offered only where there is a board: on a kind with a cover.
-            if prompt.scope() == Scope::Cover {
-                if prompt.produces() != Produces::CoverIdeas {
-                    problems
-                        .push(Reason::of("problem.coverMustProduce").param("place", place.clone()));
-                }
-                let missing = lacking(&|kind: &WorkKind| kind.cover);
-                if !missing.is_empty() {
-                    problems.push(
-                        by_count(
-                            missing.len(),
-                            Reason::of("problem.coverLackedOne"),
-                            Reason::of("problem.coverLackedMany"),
-                        )
-                        .param("place", place.clone())
-                        .param("kinds", missing.join(", ")),
-                    );
-                }
+            // An action about a cover's board proposes ideas for it.
+            if prompt.scope() == Scope::Cover && prompt.produces() != Produces::CoverIdeas {
+                problems.push(Reason::of("problem.coverMustProduce").param("place", place.clone()));
             }
             // `{ideas}` is filled only for an action about a cover, and
             // `{choices}` for one about a cover or an experiment's board;
@@ -1224,9 +1132,8 @@ impl ProfileConfig {
                         .param("placeholder", format!("{{{name}}}")),
                 );
             }
-            // An action about an experiment's board proposes trials for it,
-            // reads the board, and is offered only where there is one: on a
-            // kind that is a lab.
+            // An action about an experiment's board proposes trials for it, and
+            // reads the board.
             let reads_trials = placeholders.iter().any(|name| name == "trials");
             if prompt.scope() == Scope::Lab {
                 if prompt.produces() != Produces::Trials {
@@ -1236,18 +1143,6 @@ impl ProfileConfig {
                 if !reads_trials {
                     problems
                         .push(Reason::of("problem.labNeverReads").param("place", place.clone()));
-                }
-                let missing = lacking(&|kind: &WorkKind| kind.lab.is_some());
-                if !missing.is_empty() {
-                    problems.push(
-                        by_count(
-                            missing.len(),
-                            Reason::of("problem.labLackedOne"),
-                            Reason::of("problem.labLackedMany"),
-                        )
-                        .param("place", place.clone())
-                        .param("kinds", missing.join(", ")),
-                    );
                 }
             } else if reads_trials {
                 problems

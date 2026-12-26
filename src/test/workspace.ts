@@ -1283,6 +1283,7 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     shown_vibe: ({ id }) => shownVibeOf(studio, id as string) ?? null,
     list_works: () => studio.works,
     get_work: ({ id }) => studio.works.find((w) => w.id === id) ?? null,
+    forms_held: () => ({}),
     card_counts: ({ workId }) => countsOf(studio, workId as string),
     work_timeline: ({ workId }) => timelineOf(studio, workId as string),
     work_tags: () => counted(studio.works.flatMap((w) => w.tags)),

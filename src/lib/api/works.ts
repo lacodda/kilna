@@ -4,6 +4,7 @@ import type {
   CardCounts,
   Cloned,
   CoverView,
+  FormsHeld,
   FrameView,
   Discarded,
   Moment,
@@ -57,6 +58,9 @@ export const shownVibe = (id: string) => invoke<ShownVibe | null>('shown_vibe', 
 /** What every work holds of its media, by id (v0.155). */
 export const worksMedia = () => invoke<Record<string, WorkMedia>>('works_media')
 /** The number beside each of a work's tabs, in one answer. */
+/** How many works of each kind hold something in each form a kind may have
+ *  (v1.40): what switching a form off leaves with them. */
+export const formsHeld = () => invoke<Record<string, FormsHeld>>('forms_held')
 export const cardCounts = (workId: string) => invoke<CardCounts>('card_counts', { workId })
 /** A work's history on one axis: versions, scores, what was made from it and
  *  when it went out, and the journal's lines no row holds (ADR 0056). */

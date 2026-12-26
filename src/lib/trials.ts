@@ -7,7 +7,7 @@ import type {
   TrialRequest,
 } from '@/lib/api/types'
 import { vocabularyOf } from '@/lib/useProfile'
-import { isButton } from '@/lib/actions'
+import { isButton, offeredOn } from '@/lib/actions'
 
 /**
  * An experiment's board of trials (v0.95, ADR 0061), as the window reads it:
@@ -211,7 +211,8 @@ export function labActionOf(
       (prompt) =>
         prompt.scope === 'lab' &&
         prompt.produces === 'trials' &&
-        ((prompt.kinds ?? []).length === 0 || (kind !== undefined && prompt.kinds!.includes(kind))),
+        kind !== undefined &&
+        offeredOn(config, prompt, kind),
     )
 }
 

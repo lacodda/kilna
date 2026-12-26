@@ -1,4 +1,4 @@
-import type { Scene, SceneBlock, SceneFrame } from '@/lib/api/types'
+import type { Scene, SceneBlock, SceneFrame, SceneSeconds } from '@/lib/api/types'
 import { FRAME, VIDEO, chosenFrame, chosenVideo, ofKind, readinessOf } from '@/lib/scenes'
 
 /*
@@ -40,6 +40,10 @@ export type ComplaintKind =
   | 'gap'
   /** This scene starts before the one before it ended. */
   | 'overlap'
+  /** Shorter than a scene of this kind lasts (v1.40). */
+  | 'tooShort'
+  /** Longer than a scene of this kind lasts. */
+  | 'tooLong'
   /** Some scenes are timed and some are not. */
   | 'untimed'
   /** The spans do not add up to the work's length. */
@@ -114,7 +118,8 @@ function isTimed(scene: Scene): boolean {
  * Everything one board has to say about itself.
  *
  * `blocks` is the kind's prompt blocks, `frames` the board's material by scene
- * id, `duration` the work's length in seconds when it has one.
+ * id, `duration` the work's length in seconds when it has one, `lasts` how long
+ * the kind says a scene may be.
  *
  * The complaints come in the board's own order — scene by scene, then the ones
  * that speak about the whole timing — because a list that jumps around is a
@@ -125,6 +130,7 @@ export function checkStoryboard(
   blocks: SceneBlock[],
   frames: Map<string, SceneFrame[]>,
   duration: number | null,
+  lasts: SceneSeconds | null = null,
 ): Storyboard {
   const complaints: Complaint[] = []
   const tally: Tally = { scenes: scenes.length, written: 0, framed: 0, filmed: 0, timed: 0 }
@@ -163,6 +169,7 @@ export function checkStoryboard(
     }
   }
 
+  if (lasts !== null) complaints.push(...lengthComplaints(scenes, lasts))
   complaints.push(...timingComplaints(scenes, duration))
 
   return {
@@ -236,6 +243,17 @@ function collapse(complaints: Complaint[]): Complaint[] {
     index = end + 1
   }
   return out
+}
+
+/** The timed scenes that last less than the kind's shortest, or more than its
+ *  longest: a generator that makes eight seconds makes no twelve. */
+function lengthComplaints(scenes: Scene[], { min, max }: SceneSeconds): Complaint[] {
+  return scenes.filter(isTimed).flatMap((scene): Complaint[] => {
+    const seconds = (scene.ends_at ?? 0) - (scene.starts_at ?? 0)
+    if (seconds < min - SAME_INSTANT) return [{ kind: 'tooShort', scene, seconds }]
+    if (seconds > max + SAME_INSTANT) return [{ kind: 'tooLong', scene, seconds }]
+    return []
+  })
 }
 
 /**

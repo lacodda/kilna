@@ -11,6 +11,13 @@ impl ProfileConfig {
         self.work_kinds.iter().find(|kind| kind.key == key)
     }
 
+    /// Whether an action is offered on works of a kind: it names the kind, and
+    /// the kind has the forms it works with. A storyboard switched off takes
+    /// its actions along, and they are back the day it is (v1.40, ADR 0211).
+    pub fn offers(&self, action: &crate::assistant::prompt::PromptTemplate, kind: &str) -> bool {
+        action.applies_to(kind) && self.kind(kind).is_none_or(|kind| action.held_by(kind))
+    }
+
     /// The kind a key names, or the refusal a window, an agent and a package
     /// all get for a kind the profile does not have.
     ///

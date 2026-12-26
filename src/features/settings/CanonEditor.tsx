@@ -84,25 +84,49 @@ export function CanonEditor({
 
   const setSections = (key: string, sections: CanonSection[]) =>
     onChange(kinds.map((kind) => (kind.key === key ? { ...kind, sections } : kind)))
-  // Off, a kind is not offered for a new card and a section is not offered
-  // to add (v0.141, FR-18 18.1); what was made of them stays.
-  const setOff = (key: string, off: boolean) =>
-    onChange(kinds.map((kind) => (kind.key === key ? { ...kind, off: off || undefined } : kind)))
 
   return (
     <section className="flex flex-col gap-5">
       <p className="text-xs text-dim">{t('editor.canon.hint')}</p>
       {cards.length === 0 && <p className="text-xs text-dim">{t('editor.canon.none')}</p>}
-      {cards.map((kind) => (
-        <div key={kind.key} className="flex flex-col gap-1.5">
-          <label className="flex items-center gap-2 text-sm">
+      {/* The kinds of card, named, put in order and added to (v1.40). One is
+          not taken out: its cards would be left without their sections. Off,
+          it is offered no more. */}
+      <KeyedList<NoteKind>
+        at="note_kinds"
+        label={t('editor.canon.kinds')}
+        help={t('editor.canon.kindsHint')}
+        entries={cards}
+        onChange={(next) => onChange(inPlace(kinds, next))}
+        make={(key) => ({
+          key,
+          label: key,
+          sections: [{ key: 'facts', label: t('editor.canon.shape.facts'), shape: 'facts' }],
+        })}
+        addLabel={t('editor.canon.addKind')}
+        taken={kinds.map((kind) => kind.key)}
+        removable={false}
+      >
+        {(kind, set) => (
+          <>
+            <LabelInput
+              className="flex-1"
+              label={kind.label}
+              onChange={(label) => set({ label: label ?? '' })}
+              aria-label={t('editor.wordOf', { key: kind.key })}
+            />
             <Switch
               checked={kind.off !== true}
-              onCheckedChange={(on) => setOff(kind.key, !on)}
+              onCheckedChange={(on) => set({ off: on ? undefined : true })}
               aria-label={t('editor.canon.kindOfferedOf', { kind: sayLabel(kind.label) })}
-            />
-            <span>{t('editor.canon.kindOffered', { kind: sayLabel(kind.label) })}</span>
-          </label>
+            >
+              {t('editor.canon.kindOffered')}
+            </Switch>
+          </>
+        )}
+      </KeyedList>
+      {cards.map((kind) => (
+        <div key={kind.key} className="flex flex-col gap-1.5">
           <KeyedList<CanonSection>
             boxed
             at={`note_kinds/${kind.key}/sections`}
@@ -269,4 +293,12 @@ export function CanonEditor({
       </KeyedList>
     </section>
   )
+}
+
+/** The kinds with the cards among them as `cards` has them, in its order, in
+ *  the places cards stood in; one more stands at the end. */
+function inPlace(kinds: NoteKind[], cards: NoteKind[]): NoteKind[] {
+  const next = [...cards]
+  const placed = kinds.map((kind) => ((kind.sections ?? []).length > 0 ? next.shift()! : kind))
+  return [...placed, ...next]
 }

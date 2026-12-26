@@ -371,9 +371,38 @@ impl PromptTemplate {
         }
     }
 
-    /// Whether the action is offered on a work of this kind.
+    /// Whether the action names this kind, or names none and so all. Whether
+    /// it is offered there is asked of the profile, which knows what the kind
+    /// has: [`ProfileConfig::offers`](crate::profile::config::ProfileConfig::offers).
     pub fn applies_to(&self, kind: &str) -> bool {
         self.kinds.is_empty() || self.kinds.iter().any(|k| k == kind)
+    }
+
+    /// Whether a kind has the forms the action reads and answers into - a
+    /// storyboard, a cover, a board of trials, a conception and the board its
+    /// cards land on (v1.40, ADR 0211). The window's `lacksOf`.
+    pub fn held_by(&self, kind: &crate::profile::config::WorkKind) -> bool {
+        let reads = self.placeholders();
+        let reads = |wanted: &[&str]| reads.iter().any(|name| wanted.contains(&name.as_str()));
+        let produces = self.produces();
+        let storyboard = matches!(produces, Produces::Scenes(_)) || reads(&["scenes", "scene"]);
+        let conception = matches!(produces, Produces::Conception)
+            || reads(&["conception", "prepared", "starred", "order"])
+            || self
+                .placeholders()
+                .iter()
+                .any(|name| name.starts_with("starred:"));
+        (!storyboard || kind.has_storyboard())
+            && (!conception || kind.conception.is_some())
+            && (self.scope() != Scope::Cover || kind.cover)
+            && (self.scope() != Scope::Lab || kind.lab.is_some())
+            && match &produces {
+                Produces::Cards(board) => kind
+                    .conception
+                    .as_ref()
+                    .is_some_and(|conception| conception.boards.contains(board)),
+                _ => true,
+            }
     }
 
     /// The placeholders the template reads, as written between the braces.

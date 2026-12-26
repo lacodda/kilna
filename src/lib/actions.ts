@@ -1,4 +1,5 @@
-import type { PromptTemplate } from '@/lib/api/types'
+import type { ProfileConfig, PromptTemplate, WorkKind } from '@/lib/api/types'
+import { type Form, hasForm } from '@/lib/kindForms'
 
 /** What a profile action is about, as the backend reads `scope`, in the order
  *  Settings offers them. */
@@ -103,8 +104,56 @@ export function gatherAction(actions: PromptTemplate[]): PromptTemplate | undefi
   return actionsOfScope(actions, 'work').find((action) => action.produces?.trim() === 'canon')
 }
 
-const forKind = (action: PromptTemplate, kind: string): boolean =>
-  action.kinds === undefined || action.kinds.length === 0 || action.kinds.includes(kind)
+const CONCEPTION = ['conception', 'prepared', 'starred', 'order']
+
+/** The forms of a kind an action reads or answers into, and so cannot do
+ *  without: a storyboard, a cover, a conception, a board of trials. The
+ *  backend's `held_by`. */
+export function needsOf(action: PromptTemplate): Form[] {
+  const reads = [...action.template.matchAll(/\{([a-z_]+)(?::[^{}]*)?\}/g)].map(
+    (found) => found[1]!,
+  )
+  const produces = action.produces?.trim() ?? ''
+  const needs: Form[] = []
+  if (
+    /^scenes(:|$)/.test(produces) ||
+    reads.some((name) => name === 'scenes' || name === 'scene')
+  ) {
+    needs.push('storyboard')
+  }
+  if (scopeOf(action) === 'cover') needs.push('cover')
+  if (/^(conception$|cards:)/.test(produces) || reads.some((name) => CONCEPTION.includes(name))) {
+    needs.push('conception')
+  }
+  if (scopeOf(action) === 'lab') needs.push('lab')
+  return needs
+}
+
+/** Whether a kind lacks what an action works with. A board of cards has to be
+ *  one its conception lays out. */
+export function lacksFor(kind: WorkKind, action: PromptTemplate): boolean {
+  const board = /^cards:(.+)$/.exec(action.produces?.trim() ?? '')?.[1]
+  return (
+    needsOf(action).some((form) => !hasForm(kind, form)) ||
+    (board !== undefined && !(kind.conception?.boards ?? []).includes(board))
+  )
+}
+
+/**
+ * Whether an action is offered on works of `kind` (v1.40, ADR 0211): the
+ * action names the kind, or names none, and the kind has what it works with.
+ * A storyboard switched off takes its actions along, and they are back the
+ * day it is.
+ */
+export function offeredOn(
+  config: Pick<ProfileConfig, 'work_kinds'>,
+  action: PromptTemplate,
+  kind: string,
+): boolean {
+  if ((action.kinds ?? []).length > 0 && !action.kinds!.includes(kind)) return false
+  const found = config.work_kinds.find((one) => one.key === kind)
+  return found === undefined || !lacksFor(found, action)
+}
 
 /**
  * The work action that writes a role's text up as prose out of picked
@@ -112,7 +161,7 @@ const forKind = (action: PromptTemplate, kind: string): boolean =>
  * and is offered on works of `kind`.
  */
 export function proseActionFor(
-  config: { prompts: PromptTemplate[] },
+  config: Pick<ProfileConfig, 'prompts' | 'work_kinds'>,
   kind: string | undefined,
   role: string,
 ): PromptTemplate | undefined {
@@ -121,7 +170,7 @@ export function proseActionFor(
     (action) =>
       action.produces?.trim() === `version:${role}` &&
       action.template.includes('{styles}') &&
-      forKind(action, kind),
+      offeredOn(config, action, kind),
   )
 }
 
@@ -130,11 +179,11 @@ const REVIEW = 'style-review'
 
 /** That action, where the profile offers it on works of `kind`. */
 export function reviewActionFor(
-  config: { prompts: PromptTemplate[] },
+  config: Pick<ProfileConfig, 'prompts' | 'work_kinds'>,
   kind: string | undefined,
 ): PromptTemplate | undefined {
   if (kind === undefined) return undefined
   return actionsOfScope(config.prompts, 'work').find(
-    (action) => action.key === REVIEW && forKind(action, kind),
+    (action) => action.key === REVIEW && offeredOn(config, action, kind),
   )
 }

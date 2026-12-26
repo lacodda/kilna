@@ -72,6 +72,28 @@ describe('what a board is still missing', () => {
     expect(board.complaints.map((complaint) => complaint.scene?.position)).toEqual([1, 2, 3, 4])
   })
 
+  it('names a scene that lasts less or more than a scene of the kind', () => {
+    const timed = (position: number, from: number, to: number) =>
+      shot(position, { starts_at: from, ends_at: to })
+    const all = [timed(1, 0, 1), timed(2, 1, 6), timed(3, 6, 18)]
+    const of = (lasts: { min: number; max: number } | null) =>
+      checkStoryboard(
+        all.map((one) => one.scene),
+        BLOCKS,
+        framesByScene(all.flatMap((one) => one.frames)),
+        18,
+        lasts,
+      )
+    expect(kinds(of(null))).toEqual([])
+    const board = of({ min: 2, max: 8 })
+    expect(
+      board.complaints.map(({ kind, scene: one, seconds }) => [kind, one?.position, seconds]),
+    ).toEqual([
+      ['tooShort', 1, 1],
+      ['tooLong', 3, 12],
+    ])
+  })
+
   it('tells a scene waiting on a verdict apart from one nobody has drawn', () => {
     // Three pictures back from the generator and none chosen is a different
     // job from a scene nobody has drawn at all: one needs a decision, the

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { ProfileConfig, PromptTemplate, SkillPreview } from '@/lib/api/types'
 import { previewSkill } from '@/lib/api/workspace'
 import { ACTION_ICON_NAMES } from '@/lib/actionIcon'
-import { scopeOf } from '@/lib/actions'
+import { lacksFor, needsOf, scopeOf } from '@/lib/actions'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { CATEGORIES } from '@/lib/skills'
 import { allOf, say as sayLabel } from '@/lib/useProfile'
@@ -44,6 +44,12 @@ export function SkillEditor({
 }) {
   const { t } = useTranslation()
   const kinds = config.work_kinds
+  // What a kind may lack that the action works with, and the kinds it names
+  // that do: it is not offered there, which is no mistake but is worth a line.
+  const needs = needsOf(action)
+  const without = kinds.filter(
+    (kind) => (action.kinds ?? []).includes(kind.key) && lacksFor(kind, action),
+  )
   const roles = allOf(config, 'version_roles')
   const boards = config.boards ?? []
   const shown = action.show_in_ui !== false
@@ -158,6 +164,15 @@ export function SkillEditor({
         <span className="text-xs text-faint">
           {(action.kinds ?? []).length === 0 ? t('editor.actionKindsAll') : ''}
         </span>
+        {needs.length > 0 && (
+          <span className="w-full text-xs text-dim">
+            {t('editor.actionNeeds', {
+              forms: needs.map((form) => t(`editor.forms.name.${form}`)).join(', '),
+            })}
+            {without.length > 0 &&
+              ` ${t('editor.actionNotOn', { kinds: without.map((kind) => sayLabel(kind.label)).join(', ') })}`}
+          </span>
+        )}
       </div>
 
       <div className="flex flex-wrap items-center gap-2">

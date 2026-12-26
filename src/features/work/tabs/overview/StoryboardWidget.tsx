@@ -29,7 +29,7 @@ export function StoryboardWidget({ work }: { work: Work }) {
   const { t } = useTranslation()
   const profile = useProfile()
   const { presentation } = useLook()
-  const blocks = vocabularyOf(profile.config, work.kind).scene_blocks
+  const { scene_blocks: blocks, scene_seconds: lasts } = vocabularyOf(profile.config, work.kind)
 
   const scenes = useQuery(queries.scenes(work.id))
   const frames = useQuery(queries.sceneFrames(work.id))
@@ -53,6 +53,7 @@ export function StoryboardWidget({ work }: { work: Work }) {
             blocks,
             framesByScene(frames.data ?? []),
             durationOf(work),
+            lasts,
           )
           const owed = (
             <Chip variant={complaints.length === 0 ? 'good' : 'warn'}>

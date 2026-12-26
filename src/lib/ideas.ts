@@ -8,7 +8,7 @@ import type {
   PromptTemplate,
   SiblingCover,
 } from '@/lib/api/types'
-import { isButton } from '@/lib/actions'
+import { isButton, offeredOn } from '@/lib/actions'
 import { coverFor } from '@/lib/cover'
 
 /**
@@ -120,7 +120,8 @@ export function coverActionOf(
       (prompt) =>
         prompt.scope === 'cover' &&
         prompt.produces === 'cover-ideas' &&
-        ((prompt.kinds ?? []).length === 0 || (kind !== undefined && prompt.kinds!.includes(kind))),
+        kind !== undefined &&
+        offeredOn(config, prompt, kind),
     )
 }
 

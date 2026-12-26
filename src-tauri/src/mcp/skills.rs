@@ -22,7 +22,7 @@ pub(super) fn guides(
     config
         .prompts
         .iter()
-        .filter(|p| kind.is_none_or(|kind| p.applies_to(kind)))
+        .filter(|p| kind.is_none_or(|kind| config.offers(p, kind)))
         .filter(|p| scope.is_none_or(|scope| scope_word(p) == scope))
         .map(|p| {
             json!({
@@ -89,7 +89,7 @@ pub(super) fn skill_document(
     let kinds: Vec<Value> = config
         .work_kinds
         .iter()
-        .filter(|k| kind.map_or_else(|| prompt.applies_to(&k.key), |kind| k.key == kind))
+        .filter(|k| kind.map_or_else(|| config.offers(prompt, &k.key), |kind| k.key == kind))
         .map(|k| {
             json!({
                 "key": k.key, "label": k.label,

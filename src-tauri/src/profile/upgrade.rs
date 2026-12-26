@@ -43,6 +43,10 @@ pub(super) fn rewrite_older_formats(conn: &Connection) -> Result<()> {
 /// order: a release kind's requirements where it states none, the storyboard's
 /// words, a kind's folder, and so on - each step says what it carries and why.
 ///
+/// A part its owner took out reads as blank too, and is told apart by the
+/// ledger: once a space has had it, it is not brought again
+/// ([`super::parts`]).
+///
 /// The lists the rule of ADR 0087 carries - the actions, statuses, stages,
 /// marks and fields - need no step to fill a part of an entry: what nobody
 /// touched is renewed whole, and beside what somebody did the shipped version
@@ -84,9 +88,10 @@ pub(super) fn carry_forward(conn: &Connection, shipped: &BuiltinProfile) -> Resu
         );
         changed = true;
     }
-    ledger.save(conn, &id, &super::shipped::origin_of(&shipped.key))?;
+    // A blank its owner made is not one to fill (ADR 0211).
+    let standard = super::parts::left_in(&shipped.config, &config, &ledger)?;
     for step in UPGRADE {
-        if (step.carry)(&mut config, &shipped.config) {
+        if (step.carry)(&mut config, &standard) {
             // Said, because an upgrade that changed a person's profile at
             // start is the first thing to look for when a word moved.
             crate::log::info(
@@ -96,6 +101,9 @@ pub(super) fn carry_forward(conn: &Connection, shipped: &BuiltinProfile) -> Resu
             changed = true;
         }
     }
+
+    super::parts::note(&mut ledger, &config, &shipped.config, false)?;
+    ledger.save(conn, &id, &super::shipped::origin_of(&shipped.key))?;
 
     // A stored copy still in format 1 was read into format 2 by the parser;
     // writing it back is what makes the migration permanent rather than
@@ -575,9 +583,8 @@ pub(super) fn kind_files(config: &mut ProfileConfig, shipped: &ProfileConfig) ->
 /// A kind's board of trials (v0.95, ADR 0061), where the stored kind has
 /// none: an experiment kind the owner made before the lab existed becomes a
 /// lab by the shipped kind of the same key. The role its kept trials go into
-/// arrives where the stored lab names none. A lab the owner took off a kind
-/// cannot be told from one never given, and comes back - the price
-/// `carry_forward` states. So does the field its anchors are read from.
+/// and the field its anchors are read from arrive where the stored lab names
+/// none.
 pub(super) fn lab_boards(config: &mut ProfileConfig, shipped: &ProfileConfig) -> bool {
     let mut changed = false;
     for (kind, shipped_kind) in shared_kinds(config, shipped) {
@@ -613,8 +620,7 @@ pub(super) fn lab_boards(config: &mut ProfileConfig, shipped: &ProfileConfig) ->
 /// owner said counts keeps the kind without a conception rather than
 /// making their copy refuse to load. What it sends with the order and the
 /// boards it lays out are narrowed to what the stored copy has, and the
-/// idea to a field it has. A conception the owner took off a kind comes
-/// back, the price `carry_forward` states.
+/// idea to a field it has.
 pub(super) fn conceptions(config: &mut ProfileConfig, shipped: &ProfileConfig) -> bool {
     // A board whose cards link to the library needs one: a copy whose own
     // kind of the key could not become it goes without the board rather
@@ -679,8 +685,7 @@ pub(super) fn conceptions(config: &mut ProfileConfig, shipped: &ProfileConfig) -
 /// the same kind does not (v0.100, ADR 0066): the research arrived after
 /// the scenarios, on songs already prepared on a conception. Each goes where
 /// the shipped list puts it - after the board it follows there, or first -
-/// when the stored copy has the board at all. A board the owner took off a
-/// conception comes back, the price `carry_forward` states.
+/// when the stored copy has the board at all.
 pub(super) fn conception_boards(config: &mut ProfileConfig, shipped: &ProfileConfig) -> bool {
     let boards: Vec<String> = config.boards.iter().map(|b| b.key.clone()).collect();
     let mut changed = false;

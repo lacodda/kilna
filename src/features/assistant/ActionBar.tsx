@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronDown, Eye, Sparkles } from 'lucide-react'
-import { actionsOfScope } from '@/lib/actions'
+import { actionsOfScope, offeredOn } from '@/lib/actions'
 import { startTask } from '@/lib/api/assistant'
-import type { PromptTemplate } from '@/lib/api/types'
+import type { ProfileConfig, PromptTemplate } from '@/lib/api/types'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { useAppMutation } from '@/lib/query/useAppMutation'
@@ -68,7 +68,7 @@ function readsStyles(action: PromptTemplate): boolean {
 
 /** The actions of the profile that belong here: for this kind, at this scope. */
 export function actionsFor(
-  actions: PromptTemplate[],
+  config: Pick<ProfileConfig, 'prompts' | 'work_kinds'>,
   kind: string | undefined,
   scope: 'work' | 'scene' | 'compare',
 ): PromptTemplate[] {
@@ -76,10 +76,7 @@ export function actionsFor(
   // By scope first: an action about a style brick or a comment belongs to
   // neither bar. Asked through `actionsOfScope`, not a `scene ? scene : work`
   // fallback here — that fallback offered the style action on every card.
-  return actionsOfScope(actions, scope).filter(
-    (action) =>
-      action.kinds === undefined || action.kinds.length === 0 || action.kinds.includes(kind),
-  )
+  return actionsOfScope(config.prompts, scope).filter((action) => offeredOn(config, action, kind))
 }
 
 /**
@@ -128,7 +125,7 @@ export function ActionBar({
   // watching this bar gives its button back through the run events' bridge.
   const running = useQuery({ ...queries.activeTasks(), staleTime: 0 })
 
-  const aboutTwo = compare === undefined ? [] : actionsFor(profile.config.prompts, kind, 'compare')
+  const aboutTwo = compare === undefined ? [] : actionsFor(profile.config, kind, 'compare')
   const start = useAppMutation({
     mutationFn: ({ action, styleBrickIds }: { action: string; styleBrickIds?: string[] }) =>
       startTask(workId, action, {
@@ -144,7 +141,7 @@ export function ActionBar({
     },
   })
 
-  const actions = actionsFor(profile.config.prompts, kind, sceneId === undefined ? 'work' : 'scene')
+  const actions = actionsFor(profile.config, kind, sceneId === undefined ? 'work' : 'scene')
   if (actions.length + aboutTwo.length === 0) return null
 
   const busy = new Set(running.data ?? [])

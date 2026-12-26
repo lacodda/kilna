@@ -272,6 +272,13 @@ Layers, by key - which strand of the piece a scene belongs to: {}.
         listed
     };
 
+    let seconds = kind.scene_seconds.map_or_else(String::new, |length| {
+        format!(
+            "\nA scene lasts from {} to {} seconds: where you give `starts_at` and `ends_at`, keep to it, and split what needs longer.\n",
+            length.min, length.max
+        )
+    });
+
     let numbering = match (change, only) {
         (BoardChange::Replace, _) => {
             "The scenes are the whole board, numbered from 1 in order; give every field you can."
@@ -327,7 +334,7 @@ Layers, by key - which strand of the piece a scene belongs to: {}.
          inside it:\n\n```json\n{{\n  \"scenes\": [\n    {{\n      \"position\": <number from 1>,\n      \
          \"section\": \"<the part of the text it plays against>\",\n      \"starts_at\": <seconds>,\n      \
          \"ends_at\": <seconds>,\n{shot_line}{layer_line}      \"description\": \"<what happens in the scene>\",\n{blocks_line}    }}\n  ]\n}}\n```\n\n\
-         {numbering}{only} Leave out a field you have nothing for rather than inventing it.\n{shots}{layers}{blocks}\
+         {numbering}{only} Leave out a field you have nothing for rather than inventing it.\n{shots}{layers}{seconds}{blocks}\
          Say whatever you like above the block. Use only the keys listed."
     )
 }

@@ -162,11 +162,18 @@ describe('the profile', () => {
         kinds: ['audio', 'short'],
       },
     ],
+    work_kinds: [
+      { key: 'song', label: 'Song' },
+      { key: 'audio', label: 'Audio', cover: true },
+      { key: 'short', label: 'Short' },
+    ],
   } as unknown as ProfileConfig
 
   it('finds the action that proposes ideas for a kind', () => {
     expect(coverActionOf(config, 'audio')?.key).toBe('cover-ideas')
     expect(coverActionOf(config, 'song')).toBeUndefined()
+    // Named, but its covers are switched off (v1.40).
+    expect(coverActionOf(config, 'short')).toBeUndefined()
   })
 
   it('asks for three ideas on "Make…" unless it says otherwise, and never more than five', () => {

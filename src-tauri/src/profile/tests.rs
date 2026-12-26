@@ -837,6 +837,91 @@ fn a_requirement_taken_off_stays_off_at_the_next_start() {
     }
 }
 
+/// A form of a kind switched off, a board, a role, a door's field and a whole
+/// kind taken out (v1.40, ADR 0211): each was filled in again at every start,
+/// because a blank read as a copy made before the part shipped.
+#[test]
+fn a_part_taken_out_stays_out_at_the_next_start() {
+    let conn = db::open_in_memory().unwrap();
+    seed(&conn, "music").unwrap();
+    let id = id_for_key(&conn, "music").unwrap().unwrap();
+    let mut config = config_for(&conn, &id).unwrap();
+    let kind = |config: &mut ProfileConfig, key: &str| {
+        let at = config.work_kinds.iter().position(|kind| kind.key == key);
+        at.unwrap()
+    };
+    let video = kind(&mut config, "video");
+    let video = &mut config.work_kinds[video];
+    video.cover = false;
+    video.shot_types.clear();
+    video.layers.clear();
+    video.scene_blocks.clear();
+    video.folder = None;
+    video.file = None;
+    video.version_roles.retain(|role| role.key != "context");
+    let door = &mut video.release_kinds[0];
+    let gone = (door.key.clone(), "playlists");
+    door.fields.retain(|field| field.key != gone.1);
+    let song = kind(&mut config, "song");
+    config.work_kinds[song].conception = None;
+    let short = kind(&mut config, "short");
+    config.work_kinds[short].excerpt = false;
+    config.work_kinds.retain(|kind| kind.key != "experiment");
+    config.boards.clear();
+    // What names a kind or a board that is gone goes with it.
+    for field in &mut config.work_meta_fields {
+        field.kinds.retain(|kind| kind != "experiment");
+    }
+    config.prompts.clear();
+    update_config(&conn, &id, &config).unwrap();
+
+    seed(&conn, "music").unwrap();
+    seed(&conn, "music").unwrap();
+
+    let after = config_for(&conn, &id).unwrap();
+    assert!(after.boards.is_empty());
+    assert!(after.work_kinds.iter().all(|kind| kind.key != "experiment"));
+    let of = |key: &str| after.work_kinds.iter().find(|kind| kind.key == key);
+    let video = of("video").unwrap();
+    assert!(!video.cover && video.shot_types.is_empty() && video.layers.is_empty());
+    assert!(video.scene_blocks.is_empty());
+    assert_eq!((&video.folder, &video.file), (&None, &None));
+    assert!(video.version_roles.iter().all(|role| role.key != "context"));
+    let door = &video.release_kinds[0];
+    assert!(door.fields.iter().all(|field| field.key != gone.1));
+    assert!(of("song").unwrap().conception.is_none());
+    assert!(!of("short").unwrap().excerpt);
+}
+
+/// The other side of it: a copy from before the parts were written down has
+/// none of them to its name, and what it lacks arrives as it always did -
+/// once.
+#[test]
+fn a_part_a_copy_never_had_arrives_once() {
+    let conn = db::open_in_memory().unwrap();
+    seed(&conn, "music").unwrap();
+    let id = id_for_key(&conn, "music").unwrap().unwrap();
+    let cover_off = || {
+        let mut config = config_for(&conn, &id).unwrap();
+        for kind in &mut config.work_kinds {
+            kind.cover = false;
+        }
+        update_config(&conn, &id, &config).unwrap();
+    };
+    let covered = || {
+        let config = config_for(&conn, &id).unwrap();
+        config.work_kinds.iter().any(|kind| kind.cover)
+    };
+    cover_off();
+    conn.execute("DELETE FROM shipped_entry WHERE collection = 'parts'", [])
+        .unwrap();
+    seed(&conn, "music").unwrap();
+    assert!(covered());
+    cover_off();
+    seed(&conn, "music").unwrap();
+    assert!(!covered());
+}
+
 /// Same delivery path again, for the glyph the calendar draws a kind with.
 /// A workspace made before the field existed shows every kind under the
 /// same fallback mark until this backfill runs.

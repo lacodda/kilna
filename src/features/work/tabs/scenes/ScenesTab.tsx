@@ -107,7 +107,13 @@ export function ScenesTab({ work }: Props) {
   // the rows, the blocks the kind names, the pictures, the work's length —
   // rather than asked for: a second read would be a second opinion about the
   // same board, able to disagree with the rows beside it.
-  const board = checkStoryboard(all, vocabulary.scene_blocks, framesForScene, durationOf(work))
+  const board = checkStoryboard(
+    all,
+    vocabulary.scene_blocks,
+    framesForScene,
+    durationOf(work),
+    vocabulary.scene_seconds,
+  )
   const counts = new Map<string, number>()
   for (const scene of all) {
     if (scene.shot_type !== null)
@@ -224,7 +230,7 @@ export function ScenesTab({ work }: Props) {
   // Whether the profile has anything to offer here: the empty board is an
   // entrance to the actions when there are actions, and a plain board when
   // there are none.
-  const hasActions = actionsFor(profile.config.prompts, work.kind, 'work').length > 0
+  const hasActions = actionsFor(profile.config, work.kind, 'work').length > 0
   const shots = vocabulary.shot_types.length > 0
   const layers = vocabulary.layers.length > 0
 

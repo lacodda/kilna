@@ -65,7 +65,7 @@ fn given<'a>(
 ) -> Vec<(String, &'a PromptTemplate, &'a str)> {
     let mut given: Vec<(String, &PromptTemplate, &str)> = Vec::new();
     for action in &config.prompts {
-        let Some(method) = action.method().filter(|_| serves(action, kind)) else {
+        let Some(method) = action.method().filter(|_| serves(config, action, kind)) else {
             continue;
         };
         let name = name_of(&action.key);
@@ -88,13 +88,13 @@ pub fn lines(config: &ProfileConfig, kind: Option<&str>) -> Vec<String> {
 /// Whether a conversation can do it: it is about a work or its text, and does
 /// not read the web - a run that does has nothing else at hand (ADR 0066), and
 /// a method is no way around that.
-fn serves(action: &PromptTemplate, kind: Option<&str>) -> bool {
+fn serves(config: &ProfileConfig, action: &PromptTemplate, kind: Option<&str>) -> bool {
     !action.web
         && matches!(
             action.scope(),
             Scope::Work | Scope::Selection | Scope::Compare
         )
-        && kind.is_none_or(|kind| action.applies_to(kind))
+        && kind.is_none_or(|kind| config.offers(action, kind))
 }
 
 /// An action's key as a skill may be named: letters, digits and hyphens.
