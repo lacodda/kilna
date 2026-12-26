@@ -12,9 +12,9 @@ pnpm lint                 # prettier --check + eslint + tsc + locales + tests
 pnpm test                 # frontend tests: logic in Node, components in jsdom
 pnpm snippets             # editor snippets for the dowel components kilna has
 cd src-tauri
-cargo test                # backend tests
-cargo clippy -- -D warnings
-cargo fmt
+cargo test --workspace    # backend tests; -p kilna-bot for the bot's alone
+cargo clippy --workspace --all-targets -- -D warnings
+cargo fmt --all
 ```
 
 `src/components/ui/` holds copies of [dowel](https://lacodda.github.io/dowel)'s
@@ -42,6 +42,9 @@ directory on first run. Schema changes are versioned migrations in
   `tests/operation_coverage.rs` fails when a write goes around them.
 - The domain modules under them (`work`, `release`, `scene`…) read and write
   rows; a function that writes several rows wraps them in `db::unit::atomically`.
+- `src-tauri/crates/` — parts of kilna that know nothing of it, each a crate of
+  its own: `bot` is the Telegram bot
+  ([ADR 0300](docs/adr/0300-the-bot-is-a-crate-that-does-not-know-kilna.md)).
 - A refusal is a code with a sentence in `src/i18n/locales/*.json` under
   `refusal`, in both languages
   ([ADR 0041](docs/adr/0041-a-refusal-is-a-code-and-the-window-says-it.md));

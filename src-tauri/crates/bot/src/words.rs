@@ -1,0 +1,262 @@
+//! Everything the bot says by itself, in the languages kilna speaks (ADR 0300).
+//!
+//! In one place, so that a word changed is one line changed. What kilna says
+//! in its own window - the line of a notice, the title of a proposal - comes
+//! from kilna and is not said over here.
+//!
+//! A sentence takes its values by name, `{title}`. One that depends on how
+//! many has its forms side by side: `one|many` in English, `one|few|many` in
+//! Russian.
+
+/// A language the bot speaks.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Language {
+    #[default]
+    English,
+    Russian,
+}
+
+impl Language {
+    pub const ALL: [Self; 2] = [Self::English, Self::Russian];
+
+    /// By its tag, `ru` or `ru-RU`; English for one the bot does not speak.
+    pub fn of(tag: &str) -> Self {
+        match tag.split(['-', '_']).next() {
+            Some("ru") => Self::Russian,
+            _ => Self::English,
+        }
+    }
+
+    /// Which of the forms of a sentence goes with a number.
+    fn form(self, count: u64) -> usize {
+        match self {
+            Self::English => usize::from(count != 1),
+            Self::Russian => match (count % 10, count % 100) {
+                (1, tens) if tens != 11 => 0,
+                (2..=4, tens) if !(12..=14).contains(&tens) => 1,
+                _ => 2,
+            },
+        }
+    }
+
+    #[cfg(test)]
+    fn forms(self) -> usize {
+        match self {
+            Self::English => 2,
+            Self::Russian => 3,
+        }
+    }
+
+    pub fn say(self, word: Word) -> String {
+        self.say_with(word, &[])
+    }
+
+    /// A sentence with its values put in.
+    pub fn say_with(self, word: Word, values: &[(&str, &str)]) -> String {
+        put_in(word.said(self), values)
+    }
+
+    /// A sentence that depends on how many, which it takes as `{count}`.
+    pub fn count(self, word: Word, count: usize, values: &[(&str, &str)]) -> String {
+        let form = self.form(count as u64);
+        let said = word.said(self);
+        let said = said.split('|').nth(form).unwrap_or(said);
+        put_in(&said.replace("{count}", &count.to_string()), values)
+    }
+}
+
+/// Values go in in one pass: a title that holds `{url}` stays a title.
+fn put_in(sentence: &str, values: &[(&str, &str)]) -> String {
+    let mut said = String::with_capacity(sentence.len());
+    let mut rest = sentence;
+    while let Some((before, after)) = rest.split_once('{') {
+        said.push_str(before);
+        let Some((name, tail)) = after.split_once('}') else {
+            said.push('{');
+            rest = after;
+            continue;
+        };
+        match values.iter().find(|(key, _)| *key == name) {
+            Some((_, value)) => said.push_str(value),
+            None => {
+                said.push('{');
+                said.push_str(name);
+                said.push('}');
+            }
+        }
+        rest = tail;
+    }
+    said.push_str(rest);
+    said
+}
+
+macro_rules! words {
+    ($($(#[$about:meta])* $word:ident { $en:literal, $ru:literal })*) => {
+        /// A sentence of the bot's.
+        #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+        pub enum Word { $($(#[$about])* $word,)* }
+
+        impl Word {
+            #[cfg(test)]
+            const ALL: &'static [Self] = &[$(Self::$word,)*];
+
+            fn said(self, language: Language) -> &'static str {
+                match (self, language) {
+                    $((Self::$word, Language::English) => $en,
+                      (Self::$word, Language::Russian) => $ru,)*
+                }
+            }
+        }
+    };
+}
+
+words! {
+    /// To whoever starts the bot while a code is out.
+    Hello {
+        "This is the bot of your kilna. To bind it to yourself, send the six-digit code from \
+         kilna:\nSettings - Telegram",
+        "Это бот вашей kilna. Чтобы привязать его к себе, пришлите шестизначный код из kilna:\n\
+         Настройки - Telegram"
+    }
+    /// To a code that is not the one; how many tries are left.
+    WrongCode {
+        "This is not the code kilna shows. {count} try is left.|\
+         This is not the code kilna shows. {count} tries are left.",
+        "Это не тот код, что показывает kilna. Осталась {count} попытка.|\
+         Это не тот код, что показывает kilna. Осталось {count} попытки.|\
+         Это не тот код, что показывает kilna. Осталось {count} попыток."
+    }
+    CodeSpent {
+        "This is not the code either, and it is good no more. Make a new one in kilna:\n\
+         Settings - Telegram",
+        "Код снова не тот и больше не действует. Сделайте новый в kilna:\nНастройки - Telegram"
+    }
+    /// The title of the first message to the account just bound.
+    Bound {
+        "Bound. I answer only you.",
+        "Привязано. Отвечаю только вам."
+    }
+    WhatIDo {
+        "I send: notices, proposals of the assistant and drafts of replies.\n\
+         I take: text, voice messages and pictures - into the notes of a space.\n\
+         I answer: what goes out this week and what is in work.",
+        "Пришлю: оповещения, предложения ассистента и черновики ответов.\n\
+         Приму: текст, голосовое и картинку - в заметки пространства.\n\
+         Отвечу: что выходит на неделе и что в работе."
+    }
+    /// The one thing a person has to know of how a bot works.
+    OneDay {
+        "I work while kilna runs on the computer. If it is off for longer than 24 hours, what \
+         you sent me meanwhile is lost: Telegram keeps messages no longer.",
+        "Я работаю, пока kilna запущена на компьютере: если он выключен дольше 24 часов, \
+         присланное мне за это время пропадёт, потому что дольше Telegram сообщения не хранит."
+    }
+    /// To the account the bot answered until another was bound.
+    BoundElsewhere {
+        "This bot answers another account now.",
+        "Этот бот теперь отвечает другому аккаунту."
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn names(said: &str) -> std::collections::BTreeSet<&str> {
+        said.split('{')
+            .skip(1)
+            .filter_map(|rest| rest.split_once('}').map(|(name, _)| name))
+            .collect()
+    }
+
+    fn is_cyrillic(said: &str) -> bool {
+        said.chars().any(|c| ('\u{400}'..='\u{4ff}').contains(&c))
+    }
+
+    #[test]
+    fn every_sentence_is_said_in_every_language_with_the_same_values() {
+        for word in Word::ALL {
+            let english = word.said(Language::English);
+            for language in Language::ALL {
+                let said = word.said(language);
+                assert_eq!(names(said), names(english), "{word:?} in {language:?}");
+                assert_eq!(
+                    is_cyrillic(said),
+                    language == Language::Russian,
+                    "{word:?} in {language:?}"
+                );
+                let forms = said.split('|').count();
+                assert!(
+                    forms == 1 || forms == language.forms(),
+                    "{word:?} in {language:?} has {forms} forms"
+                );
+                assert_eq!(
+                    said.contains('|'),
+                    english.contains('|'),
+                    "{word:?} depends on a number in one language only"
+                );
+                // A line continued without its backslash leaves a hole.
+                assert!(!said.contains("  "), "{word:?} in {language:?}");
+            }
+        }
+    }
+
+    /// Words belong here: a sentence written into the logic is one that
+    /// nobody finds when it is to be changed.
+    #[test]
+    fn nothing_is_said_in_russian_anywhere_else() {
+        let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let mut read = 0;
+        let mut folders = vec![src];
+        while let Some(folder) = folders.pop() {
+            for entry in std::fs::read_dir(folder).unwrap() {
+                let path = entry.unwrap().path();
+                if path.is_dir() {
+                    folders.push(path);
+                } else if !path.ends_with("words.rs") {
+                    read += 1;
+                    let text = std::fs::read_to_string(&path).unwrap();
+                    assert!(!is_cyrillic(&text), "{}", path.display());
+                }
+            }
+        }
+        assert!(read > 8, "read only {read} files");
+    }
+
+    #[test]
+    fn a_number_takes_its_form() {
+        let said = |language: Language, count| language.count(Word::WrongCode, count, &[]);
+        assert!(said(Language::English, 1).contains("1 try is"));
+        assert!(said(Language::English, 4).contains("4 tries are"));
+        for (count, expected) in [
+            (1, "Осталась 1 попытка"),
+            (3, "Осталось 3 попытки"),
+            (5, "Осталось 5 попыток"),
+            (11, "Осталось 11 попыток"),
+            (21, "Осталась 21 попытка"),
+            (112, "Осталось 112 попыток"),
+        ] {
+            let said = said(Language::Russian, count);
+            assert!(said.contains(expected), "{said}");
+        }
+    }
+
+    #[test]
+    fn a_value_is_not_read_as_a_name() {
+        assert_eq!(
+            put_in(
+                "{title} at {time}, {nobody}",
+                &[("title", "{time} flies"), ("time", "19:00")]
+            ),
+            "{time} flies at 19:00, {nobody}"
+        );
+        assert_eq!(put_in("an open { stays", &[]), "an open { stays");
+    }
+
+    #[test]
+    fn a_language_is_known_by_its_tag() {
+        assert_eq!(Language::of("ru-RU"), Language::Russian);
+        assert_eq!(Language::of("en"), Language::English);
+        assert_eq!(Language::of("pt-BR"), Language::English);
+    }
+}

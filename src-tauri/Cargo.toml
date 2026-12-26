@@ -17,6 +17,12 @@ exclude = [
     "../assets/favicon-32.png",
 ]
 
+# Parts of kilna that know nothing of it are crates of their own (ADR 0300).
+# This manifest stays the root: one lock file, one target directory, and the
+# number of kilna is the one above.
+[workspace]
+members = ["crates/bot"]
+
 [lib]
 name = "kilna_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]

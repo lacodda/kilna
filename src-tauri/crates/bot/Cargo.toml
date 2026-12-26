@@ -1,0 +1,34 @@
+[package]
+name = "kilna-bot"
+# Its own number, and not kilna's: nothing outside this repository takes it.
+version = "0.1.0"
+description = "The Telegram bot of kilna: what it says, hears and remembers, apart from where it runs."
+authors = ["Kirill Lakhtachev <lahtachev@gmail.com>"]
+license = "MIT"
+repository = "https://github.com/lacodda/kilna"
+edition = "2024"
+rust-version = "1.94"
+publish = false
+
+# Neither `kilna` nor `tauri` is here, and neither may be: the bot asks for
+# what it needs through a trait, so it can be carried to a machine without a
+# window (ADR 0300).
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.44", features = ["bundled"] }
+thiserror = "2"
+ureq = "3.5"
+# The digits of the code are the system's randomness, not a clock's.
+getrandom = "0.4"
+# The code is compared in the same time whatever was sent.
+subtle = "2.6"
+
+[dev-dependencies]
+tempfile = "3"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
