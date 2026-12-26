@@ -669,11 +669,11 @@ For YouTube the plugin is
 [`kilna-plugin-youtube`](https://github.com/lacodda/kilna-plugin-youtube)
 (v0.225), through a Google Cloud project of your own. Before it sends
 anything, it checks that the day's quota can pay for the whole run - a
-project gets 10 000 units a day for every channel, and an upload with its
-cover and playlists takes about 1 700. A video already on the channel under
-the release's title is linked, never sent twice. The video is booked for the
-release's moment, or goes public at once when the moment is gone; its cover is
-put on - a short's only once YouTube has processed it - and it is added to the
+project gets 100 uploads a day for every channel, and 10 000 units for the
+rest, of which a cover and a playlist take about 100. A video already on the
+channel under the release's title is linked, never sent twice. The video is
+booked for the release's moment, or goes public at once when the moment is
+gone; its cover is put on - a short's only once YouTube has processed it - and it is added to the
 [playlists](/kilna/guides/playlists/) the release is in, by their pages rather
 than their names since v0.253, so a playlist renamed on either side is still
 the same one. An upload cut short goes on where it broke off
