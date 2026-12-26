@@ -2326,7 +2326,10 @@ mod tests {
                 .prompt
         };
         let researched = || {
-            let request = crate::board::answer::CardRequest::default();
+            let request = crate::board::answer::CardRequest {
+                count: 3,
+                ..Default::default()
+            };
             let (composed, _) = compose_for_board(&conn, &poem.id, "scenarios", &request).unwrap();
             composed.prompt
         };
