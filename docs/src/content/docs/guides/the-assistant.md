@@ -310,6 +310,13 @@ works it is in, and the line that says it in each. The register catches words;
 this is the check for meanings. Studio's critique and revision read
 `{register}` too, so a banned word is a finding rather than a suggestion.
 
+An action can produce **what a work is filed under**: `"produces": "properties"`.
+Studio's **File it away** (since v1.39) reads a finished lyric and proposes its
+title, tags, tier, mood and collection, each as it is and as it would become,
+with the reason above. Untick what you do not want and apply the rest; one undo
+takes all of it back. How finished the song is, its star and its day in the plan
+are yours to say and are never proposed by it.
+
 An action about a style — `"scope": "style"`, started from the
 [dictionary](/kilna/guides/styles/) — produces a **description**:
 `"produces": "description"` keeps the whole answer as the description of the

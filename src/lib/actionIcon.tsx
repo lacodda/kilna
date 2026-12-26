@@ -8,6 +8,7 @@ import {
   Gauge,
   Globe,
   Image,
+  LibraryBig,
   Lightbulb,
   ListOrdered,
   MessageSquareReply,
@@ -64,6 +65,7 @@ const ACTION_ICONS: Record<string, LucideIcon> = {
   flask: FlaskConical,
   globe: Globe,
   compare: Columns2,
+  shelves: LibraryBig,
 }
 
 /** The names, for the reference and for a picker. */

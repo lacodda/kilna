@@ -174,6 +174,9 @@ export function ProposedWork({ workId, messageId, proposal, applied, dismissed }
     )
   }
 
+  // What the work is filed under and nothing else (v1.39): said as that, and
+  // not as a package.
+  const only = !fresh && changes.length > 0 && parts.length === 0
   // A work made from another without a title of its own takes its kind's.
   const freshTitle = proposal.title ?? proposal.from?.made_title
   const unknownFields = proposal.unknown_fields ?? []
@@ -194,13 +197,25 @@ export function ProposedWork({ workId, messageId, proposal, applied, dismissed }
   return (
     <ProposalCard
       messageId={messageId}
-      title={fresh ? t('assistant.proposedWork') : t('assistant.proposedPackage')}
+      title={t(
+        fresh
+          ? 'assistant.proposedWork'
+          : only
+            ? 'assistant.proposedChanges'
+            : 'assistant.proposedPackage',
+      )}
       warnings={warnings}
       applied={applied}
       dismissed={dismissed}
       applyLabel={
         chosen.length === everyChange.length
-          ? t(fresh ? 'assistant.createWork' : 'assistant.applyPackage')
+          ? t(
+              fresh
+                ? 'assistant.createWork'
+                : only
+                  ? 'assistant.applyChanges'
+                  : 'assistant.applyPackage',
+            )
           : t('assistant.applyPackagePart', { n: chosen.length, total: everyChange.length })
       }
       onApply={() => {

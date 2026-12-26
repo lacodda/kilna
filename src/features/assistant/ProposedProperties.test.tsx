@@ -94,7 +94,7 @@ describe('a package that changes a work', () => {
     const { client } = renderApp(`/works/${IDS.lab}/assistant`)
     await settled(client)
 
-    const apply = await screen.findByRole('button', { name: en.assistant.applyPackage })
+    const apply = await screen.findByRole('button', { name: en.assistant.applyChanges })
     const card = apply.closest('section')!
     expect(card.textContent).toContain('Breaks under guitars → Breaks under drums')
     expect(card.textContent).toContain(en.assistant.property.starred)
@@ -109,7 +109,7 @@ describe('a package that changes a work', () => {
   it('keeps only the ticked changes, by their place', async () => {
     const { client } = renderApp(`/works/${IDS.lab}/assistant`)
     await settled(client)
-    await screen.findByRole('button', { name: en.assistant.applyPackage })
+    await screen.findByRole('button', { name: en.assistant.applyChanges })
 
     const star = screen.getByRole('checkbox', {
       name: en.assistant.keepProperty.replace('{{property}}', label('star')),
@@ -131,7 +131,8 @@ describe('a package that changes a work', () => {
     const { client } = renderApp(`/works/${IDS.lab}/assistant`)
     await settled(client)
 
-    const title = await screen.findByText('Breaks under guitars → Breaks under drums')
+    const title = (await screen.findByText('Breaks under drums')).parentElement!
+    expect(title).toHaveTextContent('Breaks under guitars → Breaks under drums')
     const list = title.closest('ul')!
     expect(within(list).queryAllByRole('checkbox')).toEqual([])
     expect(title.parentElement!.className).not.toContain('line-through')
@@ -174,7 +175,7 @@ describe('a package that corrects a splice and picks a cover', () => {
     const { client } = renderApp(`/works/${IDS.lab}/assistant`)
     await settled(client)
 
-    const apply = await screen.findByRole('button', { name: en.assistant.applyPackage })
+    const apply = await screen.findByRole('button', { name: en.assistant.applyChanges })
     const card = apply.closest('section')!
     expect(card.textContent).toContain('1. 0:12 - 0:41.5 · the hook → 0:12 - 0:40 · the hook')
     expect(card.textContent).toContain(`${en.assistant.property.none} → 0:05 - 0:25`)

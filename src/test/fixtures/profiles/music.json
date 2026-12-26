@@ -2001,6 +2001,29 @@
         }
       },
       {
+        "category": "workflow",
+        "description": {
+          "en": "Its title, tags, tier, mood and collection, each proposed with a reason and kept by itself",
+          "ru": "Название, теги, тир, настроение и коллекция - каждое с причиной, каждое принимается отдельно"
+        },
+        "icon": "shelves",
+        "key": "file-away",
+        "kinds": [
+          "song"
+        ],
+        "label": {
+          "en": "File it away",
+          "ru": "Разложить по полкам"
+        },
+        "method": "# Filing a song\n\n## Role\n\nYou put a finished text in its place among the others its author has: what it is called, what it is found by, how high it is held, what it stands beside. You change as little as will do. A song that is filed right stays as it is, and saying so is an answer.\n\n## How to decide\n\nRead the song first, and only then how it stands now.\n\n1. **Title.** Propose another only when the one it has is a working title, or names something the song is not about. Take it from the song's own words. One title, not a list. If the song may already be known under its title, say that this speaks against changing it.\n2. **Tags.** What somebody would look for it by: the place, the thing it is about, the image that runs through it. Two to four in all. A tag already in use comes before a new word for the same thing. Take a tag off when the text no longer says it.\n3. **Marks.** Only where the text itself shows what the mark says.\n4. **Tier.** The score has already spoken for the numbers. Hold a tier only for a reason the score does not know, and say what it is.\n5. **Vibe.** What a listener is left with, not what the words name: a song about a funeral can be light.\n6. **Collection.** One whose other songs it would stand beside. Where none fits, say so and leave it out.\n\n## Output\n\nA line for each change: what, and why, with the line of the song that decides it. Then, in one sentence, what you would leave as it is. Then the block.\n\n## Never\n\nDo not propose a change you cannot give a reason for. Do not judge how good the song is, or how finished. Do not propose a word the list you were given does not have, except for a tag.\n",
+        "produces": "properties",
+        "template": "Here is a song called \"{title}\".\n\n{role:lyrics}\n\n{score}\n\nWhat should it be filed under?",
+        "when": {
+          "en": "When a song is written and stands nowhere yet: a working title, no tags, no collection, no tier. Each change is proposed with its reason and kept by itself. More titles to choose from are `titles`, a score is `score`.",
+          "ru": "Когда песня написана, но ещё нигде не стоит: рабочее название, ни тегов, ни коллекции, ни тира. Каждое изменение предлагается с причиной и принимается отдельно. Варианты названия - это `titles`, оценка - `score`."
+        }
+      },
+      {
         "category": "scoring",
         "description": {
           "en": "Rate it along the profile axes, with a reason.",

@@ -61,15 +61,27 @@ export function ProposedProperties({
                 className="mt-0.5"
               />
             )}
+            <span className="w-24 shrink-0">{label}</span>
             <span className={cn('min-w-0 flex-1', left && 'text-faint line-through')}>
-              <b className="font-semibold text-text">{label}:</b>{' '}
-              <span className="selectable">{changeText(t, change, config, kind)}</span>
+              <Change said={changeText(t, change, config, kind)} />
               {change.property === 'cover' && <Covers change={change} />}
             </span>
           </li>
         )
       })}
     </ul>
+  )
+}
+
+/** What it is and what it would become, the second of them the one to read. */
+function Change({ said }: { said: Said }) {
+  if (typeof said === 'string') return <b className="selectable font-semibold text-text">{said}</b>
+  const [before, was, becomes] = said
+  return (
+    <span className="selectable">
+      {before}
+      {was} → <b className="font-semibold text-text">{becomes}</b>
+    </span>
   )
 }
 
@@ -103,16 +115,19 @@ const stretch = (cut: PackagedCut) => {
   return cut.label === undefined ? seconds : `${seconds} · ${cut.label}`
 }
 
-/** One change in words: what it is, and what it becomes. */
+/** A change in words: what is done, or what stands before it - the number of a
+ *  stretch, a role - what it is, and what it becomes. */
+type Said = string | readonly [before: string, was: string, becomes: string]
+
 function changeText(
   t: TFunction,
   change: PropertyChange,
   config: ProfileConfig,
   kind: string | undefined,
-): string {
+): Said {
   const vocabulary = vocabularyOf(config, kind)
   const none = t('assistant.property.none')
-  const arrow = (was: string, becomes: string) => `${was} → ${becomes}`
+  const arrow = (was: string, becomes: string, before = '') => [before, was, becomes] as const
   const delta = (
     add: readonly string[],
     remove: readonly string[],
@@ -178,7 +193,7 @@ function changeText(
       )
     }
     case 'cut':
-      return `${String(change.number)}. ${arrow(stretch(change.was), stretch(change.becomes))}`
+      return arrow(stretch(change.was), stretch(change.becomes), `${String(change.number)}. `)
     case 'cuts': {
       const all = (cuts: readonly PackagedCut[]) =>
         cuts.length === 0 ? none : cuts.map(stretch).join('; ')
@@ -189,10 +204,11 @@ function changeText(
         const number = t('assistant.property.revision', { revision: one.revision })
         return one.label === undefined ? number : `${number} - ${one.label}`
       }
-      return `${labelOf(vocabulary.version_roles, change.role)}: ${arrow(
+      return arrow(
         change.was === undefined ? none : revision(change.was),
         revision(change.becomes),
-      )}`
+        `${labelOf(vocabulary.version_roles, change.role)}: `,
+      )
     }
   }
 }

@@ -1671,7 +1671,7 @@ buttons like that are neither read nor remembered.
 The names `icon` accepts: `sparkles`, `wand`, `pen`, `spell-check`, `scroll`,
 `tags`, `gauge`, `music`, `film`, `clapperboard`, `image`, `list`, `lightbulb`,
 `palette`, `eye`, `reply`, `book`, `quote`, `orbit`, `flask`, `globe`,
-`compare`.
+`compare`, `shelves`.
 
 The same prompt is offered in three places: in the panel it fills the composer
 for you to read and send, typing `/` reaches the same list from the keyboard,
