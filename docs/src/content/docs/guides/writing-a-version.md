@@ -312,8 +312,10 @@ the chorus is sung, and a word a verse says too counts the whole chorus as one
 place. The chorus is known by its name - `[Chorus]`, `[Pre-Chorus]`, `[Hook]`,
 `[Припев]` - and a direction inside it, `[Guitar stab]`, does not end it. In a
 text that names no chorus it is the lines sung again word for word. Nor is a line
-in round brackets under an instrumental or a solo, `(Harpsichord and cello)`:
-it says how the part is played. Nothing is drawn when nothing repeats.
+in round brackets that says how a part is played: any under an instrumental or a
+solo, `(Harpsichord and cello)`, and one right under a part's name in other
+letters than the text is sung in, `(Cello swells)` over a Russian bridge. Nothing
+is drawn when nothing repeats.
 
 The same reading of the text checks it against the
 [register of repeats](/kilna/guides/the-register/): **Register** in the bar lists

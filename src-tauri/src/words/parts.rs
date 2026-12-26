@@ -78,19 +78,53 @@ pub fn names(lines: &[&str]) -> Vec<Option<Name>> {
 }
 
 /// Which lines say how a part is played: those wholly in round brackets where
-/// nobody sings, `(Flute over pizzicato strings)` under `[Instrumental]`.
-/// Anywhere else round brackets are the voices behind.
+/// nobody sings, `(Flute over pizzicato strings)` under `[Instrumental]`, and
+/// those right under a part's name in other letters than the text is sung in,
+/// `(Cello swells)` over a Russian bridge. Anywhere else round brackets are
+/// the voices behind.
 pub fn directions(lines: &[&str]) -> Vec<bool> {
+    let bracketed = |line: &str| line.starts_with('(') && line.ends_with(')');
+    let names = names(lines);
+    // Whether the text is sung in Latin letters: by the lines that are neither
+    // a name nor in brackets.
+    let sung = lines
+        .iter()
+        .zip(&names)
+        .filter(|(line, name)| name.is_none() && !bracketed(line.trim()))
+        .flat_map(|(line, _)| line.chars());
+    let sung_in_latin = latin(sung);
     let mut inside = false;
-    names(lines)
+    let mut opening = false;
+    names
         .into_iter()
         .zip(lines)
         .map(|(name, line)| {
-            inside = name.map_or(inside, |name| name.wordless);
+            if let Some(name) = name {
+                inside = name.wordless;
+                opening = true;
+                return false;
+            }
             let line = line.trim();
-            inside && line.starts_with('(') && line.ends_with(')')
+            if !bracketed(line) {
+                opening = opening && line.is_empty();
+                return false;
+            }
+            let foreign = latin(line.chars())
+                .zip(sung_in_latin)
+                .is_some_and(|(one, other)| one != other);
+            inside || (opening && foreign)
         })
         .collect()
+}
+
+/// Whether most letters are Latin; none when there are no letters.
+fn latin(text: impl Iterator<Item = char>) -> Option<bool> {
+    let (mut own, mut all) = (0_usize, 0_usize);
+    for letter in text.filter(|letter| letter.is_alphabetic()) {
+        all += 1;
+        own += usize::from(matches!(letter, '\u{0041}'..='\u{024F}'));
+    }
+    (all > 0).then_some(own * 2 > all)
 }
 
 /// The name in a line's brackets, and whether it is one songs are known to
@@ -175,5 +209,27 @@ mod tests {
             directions(&text),
             [false, true, false, false, false, false, false, true, false]
         );
+    }
+
+    #[test]
+    fn brackets_in_other_letters_over_a_part_are_a_direction() {
+        let text = [
+            "[Bridge]",
+            "(Cello swells, chamber strings)",
+            "Мышь пробежит по колкам клавесина",
+            "(oh, baby)",
+            "[Outro]",
+            "",
+            "(Full chamber ensemble)",
+            "(ля-ля)",
+            "Вальс дотанцуй без поклона",
+        ];
+        assert_eq!(
+            directions(&text),
+            [false, true, false, false, false, false, true, false, false]
+        );
+        // The voices behind an English song are in its own letters.
+        let sung = ["[Chorus]", "(oh, the water)", "The lantern burns"];
+        assert_eq!(directions(&sung), [false, false, false]);
     }
 }
