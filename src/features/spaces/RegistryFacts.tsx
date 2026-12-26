@@ -95,8 +95,16 @@ function Newer({ profile, held }: { profile: ListedProfile; held: HeldProfile })
   )
 }
 
+/** What of a skill reaches the assistant: what it is asked, how it is to work
+ *  and whether it may go to the web. */
+const REACHES = ['template', 'method', 'web'] as const
+
+/** A skill somebody else wrote. One of kilna's offered for other kinds of work
+ *  says what it always did, and is nothing to be read first. */
 const written = (one: ProfileDifference) =>
-  one.collection === 'prompts' && (one.how === 'added' || one.how === 'changed')
+  one.collection === 'prompts' &&
+  (one.how === 'added' ||
+    (one.how === 'changed' && REACHES.some((field) => one.was?.[field] !== one.now?.[field])))
 
 function Contents({ shown }: { shown: RegistryProfile }) {
   const { t } = useTranslation()
@@ -113,7 +121,7 @@ function Contents({ shown }: { shown: RegistryProfile }) {
     return said.length === 0 ? '—' : said.join(' · ')
   }
   return (
-    <>
+    <div className="flex flex-col gap-3">
       <KeyValue>
         <KeyValueRow label={t('spaces.registry.base')}>
           {t('spaces.registry.baseHolds', {
@@ -171,7 +179,7 @@ function Contents({ shown }: { shown: RegistryProfile }) {
           </ul>
         </Dialog>
       )}
-    </>
+    </div>
   )
 }
 
