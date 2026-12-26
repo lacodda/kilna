@@ -1893,19 +1893,30 @@ fn an_action_with_a_hole_in_it_is_refused_at_save() {
         "{problems:?}"
     );
 
-    // A role not every kind of the action has: the shipped Studio
-    // kinds without lyrics are named, and naming the kinds fixes it.
+    // A role some kinds have not is no hole while the action names no
+    // kinds: it is for the works that have the text (ADR 0214). Named, a
+    // kind without it is a mistake; and so is a role nobody has.
     let mut config = studio();
     config.prompts = vec![action("{role:lyrics}")];
+    assert!(config.validate().is_empty(), "{:?}", config.validate());
+    assert!(config.offers(&config.prompts[0], "song"));
+    assert!(!config.offers(&config.prompts[0], "video"));
+    config.prompts[0].kinds = vec!["song".into(), "video".into(), "short".into()];
     let problems = config.validate();
     assert!(
-        problems.iter().any(|p| p.contains(
-            "reads `{role:lyrics}`, but `video`, `audio`, `short`, `experiment` have no `lyrics` role"
-        )),
+        problems.iter().any(
+            |p| p.contains("reads `{role:lyrics}`, but `video`, `short` have no `lyrics` role")
+        ),
         "{problems:?}"
     );
-    config.prompts[0].kinds = vec!["song".into()];
-    assert!(config.validate().is_empty(), "{:?}", config.validate());
+    config.prompts = vec![action("{role:libretto}")];
+    let problems = config.validate();
+    assert!(
+        problems
+            .iter()
+            .any(|p| p.contains("reads `{role:libretto}`") && p.contains("have no `libretto`")),
+        "{problems:?}"
+    );
 
     let mut config = studio();
     let mut a = action("{role:plot}");
@@ -1918,6 +1929,12 @@ fn an_action_with_a_hole_in_it_is_refused_at_save() {
             .iter()
             .any(|p| p.contains("produces `version:critique`, but `video` has no `critique` role")),
         "{problems:?}"
+    );
+    config.prompts[0].kinds.clear();
+    assert!(config.validate().is_empty(), "{:?}", config.validate());
+    assert!(
+        !config.offers(&config.prompts[0], "video"),
+        "a kind without the text it writes is not asked for one"
     );
 }
 

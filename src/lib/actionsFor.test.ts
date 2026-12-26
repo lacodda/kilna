@@ -9,7 +9,7 @@ function action(over: Partial<PromptTemplate>): PromptTemplate {
 }
 
 const KINDS: WorkKind[] = [
-  { key: 'song', label: 'Song' },
+  { key: 'song', label: 'Song', version_roles: [{ key: 'lyrics', label: 'Lyrics' }] },
   {
     key: 'video',
     label: 'Clip',
@@ -67,6 +67,19 @@ describe('actionsFor', () => {
     const keys = (kind: string) => actionsFor(profile(actions), kind, 'work').map((a) => a.key)
     expect(keys('song')).toEqual([])
     expect(keys('video')).toEqual(['board', 'reads'])
+  })
+
+  /* An action that names no kinds is for the works that have the text it
+     reads or writes (ADR 0214): a new kind breaks nothing. */
+  it('keeps an action off a kind that has not the text it reads or writes', () => {
+    const actions = [
+      action({ key: 'reads', template: '{role:lyrics}' }),
+      action({ key: 'writes', produces: 'version:lyrics' }),
+      action({ key: 'any', template: '{title}' }),
+    ]
+    const keys = (kind: string) => actionsFor(profile(actions), kind, 'work').map((a) => a.key)
+    expect(keys('song')).toEqual(['reads', 'writes', 'any'])
+    expect(keys('video')).toEqual(['any'])
   })
 
   it('offers each shipped action on every kind it names, as they ship', () => {

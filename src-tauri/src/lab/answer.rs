@@ -20,7 +20,7 @@ use serde_json::Value;
 
 use super::trial::{self, Trial, Verdict};
 use crate::error::{Error, Result};
-use crate::profile::config::ProfileConfig;
+use crate::profile::config::{Judged, ProfileConfig};
 use crate::style_brick::{self, StyleBrick};
 use crate::work::Work;
 
@@ -374,8 +374,13 @@ fn source_is_harvested(
 // ---------------------------------------------------------------------------
 // What the assistant is asked.
 
-/// A trial on one line, for the request.
-fn trial_line(trial: &Trial) -> String {
+/// A trial for the request: a line of phrases on one line, a text that is
+/// read as it stands quoted with its lines and paragraphs kept - where they
+/// break is part of what is being tried.
+fn trial_said(trial: &Trial, judged: Judged) -> String {
+    if judged == Judged::Read {
+        return trial_quoted(trial);
+    }
     let mut line = String::new();
     if !trial.angle.is_empty() {
         line.push_str(&format!("({}) ", one_line(&trial.angle)));
@@ -388,6 +393,30 @@ fn trial_line(trial: &Trial) -> String {
         line.push_str(&format!(" - heard: {}", one_line(&trial.outcome)));
     }
     line
+}
+
+fn trial_quoted(trial: &Trial) -> String {
+    let mut said = if trial.angle.is_empty() {
+        "(no word on what it moves)".to_owned()
+    } else {
+        format!("({})", one_line(&trial.angle))
+    };
+    if !trial.outcome.is_empty() {
+        said.push_str(&format!(" - read, and: {}", one_line(&trial.outcome)));
+    }
+    if !trial.reference.is_empty() {
+        said.push_str(&format!(" - beside it: {}", one_line(&trial.reference)));
+    }
+    said.push('\n');
+    for line in trial.body.trim().lines() {
+        said.push_str("\n  >");
+        if !line.trim().is_empty() {
+            said.push(' ');
+            said.push_str(line.trim_end());
+        }
+    }
+    said.push('\n');
+    said
 }
 
 fn one_line(text: &str) -> String {
@@ -413,14 +442,19 @@ pub fn request_sheet(conn: &Connection, work: &Work, request: &TrialRequest) -> 
     };
     let count = request.total();
     let plural = if count == 1 { "" } else { "s" };
+    let judged = lab.judged;
     let mut out = match (around, request.fix) {
+        (Some(trial), true) if judged == Judged::Read => format!(
+            "Asked for: what went wrong. The trial below was read; propose ONE trial that fixes it - what works in it kept word for word, one thing changed.\n\nThe trial: {}\n",
+            trial_said(trial, judged)
+        ),
         (Some(trial), true) => format!(
             "Asked for: what went wrong. The trial below was heard; propose ONE trial that fixes it - its core kept, one line changed or added.\n\nThe trial: {}\n",
-            trial_line(trial)
+            trial_said(trial, judged)
         ),
         (Some(trial), false) => format!(
             "Asked for: {count} variation{plural} around a core. Each moves ONE thing of the trial below and keeps the rest word for word.\n\nThe core: {}\n",
-            trial_line(trial)
+            trial_said(trial, judged)
         ),
         (None, _) => format!(
             "Asked for: {count} trial{plural} sweeping the field - spread as far apart as the direction allows, no two neighbours.\n"
@@ -452,7 +486,7 @@ pub fn request_sheet(conn: &Connection, work: &Work, request: &TrialRequest) -> 
         }
         out.push_str(&format!("\n{heading}\n"));
         for trial in trials {
-            out.push_str(&format!("- {}\n", trial_line(trial)));
+            out.push_str(&format!("- {}\n", trial_said(trial, judged)));
         }
     };
     list("Kept - what works; build on it:", Some(Verdict::Keep));
@@ -484,6 +518,14 @@ pub fn request_sheet(conn: &Connection, work: &Work, request: &TrialRequest) -> 
 pub fn choices_sheet(conn: &Connection, work: &Work) -> Result<String> {
     let config = crate::profile::config_for(conn, &work.profile_id)?;
     let Some(composition) = config.trial_composition(&work.kind) else {
+        if config
+            .lab(&work.kind)
+            .is_some_and(|lab| lab.judged == Judged::Read)
+        {
+            return Ok(
+                "The experiment's own words: its brief, its anchors, and what was kept.".into(),
+            );
+        }
         return Ok("The dictionary holds no phrases a trial is read against: write each trial in your own words.".into());
     };
     let bricks = phrases_of(conn, &config, &work.profile_id, &work.kind)?;
@@ -557,13 +599,22 @@ pub fn choices_sheet(conn: &Connection, work: &Work) -> Result<String> {
 
 /// What an action about an experiment appends to its prompt: the block to
 /// answer with, spelled out.
-pub fn instruction(request: &TrialRequest) -> String {
+pub fn instruction(request: &TrialRequest, judged: Judged) -> String {
     let total = request.total();
     let parent = if request.around.is_some() {
         "\n- Every trial varies the one named above: do not give `parent`."
     } else {
         "\n- `parent` is optional: the number of an earlier trial in this answer that this one varies."
     };
+    if judged == Judged::Read {
+        return format!(
+            "\n\nEnd your answer with one fenced ```json block holding exactly {total} trial{plural}:\n\n\
+```json\n\
+{{\"trials\": [\n  {{\n    \"angle\": \"what this one moves, or where on the field it stands - a few words\",\n    \"body\": \"the text itself, whole, as it would stand in the work\"\n  }}\n]}}\n```\n\n\
+- `body` is required, and holds nothing but the text: no title, no comment on it. A new line in it is written `\\n`, a new paragraph `\\n\\n`.{parent}",
+            plural = if total == 1 { "" } else { "s" },
+        );
+    }
     format!(
         "\n\nEnd your answer with one fenced ```json block holding exactly {total} trial{plural}:\n\n\
 ```json\n\

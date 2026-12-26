@@ -852,13 +852,19 @@ impl ProfileConfig {
             // The kinds the action names, or all. One that has not the form
             // the action works with - a storyboard, a cover - is no problem:
             // the action is not offered there (`ProfileConfig::offers`), and a
-            // form switched off asks for nothing else to be put right.
+            // form switched off asks for nothing else to be put right. Nor is
+            // a text a kind has not, while the action names no kinds: it is
+            // for the works that have the text, whichever they are, and a new
+            // kind breaks nothing it was not named in (ADR 0214).
             let kinds: Vec<&WorkKind> = if prompt.kinds.is_empty() {
                 self.work_kinds.iter().collect()
             } else {
                 prompt.kinds.iter().filter_map(|k| self.kind(k)).collect()
             };
             let lacking = |has: &dyn Fn(&WorkKind) -> bool| -> Vec<String> {
+                if prompt.kinds.is_empty() && kinds.iter().any(|kind| has(kind)) {
+                    return Vec::new();
+                }
                 kinds
                     .iter()
                     .filter(|kind| !has(kind))

@@ -134,6 +134,15 @@ impl ProfileConfig {
         self.kind(kind).unwrap_or(&NO_KIND)
     }
 
+    /// The role a work of this kind is written in - its lyrics, its text: the
+    /// first that is a draft of it and comments on nothing.
+    pub fn text_role(&self, kind: &str) -> Option<&VersionRole> {
+        self.vocabulary(kind)
+            .version_roles
+            .iter()
+            .find(|role| role.comments_on.is_none() && role.counts_as_a_version())
+    }
+
     /// How many ideas for its cover a publication is given when it is made.
     pub fn ideas_on_make(&self) -> u8 {
         self.cover_ideas

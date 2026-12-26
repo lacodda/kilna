@@ -136,6 +136,9 @@ struct Song {
     id: String,
     title: String,
     body: String,
+    /// Whether the body is sung, and so may carry stress marks and spellings
+    /// of the owner's that nobody else should read.
+    sung: bool,
     /// Its title, picture and sound, for the terms scoped to them (v0.151):
     /// read of a work made from nothing, and only while such a term exists.
     texts: BTreeMap<TermScope, String>,
@@ -179,10 +182,21 @@ fn iso(day: Date) -> String {
     day.format(&format).unwrap_or_default()
 }
 
-/// Every work with a sung text, the text of its sung roles as they stand -
-/// the latest version of each - and where it stands, read off its own
+/// Which texts of a work are read against the others.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Read {
+    /// The sung ones: what the guard compares word by word. Prose repeats its
+    /// words by its nature, and a guard over it would never be quiet.
+    Sung,
+    /// The sung ones, and where a kind sings nothing, the text its works are
+    /// written in - a chapter, a post (v1.40, ADR 0214).
+    Written,
+}
+
+/// Every work with a text to `read`, that text as it stands - the latest
+/// version of each of its roles - and where the work stands, read off its own
 /// releases and those of everything made from it.
-fn songs(conn: &Connection, profile_id: &str, scoped: bool) -> Result<Vec<Song>> {
+fn songs(conn: &Connection, profile_id: &str, scoped: bool, read: Read) -> Result<Vec<Song>> {
     let config = crate::profile::config_for(conn, profile_id)?;
     let mut statement = conn.prepare(
         "SELECT w.id, w.title, w.kind, v.role, v.body FROM work w
@@ -206,12 +220,13 @@ fn songs(conn: &Connection, profile_id: &str, scoped: bool) -> Result<Vec<Song>>
         .collect::<rusqlite::Result<Vec<_>>>()?;
     let mut by_work: Vec<Song> = Vec::new();
     for (id, title, kind, role, body) in rows {
-        let sung = config
-            .vocabulary(&kind)
-            .version_roles
-            .iter()
-            .any(|known| known.key == role && known.sung);
-        if !sung {
+        let roles = &config.vocabulary(&kind).version_roles;
+        let sung = roles.iter().any(|known| known.key == role && known.sung);
+        let written = read == Read::Written
+            && !roles.iter().any(|known| known.sung)
+            && config.lab(&kind).is_none()
+            && config.text_role(&kind).is_some_and(|text| text.key == role);
+        if !sung && !written {
             continue;
         }
         match by_work.iter_mut().find(|song| song.id == id) {
@@ -223,6 +238,7 @@ fn songs(conn: &Connection, profile_id: &str, scoped: bool) -> Result<Vec<Song>>
                 id,
                 title,
                 body,
+                sung,
                 texts: BTreeMap::new(),
                 out: None,
                 booked: None,
@@ -240,6 +256,7 @@ fn songs(conn: &Connection, profile_id: &str, scoped: bool) -> Result<Vec<Song>>
                     id: work.work_id,
                     title: work.title,
                     body: String::new(),
+                    sung: true,
                     texts: work.texts,
                     out: None,
                     booked: None,
@@ -368,6 +385,7 @@ fn researched(
                 id: work.id,
                 title: work.title,
                 body: String::new(),
+                sung,
                 texts: BTreeMap::new(),
                 out: None,
                 booked: None,
@@ -587,7 +605,7 @@ pub fn read(conn: &Connection, profile_id: &str) -> Result<Reading> {
     let scoped = terms
         .iter()
         .any(|term| term.strictness.is_some() && !term.scope.is_lyrics());
-    let songs = songs(conn, profile_id, scoped)?;
+    let songs = songs(conn, profile_id, scoped, Read::Sung)?;
     if songs.is_empty() {
         return Ok(Reading {
             window_days: guard.window_days,
@@ -812,25 +830,48 @@ pub fn read(conn: &Connection, profile_id: &str) -> Result<Reading> {
     })
 }
 
-/// The songs that went out, newest first, each with its day and its words -
-/// for `{released}`, what an action reads a song against for a meaning the
-/// stemmer cannot see (ADR 0054). The song asking is left out.
+/// How much of the works that went out `{released}` gives whole, in
+/// characters: some forty songs, or a book's last fifteen chapters.
+const RELEASED_WHOLE: usize = 200_000;
+
+/// How much of a work past that is given: enough to know it by.
+const RELEASED_OPENING: usize = 400;
+
+/// The works that went out, newest first, each with its day and its words -
+/// for `{released}`, what an action reads a work against for a meaning the
+/// stemmer cannot see (ADR 0054). The work asking is left out. Past
+/// [`RELEASED_WHOLE`] a work is given by its opening, and says so.
 pub fn released_sheet(conn: &Connection, profile_id: &str, except: &str) -> Result<String> {
-    let mut out: Vec<Song> = songs(conn, profile_id, false)?
+    let mut out: Vec<Song> = songs(conn, profile_id, false, Read::Written)?
         .into_iter()
         .filter(|song| song.out.is_some() && song.id != except)
         .collect();
     if out.is_empty() {
-        return Ok("(no song has gone out yet)".to_owned());
+        return Ok("(nothing has gone out yet)".to_owned());
     }
     out.sort_by(|a, b| b.out.cmp(&a.out).then_with(|| a.title.cmp(&b.title)));
-    let mut sheet = String::from("The songs that went out, newest first:\n");
+    let mut sheet = String::from("The works that went out, newest first:\n");
+    let mut room = RELEASED_WHOLE;
     for song in out {
+        let body = match song.sung {
+            true => crate::words::sung::clean(song.body.trim(), &[]),
+            false => song.body.trim().to_owned(),
+        };
+        let long = body.chars().count();
+        let (body, part) = if long <= room {
+            room -= long;
+            (body, "")
+        } else {
+            // Once one does not fit, nothing older is given whole: what is
+            // left out is then the oldest, and not whatever was longest.
+            room = 0;
+            let opening: String = body.chars().take(RELEASED_OPENING).collect();
+            (format!("{}…", opening.trim_end()), " - its opening alone")
+        };
         sheet.push_str(&format!(
-            "\n### “{}” - out {}\n\n{}\n",
+            "\n### “{}” - out {}{part}\n\n{body}\n",
             song.title,
             song.out.map(iso).unwrap_or_default(),
-            crate::words::sung::clean(song.body.trim(), &[])
         ));
     }
     Ok(sheet.trim_end().to_owned())
@@ -1065,6 +1106,51 @@ mod tests {
                     .collect()
             })
             .unwrap_or_default()
+    }
+
+    /// A craft that sings nothing is read by the text its works are written
+    /// in, as it is written; its experiments are not works that went out; and
+    /// the guard of words stays quiet over prose.
+    #[test]
+    fn what_went_out_is_read_in_a_craft_that_does_not_sing() {
+        let (conn, profile_id) = fixtures::workspace_of("novel");
+        let chapter = |title: &str, text: &str, out: Option<&str>| {
+            let made = fixtures::work(&conn, &profile_id, "chapter", title);
+            fixtures::version(&conn, &made.id, "outline", "an outline nobody reads");
+            fixtures::version(&conn, &made.id, "text", text);
+            if let Some(day) = out {
+                let release = fixtures::release(&conn, &made.id, "serial", None);
+                crate::release::mark_released(&conn, &release.id, None, Some(day.into())).unwrap();
+            }
+            made.id
+        };
+        assert_eq!(
+            released_sheet(&conn, &profile_id, "").unwrap(),
+            "(nothing has gone out yet)"
+        );
+        let long = "A tram bell. ".repeat(RELEASED_WHOLE / 13);
+        chapter(
+            "The lamp room",
+            &format!("The iPhone rang.\n\n{long}"),
+            Some("2026-08-01"),
+        );
+        chapter("The ferry", "Nobody was at the window.", Some("2026-09-01"));
+        let asking = chapter("The mole", "Nobody was at the window, again.", None);
+
+        let sheet = released_sheet(&conn, &profile_id, &asking).unwrap();
+
+        let ferry = sheet.find("### “The ferry” - out 2026-09-01\n").unwrap();
+        let lamp = sheet
+            .find("### “The lamp room” - out 2026-08-01 - its opening alone\n")
+            .unwrap();
+        assert!(ferry < lamp, "the newest first, and whole");
+        assert!(
+            sheet.contains("The iPhone rang."),
+            "prose is left as written"
+        );
+        assert!(sheet.chars().count() < 1_000, "the long one is cut");
+        assert!(!sheet.contains("The mole") && !sheet.contains("outline"));
+        assert!(all(&conn, &profile_id, TODAY).unwrap().is_empty());
     }
 
     #[test]

@@ -1,6 +1,6 @@
 ---
 title: The lab
-description: Experiments with a board of trials - each tried out, heard, kept or dropped - and what a kept one becomes, a song's style or a phrase of the dictionary.
+description: Experiments with a board of trials - each tried out, heard or read, kept or dropped - and what a kept one becomes, a song's style, a chapter's text or a phrase of the dictionary.
 ---
 
 ![An experiment in the lab: one picture tried three ways, one trial kept, one dropped and one still to judge](/kilna/screens/lab.png)
@@ -11,10 +11,11 @@ kilna, listen, keep two and drop ten - and the two end up in a song. The lab
 is where that happens: an **experiment** is a work with a **board of
 trials**, and what a kept trial becomes remembers where it came from.
 
-Studio ships one kind of experiment - an experiment with sound, its trials
-style prompts for a music generator. Nothing in kilna knows about sound,
-though: a [profile](/kilna/reference/profile-document/#lab) may make any
-kind a lab and name what its trials go into.
+Studio ships an experiment with sound: its trials are style prompts for a music
+generator, and most of this page is about it. Novel and Blog ship one with text
+(v1.40): see [Trying out a text](#trying-out-a-text). A
+[profile](/kilna/reference/profile-document/#lab) may make any kind a lab, name
+what its trials go into, and say whether they are heard or read.
 
 ## An experiment
 
@@ -167,6 +168,22 @@ it started from.
 The link says *lab* on both cards. It is not a link of making: the song is
 not released when a song found in the experiment goes out, and a song made
 from a trial has nothing to do with the experiment's folder or title.
+
+## Trying out a text
+
+In **Novel** and **Blog** a trial is a passage: the same page seen by somebody
+else, an opening that starts on the number, a scene in half its length. The
+board is the same one - series, variations, anchors, the verdict - and what sound
+needs is not on it: no takes, nobody to listen to, no generator.
+
+Write in the brief what you are looking for and the passage as it stands, name in
+**Anchors** what has to survive every trial, and press **Propose**, or write the
+trials yourself. Read them one after another. A trial that was kept goes into a
+chapter or a post as a version beside its current text. **Make an experiment from
+this** on a chapter starts the board with the chapter's text.
+
+The assistant is asked for whole passages and not for a line of phrases, and is
+told to keep to the facts you gave.
 
 ## Agents
 

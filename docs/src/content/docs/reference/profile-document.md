@@ -1508,8 +1508,8 @@ composition, at the next start.
 ## `lab`
 
 An optional object on a **work kind** (v0.95, ADR 0061): its works are
-**experiments**, each with a board of trials - texts tried out somewhere
-outside kilna, heard, and kept or dropped. See [The lab](/kilna/guides/the-lab/).
+**experiments**, each with a board of trials - texts tried out, heard or read,
+and kept or dropped. See [The lab](/kilna/guides/the-lab/).
 
 ```jsonc
 {
@@ -1533,10 +1533,12 @@ outside kilna, heard, and kept or dropped. See [The lab](/kilna/guides/the-lab/)
 | --- | --- | --- |
 | `harvest` | string, optional | The version role a kept trial goes into, in a work of any other kind that has it - Studio's `style`, which a song has. It also says how a trial is read and written: the [composition](#compose) that writes that role reads a trial's text against the dictionary and writes one from it. Absent: a kept trial goes only into the dictionary. Refused on save when no other kind has the role. |
 | `anchors` | string, optional | The key of the experiment's [field](#work_meta_fields) that holds what every trial keeps - a `list` field the kind carries, each entry a phrase; a `text` or `multiline` field is read one phrase to a line, as every experiment's was before v0.112. A trial keeps an anchor when each of its words stands in its text, in any order, a plural or a longer form counting (the little words and anything in brackets do not); one that lost an anchor is marked on the board. |
+| `judged` | string, optional | How a trial is judged (v1.40). `"heard"`, the default: its text is run in a generator outside kilna, and what came back is listened to - a trial has takes, and who to listen to. `"read"`: the text is the thing itself, a passage or an opening, and is asked for whole; there are no takes. |
 
 A lab is a kind like any other: it names its own version roles and statuses.
 It is never scored, booked or released, so of the derived meanings only
-`draft` belongs to it. A workspace made before v0.95 gains Studio's
+`draft` belongs to it. Studio ships one whose trials are heard; Novel and Blog,
+since v1.40, one whose trials are read. A workspace made before gains the
 experiment kind, its fields and its action at the next start; an
 `experiment` kind of your own gains the lab where it has none.
 
@@ -1707,7 +1709,7 @@ specifically.
 | `template` | string | The message sent to Claude, with placeholders filled per work. Keep it short: the method carries the how. Required for a button; a playbook may leave it empty. |
 | `method` | string, optional | How the action is done — the role the assistant takes, what it checks and in what order, the shape of the answer, what it must never say. Markdown; appended to the model's system prompt on every turn of the chat the action opened. See [ADR 0021](https://github.com/lacodda/kilna/blob/main/docs/adr/0021-an-action-carries-its-method.md). |
 | `produces` | string, optional | What the action asks for beyond prose: `"score"`; `"version:<role>"` — the whole answer offered as a version in that role; `"scenes"` — a storyboard to replace the board, or `"scenes:add"` and `"scenes:revise"`; `"comment"` — a comment read off a screenshot; `"reply"` — the whole answer offered as the reply to a comment; `"canon"` — cards, facts and relations for the [canon](/kilna/guides/the-canon/); `"card-prompt"` — the whole answer offered as a card's description for a picture generator, only in an action with `"scope": "canon"`; `"card-note"` — the whole answer offered as a card's summary, its note at the top of the card, only in an action with `"scope": "canon"` (v0.142); `"release"` — what a release goes out under, field by field, only in an action with `"scope": "release"`; `"cover-ideas"` — ideas for a publication's cover, each a concept, only in an action with `"scope": "cover"`; `"words"` — phrases to keep and words for the record; `"properties"` — what the work is filed under: its title, tags, marks, tier, vibe and collection, each kept or left by itself, only in an action about a work (v1.38); `"bricks"` — bricks for the dictionary, each a phrase with its type and what it means, only in an action with `"scope": "phrases"`; `"trials"` — trials for an experiment's board, only in an action with `"scope": "lab"`; `"cards:<board>"` — cards for that board of the work's [conception](#conception), only in an action with `"scope": "board"`; `"conception"` — the idea and the brief refined, proposed as a package for the work, only on kinds prepared on a conception. Anything else loads as prose and is refused when the profile is saved. |
-| `kinds` | list of strings, optional | The work kinds the action is offered on. Absent or empty is every kind. An action that reads `{role:lyrics}` is for the kinds that have lyrics — Studio's song actions say `["song"]` — because a button for it on a video would send a prompt with a hole in it. An action that works with a form a kind may lack - a storyboard, a cover, a conception, a board of trials - is offered only where the kind has it, whatever this list says (since v1.40). |
+| `kinds` | list of strings, optional | The work kinds the action is offered on. Absent or empty is every kind that has what the action works with (since v1.40): the texts it reads (`{role:lyrics}`) or writes a version of, and the forms - a storyboard, a cover, a conception, a board of trials. A kind named here has to have those texts, or the profile is refused; a form it lacks only keeps the action from being offered there. |
 | `scope` | string, optional | `"scene"` for an action started from a row of the storyboard: it reads the row as `{scene}`, is offered on each scene rather than above the board, and must produce `scenes:revise`. `"style"` for one about a brick of the [style dictionary](/kilna/guides/styles/): it is offered on the dictionary and on neither bar of a card, and aimed at a work it is refused by name. `"comment"` for one about a [comment](/kilna/guides/comments/): it must produce `comment` (read a pasted screenshot) or `reply` (draft the answer), and is offered on the comments only. `"canon"` for one about a card of the [canon](/kilna/guides/the-canon/): it is given the card whole ahead of its template — the facts as the work reads them and the card's free note, or for `card-prompt` the settled public facts it is described from and its reference pictures, for `card-note` every fact the work reads and the summary it rewrites — reads no placeholders, is offered on the card and nowhere else, and must produce `canon`, `card-prompt` or `card-note`. `"selection"` for one about lines selected in a work's text: it reads them as `{selection}`, is offered on a selection and nowhere else, and started without one it is refused. `"release"` for one about one release: it reads `{release}` and `{releases}`, is offered on the release (and started by **Make…** on the one it plans), must produce `release`, and may only name kinds that go out somewhere. `"cover"` for one about a publication's [board of ideas](/kilna/guides/the-cover/#the-board-of-ideas): it reads `{ideas}` and `{choices}`, is offered on the board (and started by **Make…**), must produce `cover-ideas`, and may only name kinds with a cover. `"phrases"` for one about phrases a text says that the dictionary does not know (v0.94): it reads them as `{phrases}` - each with how often it is written - and the composition's types with their hints and families as `{types}`, is offered where the phrases are found (a style's strip, **From your texts**), and must produce `bricks`. `"lab"` for one about an [experiment's board](/kilna/guides/the-lab/) (v0.95): it reads `{trials}` - what is asked and what stands on the board - and may read `{choices}`, is offered on the board, must produce `trials`, and may only name kinds that are a lab. `"board"` for one about a board of a [conception](#conception) (v0.99): it reads `{cards}` - the board's kinds of card, what is asked and what stands on it, and, on a board that links to the library, what the library already gave other works - is offered on the board, must produce `cards:<board>`, and may only name kinds that lay that board out. `"compare"` for one about two versions of one role (v1.38): it must read both `{version:a}` and `{version:b}`, and answers in prose or as a `version:<role>`. Absent is the work. |
 | `show_in_ui` | boolean, optional | Whether the window offers it as a button (v0.126). `false` makes it a playbook: a method the assistant and agents read, never a button; its `template` may then be empty, and its `method` must not be. Written only when `false`. |
 | `when` | string or `{ en, ru }`, optional | When to reach for it, and how it differs from the ones beside it: what an agent choosing among skills reads first. |
@@ -1994,9 +1996,11 @@ proposes.
   when it is made from nothing. What a release's title reads: a
   publication's own name (*Tide (audio)*) is kilna's word for it, not the
   audience's.
-- `{released}` — the songs that went out, newest first, each with its day and
-  its words, the song the action is about left out: what the `meanings`
-  action reads a song against.
+- `{released}` — the works that went out, newest first, each with its day and
+  its words, the work the action is about left out: what the `meanings`
+  action reads a work against. The words are its sung text, or, for a kind that
+  sings nothing, the text it is written in (v1.40). Past 200 000 characters the
+  older works are given by their opening alone.
 - `{lines}` — the fresh [phrases](/kilna/guides/notes/#phrases) kept for the
   work (attached to it), each with whose words it is and how it is sung;
   `{lines:space}` — the fresh phrases of one shelf, by its name. A shelf nobody

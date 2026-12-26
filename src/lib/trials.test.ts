@@ -52,6 +52,7 @@ function board(cards: TrialCard[], series: string[]): TrialBoard {
     harvest_role: 'style',
     harvest_kinds: ['song'],
     composition: 'sound',
+    judged: 'heard',
     series,
     trials: cards,
   }

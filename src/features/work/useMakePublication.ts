@@ -174,7 +174,9 @@ export function useMakePublication(source: Work): MakePublication {
       key,
       icon: workIcon(config, key),
       label: t('publications.makeFrom', { kind: word, context: takesAn(word) ? 'an' : undefined }),
-      description: t('trials.makeExperimentHint'),
+      description: t('trials.makeExperimentHint', {
+        context: labOf(config, key)?.judged === 'read' ? 'read' : undefined,
+      }),
       places: [],
       lab: true,
       follows: '',

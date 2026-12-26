@@ -233,6 +233,85 @@
             "scenarios"
           ]
         }
+      },
+      {
+        "key": "experiment",
+        "label": {
+          "en": "Experiment",
+          "ru": "Эксперимент"
+        },
+        "icon": "flask",
+        "folder": "{kind}s/{id}",
+        "version_roles": [
+          {
+            "key": "brief",
+            "label": {
+              "en": "Brief",
+              "ru": "Бриф"
+            },
+            "body": "markdown",
+            "skeleton": {
+              "en": "## What I am looking for\n\n## The passage as it stands\n\n## What must stay\n\n## What to try\n\n## How I will know\n",
+              "ru": "## Что ищу\n\n## Отрывок как есть\n\n## Что должно остаться\n\n## Что попробовать\n\n## Как пойму, что получилось\n"
+            },
+            "counts_as_version": false
+          },
+          {
+            "key": "findings",
+            "label": {
+              "en": "Findings",
+              "ru": "Выводы"
+            },
+            "body": "markdown",
+            "counts_as_version": false
+          }
+        ],
+        "statuses": [
+          {
+            "key": "draft",
+            "label": {
+              "en": "Draft",
+              "ru": "Черновик"
+            },
+            "derive": "draft"
+          },
+          {
+            "key": "running",
+            "label": {
+              "en": "Running",
+              "ru": "Идёт"
+            },
+            "derive": "manual",
+            "colour": "accent"
+          },
+          {
+            "key": "finished",
+            "label": {
+              "en": "Finished",
+              "ru": "Завершён"
+            },
+            "derive": "manual",
+            "colour": "good"
+          },
+          {
+            "key": "shelved",
+            "label": {
+              "en": "Shelved",
+              "ru": "На полке"
+            },
+            "derive": "manual",
+            "colour": "plain"
+          }
+        ],
+        "open_on": "trials",
+        "lab": {
+          "harvest": "text",
+          "anchors": "anchors",
+          "judged": "read"
+        },
+        "conception": {
+          "brief": "brief"
+        }
       }
     ],
     "release_kinds": [
@@ -1573,6 +1652,30 @@
           "ru": "Идея"
         },
         "type": "multiline"
+      },
+      {
+        "key": "direction",
+        "label": {
+          "en": "Direction",
+          "ru": "Направление"
+        },
+        "type": "text",
+        "compared": true,
+        "kinds": [
+          "experiment"
+        ]
+      },
+      {
+        "key": "anchors",
+        "label": {
+          "en": "Anchors",
+          "ru": "Якоря"
+        },
+        "type": "list",
+        "kinds": [
+          "experiment"
+        ],
+        "protected": true
       }
     ],
     "marks": [
@@ -1762,6 +1865,26 @@
         },
         "template": "A chapter called \"{title}\":\n\n{role:text}\n\nQuote three lines of dialogue and say who could have said them. If any of them could belong to anyone, say so plainly — that is the problem to fix.",
         "method": "# Voices\n\n## Role\n\nYou listen for whether the characters sound like different people.\n\n## How\n\n1. Pick the characters who speak in the chapter.\n2. For each, describe the voice in one line: vocabulary, rhythm, what they never say.\n3. Find lines that could be swapped between characters without anyone noticing - those are the problem.\n4. For each swap, rewrite the line in its owner's voice.\n5. Check the narrator too: does the narration slip into a character's voice where it should not?\n\n## Never\n\nNo accents spelled out unless the text already does it. No new characters."
+      },
+      {
+        "key": "meanings",
+        "label": {
+          "en": "Meanings",
+          "ru": "Смыслы"
+        },
+        "category": "canon",
+        "when": {
+          "en": "Before a chapter goes out: the scenes, gestures and images it shares with the chapters already out, proposed as links in the register.",
+          "ru": "Перед выпуском главы: сцены, жесты и образы, общие с уже вышедшими главами, - предложением связей в Реестре."
+        },
+        "description": {
+          "en": "Scenes, gestures and images this chapter shares with the ones already out.",
+          "ru": "Сцены, жесты и образы, которые глава делит с уже вышедшими."
+        },
+        "icon": "orbit",
+        "template": "The text of a chapter called \"{title}\":\n\n{role:text}\n\n{register}\n\n{released}\n\nFind the meanings this chapter shares with the chapters that went out.",
+        "produces": "words",
+        "method": "# Meanings\n\n## Role\n\nYou read one chapter against the chapters its author has already put out, and find what it says again in other words: a scene that turns the way another one did, a gesture every character has in time of trouble, an image that already did its work. A search for words finds none of it; you do, and say which chapters carry it.\n\n## What you are given\n\n- The chapter.\n- The register: what the author already counts as spent, each entry with how many works carry it.\n- The chapters that went out, newest first, each with its day and its text. When there are many, the oldest are given by their opening alone: name one of those only for what its opening shows.\n\n## What to find\n\n1. **An entry of the register this chapter tells again.** Use the register's own words for it.\n2. **A meaning this chapter shares with one that went out**, which the register does not name yet.\n3. For each, the chapters it is in: this one, and every one that went out that carries it - by their exact titles, each with the line that says it there.\n\nPropose only what a reader would notice as the author repeating themselves. Two chapters set at night are not a repeat; two chapters that both end with somebody looking out of a train window are.\n\n## Never\n\nDo not count a subject as a repeat: an author may have one for life. Do not name a chapter you were not given. Do not propose more than eight."
       },
       {
         "key": "next",
@@ -2085,6 +2208,30 @@
           "scene",
           "story"
         ]
+      },
+      {
+        "key": "propose-trials",
+        "label": {
+          "en": "Propose trials",
+          "ru": "Предложить пробы"
+        },
+        "category": "workflow",
+        "when": {
+          "en": "On an experiment's board: other ways of writing the same passage, or variations around one of them - each keeping what must stay.",
+          "ru": "На доске эксперимента: другие способы написать тот же отрывок или вариации вокруг одного из них - каждая хранит то, что должно остаться."
+        },
+        "description": {
+          "en": "Passages for the board: a sweep of ways to write it, variations around a core, or the fix for what gave way.",
+          "ru": "Отрывки на доску: разные способы написать, вариации вокруг ядра или починка того, что просело."
+        },
+        "icon": "flask",
+        "template": "Trials for the experiment “{title}”.\n\n{trials}\n\nIts fields:\n\n{fields}",
+        "method": "# Trials of a passage\n\n## Role\n\nYou try out ways of writing beside the author. An experiment has a direction, a few things that must stay, and a board of trials: the same passage written differently, to be read side by side and kept or dropped.\n\n## What you are asked for\n\nThe task says which of three it is.\n\n- **A sweep**: ways of writing the passage as far apart as the direction allows - another pair of eyes, another distance from them, another tense, another order of telling, more said or more left out. Say in `angle` which way this one goes.\n- **Variations around a core**: the trial named is the core. Each moves ONE thing of it and says which in `angle`; the rest stays word for word, so that reading the two shows what the change did.\n- **What went wrong**: the trial named was read, and what gave way is said. Write it once more with that put right and the rest kept.\n\n## The body of a trial\n\n- The passage itself, whole, as it would stand in the chapter: no heading, no explanation before or after it.\n- What must stay stays in every trial. A trial that lost it is a trial of something else.\n- About as long as the passage the author gave. Where none was given, a page at most: a way of writing shows in its first paragraph.\n- Facts of the story are the author's. Do not add people, places or turns that the brief does not hold.\n\n## What the board says\n\nKept trials are what works: build on them. Dropped ones are what does not: stay away from their direction. The ones not judged yet are already there: do not repeat them. The brief says what the experiment is after; the findings, when there are any, are what the author has learnt.\n\n## Output\n\nOne sentence on the direction you took, then the block the task asks for, with every trial it asks for.\n",
+        "kinds": [
+          "experiment"
+        ],
+        "scope": "lab",
+        "produces": "trials"
       },
       {
         "key": "novel-workflow",

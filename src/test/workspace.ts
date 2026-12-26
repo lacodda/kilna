@@ -1352,6 +1352,7 @@ export function answersFor(studio: Studio): Record<string, Handler> {
       harvest_role: 'style',
       harvest_kinds: ['song'],
       composition: 'sound',
+      judged: 'heard',
       series: [],
       trials: [],
     }),

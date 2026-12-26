@@ -378,9 +378,10 @@ impl PromptTemplate {
         self.kinds.is_empty() || self.kinds.iter().any(|k| k == kind)
     }
 
-    /// Whether a kind has the forms the action reads and answers into - a
-    /// storyboard, a cover, a board of trials, a conception and the board its
-    /// cards land on (v1.40, ADR 0211). The window's `lacksOf`.
+    /// Whether a kind has what the action reads and answers into: the forms -
+    /// a storyboard, a cover, a board of trials, a conception and the board
+    /// its cards land on (v1.40, ADR 0211) - and the texts, by their roles
+    /// (ADR 0214). The window's `lacksFor`.
     pub fn held_by(&self, kind: &crate::profile::config::WorkKind) -> bool {
         let reads = self.placeholders();
         let reads = |wanted: &[&str]| reads.iter().any(|name| wanted.contains(&name.as_str()));
@@ -392,7 +393,18 @@ impl PromptTemplate {
                 .placeholders()
                 .iter()
                 .any(|name| name.starts_with("starred:"));
-        (!storyboard || kind.has_storyboard())
+        let written = match &produces {
+            Produces::Version(role) => Some(role.as_str()),
+            _ => None,
+        };
+        let texts = self.placeholders();
+        let texts = texts
+            .iter()
+            .filter_map(|name| name.strip_prefix("role:"))
+            .chain(written)
+            .all(|role| kind.version_roles.iter().any(|one| one.key == role));
+        texts
+            && (!storyboard || kind.has_storyboard())
             && (!conception || kind.conception.is_some())
             && (self.scope() != Scope::Cover || kind.cover)
             && (self.scope() != Scope::Lab || kind.lab.is_some())
@@ -695,7 +707,7 @@ pub fn for_work(
         }
         values.push(("cover_prompt", sheet));
     }
-    // The songs that went out, with their words: what a song is held
+    // The works that went out, with their words: what a work is held
     // against for a meaning told in other words (ADR 0054).
     if wants("released") {
         values.push((

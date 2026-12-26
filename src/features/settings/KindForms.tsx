@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
-import type { Kind, ProfileConfig, SceneBlock, WorkKind } from '@/lib/api/types'
+import type { Judged, Kind, ProfileConfig, SceneBlock, WorkKind } from '@/lib/api/types'
 import {
   anchorFields,
   briefRoles,
@@ -319,6 +319,17 @@ function LabForm({ config, kind, onChange }: Props) {
               onChange({ lab: { ...lab, anchors: anchors === '' ? undefined : anchors } })
             }
             options={options(anchorFields(config, kind))}
+          />
+        </Field>
+        <Field label={t('editor.forms.judged')}>
+          <Select
+            aria-label={t('editor.forms.judged')}
+            value={lab.judged ?? 'heard'}
+            onChange={(judged) => onChange({ lab: { ...lab, judged: judged as Judged } })}
+            options={[
+              { value: 'heard', label: t('editor.forms.judgedHeard') },
+              { value: 'read', label: t('editor.forms.judgedRead') },
+            ]}
           />
         </Field>
       </div>

@@ -75,6 +75,7 @@ function board(cards: TrialCard[], over: Partial<TrialBoard> = {}): TrialBoard {
     harvest_role: 'style',
     harvest_kinds: ['song'],
     composition: 'sound',
+    judged: 'heard',
     series: [...new Set(cards.map((one) => one.trial.series))],
     trials: cards,
     ...over,
@@ -408,6 +409,25 @@ describe('the board of trials', () => {
         },
       ]),
     )
+  })
+
+  /* A lab of texts (v1.40, ADR 0214): the trial is the thing itself, so
+     nothing on its card speaks of a generator. */
+  it('has no takes and nobody to listen to where trials are read', async () => {
+    const read = { judged: 'read', composition: null, harvest_role: 'lyrics' } as const
+    backend.answer('trial_board', () =>
+      board([card(trial('t1', { body: 'One.\n\nTwo.', reference: '' }))], read),
+    )
+    await openBoard()
+    const body = await screen.findByRole('textbox', { name: en.trials.body })
+    expect(body).toHaveAttribute('placeholder', en.trials.bodyPlaceholder_read)
+    expect(screen.queryByRole('button', { name: en.trials.addTakes })).not.toBeInTheDocument()
+    expect(screen.queryByText(en.trials.reference)).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(en.trials.new) }))
+    expect(
+      await screen.findByRole('menuitem', { name: en.trials.newFromSong_read }),
+    ).toBeInTheDocument()
   })
 
   it('offers no harvest for a trial not kept', async () => {

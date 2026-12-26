@@ -174,17 +174,6 @@ pub fn notes(conn: &Connection, work: &Work) -> Result<String> {
     ))
 }
 
-/// The role a work of this kind is written in - its lyrics, its text: the
-/// first that is a draft of it and comments on nothing.
-fn text_role(config: &ProfileConfig, work: &Work) -> Option<String> {
-    config
-        .vocabulary(&work.kind)
-        .version_roles
-        .iter()
-        .find(|role| role.comments_on.is_none() && role.counts_as_a_version())
-        .map(|role| role.label.to_string())
-}
-
 /// `{order}`: the whole order a writer works from, in markdown.
 ///
 /// The title and what is to be written; the idea and the brief; the texts
@@ -209,14 +198,19 @@ pub fn order(conn: &Connection, work: &Work) -> Result<String> {
     let mut parts = vec![format!("# “{}”", work.title)];
     // No article: "a experiment" reads wrong, and the kind is a word of the
     // profile's, in whatever language it was written.
-    parts.push(match text_role(&config, work) {
-        Some(role) => format!(
-            "To write: the {} of this {}.",
-            role.to_lowercase(),
-            kind.to_lowercase()
-        ),
-        None => format!("To write: this {}.", kind.to_lowercase()),
-    });
+    parts.push(
+        match config
+            .text_role(&work.kind)
+            .map(|role| role.label.to_string())
+        {
+            Some(role) => format!(
+                "To write: the {} of this {}.",
+                role.to_lowercase(),
+                kind.to_lowercase()
+            ),
+            None => format!("To write: this {}.", kind.to_lowercase()),
+        },
+    );
     if let Some(idea) = idea {
         parts.push(format!("## {}\n\n{idea}", idea_word(&config, conception)));
     }
