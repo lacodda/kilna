@@ -276,7 +276,7 @@ fn first_line(body: &str) -> Option<String> {
 
 /// The role a text from outside lands in: the one works of the kind are
 /// written in.
-fn text_role<'c>(config: &'c ProfileConfig, kind: &str) -> Result<&'c str> {
+pub(super) fn text_role<'c>(config: &'c ProfileConfig, kind: &str) -> Result<&'c str> {
     if config.kind(kind).is_none() {
         return Err(Error::refused("parcel.unknownKind").param("kind", kind));
     }

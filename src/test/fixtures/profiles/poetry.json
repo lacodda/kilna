@@ -864,7 +864,44 @@
         "percent": 100
       }
     ],
-    "style_types": [],
+    "style_types": [
+      {
+        "families": [
+          {
+            "key": "fixed",
+            "label": {
+              "en": "Fixed forms",
+              "ru": "Твёрдые формы"
+            }
+          },
+          {
+            "key": "metres",
+            "label": {
+              "en": "Metres",
+              "ru": "Размеры"
+            }
+          },
+          {
+            "key": "free",
+            "label": {
+              "en": "Free",
+              "ru": "Свободные"
+            }
+          }
+        ],
+        "form": "rules",
+        "hint": {
+          "en": "What the form asks of a poem: how many lines, what comes back and where, what rhymes with what - and what makes it work rather than merely be kept to.",
+          "ru": "Чего форма требует от стихотворения: сколько строк, что и где повторяется, что с чем рифмуется - и отчего она работает, а не просто соблюдена."
+        },
+        "icon": "blocks",
+        "key": "form",
+        "label": {
+          "en": "Forms",
+          "ru": "Формы"
+        }
+      }
+    ],
     "vibe": {
       "characters": [
         {
@@ -1981,7 +2018,8 @@
           "en": "Form",
           "ru": "Форма"
         },
-        "type": "text"
+        "of": "form",
+        "type": "rules"
       },
       {
         "key": "dedication",

@@ -5,7 +5,7 @@ import { Check, ChevronDown, Clock, LoaderCircle, Minus, Plug, X } from 'lucide-
 import type { BatchItem, ItemState, Plugin, PluginBatchReport } from '@/lib/api/types'
 import { cancelPlugin, runPluginBatch } from '@/lib/api/plugins'
 import { sayReason } from '@/lib/errors'
-import { inLanguage } from '@/lib/pluginWords'
+import { offersAt } from '@/lib/pluginCommands'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
@@ -68,17 +68,9 @@ export function BulkPlugins({ workIds, inBar = true }: Props) {
     onSuccess: (done) => setReport(done),
   })
 
-  const commands = (plugins.data ?? []).flatMap((plugin) =>
-    plugin.usable && plugin.enabled && plugin.manifest !== null
-      ? plugin.manifest.commands
-          .filter((command) => command.batch === true && command.target === 'work')
-          .map((command) => ({
-            plugin,
-            command: command.key,
-            label: inLanguage(i18n.language, command.label, command.labels),
-          }))
-      : [],
-  )
+  const commands = offersAt(plugins.data ?? [], 'work', i18n.language)
+    .filter((offer) => offer.command.batch === true)
+    .map(({ plugin, command, label }) => ({ plugin, command: command.key, label }))
   if (commands.length === 0 || workIds.length === 0) return null
 
   const trigger = inBar ? (

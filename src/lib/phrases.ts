@@ -40,6 +40,10 @@ export const PICTURE = 'picture'
 /** The key of the branch of movements (v0.133) - the backend's `MOTION_BRANCH`. */
 export const MOTION = 'motion'
 
+/** The key of the branch of the rules texts are built by (v1.40) - the
+ *  backend's `TEXT_BRANCH`. */
+export const TEXT = 'text'
+
 /** One half of the dictionary: the picture's, or a composition's. */
 export interface Half {
   key: string
@@ -50,7 +54,8 @@ export interface Half {
 
 /**
  * The dictionary split the way it is used: the types a picture is built from,
- * the movements of an animated frame (v0.133), then one half per composition
+ * the movements of an animated frame (v0.133), the rules a text is built by
+ * (v1.40), then one half per composition
  * - its types in the order they are picked. A type of phrase in no
  * composition is nowhere a text is written from; the profile refuses one,
  * and here it would stand with the pictures.
@@ -59,13 +64,15 @@ export function halvesOf(config: ProfileConfig, types: readonly StyleType[]): Ha
   const compositions = config.compose ?? []
   const composed = new Set(compositions.flatMap((c) => c.parts.map((part) => part.type)))
   const moving = (type: StyleType) => type.form === 'motion'
+  const ruling = (type: StyleType) => type.form === 'rules'
   const halves: Half[] = [
     {
       key: PICTURE,
       composition: null,
-      types: types.filter((type) => !composed.has(type.key) && !moving(type)),
+      types: types.filter((type) => !composed.has(type.key) && !moving(type) && !ruling(type)),
     },
     { key: MOTION, composition: null, types: types.filter(moving) },
+    { key: TEXT, composition: null, types: types.filter(ruling) },
   ]
   for (const composition of compositions) {
     const own = composition.parts

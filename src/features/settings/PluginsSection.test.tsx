@@ -230,6 +230,9 @@ describe('the plugins in Settings', () => {
       score: true,
       cover: true,
       trial: true,
+      import: true,
+      export: true,
+      check: true,
     }
     expect(Object.keys(en.plugins.where).sort()).toEqual(Object.keys(places).sort())
   })

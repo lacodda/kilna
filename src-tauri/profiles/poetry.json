@@ -434,6 +434,44 @@
         "document": true
       }
     ],
+    "style_types": [
+      {
+        "key": "form",
+        "label": {
+          "en": "Forms",
+          "ru": "Формы"
+        },
+        "hint": {
+          "en": "What the form asks of a poem: how many lines, what comes back and where, what rhymes with what - and what makes it work rather than merely be kept to.",
+          "ru": "Чего форма требует от стихотворения: сколько строк, что и где повторяется, что с чем рифмуется - и отчего она работает, а не просто соблюдена."
+        },
+        "icon": "blocks",
+        "form": "rules",
+        "families": [
+          {
+            "key": "fixed",
+            "label": {
+              "en": "Fixed forms",
+              "ru": "Твёрдые формы"
+            }
+          },
+          {
+            "key": "metres",
+            "label": {
+              "en": "Metres",
+              "ru": "Размеры"
+            }
+          },
+          {
+            "key": "free",
+            "label": {
+              "en": "Free",
+              "ru": "Свободные"
+            }
+          }
+        ]
+      }
+    ],
     "collection_kinds": [
       {
         "key": "cycle",
@@ -669,7 +707,8 @@
           "en": "Form",
           "ru": "Форма"
         },
-        "type": "text"
+        "type": "rules",
+        "of": "form"
       },
       {
         "key": "dedication",
@@ -1379,5 +1418,211 @@
         ]
       }
     ]
-  }
+  },
+  "style_set": [
+    {
+      "key": "form-villanelle",
+      "type": "form",
+      "family": "fixed",
+      "label": {
+        "en": "Villanelle",
+        "ru": "Вилланель"
+      },
+      "description": "Nineteen lines: five tercets and a closing quatrain. The first and the third line of the first tercet close the tercets after it by turns, and stand together as the last two lines of the poem. Rhyme ABA in every tercet, ABAA in the quatrain: two rhymes in all. A repeated line works when its new neighbours make it mean something else; change no more than a word in it.",
+      "explanation": {
+        "en": "19 lines, two of them coming back by turns.",
+        "ru": "19 строк, две повторяются по очереди."
+      },
+      "when": "For a thought that cannot be let go of: an obsession, a grief, a refusal.",
+      "facets": [
+        "era:early-modern"
+      ]
+    },
+    {
+      "key": "form-ghazal",
+      "type": "form",
+      "family": "fixed",
+      "label": {
+        "en": "Ghazal",
+        "ru": "Газель"
+      },
+      "description": "Five to fifteen couplets, each complete in itself: no sentence runs from one into the next, and their order could change. Both lines of the first couplet end on the same word or phrase, the refrain, with a rhyme just before it; after that only the second line of each couplet does. The last couplet may name the poet or turn to them. The leap between couplets is the point: do not explain it.",
+      "explanation": {
+        "en": "Couplets that stand alone, one word at the end of each.",
+        "ru": "Пары строк, одно слово в конце каждой."
+      },
+      "when": "For longing seen from many sides, when a story would make it smaller.",
+      "facets": [
+        "era:medieval",
+        "genre:romance"
+      ]
+    },
+    {
+      "key": "form-sonnet",
+      "type": "form",
+      "family": "fixed",
+      "label": {
+        "en": "Sonnet",
+        "ru": "Сонет"
+      },
+      "description": "Fourteen lines of one metre, iambic pentameter by custom. Either an octave and a sestet, ABBA ABBA and then CDE CDE or CDC DCD, with the turn after the eighth line; or three quatrains and a couplet, ABAB CDCD EFEF GG, with the turn before the couplet. The turn is what makes it a sonnet: the argument, the voice or the point of view changes there. The closing lines answer the opening ones without repeating them.",
+      "explanation": {
+        "en": "14 lines, and a turn before the end.",
+        "ru": "14 строк, поворот перед концом."
+      },
+      "when": "For one thought argued through: a claim, its doubt, and what is left of both.",
+      "facets": [
+        "era:medieval",
+        "genre:classical"
+      ]
+    },
+    {
+      "key": "form-sestina",
+      "type": "form",
+      "family": "fixed",
+      "label": {
+        "en": "Sestina",
+        "ru": "Секстина"
+      },
+      "description": "Six stanzas of six lines and a closing tercet. The six words that end the lines of the first stanza end the lines of all the others, in the order 6 1 5 2 4 3 taken from the stanza before. The tercet holds all six, two to a line. No rhyme is needed. Choose end words that can change their part of speech or their sense, and plain ones: a rare word is worn out by the third time.",
+      "explanation": {
+        "en": "Six end words going round through 39 lines.",
+        "ru": "Шесть конечных слов ходят по кругу 39 строк."
+      },
+      "when": "For circling something - a family, a town, a habit - that keeps showing the same few things.",
+      "facets": [
+        "era:medieval"
+      ]
+    },
+    {
+      "key": "form-triolet",
+      "type": "form",
+      "family": "fixed",
+      "label": {
+        "en": "Triolet",
+        "ru": "Триолет"
+      },
+      "description": "Eight lines on two rhymes, ABaAabAB: the first line comes back as the fourth and the seventh, the second as the eighth. So only five lines are written. Keep them short. Each return should be heard with a shade more in it than the last; if it can be skipped without loss, the lines between have not done their work.",
+      "explanation": {
+        "en": "8 lines, the first said three times.",
+        "ru": "8 строк, первая звучит трижды."
+      },
+      "when": "For something small and light, or something dark said lightly.",
+      "facets": [
+        "era:medieval"
+      ]
+    },
+    {
+      "key": "form-pantoum",
+      "type": "form",
+      "family": "fixed",
+      "label": {
+        "en": "Pantoum",
+        "ru": "Пантум"
+      },
+      "description": "Quatrains, as many as are needed, rhymed ABAB or not rhymed. The second and the fourth line of each become the first and the third of the next. In the last stanza the third and the first line of the poem come back as its second and its fourth, so it ends on the line it began with. The poem moves two steps forward and one back; let the sense drift with each return.",
+      "explanation": {
+        "en": "Every line comes back once, in the next stanza.",
+        "ru": "Каждая строка возвращается один раз, в следующей строфе."
+      },
+      "when": "For memory: a scene gone over again, each time a little further from where it was.",
+      "facets": [
+        "era:19c",
+        "genre:nostalgic"
+      ]
+    },
+    {
+      "key": "form-haiku",
+      "type": "form",
+      "family": "fixed",
+      "label": {
+        "en": "Haiku",
+        "ru": "Хайку"
+      },
+      "description": "Three short lines, 5-7-5 syllables or fewer. Two pictures set side by side with a cut between them, and nothing said of what joins them. The present moment, a thing seen or heard, a sign of the season. No simile, no rhyme, no feeling named, no title that explains.",
+      "explanation": {
+        "en": "Three lines, two pictures, a cut between them.",
+        "ru": "Три строки, две картины и разрыв между ними."
+      },
+      "when": "For one thing noticed.",
+      "facets": [
+        "era:early-modern",
+        "genre:nature"
+      ]
+    },
+    {
+      "key": "form-blank-verse",
+      "type": "form",
+      "family": "metres",
+      "label": {
+        "en": "Blank verse",
+        "ru": "Белый стих"
+      },
+      "description": "Lines of one metre, iambic pentameter by custom, with no rhyme. The metre is heard under the sentence and not on top of it: let sentences end inside lines, move the pause about, turn a foot round where the sense asks for it. With no rhyme to close a line, its last word carries the weight; do not leave a small word there.",
+      "explanation": {
+        "en": "A steady metre with no rhyme.",
+        "ru": "Ровный размер без рифмы."
+      },
+      "when": "For speech raised a little: a monologue, a story, thinking aloud.",
+      "facets": [
+        "era:early-modern",
+        "genre:classical"
+      ]
+    },
+    {
+      "key": "form-dolnik",
+      "type": "form",
+      "family": "metres",
+      "label": {
+        "en": "Dolnik",
+        "ru": "Дольник"
+      },
+      "description": "Each line has the same number of beats, three or four, with one or two unstressed syllables between them - never a run of three. The syllables before the first beat are free. It is looser than a classical metre and stricter than free verse: the ear counts beats and not syllables. Rhyme is usual, ABAB or by couplets. Read it aloud: a line whose beats have to be hunted for is broken.",
+      "explanation": {
+        "en": "Three or four beats, one or two syllables between them.",
+        "ru": "Три-четыре удара, между ними один-два слога."
+      },
+      "when": "For a voice close to talk that still sings.",
+      "facets": [
+        "era:1900s"
+      ]
+    },
+    {
+      "key": "form-accentual-verse",
+      "type": "form",
+      "family": "metres",
+      "label": {
+        "en": "Accentual verse",
+        "ru": "Акцентный стих"
+      },
+      "description": "Lines are held together by the number of their beats and by a strong rhyme; how many syllables lie between the beats does not matter. Words are weighed one by one, and a single word can be a line. The rhyme has to be exact in its beat and may be inexact in its letters. Break the line where the voice would stop to be heard.",
+      "explanation": {
+        "en": "Only the beats are counted; anything goes between them.",
+        "ru": "Считаются только удары, между ними - сколько угодно."
+      },
+      "when": "For a poem meant to be said aloud to a room.",
+      "facets": [
+        "era:1920s"
+      ]
+    },
+    {
+      "key": "form-free-verse",
+      "type": "form",
+      "family": "free",
+      "label": {
+        "en": "Free verse",
+        "ru": "Верлибр"
+      },
+      "description": "No metre and no regular rhyme. What makes it verse is the line: every break is a decision, and has to do something a comma would not - hold a word back, set two things against each other, change the pace. Return to an image, a turn of phrase or a sound, to give the ear what the metre would have given it. If it reads the same written out as prose, it is prose.",
+      "explanation": {
+        "en": "No metre and no rhyme: the line holds it.",
+        "ru": "Без размера и рифмы, держит строка."
+      },
+      "when": "When a metre would tidy up what should stay untidy.",
+      "facets": [
+        "era:19c",
+        "genre:experimental"
+      ]
+    }
+  ]
 }

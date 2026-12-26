@@ -860,7 +860,37 @@
         "percent": 100
       }
     ],
-    "style_types": [],
+    "style_types": [
+      {
+        "families": [
+          {
+            "key": "one",
+            "label": {
+              "en": "About one thing",
+              "ru": "Об одном"
+            }
+          },
+          {
+            "key": "several",
+            "label": {
+              "en": "About several",
+              "ru": "О нескольких"
+            }
+          }
+        ],
+        "form": "rules",
+        "hint": {
+          "en": "What a letter of this format is made of: what stands first, how long each part is, what never goes in.",
+          "ru": "Из чего сделано письмо этого формата: что стоит первым, какой длины части, чего в нём не бывает."
+        },
+        "icon": "blocks",
+        "key": "format",
+        "label": {
+          "en": "Formats",
+          "ru": "Форматы"
+        }
+      }
+    ],
     "vibe": {
       "characters": [
         {
@@ -1955,6 +1985,19 @@
           "ru": "Слов"
         },
         "type": "number"
+      },
+      {
+        "key": "format",
+        "kinds": [
+          "issue",
+          "special"
+        ],
+        "label": {
+          "en": "Format",
+          "ru": "Формат"
+        },
+        "of": "format",
+        "type": "rules"
       },
       {
         "key": "sponsor",

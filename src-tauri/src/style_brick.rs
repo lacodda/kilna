@@ -96,6 +96,20 @@ pub struct StyleBrick {
     pub framing: Option<crate::cover::Framing>,
 }
 
+impl StyleBrick {
+    /// Whether `said` is what it is called: its name, or the word it ships
+    /// with in any language, the case and the punctuation aside.
+    pub fn is_called(&self, said: &str) -> bool {
+        let said = crate::words::folded(said);
+        let own = std::iter::once(self.name.as_str());
+        let shipped = self.label.iter().flat_map(Label::words);
+        !said.is_empty()
+            && own
+                .chain(shipped)
+                .any(|word| crate::words::folded(word) == said)
+    }
+}
+
 /// Where a brick came from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
 #[serde(rename_all = "lowercase")]
@@ -563,6 +577,67 @@ pub fn under_key(conn: &Connection, profile_id: &str, set_key: &str) -> Result<O
         .optional()?)
 }
 
+/// The brick of a type a person means by `said`: its name, or the word it
+/// ships with in any language, the case and the punctuation aside. A work's
+/// field names one so (v1.40, ADR 0215): "villanelle", "Вилланель".
+pub fn named(
+    conn: &Connection,
+    profile_id: &str,
+    type_key: &str,
+    said: &str,
+) -> Result<Option<StyleBrick>> {
+    let filter = StyleBrickFilter {
+        type_key: Some(type_key.to_owned()),
+        ..Default::default()
+    };
+    Ok(list(conn, profile_id, &filter)?
+        .into_iter()
+        .find(|brick| brick.is_called(said)))
+}
+
+/// Write the new name of a brick into the works that name it by the old one,
+/// in the fields that name an entry of its type (v1.40, ADR 0215). Without
+/// it a form renamed in the dictionary would leave every poem written in it
+/// with a word the dictionary no longer knows, and the assistant with the
+/// word alone. The works are not edited by it: what they say of themselves
+/// is what they said.
+fn carry_the_name(
+    conn: &Connection,
+    config: &crate::profile::config::ProfileConfig,
+    before: &StyleBrick,
+    after: &StyleBrick,
+) -> Result<()> {
+    let fields = config
+        .work_meta_fields
+        .iter()
+        .filter(|field| field.names_rules_of() == Some(before.type_key.as_str()));
+    let name = after
+        .label
+        .as_ref()
+        .map_or(after.name.as_str(), |label| label.as_str());
+    for field in fields {
+        let path = format!("$.\"{}\"", field.key);
+        let mut statement = conn.prepare(
+            "SELECT id, json_extract(meta, ?2) FROM work
+              WHERE profile_id = ?1 AND json_type(meta, ?2) = 'text'",
+        )?;
+        let said = statement
+            .query_map(params![before.profile_id, path], |row| {
+                Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        for (work_id, word) in said {
+            if before.is_called(&word) && !after.is_called(&word) {
+                conn.execute(
+                    "UPDATE work SET meta = json_set(meta, ?2, ?3) WHERE id = ?1",
+                    params![work_id, path, name],
+                )?;
+            }
+        }
+    }
+    Ok(())
+}
+
 /// The dictionary, by type and then by name — the order the picker reads in,
 /// which is the order the profile names the types in rather than the alphabet.
 pub fn list(
@@ -782,7 +857,11 @@ pub fn update_at(
     )
     .map_err(|error| taken(error, &type_key, &name))?;
 
-    get(conn, id)?.ok_or_else(|| unknown(id))
+    let after = get(conn, id)?.ok_or_else(|| unknown(id))?;
+    if (&after.name, &after.label) != (&brick.name, &brick.label) {
+        carry_the_name(conn, &config, &brick, &after)?;
+    }
+    Ok(after)
 }
 
 /// Write a description onto a brick and let it out of draft in one move.
@@ -1270,6 +1349,88 @@ mod tests {
         )
         .unwrap();
         assert_eq!(found.len(), 2, "the text and the name are both searched");
+    }
+
+    /// A poem names its form by the word a person reads (v1.40, ADR 0215):
+    /// in any language the form ships in, however it was typed.
+    #[test]
+    fn a_form_is_known_by_its_word_in_any_language() {
+        let (conn, profile_id) = fixtures::workspace_of("poetry");
+        crate::style_set::seed(&conn).unwrap();
+        let found = |said: &str| {
+            named(&conn, &profile_id, "form", said)
+                .unwrap()
+                .and_then(|brick| brick.set_key)
+        };
+        for said in ["Villanelle", " villanelle ", "Вилланель", "вилланель."] {
+            assert_eq!(found(said).as_deref(), Some("form-villanelle"), "{said:?}");
+        }
+        for said in ["", "...", "villa", "my own nine lines"] {
+            assert_eq!(found(said), None, "{said:?}");
+        }
+    }
+
+    /// A form given another name keeps its poems: each that named it says the
+    /// new one, and says the old one again once the change is taken back.
+    #[test]
+    fn a_form_renamed_is_renamed_in_the_works_that_name_it() {
+        let (conn, profile_id) = fixtures::workspace_of("poetry");
+        crate::style_set::seed(&conn).unwrap();
+        let poem = |title: &str, form: &str| {
+            let work = fixtures::work(&conn, &profile_id, "poem", title);
+            crate::work::update(
+                &conn,
+                &work.id,
+                crate::work::WorkPatch {
+                    meta: Some(
+                        serde_json::json!({ "form": form })
+                            .as_object()
+                            .cloned()
+                            .unwrap(),
+                    ),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+            work.id
+        };
+        let (named_by_it, own, other) = (
+            poem("Kept", "вилланель"),
+            poem("Mine", "nine lines of mine"),
+            poem("Else", "Sonnet"),
+        );
+        let says = |id: &str| {
+            crate::work::get(&conn, id).unwrap().unwrap().meta["form"]
+                .as_str()
+                .unwrap()
+                .to_owned()
+        };
+        let form = named(&conn, &profile_id, "form", "Villanelle")
+            .unwrap()
+            .unwrap();
+
+        crate::actions::style::update(
+            &conn,
+            &form.id,
+            StyleBrickPatch {
+                name: Some("Two lines that return".into()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(says(&named_by_it), "Two lines that return");
+        assert_eq!(says(&own), "nine lines of mine");
+        assert_eq!(says(&other), "Sonnet");
+
+        let offer = crate::undo::last(&conn).unwrap().unwrap();
+        crate::undo::undo(&conn, &offer.operation_id).unwrap();
+        assert!(
+            named(&conn, &profile_id, "form", &says(&named_by_it))
+                .unwrap()
+                .is_some_and(|brick| brick.id == form.id),
+            "{}",
+            says(&named_by_it)
+        );
     }
 
     #[test]

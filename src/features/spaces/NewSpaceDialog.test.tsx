@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
-import type { ListedProfile, ProfileRegistry, SpaceType } from '@/lib/api/types'
+import type { CurrentSpace, ListedProfile, ProfileRegistry, SpaceType } from '@/lib/api/types'
 import { mockBackend, type Backend } from '@/test/backend'
 import { renderApp, settled } from '@/test/render'
 import { answersFor, NOW, studio } from '@/test/workspace'
@@ -131,6 +131,29 @@ async function openRegistry() {
   await within(view.dialog).findByRole('button', { name: 'Rap' })
   return view
 }
+
+describe('a space made of a craft', () => {
+  it('is filled with the demo asked for, though the dialog is gone before it opens', async () => {
+    const current = (answersFor(studio()).current_space as () => CurrentSpace)()
+    const made = { ...current.space, id: 'space-9', name: 'Salt Road' }
+    let opened: (space: CurrentSpace) => void = () => {}
+    backend.answer('create_space', () => made)
+    backend.answer('open_space', () => new Promise<CurrentSpace>((resolve) => (opened = resolve)))
+    backend.answer('seed_demo', () => ({ works: 4, notes: 2, releases: 1 }))
+    const { dialog, unmount } = await open()
+    fireEvent.change(within(dialog).getByRole('textbox', { name: en.spaces.name }), {
+      target: { value: 'Salt Road' },
+    })
+    fireEvent.click(within(dialog).getByRole('checkbox', { name: en.welcome.space.demo }))
+    fireEvent.click(within(dialog).getByRole('button', { name: en.spaces.create }))
+    await waitFor(() => expect(backend.argsOf('open_space')).toEqual([{ id: 'space-9' }]))
+
+    // The window is drawn anew in the space it opens, this dialog with it.
+    unmount()
+    opened({ ...current, space: made })
+    await waitFor(() => expect(backend.argsOf('seed_demo')).toHaveLength(1))
+  })
+})
 
 describe('a space made of a profile from the registry', () => {
   it('opens on the name, and asks the registry only when its list is opened', async () => {

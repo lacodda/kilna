@@ -135,7 +135,11 @@ export function Bell() {
       if (route !== null) void navigate(route)
       openChat()
     } else {
-      enter.mutate({ id: notice.space_id, route: route ?? '/dashboard' }, { onSuccess: openChat })
+      // The promise, not a callback of `mutate`: the bell is drawn anew in the
+      // space it opens, and its callback would go with it.
+      enter
+        .mutateAsync({ id: notice.space_id, route: route ?? '/dashboard' })
+        .then(openChat, () => {})
     }
   }
 

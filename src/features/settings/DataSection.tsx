@@ -12,6 +12,7 @@ import { FieldGroup } from '@/components/ui/field'
 import { Skeleton } from '@/components/ui/skeleton'
 import { IntakeDialog } from '@/features/intake/IntakeDialog'
 import { AnalyticsImportDialog } from '@/features/releases/AnalyticsImportDialog'
+import { ExportThroughPlugin, ImportThroughPlugin } from '@/features/settings/ThroughPlugins'
 import { ExamineField, HistoryField, KeptBackups, StorageField } from '@/features/settings/Upkeep'
 
 /** What a finished gesture says, and where it can be seen when it left something on disk. */
@@ -128,14 +129,17 @@ export function DataSection() {
     // mockup's fields are - not a heading and a paragraph the button waits
     // below. `self-start` keeps a button its own width in the column. Three
     // groups, by what someone comes here to do.
-    <div className="flex max-w-105 flex-col gap-6">
-      <section className="flex flex-col gap-4">
+    // Rows a plugin found are the one thing here that is a table, and they
+    // take the width of one.
+    <div className="flex flex-col gap-6">
+      <section className="flex max-w-105 flex-col gap-4">
         <h3 className="caption">{t('data.groupOut')}</h3>
         <FieldGroup label={t('data.export')} help={t('data.exportHint')}>
           <Button variant="primary" className="self-start" disabled={busy} onClick={doExport}>
             {t('data.exportAction')}
           </Button>
         </FieldGroup>
+        <ExportThroughPlugin />
 
         <FieldGroup label={t('data.backup')} help={t('data.backupHint')}>
           <Button className="self-start" disabled={busy} onClick={doBackup}>
@@ -144,7 +148,7 @@ export function DataSection() {
         </FieldGroup>
       </section>
 
-      <section className="flex flex-col gap-4">
+      <section className="flex max-w-105 flex-col gap-4">
         <h3 className="caption">{t('data.groupIn')}</h3>
         {/* Works from files, a folder or a pasted text (v0.113): pages
             kilna wrote and parcels come back whole, any other text becomes
@@ -173,7 +177,9 @@ export function DataSection() {
         </FieldGroup>
       </section>
 
-      <section className="flex flex-col gap-4">
+      <ImportThroughPlugin />
+
+      <section className="flex max-w-105 flex-col gap-4">
         <h3 className="caption">{t('data.groupWhere')}</h3>
         <FieldGroup label={t('data.workspaceAt')} help={t('data.workspaceAtHint')}>
           {/* The line keeps its place while the path is on its way. Everything
@@ -210,7 +216,7 @@ export function DataSection() {
 
       {/* Looking after the space (v0.114): its size, an examination of it,
           and how long its history is kept. */}
-      <section className="flex flex-col gap-4">
+      <section className="flex max-w-105 flex-col gap-4">
         <h3 className="caption">{t('data.groupCare')}</h3>
         <StorageField />
         <ExamineField />

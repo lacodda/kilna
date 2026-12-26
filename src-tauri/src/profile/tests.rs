@@ -3742,6 +3742,57 @@ fn an_older_channel_gains_the_fields_of_a_months_pack() {
     );
 }
 
+/// A space of Poetry made before v1.40 named a form in a line of text: it
+/// gains the forms, the field names one of them, and what its poems say
+/// stays (ADR 0215).
+#[test]
+fn an_older_space_of_poetry_gains_the_forms_and_keeps_what_its_poems_say() {
+    let (conn, id) = crate::fixtures::workspace_of("poetry");
+    let mut config = config_for(&conn, &id).unwrap();
+    config.style_types.clear();
+    for field in &mut config.work_meta_fields {
+        if field.key == "form" {
+            *field = config::MetaField {
+                label: field.label.clone(),
+                ..config::MetaField::new("form", "Form", config::MetaFieldType::Text)
+            };
+        }
+    }
+    conn.execute(
+        "UPDATE profile SET config = ?2 WHERE id = ?1",
+        params![id, serde_json::to_string(&config).unwrap()],
+    )
+    .unwrap();
+    // Given what v1.39 shipped, which had no forms to give.
+    let given = shipped::given_whole(&config, &config).unwrap();
+    shipped::Ledger::replace(&conn, &id, &shipped::origin_of("poetry"), &given).unwrap();
+    let poem = crate::fixtures::work(&conn, &id, "poem", "Kept");
+    conn.execute(
+        "UPDATE work SET meta = json_object('form', 'villanelle') WHERE id = ?1",
+        [&poem.id],
+    )
+    .unwrap();
+
+    seed(&conn, "poetry").unwrap();
+    crate::style_set::seed(&conn).unwrap();
+
+    let config = config_for(&conn, &id).unwrap();
+    let field = config
+        .work_meta_fields
+        .iter()
+        .find(|field| field.key == "form")
+        .unwrap();
+    assert_eq!(field.names_rules_of(), Some("form"));
+    assert_eq!(config.branch_of("form"), config::TEXT_BRANCH);
+    let work = crate::work::get(&conn, &poem.id).unwrap().unwrap();
+    assert_eq!(work.meta["form"], "villanelle");
+    assert!(
+        crate::style_brick::named(&conn, &id, "form", "villanelle")
+            .unwrap()
+            .is_some()
+    );
+}
+
 /// 8105 (v0.203): Poetry and Newsletter were made from Blog's shape, and
 /// their texts kept Blog's words - a poem to be laid out "in short
 /// paragraphs, a heading where the reader would want one", "a issue", a

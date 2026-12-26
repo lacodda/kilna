@@ -62,7 +62,7 @@ year: string | null,
  * song was written, fresh for the next one - apart from `work_id`, the
  * work it was spent in.
  */
-origin_work_id?: string, 
+origin_work_id?: string | null, 
 /**
  * For a character of the canon (v1.20, ADR 0179): the line under its
  * name - "the neighbour, the voice of the yard".

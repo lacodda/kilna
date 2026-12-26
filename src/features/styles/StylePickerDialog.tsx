@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ArrowUp, X } from 'lucide-react'
 import { thumbSrc } from '@/lib/api/assets'
 import type { StyleBrick } from '@/lib/api/types'
-import { styleName } from '@/lib/styleBrick'
+import { isWordsForm, styleName } from '@/lib/styleBrick'
 import { queries } from '@/lib/query/queries'
 import { say as sayLabel, styleTypesOf, useProfile } from '@/lib/useProfile'
 import { styleIconOf } from '@/lib/styleIcon'
@@ -64,11 +64,11 @@ export function StylePickerDialog({
   const retired = new Set(
     types.filter((one) => one.retired !== undefined && one.retired !== null).map((one) => one.key),
   )
-  // A phrase is written into a text, never built into a picture: its types
-  // are the dictionary's other half (v0.94).
-  const phrases = new Set(types.filter((one) => one.form === 'phrase').map((one) => one.key))
+  // A phrase is written into a text, and rules are what one is written by:
+  // neither is ever built into a picture (v0.94, v1.40).
+  const words = new Set(types.filter((one) => isWordsForm(one.form)).map((one) => one.key))
   const available = (bricks.data ?? []).filter(
-    (one) => !picked.includes(one.id) && !retired.has(one.type_key) && !phrases.has(one.type_key),
+    (one) => !picked.includes(one.id) && !retired.has(one.type_key) && !words.has(one.type_key),
   )
   const chosen = picked
     .map((id) => byId.get(id))

@@ -81,6 +81,8 @@ import {
   cutsBefore,
 } from '@/lib/api/cuts'
 import { workChanges } from '@/lib/api/undo'
+import { surveyFinds } from '@/lib/api/finds'
+import { workChecks } from '@/lib/api/checks'
 import { canExportPackage, logPath, surveyIntake, workspacePath } from '@/lib/api/data'
 import { dismissedFindings, listFocusNotes } from '@/lib/api/focus'
 import {
@@ -154,12 +156,14 @@ import { listDeletions } from '@/lib/api/trash'
 import { heldOriginals, picturesEstimate, picturesState } from '@/lib/api/pictures'
 import type {
   CardFilter,
+  CheckAsked,
   CommentFilter,
   MediaMoveRequest,
   IntakeRequest,
   Lens,
   LinePick,
   NoteFilter,
+  PluginFound,
   QuotaSubject,
   TaskAbout,
 } from '@/lib/api/types'
@@ -297,6 +301,15 @@ export const queries = {
     queryOptions({ queryKey: keys.trialBoard(workId), queryFn: () => trialBoard(workId) }),
   workTakes: (workId: string) =>
     queryOptions({ queryKey: keys.workTakes(workId), queryFn: () => workTakes(workId) }),
+  /** What the plugins said of a work, and whether it still holds. Looked at
+   *  again when the window comes back into focus, as the work's folder is: a
+   *  render finished meanwhile is another file. */
+  workChecks: (workId: string, asked: readonly CheckAsked[]) =>
+    queryOptions({
+      queryKey: keys.workChecks(workId, asked),
+      queryFn: () => workChecks(workId, asked),
+      refetchOnWindowFocus: 'always',
+    }),
   boards: (workId: string) =>
     queryOptions({ queryKey: keys.boards(workId), queryFn: () => workBoards(workId) }),
   frameView: (workId: string) =>
@@ -815,6 +828,15 @@ export const queries = {
       queryKey: keys.intake(request),
       queryFn: () => surveyIntake(request),
       staleTime: 0,
+    }),
+  surveyFinds: (found: readonly PluginFound[], kind: string | null) =>
+    queryOptions({
+      queryKey: keys.finds(found, kind),
+      queryFn: () => surveyFinds(found, kind),
+      staleTime: 0,
+      // Another kind for the new works changes a word on some rows: the list
+      // stands while it is read again.
+      placeholderData: keepPreviousData,
     }),
   logPath: () => queryOptions({ queryKey: keys.logPath, queryFn: logPath }),
   // Read from the disk each time the screen opens: a copy is taken at start,

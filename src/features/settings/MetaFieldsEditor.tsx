@@ -1,5 +1,12 @@
 import { useTranslation } from 'react-i18next'
-import type { CollectionKind, Kind, MetaField, TermScope, WorkKind } from '@/lib/api/types'
+import type {
+  CollectionKind,
+  Kind,
+  MetaField,
+  StyleType,
+  TermScope,
+  WorkKind,
+} from '@/lib/api/types'
 import { say as sayLabel } from '@/lib/useProfile'
 import { Select } from '@/components/AppSelect'
 import { Chip, ChipGroup } from '@/components/ui/chip'
@@ -19,6 +26,7 @@ const TYPES: FieldType[] = [
   'choice',
   'list',
   'arc',
+  'rules',
 ]
 
 /** What a field can be read by the register as: a title, what a picture
@@ -31,17 +39,22 @@ const READ_AS: TermScope[] = ['title', 'visual_motif', 'sound_combo']
 const holdsWords = (type: FieldType) => type === 'text' || type === 'multiline' || type === 'list'
 
 /** The types whose values fall into groups releases can be compared by: a
- *  line, a choice, a list - never a paragraph, a number or a day. */
-const COMPARABLE: ReadonlySet<FieldType> = new Set(['text', 'choice', 'list'])
+ *  line, a choice, a list, a form - never a paragraph, a number or a day. */
+const COMPARABLE: ReadonlySet<FieldType> = new Set(['text', 'choice', 'list', 'rules'])
 
 /**
  * What a field becomes under another type: what only one type means goes with
  * the type - a choice's answers, a text's numbering, a start of the old
  * shape, and the register's reading of words.
  */
-function retyped(field: MetaField, type: FieldType): Partial<MetaField> {
+function retyped(
+  field: MetaField,
+  type: FieldType,
+  rules: readonly StyleType[],
+): Partial<MetaField> {
   return {
     type,
+    of: type === 'rules' ? (field.of ?? rules[0]?.key) : undefined,
     options: type === 'choice' ? (field.options ?? []) : undefined,
     numbered_from: type === 'text' ? field.numbered_from : undefined,
     default: type === field.type ? field.default : undefined,
@@ -61,15 +74,19 @@ function retyped(field: MetaField, type: FieldType): Partial<MetaField> {
 export function MetaFieldsEditor({
   fields,
   kinds,
+  styleTypes,
   onChange,
   problems,
 }: {
   fields: MetaField[]
   kinds: WorkKind[]
+  /** The types of the dictionary, for a field that names an entry of one. */
+  styleTypes: readonly StyleType[]
   onChange: (fields: MetaField[]) => void
   problems?: (key: string) => readonly string[]
 }) {
   const { t } = useTranslation()
+  const rules = styleTypes.filter((type) => type.form === 'rules')
 
   return (
     <KeyedList
@@ -154,7 +171,17 @@ export function MetaFieldsEditor({
         </div>
       )}
     >
-      {(field, set) => <WordAndType field={field} set={set} types={TYPES} />}
+      {(field, set) => (
+        <WordAndType
+          field={field}
+          set={set}
+          // A field names an entry only where the dictionary has rules.
+          types={TYPES.filter(
+            (type) => type !== 'rules' || rules.length > 0 || field.type === 'rules',
+          )}
+          rules={rules}
+        />
+      )}
     </KeyedList>
   )
 }
@@ -163,7 +190,8 @@ export function MetaFieldsEditor({
  * The fields a collection of a kind keeps (v0.179, FR-20 20.1): the same
  * rows, less what only a work means by a field - the kinds that have it, what
  * flows into a work made from another, the author's key, the register - and
- * less the arc, which follows the sections of a song.
+ * less the arc, which follows the sections of a song, and the entry of the
+ * dictionary, which says how one text is built.
  */
 export function CollectionFieldsEditor({
   kind,
@@ -187,7 +215,11 @@ export function CollectionFieldsEditor({
       below={(field, set) => <Answers field={field} set={set} />}
     >
       {(field, set) => (
-        <WordAndType field={field} set={set} types={TYPES.filter((type) => type !== 'arc')} />
+        <WordAndType
+          field={field}
+          set={set}
+          types={TYPES.filter((type) => type !== 'arc' && type !== 'rules')}
+        />
       )}
     </KeyedList>
   )
@@ -199,7 +231,16 @@ interface RowProps {
 }
 
 /** A field's word, and what it holds. */
-function WordAndType({ field, set, types }: RowProps & { types: readonly FieldType[] }) {
+function WordAndType({
+  field,
+  set,
+  types,
+  rules = [],
+}: RowProps & {
+  types: readonly FieldType[]
+  /** The types of the dictionary a field may name an entry of. */
+  rules?: readonly StyleType[]
+}) {
   const { t } = useTranslation()
   return (
     <>
@@ -213,9 +254,18 @@ function WordAndType({ field, set, types }: RowProps & { types: readonly FieldTy
         className="w-44"
         aria-label={t('editor.metaTypeOf', { key: field.key })}
         value={field.type}
-        onChange={(type) => set(retyped(field, type as FieldType))}
+        onChange={(type) => set(retyped(field, type as FieldType, rules))}
         options={types.map((type) => ({ value: type, label: t(`editor.metaType.${type}`) }))}
       />
+      {field.type === 'rules' && (
+        <Select
+          className="w-44"
+          aria-label={t('editor.metaRulesOf', { key: field.key })}
+          value={field.of ?? ''}
+          onChange={(of) => set({ of })}
+          options={rules.map((type) => ({ value: type.key, label: sayLabel(type.label) }))}
+        />
+      )}
     </>
   )
 }

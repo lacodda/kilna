@@ -123,6 +123,7 @@ function Bar({ track }: { track: Playing }) {
   return (
     <section
       aria-label={t('player.title')}
+      data-player-bar
       className="flex shrink-0 items-center gap-3 border-t border-line bg-raise px-4 py-2 print:hidden"
     >
       {waiting && <Waiting key={track.path} track={track} />}

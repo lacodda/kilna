@@ -34,11 +34,11 @@ import { labelOf, say as sayLabel, useVocabulary } from '@/lib/useProfile'
 import { cn } from '@/lib/utils'
 import { Select } from '@/components/AppSelect'
 import { MarkReleasedDialog } from '@/components/MarkReleasedDialog'
-import { ReadyChecklist } from '@/components/ReadyChecklist'
 import { RowMenu, type RowAction } from '@/components/RowMenu'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { ReadinessList } from '@/features/work/tabs/releases/ReadinessList'
 import { ReleaseDetails } from '@/features/work/tabs/releases/ReleaseDetails'
 import { releaseFieldId } from '@/features/work/tabs/releases/ReleaseFields'
 import { ReleaseReadiness } from '@/features/work/tabs/releases/ReleaseReadiness'
@@ -304,11 +304,11 @@ function PlannedRelease({ release }: { release: ScheduledRelease }) {
       </div>
       {/* What the place asks for before it goes out, while something is
           missing (v0.97): a gap is a button - a field to its box below, the
-          rest to the tab of the work where it is made. */}
-      {!released && !release.readiness.ready && (
-        <ReadyChecklist
+          rest to the tab of the work where it is made. With what the plugins
+          found, when any checks works (v1.40). */}
+      {!released && (
+        <ReadinessList
           release={release}
-          className="px-3 pb-2"
           onOpen={(need, tab) => {
             if (need.kind === 'field') {
               document.getElementById(releaseFieldId(release.id, need.key))?.focus()

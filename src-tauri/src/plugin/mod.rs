@@ -1,7 +1,10 @@
+pub mod found;
 pub mod manifest;
 pub mod publish;
 pub mod settings;
 pub mod storage;
+
+pub use found::Found;
 
 use std::io::Write;
 use std::path::{Path, PathBuf};
@@ -111,10 +114,22 @@ const DESCRIBE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
 
 /// Ask a plugin what it is.
 fn describe(path: &Path, name: &str) -> Plugin {
-    describe_within(path, name, DESCRIBE_TIMEOUT)
+    let language = crate::naming::window_language();
+    describe_within(path, name, language.as_deref(), DESCRIBE_TIMEOUT)
 }
 
-fn describe_within(path: &Path, name: &str, limit: std::time::Duration) -> Plugin {
+/// What a plugin finds the window's language under in its environment, when it
+/// is asked what it is and when it runs (v1.40, ADR 0216). An environment
+/// rather than an argument: a plugin that knows nothing of it answers as it
+/// always did, where one more argument would have been refused by some.
+pub const LANGUAGE_VARIABLE: &str = "KILNA_LANGUAGE";
+
+fn describe_within(
+    path: &Path,
+    name: &str,
+    language: Option<&str>,
+    limit: std::time::Duration,
+) -> Plugin {
     let base = Plugin {
         executable: name.to_owned(),
         path: path.display().to_string(),
@@ -126,6 +141,7 @@ fn describe_within(path: &Path, name: &str, limit: std::time::Duration) -> Plugi
     };
 
     let mut ask = command(path);
+    speaking(&mut ask, language);
     ask.arg("--manifest")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
@@ -332,6 +348,14 @@ pub struct Outcome {
     /// of the plugin's `quota` (v0.253).
     #[serde(default)]
     pub prices: std::collections::BTreeMap<String, f64>,
+    /// What an importing command read (v1.40, ADR 0217), in the order it
+    /// stands there. What it could not read it says in `left`.
+    #[serde(default)]
+    pub found: Vec<Found>,
+    /// What a checking command says of the work (v1.40, ADR 0218), in the
+    /// order it is to be read.
+    #[serde(default)]
+    pub checks: Vec<crate::plugin_check::CheckLine>,
 }
 
 /// One result of several a command offers to choose from.
@@ -603,6 +627,7 @@ pub fn invoke(path: &Path, invocation: &Invocation<'_>, run: Run<'_>) -> Result<
 /// command on a row, or a storage command (v0.193).
 pub(crate) fn invoke_raw(path: &Path, payload: &[u8], run: Run<'_>) -> Result<Outcome> {
     let mut run_it = command(path);
+    speaking(&mut run_it, crate::naming::window_language().as_deref());
     run_it
         .arg("run")
         .stdin(Stdio::piped())
@@ -709,6 +734,15 @@ fn command(path: &Path) -> Command {
     }
 
     command
+}
+
+/// Tell a plugin the window's language, or leave the variable out: one set
+/// for kilna itself by whoever started it is no word of the window's.
+fn speaking(command: &mut Command, language: Option<&str>) {
+    match language {
+        Some(language) => command.env(LANGUAGE_VARIABLE, language),
+        None => command.env_remove(LANGUAGE_VARIABLE),
+    };
 }
 
 /// A run's command, started in a group of its own with whatever it starts.
@@ -1390,6 +1424,7 @@ mod tests {
         let plugin = describe_within(
             &path,
             "kilna-plugin-mute",
+            None,
             std::time::Duration::from_millis(400),
         );
 
@@ -1409,6 +1444,52 @@ mod tests {
             "{:?}",
             plugin.reason
         );
+    }
+
+    /// A plugin asked what it is can answer in the window's language (v1.40,
+    /// ADR 0216): settings it words itself, in a language kilna has not got.
+    #[test]
+    fn a_plugin_describes_itself_in_the_windows_language() {
+        let dir = tempfile::tempdir().unwrap();
+        for (language, label) in [("", "Quality"), ("ru", "Kachestvo")] {
+            std::fs::write(
+                dir.path().join(format!("said-{language}.json")),
+                format!(r#"{{"protocol_version":1,"name":"{label}","version":"1.0.0"}}"#),
+            )
+            .unwrap();
+        }
+        #[cfg(windows)]
+        let path = {
+            let path = dir.path().join("kilna-plugin-polyglot.cmd");
+            std::fs::write(&path, "@type \"%~dp0said-%KILNA_LANGUAGE%.json\"\r\n").unwrap();
+            path
+        };
+        #[cfg(not(windows))]
+        let path = {
+            use std::os::unix::fs::PermissionsExt;
+            let path = dir.path().join("kilna-plugin-polyglot");
+            std::fs::write(
+                &path,
+                "#!/bin/sh\ncat \"$(dirname \"$0\")/said-$KILNA_LANGUAGE.json\"\n",
+            )
+            .unwrap();
+            std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o755)).unwrap();
+            path
+        };
+        let named = |language: Option<&str>| {
+            for _ in 0..50 {
+                let asked = describe_within(&path, "polyglot", language, DESCRIBE_TIMEOUT);
+                if let Some(manifest) = asked.manifest {
+                    return manifest.name;
+                }
+                // "Text file busy", as in `discovered`.
+                std::thread::sleep(std::time::Duration::from_millis(20));
+            }
+            panic!("the plugin never said what it is");
+        };
+
+        assert_eq!(named(Some("ru")), "Kachestvo");
+        assert_eq!(named(None), "Quality");
     }
 
     /// A stand-in that never answers, beside `dir`'s other plugins.

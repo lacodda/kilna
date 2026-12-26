@@ -174,6 +174,12 @@ export const keys = {
   /** The takes a plugin offered on a work (v0.231). Under the works'
    *  prefix: keeping one changes the work's fields and its finished file. */
   workTakes: (workId: string) => ['works', 'takes', workId] as const,
+  /** Every work's checks: what they say follows how the plugin is set. */
+  checks: ['works', 'checks'] as const,
+  /** What the plugins said of a work before it goes out (v1.40), by the
+   *  commands asked. Under the work's own: another file, another text or
+   *  another word of its release may be what they looked at. */
+  workChecks: (workId: string, asked: unknown) => ['works', 'checks', workId, asked] as const,
   /** The boards of a work's conception (ADR 0065). Under the works' prefix:
    *  a card's place in the order follows the work's own changes. */
   boards: (workId: string) => ['works', 'boards', workId] as const,
@@ -489,6 +495,9 @@ export const keys = {
   /** What bringing works in would do, by what was handed over. Never
    *  refreshed by a write of its own: the dialog asks again when it opens. */
   intake: (request: unknown) => ['intake', request] as const,
+  /** Whose each row a plugin found is, by the rows and what a new work
+   *  becomes (v1.40). */
+  finds: (found: unknown, kind: string | null) => ['finds', kind, found] as const,
   /** What a task would send, composed against what the person has picked. */
   taskPreview: (parts: readonly unknown[]) => ['task-preview', ...parts] as const,
 } as const

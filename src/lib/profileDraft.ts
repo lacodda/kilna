@@ -133,6 +133,27 @@ export function rebaseDraft(draft: ProfileDraft, stored: ProfileConfig): Profile
   return rebase(draft.base, draft.config, stored) as ProfileConfig
 }
 
+/**
+ * The draft after `sent` was saved and came back as `stored`.
+ *
+ * Whether it was saved is not read off the two saying the same: the backend
+ * writes a profile in its own words, and leaves out what says nothing - a
+ * switch that is off, a list that is empty. Held to the letter, a draft with
+ * one `false` in it stayed unsaved however often it was saved (v1.40). What
+ * was sent is stored by the backend's own word, so only what was typed while
+ * it was on its way is still a draft, kept as an edit of what was sent.
+ */
+export function settleProfileDraft(
+  profileId: string,
+  sent: ProfileConfig,
+  stored: ProfileConfig,
+): void {
+  const kept = parseProfileDraft(readProfileDraft(profileId))
+  if (kept === null) return
+  const now = rebaseDraft(kept, stored)
+  keepProfileDraft(profileId, sameValue(now, sent) ? null : { base: sent, config: now })
+}
+
 /** The kept text, read back. Anything that is not a draft - a slot written by
  *  an older build, a truncated write - reads as none rather than as a crash. */
 export function parseProfileDraft(text: string | null): ProfileDraft | null {

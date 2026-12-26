@@ -204,6 +204,23 @@ export function BrickFace({
       <span className={cn('block h-18.5 forced-datum', className)} style={{ background: fill }} />
     )
   }
+  if (form === 'rules') {
+    // What it comes to, in a line for the person choosing it (v1.40); the
+    // rules themselves stand under its name.
+    const short = sayLabel(brick.explanation)
+    return short === '' ? (
+      <Empty className={className} />
+    ) : (
+      <span
+        className={cn(
+          'flex h-18.5 items-center justify-center overflow-hidden bg-soft px-3 text-center text-sm text-text',
+          className,
+        )}
+      >
+        <span className="line-clamp-2">{short}</span>
+      </span>
+    )
+  }
   if (form === 'phrase') {
     // The words the generator reads, set as they will be written.
     return brick.description === null ? (

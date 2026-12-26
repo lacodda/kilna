@@ -17,6 +17,64 @@ export function styleName(brick: Pick<StyleBrick, 'name' | 'label'>): string {
   return brick.label === null ? brick.name : say(brick.label)
 }
 
+/** A word as a hand types it: its letters and digits, whatever the case, the
+ *  punctuation and the `ё` - what the backend compares names by
+ *  (`words::folded`). */
+function folded(words: string): string {
+  return words
+    .toLowerCase()
+    .replaceAll('ё', 'е')
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((word) => word !== '')
+    .join(' ')
+}
+
+/**
+ * The brick a person means by `said`: its name, or the word it ships with in
+ * any language. One rule with the backend's (`StyleBrick::is_called`), which
+ * gives the assistant the rules of the form a work names (v1.40, ADR 0215).
+ */
+export function brickCalled(
+  bricks: readonly StyleBrick[],
+  said: string | null,
+): StyleBrick | undefined {
+  const word = folded(said ?? '')
+  if (word === '') return undefined
+  return bricks.find((brick) => {
+    const shipped =
+      typeof brick.label === 'object' ? Object.values(brick.label ?? {}) : [brick.label]
+    return [brick.name, ...shipped].some((name) => folded(name ?? '') === word)
+  })
+}
+
+/**
+ * The entries a field offers to name: the ready ones whose family is not
+ * switched off, a family after another as the type lists them - the fixed
+ * forms, then the metres.
+ */
+export function offeredRules(
+  bricks: readonly StyleBrick[],
+  types: readonly StyleType[],
+): StyleBrick[] {
+  const place = (brick: StyleBrick) => {
+    const families = types.find((type) => type.key === brick.type_key)?.families ?? []
+    const at = families.findIndex((family) => family.key === brick.family)
+    return at === -1 ? families.length : at
+  }
+  return bricks
+    .filter((brick) => isOffered(types, brick))
+    .sort((a, b) => place(a) - place(b) || styleName(a).localeCompare(styleName(b)))
+}
+
+/**
+ * The forms whose bricks are words alone, with nothing to show beside them: a
+ * phrase of a sound, and the rules a text is built by (v1.40). Neither has a
+ * reference to be described from, nor a place in a picture.
+ */
+export function isWordsForm(form: StyleType['form'] | undefined): boolean {
+  return form === 'phrase' || form === 'rules'
+}
+
 /** `#RRGGBB`, the one spelling of a colour the backend keeps. */
 export const HEX = /^#[0-9a-f]{6}$/i
 

@@ -9,6 +9,7 @@ import { say } from '@/lib/toast'
 import { fieldsFor, labelOf, useProfile } from '@/lib/useProfile'
 import { cn } from '@/lib/utils'
 import { SaveState, useSaveStatus } from '@/components/ui/save-state'
+import { RulesTold } from '@/features/work/tabs/overview/RulesTold'
 import { WorkFields } from '@/features/work/tabs/overview/WorkFields'
 import { useLook, Widget } from '@/features/work/tabs/overview/Widget'
 import { useWorkEdit } from '@/features/work/tabs/overview/useWorkEdit'
@@ -79,6 +80,7 @@ export function FieldsWidget({ work }: { work: Work }) {
           numbering={number.isPending}
         />
       </div>
+      <RulesTold work={work} fields={short} />
     </Widget>
   )
 }

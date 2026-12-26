@@ -5,7 +5,7 @@ import type { Plugin } from '@/lib/api/types'
 import { Providers } from '@/app/Providers'
 import { PluginBar } from '@/features/work/PluginBar'
 import i18n from '@/i18n'
-import type { PluginTarget } from '@/lib/api/plugins'
+import type { RowTarget } from '@/lib/api/plugins'
 import { createQueryClient } from '@/lib/query/client'
 import { mockBackend, type Backend } from '@/test/backend'
 import en from '@/i18n/locales/en.json'
@@ -55,7 +55,7 @@ const JUDGE: Plugin = {
 let backend: Backend
 
 function mount(
-  target: PluginTarget,
+  target: RowTarget,
   plugins: Plugin[] = [JUDGE],
   answers: Parameters<typeof mockBackend>[0] = {},
 ) {

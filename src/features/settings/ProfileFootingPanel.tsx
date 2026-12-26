@@ -205,7 +205,8 @@ function WhatChanges({ choice }: { choice: BaseChoice }) {
   const said = [
     choice.brings.length > 0 && t('editor.base.brings', { kinds: names(choice.brings) }),
     choice.drops.length > 0 && t('editor.base.drops', { kinds: names(choice.drops) }),
-    t('editor.base.skills', { more: choice.brings_actions, less: choice.drops_actions }),
+    choice.brings_actions + choice.drops_actions > 0 &&
+      t('editor.base.skills', { more: choice.brings_actions, less: choice.drops_actions }),
   ].filter((one) => one !== false)
-  return said.join(' · ')
+  return said.length === 0 ? t('editor.base.same') : said.join(' · ')
 }

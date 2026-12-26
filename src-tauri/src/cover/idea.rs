@@ -1313,8 +1313,13 @@ pub fn read(
                 }
                 // An accent is a value the cover keeps, not a brick it is
                 // built from: it is read below. A phrase is never a part of
-                // a picture: it is written into a text.
-                StyleForm::Accent | StyleForm::Phrase | StyleForm::Motion | StyleForm::Framing => {
+                // a picture: it is written into a text, and rules are what
+                // one is written by.
+                StyleForm::Accent
+                | StyleForm::Phrase
+                | StyleForm::Rules
+                | StyleForm::Motion
+                | StyleForm::Framing => {
                     continue;
                 }
             };

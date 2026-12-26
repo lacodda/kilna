@@ -22,8 +22,8 @@ function readAt(reading: Reading): string | null {
   return typeof reading.read_at === 'string' ? reading.read_at : null
 }
 
-/** What a reading says, number by number. */
-function partsOf(reading: Reading, t: TFunction): string[] {
+/** What a reading says, number by number; a plugin's row of numbers too. */
+export function partsOf(reading: Reading, t: TFunction): string[] {
   const views = numberOf(reading, 'views')
   const hours = numberOf(reading, 'watch_hours')
   const ctr = numberOf(reading, 'ctr')

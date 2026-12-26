@@ -18,6 +18,7 @@ import {
   MAX_STOPS,
   isColourForm,
   isSampleForm,
+  isWordsForm,
   livingTypes,
   sampleGround,
   sampleStyle,
@@ -382,8 +383,8 @@ export function StyleEditor({ brick, types, bricks, naming, onMade, onClose }: P
           {/* A phrase is the generator's own words, written into a text as
               they stand: one line, set as it will be read. */}
           <Field
-            label={form_ === 'phrase' ? t('styles.phrase') : t('styles.description')}
-            help={form_ === 'phrase' ? t('styles.phraseHint') : t('styles.descriptionHint')}
+            label={t(WORDS[form_]?.label ?? 'styles.description')}
+            help={t(WORDS[form_]?.help ?? 'styles.descriptionHint')}
           >
             <Textarea
               autoResize
@@ -393,7 +394,7 @@ export function StyleEditor({ brick, types, bricks, naming, onMade, onClose }: P
               className={form_ === 'phrase' ? 'font-mono' : 'leading-relaxed'}
             />
           </Field>
-          {!isColourForm(form_) && form_ !== 'phrase' && (
+          {!isColourForm(form_) && !isWordsForm(form_) && (
             <Button
               variant="soft"
               size="sm"
@@ -406,7 +407,7 @@ export function StyleEditor({ brick, types, bricks, naming, onMade, onClose }: P
               {t('styles.describe')}
             </Button>
           )}
-          {describeAction !== undefined && hasReferences && form_ !== 'phrase' && (
+          {describeAction !== undefined && hasReferences && !isWordsForm(form_) && (
             <Button
               variant="icon"
               size="icon-sm"
@@ -437,7 +438,7 @@ export function StyleEditor({ brick, types, bricks, naming, onMade, onClose }: P
 
         {/* What it looks like, and what the description is read from. A
             colour is recognised by itself. */}
-        {!isColourForm(form_) && form_ !== 'phrase' && (
+        {!isColourForm(form_) && !isWordsForm(form_) && (
           <StyleReferences brickId={brick.id} held={held} zone={zone} />
         )}
 
@@ -576,8 +577,8 @@ export function StyleEditor({ brick, types, bricks, naming, onMade, onClose }: P
         </FieldGroup>
 
         {/* What it needs, gives and cannot sit beside in a picture (v0.175):
-            a phrase is no picture, and has none. */}
-        {form_ !== 'phrase' && (
+            words alone are no picture, and have none. */}
+        {!isWordsForm(form_) && (
           <ContractField
             value={form.contract}
             onChange={(contract) => edit({ contract }, true)}
@@ -591,6 +592,18 @@ export function StyleEditor({ brick, types, bricks, naming, onMade, onClose }: P
       </Pane>
     </div>
   )
+}
+
+/** What the words of a brick are called where they are not a description: a
+ *  phrase the generator reads, the rules a text is built by. */
+const WORDS: Partial<
+  Record<
+    NonNullable<StyleType['form']>,
+    { label: 'styles.phrase' | 'styles.rules'; help: 'styles.phraseHint' | 'styles.rulesHint' }
+  >
+> = {
+  phrase: { label: 'styles.phrase', help: 'styles.phraseHint' },
+  rules: { label: 'styles.rules', help: 'styles.rulesHint' },
 }
 
 /** The type's own instruction, shown under the picker: it is what the

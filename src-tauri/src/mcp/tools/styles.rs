@@ -20,8 +20,10 @@ pub(super) fn styles_told() -> Told {
          owner's own) and its status (only `ready` ones are offered for a prompt), whether \
          the owner starred it, and its `branch`: `picture` for what a still picture is built \
          from, `motion` for the movements of an animated frame (the form `motion`: what \
-         moves, how much, how often, and what stays still), or the key of the composition \
-         that writes a text out of it. Narrow by `branch`, by `type`, by `composition` (its \
+         moves, how much, how often, and what stays still), `text` for how a text is built \
+         (the form `rules`: the form of a poem, the format of a letter, named by a work's \
+         field of the type `rules`), or the key of the composition that writes a text out of \
+         it. Narrow by `branch`, by `type`, by `composition` (its \
          types, in its order) or by `query` (a substring of the name, the phrase or the \
          explanation, in any language). Without any of them: each type with its branch and \
          how many bricks it has. The bricks come a page at a time (`bricks`, with `total`, \
@@ -36,7 +38,7 @@ pub(super) fn styles_told() -> Told {
             "limit": limit_arg(100),
             "offset": offset_arg(),
             "summary": summary_arg("id, type, name, family, status, branch, whether it is a house brick and starred"),
-            "branch": text_arg("`picture`, `motion` or a composition key"),
+            "branch": text_arg("`picture`, `motion`, `text` or a composition key"),
             "type": text_arg("A style type key, as `workspace` lists them"),
             "composition": text_arg("A composition key, as `workspace` lists them"),
             "facets": {

@@ -1,6 +1,6 @@
 ---
 title: Data
-description: Export, backup and import, one work as a page or a parcel, bringing works in from files, where the workspace file and the application log live, the steps of a restore and why they are taken by hand, and what the workspace records about itself.
+description: Export, backup and import, one work as a page or a parcel, bringing works in from files or through a plugin, where the workspace file and the application log live, the steps of a restore and why they are taken by hand, and what the workspace records about itself.
 ---
 
 kilna is local-first: each [space](/kilna/guides/spaces/) is a folder, with one
@@ -387,6 +387,37 @@ A page written before v0.113 has no parcel and is refused: export again to
 get one that reads back. Bringing a work in is one step for **Undo**, which
 puts it in the [trash](/kilna/guides/the-trash/). The reasoning is in
 [ADR 0081](https://github.com/lacodda/kilna/blob/main/docs/adr/0081-a-work-leaves-and-arrives-as-a-parcel.md).
+
+## Through a plugin
+
+A [plugin](/kilna/guides/writing-a-plugin/#bringing-in) can read what kilna does not
+(v1.40): the table of a platform, the library of a service, a folder another program
+wrote. **Settings → Data → Bring in through a plugin** has a tile for each thing the
+installed plugins read. Press one, choose the file or the folder when it asks for one,
+and the rows it found are listed before anything is written:
+
+- **release numbers** - the row is of a work that is here, known by the link of its
+  release or by its whole title. **new release** - the work is here and goes out
+  nowhere yet: it is given the release the row tells of;
+- **choose the work** - the row has numbers and its title only looks like some. kilna
+  does not guess: say which work it is, look for another, or make it a new one. Each
+  work offered says its kind and the day it went out, which tells two of one name apart.
+  **Need an answer** leaves only these rows in the list;
+- **new work** - nothing here has that title. **A new work becomes** says its kind when
+  the row does not. It starts as the kind whose places take the links of the rows: a
+  table of a video channel makes videos;
+- **already here** - the same numbers stand, or a work of that title does. Nothing is
+  merged into a work that is here;
+- **no release** and **deleted here** are passed over too, and the row says why.
+
+**Bring in** writes the ticked rows as one step, with a line in the
+[history](/kilna/guides/the-history/) naming the plugin; one **Undo** takes all of them
+back. The plugin itself writes nothing and is not shown the space.
+
+The other way, **Take out through a plugin** hands a plugin every work of the space,
+with its texts and its release, to write where you say. Each heading is there only
+while an installed plugin offers something under it. The reasoning is in
+[ADR 0217](https://github.com/lacodda/kilna/blob/main/docs/adr/0217-a-plugin-reads-and-kilna-brings-in.md).
 
 ## Import from a predecessor
 

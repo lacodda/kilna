@@ -243,4 +243,63 @@ describe('the emotional arc', () => {
     await waitFor(() => expect(bpm).not.toHaveAttribute('data-failed'))
     expect(bpm).toHaveValue('104')
   })
+
+  describe('that names a form of the dictionary (v1.40)', () => {
+    const RULES = 'Fourteen lines, and a turn before the last six.'
+
+    beforeEach(() => {
+      const { config } = workspace.profile
+      config.style_types = [
+        ...(config.style_types ?? []),
+        { ...config.style_types![0]!, key: 'form', label: 'Forms', form: 'rules', families: [] },
+      ]
+      config.work_meta_fields.unshift({
+        key: 'form',
+        label: 'Form',
+        type: 'rules',
+        kinds: ['song'],
+        of: 'form',
+      })
+      const entry = workspace.bricks[0]!
+      workspace.bricks.push({
+        ...entry,
+        id: 'b-sonnet',
+        type_key: 'form',
+        name: 'Sonnet',
+        label: { en: 'Sonnet', ru: 'Сонет' },
+        explanation: { en: 'an argument and its answer', ru: 'довод и ответ на него' },
+        description: RULES,
+        status: 'ready',
+        family: null,
+      })
+    })
+
+    it('offers the entries and shows what the assistant is told of the one taken', async () => {
+      const widget = await openFields(IDS.song, 'Song')
+      expect(within(widget).queryByRole('region', { name: en.fields.rulesTold })).toBeNull()
+
+      const box = within(widget).getByRole('combobox', { name: 'Form' })
+      fireEvent.focus(box)
+      const row = await screen.findByRole('option', { name: /Sonnet/ })
+      expect(row).toHaveTextContent('an argument and its answer')
+      choose(row)
+
+      await waitFor(() => expect(written).toEqual([{ meta: { form: 'Sonnet' } }]))
+      const told = await screen.findByRole('region', { name: en.fields.rulesTold })
+      expect(told).toHaveTextContent('Form: Sonnet')
+      expect(told).toHaveTextContent(RULES)
+      expect(within(told).getByRole('link')).toHaveAttribute('href', '/styles/b-sonnet')
+    })
+
+    it('says of a word the dictionary does not know that it goes alone', async () => {
+      const song = workspace.works.find((w) => w.id === IDS.song)!
+      song.meta = { ...song.meta, form: 'letter to nobody' }
+
+      await openFields(IDS.song, 'Song')
+      const told = await screen.findByRole('region', { name: en.fields.rulesTold })
+      expect(told).toHaveTextContent('Form: letter to nobody')
+      expect(told).toHaveTextContent(en.fields.rulesUnknown)
+      expect(within(told).getByRole('link')).toHaveAttribute('href', '/styles')
+    })
+  })
 })

@@ -1,18 +1,10 @@
-import { useId, useRef, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import type { BankOffer } from '@/lib/api/types'
 import { offersFor } from '@/lib/bank'
 import { queries } from '@/lib/query/queries'
-import { typedWords } from '@/lib/typedWords'
-import { cn } from '@/lib/utils'
-import {
-  Combobox,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-  ComboboxPopup,
-} from '@/components/ui/combobox'
+import { OfferedField, OfferedRow } from '@/components/OfferedField'
 
 interface Props {
   workId: string
@@ -37,129 +29,37 @@ interface Props {
  * marked used by the release going out, as it was: a work that names an item
  * and never ships has used nothing. Any other words are taken too - the bank
  * advises, and the field is the person's.
- *
- * Drawn and left the way an InlineField is: Enter or leaving keeps a change,
- * Escape puts back what was there.
  */
-export function BankField({
-  workId,
-  field,
-  label,
-  labelHidden = false,
-  value,
-  onCommit,
-  className,
-}: Props) {
+export function BankField({ workId, field, ...box }: Props) {
   const { t } = useTranslation()
-  const id = useId()
-  const input = useRef<HTMLInputElement>(null)
-  const stored = value ?? ''
-  const [open, setOpen] = useState(false)
   // Asked for once the box is entered: a month's table holds thirteen of them.
-  const offers = useQuery({ ...queries.bankOffers(workId, field), enabled: open })
-
-  // What is typed, and the words it was typed over: once the stored ones
-  // move - the write landed, an undo - they win.
-  const [typed, setTyped] = useState<{ over: string; text: string } | null>(null)
-  if (typed !== null && typed.over !== stored) setTyped(null)
-  const text = typed !== null && typed.over === stored ? typed.text : stored
-
-  // The whole bank until something is typed over the words that stand.
-  const offered = offersFor(offers.data ?? [], text === stored ? '' : text)
-  const byName = new Map(offered.map((offer) => [offer.name, offer]))
-
-  const commit = (words: string) => {
-    const next = words.trim()
-    setTyped({ over: stored, text: next })
-    if (next !== stored) onCommit(next === '' ? null : next)
-  }
-  // A pick has kept its words by the time the box is left.
-  const picked = useRef(false)
+  const [entered, setEntered] = useState(false)
+  const offers = useQuery({ ...queries.bankOffers(workId, field), enabled: entered })
+  const byName = new Map((offers.data ?? []).map((offer) => [offer.name, offer]))
 
   return (
-    <div className={cn('flex min-w-0 flex-col gap-0.5', className)}>
-      <label htmlFor={id} className={cn('caption', labelHidden && 'sr-only')}>
-        {label}
-      </label>
-      <Combobox
-        items={offered.map((offer) => offer.name)}
-        filter={null}
-        value={null}
-        inputValue={text}
-        onInputValueChange={typedWords((next) => setTyped({ over: stored, text: next }))}
-        onValueChange={(next) => {
-          if (typeof next !== 'string') return
-          picked.current = true
-          commit(next)
-          setOpen(false)
-          input.current?.blur()
-        }}
-        open={open && offered.length > 0}
-        onOpenChange={setOpen}
-      >
-        <ComboboxInput
-          ref={input}
-          id={id}
-          bare
-          placeholder="—"
-          autoComplete="off"
-          onFocus={() => {
-            picked.current = false
-            setOpen(true)
-          }}
-          onBlur={() => {
-            setOpen(false)
-            if (!picked.current && text.trim() !== stored) commit(text)
-          }}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') {
-              // Taken here, so the panel around the field stays open.
-              event.stopPropagation()
-              setTyped(null)
-              setOpen(false)
-              return
-            }
-            if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
-            // With an item under the arrows Enter takes it, and the list's
-            // own handler does that.
-            if (event.currentTarget.getAttribute('aria-activedescendant') !== null) return
-            event.currentTarget.blur()
-          }}
-          className={cn(
-            '-ml-1.5 h-control-sm w-full min-w-0 flex-none rounded-sm border border-transparent px-1.5',
-            'text-ellipsis transition-colors hover:border-line-2 hover:bg-soft',
-            'focus:border-accent focus:bg-soft',
-          )}
-        />
-        <ComboboxPopup align="start" className="max-h-80 min-w-64 overflow-y-auto p-1">
-          <ComboboxList aria-label={t('bank.offers', { field: label })}>
-            {(name: string) => {
-              const offer = byName.get(name)
-              if (offer === undefined) return null
-              const why = whyNot(offer)
-              return (
-                <ComboboxItem
-                  key={offer.fact_id}
-                  value={name}
-                  className={cn('rounded-md px-2 py-1', why !== null && 'text-dim')}
-                >
-                  <span className="flex min-w-0 flex-col">
-                    <span className="truncate text-sm">{name}</span>
-                    {(why !== null || offer.group !== null || offer.attributes.length > 0) && (
-                      <span className="truncate text-2xs text-faint">
-                        {[why, offer.group, ...offer.attributes]
-                          .filter((part) => part !== null)
-                          .join(' · ')}
-                      </span>
-                    )}
-                  </span>
-                </ComboboxItem>
-              )
-            }}
-          </ComboboxList>
-        </ComboboxPopup>
-      </Combobox>
-    </div>
+    <OfferedField
+      {...box}
+      offers={t('bank.offers', { field: box.label })}
+      offered={(typed) => offersFor(offers.data ?? [], typed).map((offer) => offer.name)}
+      onOpened={() => setEntered(true)}
+    >
+      {(name) => {
+        const offer = byName.get(name)
+        if (offer === undefined) return null
+        const why = whyNot(offer)
+        return (
+          <OfferedRow
+            key={offer.fact_id}
+            words={name}
+            said={[why, offer.group, ...offer.attributes]
+              .filter((part) => part !== null)
+              .join(' · ')}
+            dim={why !== null}
+          />
+        )
+      }}
+    </OfferedField>
   )
 
   /** Why an item is not free for this work; `null` when it is. */

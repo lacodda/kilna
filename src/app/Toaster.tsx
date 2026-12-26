@@ -11,6 +11,7 @@ import {
   useToastManager,
 } from '@/components/ui/toast'
 import { toastManager } from '@/lib/toast'
+import { cn } from '@/lib/utils'
 
 /**
  * Toasts, dressed in the app's tokens.
@@ -47,7 +48,16 @@ export function Toaster({ children }: { children: ReactNode }) {
   return (
     <ToastProvider toastManager={toastManager}>
       {children}
-      <ToastViewport>
+      {/* Above the bar at the foot of a pane, never on it: "Work added" stood
+          on "Save as new version", and "save it or throw it away" on Save
+          (v1.40). Always as high, so a toast does not move when a bar comes
+          or goes; the player's bar is the window's own and lifts it more. */}
+      <ToastViewport
+        className={cn(
+          'bottom-18 max-h-[calc(100dvh-5.5rem)]',
+          '[body:has([data-player-bar])_&]:bottom-31 [body:has([data-player-bar])_&]:max-h-[calc(100dvh-8.75rem)]',
+        )}
+      >
         <ToastList />
       </ToastViewport>
     </ToastProvider>

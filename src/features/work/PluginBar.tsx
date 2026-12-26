@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { Square } from 'lucide-react'
-import { cancelPlugin, onPluginProgress, runPlugin, type PluginTarget } from '@/lib/api/plugins'
+import { cancelPlugin, onPluginProgress, runPlugin, type RowTarget } from '@/lib/api/plugins'
 import type { PluginReply } from '@/lib/api/types'
 import { nameOf } from '@/lib/media'
-import { inLanguage } from '@/lib/pluginWords'
+import { offersAt } from '@/lib/pluginCommands'
 import { keys } from '@/lib/query/keys'
 import { queries } from '@/lib/query/queries'
 import { refresh } from '@/lib/query/refresh'
@@ -17,7 +17,7 @@ import { Progress } from '@/components/ui/progress'
 import { TakesDialog, useWaitingTakes } from '@/features/work/Takes'
 
 interface Props {
-  target: PluginTarget
+  target: RowTarget
   id: string
   /** What is done before every run, and awaited: the layers of a short are
    *  laid before its builder is run (v0.168). A failure of it stops the run. */
@@ -35,7 +35,7 @@ interface Running {
 
 // What a command on each target may have moved: nothing local is trusted once a
 // plugin has answered.
-function movedBy(target: PluginTarget, id: string) {
+function movedBy(target: RowTarget, id: string) {
   switch (target) {
     case 'release':
       return [...refresh.release, keys.releaseFields(id)]
@@ -163,21 +163,7 @@ export function PluginBar({ target, id, before }: Props) {
 
   const installed = plugins.data ?? []
 
-  const actions = installed.flatMap((plugin) =>
-    plugin.usable && plugin.enabled && plugin.manifest !== null
-      ? plugin.manifest.commands
-          .filter((command) => command.target === target)
-          .map((command) => ({
-            plugin,
-            command,
-            label: inLanguage(i18n.language, command.label, command.labels),
-            description:
-              command.description === null
-                ? undefined
-                : inLanguage(i18n.language, command.description, command.descriptions),
-          }))
-      : [],
-  )
+  const actions = offersAt(installed, target, i18n.language)
 
   // Said once on a card, in the head of the work: a card draws a bar per target,
   // and a plugin that cannot run may not even say which it means. One turned off

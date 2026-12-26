@@ -12,7 +12,10 @@
 //! light, the lens and the grade each end on what they keep out; a movement
 //! is one clause of the loop that says how often and what holds still - a
 //! camera, what it never does; a sound is production tags with what it does
-//! in the mix, when to reach for it, and no artist's name.
+//! in the mix, when to reach for it, and no artist's name; the rules of a text
+//! (v1.40) are sentences the writer can be held to, with what they come to and
+//! when to reach for them - known by the type's shape in its profile, for a
+//! form of a verse and a form of a song go by one key.
 //!
 //! A gate since v0.208: every style the line ships meets every point, and a
 //! miss fails with the report - every style that misses, under the point it
@@ -31,6 +34,8 @@ struct Style {
     source: String,
     key: String,
     type_key: String,
+    /// Its type says how a text is written: the profile's word, not the key's.
+    rules: bool,
     /// The English name.
     name: String,
     description: String,
@@ -47,7 +52,7 @@ fn read(path: &Path) -> Value {
         .unwrap_or_else(|error| panic!("{}: {error}", path.display()))
 }
 
-fn styles_of(source: String, list: &Value) -> Vec<Style> {
+fn styles_of(source: String, list: &Value, rules: &BTreeSet<&str>) -> Vec<Style> {
     list.as_array()
         .into_iter()
         .flatten()
@@ -55,6 +60,7 @@ fn styles_of(source: String, list: &Value) -> Vec<Style> {
             source: source.clone(),
             key: entry["key"].as_str().unwrap().to_owned(),
             type_key: entry["type"].as_str().unwrap().to_owned(),
+            rules: rules.contains(entry["type"].as_str().unwrap()),
             name: entry["label"]["en"]
                 .as_str()
                 .or_else(|| entry["label"].as_str())
@@ -85,7 +91,14 @@ fn shipped() -> Vec<Style> {
             continue;
         }
         let key = profile["key"].as_str().unwrap();
-        styles.extend(styles_of(format!("core {key}"), set));
+        let rules = profile["config"]["style_types"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|one| one["form"] == "rules")
+            .filter_map(|one| one["key"].as_str())
+            .collect();
+        styles.extend(styles_of(format!("core {key}"), set, &rules));
     }
     let mut packs: Vec<PathBuf> = std::fs::read_dir(root().join("resources/style-registry/packs"))
         .unwrap()
@@ -95,7 +108,11 @@ fn shipped() -> Vec<Style> {
     for path in packs {
         let pack = read(&path);
         let id = pack["id"].as_str().unwrap();
-        styles.extend(styles_of(format!("pack {id}"), &pack["bricks"]));
+        styles.extend(styles_of(
+            format!("pack {id}"),
+            &pack["bricks"],
+            &BTreeSet::new(),
+        ));
     }
     styles
 }
@@ -182,7 +199,31 @@ fn misses(style: &Style) -> Vec<&'static str> {
     {
         missed.push("prefix");
     }
+    let said = |lang: &str| {
+        style
+            .explanation
+            .as_ref()
+            .and_then(|one| one[lang].as_str())
+            .is_some_and(|words| !words.trim().is_empty())
+    };
+    let explained = said("en") && said("ru");
+    let timed = style
+        .when
+        .as_deref()
+        .is_some_and(|when| !when.trim().is_empty());
     match style.type_key.as_str() {
+        _ if style.rules => {
+            // A name and a wave of the hand hold nobody to anything.
+            if words(text) < 40 || !text.trim_end().ends_with('.') {
+                missed.push("rules");
+            }
+            if !explained {
+                missed.push("explanation");
+            }
+            if !timed {
+                missed.push("when");
+            }
+        }
         "image-style" => {
             // Medium, optics, grain, light and palette take words: the
             // catalogue's samples run to fifty and more.
@@ -252,21 +293,10 @@ fn misses(style: &Style) -> Vec<&'static str> {
             if text.trim_end().ends_with('.') || words(text) > 16 {
                 missed.push("tags");
             }
-            let said = |lang: &str| {
-                style
-                    .explanation
-                    .as_ref()
-                    .and_then(|one| one[lang].as_str())
-                    .is_some_and(|words| !words.trim().is_empty())
-            };
-            if !said("en") || !said("ru") {
+            if !explained {
                 missed.push("explanation");
             }
-            if style
-                .when
-                .as_deref()
-                .is_none_or(|when| when.trim().is_empty())
-            {
+            if !timed {
                 missed.push("when");
             }
             let lower = text.to_lowercase();
@@ -366,6 +396,7 @@ fn the_catalogues_samples_meet_the_standard() {
         source: "catalogue".into(),
         key: "sample".into(),
         type_key: type_key.into(),
+        rules: false,
         name: "Sample".into(),
         description: description.into(),
         when: Some("When the song is a quiet story told close.".into()),

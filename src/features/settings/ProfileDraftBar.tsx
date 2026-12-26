@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import type { ProfileConfig, Workspace } from '@/lib/api/types'
 import { updateProfileConfig } from '@/lib/api/workspace'
+import { settleProfileDraft } from '@/lib/profileDraft'
 import { keys } from '@/lib/query/keys'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { say } from '@/lib/toast'
@@ -36,12 +37,14 @@ export function ProfileDraftBar({ draft }: { draft: ProfileDraftState }) {
     // The vocabulary is on every screen: labels, statuses, kinds, axes.
     refresh: [keys.workspace, keys.catalogue],
     failure: 'toast.profileSaveFailed',
-    onSuccess: (saved) => {
+    onSuccess: (saved, sent) => {
+      // The draft lets go of what was sent, and keeps what was typed while it
+      // was on its way.
+      settleProfileDraft(saved.id, sent, saved.config)
       // What is stored is what the draft is measured against. Put the saved
       // profile in its place now rather than when the refetch lands, or the
       // bar goes on saying there are unsaved changes for a round trip after
-      // they were saved. The draft lets go by itself once it matches - and
-      // anything typed while the save was on its way stays a draft.
+      // they were saved.
       client.setQueryData<Workspace>(keys.workspace, (current) =>
         current?.profile?.id === saved.id ? { ...current, profile: saved } : current,
       )

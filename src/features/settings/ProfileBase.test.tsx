@@ -43,6 +43,7 @@ beforeEach(() => {
     choice('music', { current: true }),
     choice('poetry', { brings: ['Poem'], drops: ['Clip'], brings_actions: 4, drops_actions: 9 }),
     choice('blog', { stranded: ['Song'] }),
+    choice('podcast'),
   ]
   backend = mockBackend({
     ...answersFor(workspace),
@@ -144,6 +145,10 @@ describe('the profile against its base', () => {
     const poetry = await within(dialog).findByRole('radio', { name: /Poetry/ })
     expect(dialog).toHaveTextContent('adds: Poem')
     expect(dialog).toHaveTextContent('takes away: Clip')
+    // A base that would change nothing says so, not "0 more, 0 fewer".
+    expect(within(dialog).getByRole('radio', { name: /Podcast/ })).toBeInTheDocument()
+    expect(dialog).toHaveTextContent('the same kinds and skills')
+    expect(dialog).not.toHaveTextContent('0 more')
     // A base without a kind the space has works of cannot be chosen.
     const blog = within(dialog).getByRole('radio', { name: /Blog/ })
     expect(blog).toHaveAttribute('aria-disabled', 'true')

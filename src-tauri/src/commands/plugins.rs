@@ -303,7 +303,7 @@ pub(super) fn ready_in(
 /// Run one invocation, followed: counted among what keeps the application
 /// busy, its progress said as [`PROGRESS_EVENT`] under the `run` id the
 /// window gave, and stopped at once when [`cancel_plugin`] names that id.
-fn followed(
+pub(super) fn followed(
     app: &AppHandle,
     run: &str,
     ready: &Ready,
@@ -515,7 +515,13 @@ fn run_on_row(
             let_play(app, &takes);
             takes
         }
-        Target::Release | Target::Cuts | Target::Score | Target::Cover => Vec::new(),
+        Target::Release
+        | Target::Cuts
+        | Target::Score
+        | Target::Cover
+        | Target::Import
+        | Target::Export
+        | Target::Check => Vec::new(),
     };
     let files = if target.is_work() && target != Target::Cover {
         actions::plugin::own_names(&state.conn(), id, outcome.files)?

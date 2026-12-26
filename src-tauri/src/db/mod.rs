@@ -207,7 +207,7 @@ mod tests {
             )
             .unwrap();
         assert_eq!(
-            tables, 67,
+            tables, 68,
             "nine core tables, three for the assistant, the trash, two for the focus board, \
              three for the day two workspaces meet (device, tombstone, field_clock), the operations log, \
              the link between works, the scene, what a scene is about, the frames drawn for it, \
@@ -237,6 +237,7 @@ mod tests {
              the words the register gathers, when it last did and what the owner dismissed (0094), \
              which of two works the owner said is stronger (0096), \
              the type a space was made of, as it was last taken (0099), \
+             what plugins said of a work before it goes out (0100), \
              and what each plugin has been set to - the assistant's settings are the \
              application's since spaces (0050)"
         );

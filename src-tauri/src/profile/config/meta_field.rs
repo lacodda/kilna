@@ -23,6 +23,12 @@ pub struct MetaField {
     /// required to be empty, for the other types.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub options: Vec<Kind>,
+    /// The type of the style dictionary a `rules` field names an entry of:
+    /// a key of `style_types` whose form is `rules` (v1.40, ADR 0215).
+    /// Required for such a field and meaningless for the others.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub of: Option<String>,
     /// What a new work of a kind that has the field starts with: the key of
     /// an option for a choice, the value itself otherwise. Absent means the
     /// field starts empty.
@@ -75,6 +81,7 @@ impl MetaField {
             field_type,
             kinds: Vec::new(),
             options: Vec::new(),
+            of: None,
             default: None,
             own: false,
             numbered_from: None,
@@ -87,6 +94,15 @@ impl MetaField {
     /// Whether releases are compared by the field.
     pub fn is_compared(&self) -> bool {
         self.compared == Some(true)
+    }
+
+    /// The type of the dictionary the field names an entry of; none for a
+    /// field that names none.
+    pub fn names_rules_of(&self) -> Option<&str> {
+        match self.field_type {
+            MetaFieldType::Rules => self.of.as_deref(),
+            _ => None,
+        }
     }
 
     /// Whether a work of `kind` has this field.
@@ -123,6 +139,12 @@ pub enum MetaFieldType {
     /// which the guard of repeats and the quotas count them in
     /// ([`ProfileConfig::month_key`]).
     Month,
+    /// An entry of the style dictionary that says how a text is built, by
+    /// its name: the form of a poem, the format of a letter (v1.40, ADR
+    /// 0215). The type it is an entry of is the field's `of`. Stored as the
+    /// word a person reads, so it says the same wherever a field is shown,
+    /// and a word the dictionary has no entry for is kept as it was typed.
+    Rules,
 }
 
 impl MetaFieldType {

@@ -18,9 +18,14 @@ import type {
 // Plugins: programs beside kilna that act on a work.
 
 /** Where a plugin's command is offered: a release, a work's head, a work's Cuts
- *  tab, its Score tab, its Cover tab (v0.158), or a trial of an experiment's
- *  board (v0.231). */
-export type PluginTarget = 'release' | 'work' | 'cuts' | 'score' | 'cover' | 'trial'
+ *  tab, its Score tab, its Cover tab (v0.158), a trial of an experiment's
+ *  board (v0.231), the space's own data (v1.40), or a work's checklist before it
+ *  goes out (v1.40). */
+export type PluginTarget =
+  'release' | 'work' | 'cuts' | 'score' | 'cover' | 'trial' | 'import' | 'export' | 'check'
+
+/** A target that is a row of the space, run by a button on it. */
+export type RowTarget = Exclude<PluginTarget, 'import' | 'export' | 'check'>
 
 export const listPlugins = () => invoke<Plugin[]>('list_plugins')
 
@@ -41,7 +46,7 @@ export const setPluginSetting = (executable: string, key: string, value: JsonVal
 export const runPlugin = (
   executable: string,
   command: string,
-  target: PluginTarget,
+  target: RowTarget,
   id: string,
   run: string,
 ) =>

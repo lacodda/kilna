@@ -9,4 +9,4 @@
  * or an accent's, one or a gradient. A treatment of a title's letters is
  * shown by a sample too, drawn over whichever typeface (v0.256).
  */
-export type StyleForm = "picture" | "lettering" | "treatment" | "dressing" | "colour" | "accent" | "phrase" | "motion" | "framing";
+export type StyleForm = "picture" | "lettering" | "treatment" | "dressing" | "colour" | "accent" | "phrase" | "motion" | "framing" | "rules";

@@ -219,7 +219,7 @@ A work kind may also say:
 | `folder` | string, optional | Where a work of this kind keeps its files on disk, under the media folder this machine names for the workspace (**Settings › Files**): `songs/{origin.title}`. See [A work's folder on disk](#a-works-folder-on-disk). Absent is no folder. Added in v0.93. |
 | `file` | string, optional | Which file in that folder a work of this kind is finished as - what a short is cut from, what a cutter made: `video/*.mp4`. See [A work's finished file](#a-works-finished-file). Absent is no rule: only a file chosen by hand. Added in v0.101. |
 | `excerpt` | boolean, optional | A work of this kind is a piece of what it is made from - Studio's short - rather than the whole of it. An excerpt never opens a song: a teaser out before the track leaves the track the [premiere](#what-a-release-goes-out-as). Absent is a whole work. Added in v0.100.1. |
-| `quiet` | object[], optional | What works of this kind are [not to be reminded of](/kilna/guides/planning-a-release/#not-being-reminded): items of the [checklist](#what-a-place-needs-before-it-goes-out), as `{"kind": "role", "key": "plot"}`, `{"kind": "score"}`, `{"kind": "cover"}` or `{"kind": "field", "key": "title"}`. The requirement stands; nothing chases it. Absent is every reminder. Added in v0.268. |
+| `quiet` | object[], optional | What works of this kind are [not to be reminded of](/kilna/guides/planning-a-release/#not-being-reminded): items of the [checklist](#what-a-place-needs-before-it-goes-out), as `{"kind": "role", "key": "plot"}`, `{"kind": "score"}`, `{"kind": "cover"}`, `{"kind": "field", "key": "title"}` or `{"kind": "check", "key": "kilna-plugin-sound"}`. The requirement stands; nothing chases it. Absent is every reminder. Added in v0.268. |
 
 The window's order of `work_kinds` is the order the **Make…** menu lists
 them in.
@@ -353,6 +353,7 @@ key and a label:
 | `links` | string[], optional | What an address of this place looks like, so a link pasted when a release is [marked released](/kilna/guides/planning-a-release/#marking-released) names the door it went out through: a host, and the start of a path where the host alone is shared - `youtube.com/shorts/`, `youtu.be`, `open.spotify.com`. A host matches itself and its subdomains (`youtube.com` holds `m.youtube.com`, never `notyoutube.com`). Refused at save with a scheme, a query or a host without a dot. Doors at one host share their links: a short handed back as `youtu.be/…` fits a door known by `youtube.com/shorts/` when another door of the profile is known by both hosts. |
 | `takes` | `video` or `audio`, optional | What the place is handed when a release is [put out by hand](/kilna/guides/planning-a-release/#putting-out-by-hand): the video, or the track - a streaming service takes the sound of a release whose finished file is a video. Absent is what the kind's [`file`](#a-works-finished-file) rule names; a kind with no rule hands over no file. Added in v0.180. |
 | `publisher` | string, optional | The [plugin](/kilna/guides/writing-a-plugin/#putting-releases-out) a release of this kind goes out through: its executable, such as `kilna-plugin-youtube`. The release then has a button that puts it out on the plugin's platform and keeps the link it comes back with. Absent is a place put out by hand. Chosen in Settings - Profile, under "Goes out through". Added in v0.224. |
+| `checked_by` | string[], optional | The [plugins](/kilna/guides/writing-a-plugin/#checking-a-work) a release of this kind waits for the word of, by their executables: `["kilna-plugin-sound"]`. Each is one of the [checklist](#what-a-place-needs-before-it-goes-out)'s items. Ticked in Settings - Profile, under "Checks". Added in v1.40. |
 
 A premiere lives or dies on its dynamics — the room is watching it live;
 the same video as an ordinary upload is carried by its fit to the track.
@@ -384,6 +385,7 @@ of the profile takes its requirement with it:
 | A score | the kind names `axes` | a score speaks for the work - a kind nobody judges asks for none |
 | A cover | the door's `requires_cover` | a cover is chosen for the work (a candidate is not one) |
 | A field written | the field's `required` | the field holds words: blanks, a list of commas or the field's own `suffix` alone are not words |
+| A plugin's word | the door's `checked_by` | the plugin has looked at the work and none of its lines is `bad` (v1.40) |
 
 The calendar's chips, the queue, the catalogue, the dashboard and the
 release's own block read one list in that order, so the first gap one screen
@@ -629,13 +631,14 @@ any given work:
 | --- | --- | --- |
 | `key` | string | Key inside `work.meta`. |
 | `label` | string | Display name for the field's input. |
-| `type` | `"text"` \| `"multiline"` \| `"number"` \| `"date"` \| `"month"` \| `"boolean"` \| `"choice"` \| `"list"` \| `"arc"` | Validated in application code — SQLite doesn't type-check inside the JSON. `month` (v0.179) is `YYYY-MM`. `arc` (v0.146) is a list of `{section, emotion, intensity}`, intensity 1 to 10: an emotional arc, drawn as rows and a curve. |
+| `type` | `"text"` \| `"multiline"` \| `"number"` \| `"date"` \| `"month"` \| `"boolean"` \| `"choice"` \| `"list"` \| `"arc"` \| `"rules"` | Validated in application code — SQLite doesn't type-check inside the JSON. `month` (v0.179) is `YYYY-MM`. `arc` (v0.146) is a list of `{section, emotion, intensity}`, intensity 1 to 10: an emotional arc, drawn as rows and a curve. `rules` (v1.40) is the name of an entry of the style dictionary that says how a text is built: the form of a poem, the format of a letter. |
 | `kinds` | string[], optional | The work kinds that have the field. Absent or empty is every kind. |
 | `options` | kind entries, for `choice` | The answers a choice offers, `{ "key", "label" }`, stored by key. Required for a choice and refused on any other type. |
+| `of` | string, for `rules` | The type of the dictionary the field names an entry of: a key of [`style_types`](#style_types) whose `form` is `rules`. Required for `rules` and refused on any other type. |
 | `default` | value, optional | What a new work of a kind that has the field starts with: an option's key for a choice. |
 | `own` | boolean, optional | A fact of the work's own media, never taken from the work it is made from: Studio's `duration` - a short is not as long as the clip it is cut from. Absent is `false`. |
 | `register` | string, optional | The part of the [register](/kilna/guides/the-register/#titles-pictures-and-sound) that reads the field (v0.151): `title`, `visual_motif` or `sound_combo`. The music channel marks `cover_idea` and `angle` as pictures and `sound_design` as sound; Studio marks `instruments` as sound. Only on `text`, `multiline` and `list`; any other scope is refused. Since v0.179 it is set in the profile's fields editor. Absent: the register does not read it. |
-| `compared` | boolean, optional | Releases are compared by what the field says: the dashboard's [What worked](/kilna/guides/planning-a-release/#what-worked) names its values whose releases were watched more than usual. For a `text` (several values between commas), a `choice` or a `list`. `false` is kept as written, so a comparison you took off a shipped field stays off. Added in v0.180. |
+| `compared` | boolean, optional | Releases are compared by what the field says: the dashboard's [What worked](/kilna/guides/planning-a-release/#what-worked) names its values whose releases were watched more than usual. For a `text` (several values between commas), a `choice`, a `list` or `rules`. `false` is kept as written, so a comparison you took off a shipped field stays off. Added in v0.180. |
 | `protected` | boolean, optional | The author's key (v0.146): what the field holds goes with every action on the work, which keeps it as it is unless the author asks. Studio's `anchors` is protected, for songs and experiments. |
 | `numbered_from` | string, optional | The first code of a field works are numbered by, as an example of them all - see [Numbered fields](#numbered-fields). Only on `text`, and not beside a `default`. |
 
@@ -645,7 +648,15 @@ taking `2026-11` or `11.2026` and nothing that is no month; a `multiline` as a
 paragraph; a
 `date` with a calendar that can also clear it; a `boolean` as a switch beside
 its name; and a `choice` as a list of its answers, with *Not set* first to
-take the answer back. None of them is required.
+take the answer back. A `rules` field offers the entries of its type, each with
+a line of what it comes to, and takes any other words too. None of them is
+required.
+
+What a `rules` entry asks for goes to the assistant with every action on the
+work, and stands under the fields as it is sent (ADR 0215). The value is the
+entry's name, matched to it in any language it ships in; an entry renamed in the
+dictionary is renamed in the works that name it. A word the dictionary does not
+have goes as the word alone.
 
 Studio's `variant` is a choice for `audio` alone - the original, the
 instrumental, a slowed or a sped-up version, a remix - starting at the
@@ -1435,7 +1446,7 @@ document.
 | `label` | string or map | What the chips, the groups and the picker show. Renamable, and bilingual like every other word of the craft. |
 | `hint` | string or map, optional | **What to describe for a style of this type.** Reaches the assistant when it describes one, and never reaches a generator. |
 | `icon` | string, optional | A glyph from the closed set: `palette`, `user`, `shirt`, `tree`, `type`, `camera`, `move`, `layers`, `grid`, `tag`, `square`, `droplet`, since v0.256 `brush`, and for sound `disc`, `mic`, `drum`, `guitar`, `waves`, `cloud`, `waveform`, `gauge`, `trending`, `sliders`, since v1.31 `clock` and `blocks`. A name outside it draws the generic shape. |
-| `form` | string, optional | What a style of this type is made of beside its description, and so how its card and editor are drawn: `picture` (the default - reference pictures, and a palette while there are none), `lettering` (a live sample of the typeface), `treatment` (how a title's letters are worked over whichever lettering - a material, an outline, drips, depth - shown by a sample of CSS on a ground, as a lettering is; a cover takes one beside its lettering; since v0.256), `dressing` (a description with `{slots}`), `colour` (a ground: one colour, or a gradient of up to four), `accent` (a colour the cover leans on, one or a gradient - offered as the cover's accent, never as its ground), `phrase` (a phrase written into a text word for word - a style prompt's `noise guitar bursts` - with what it means beside it and nothing else; a type of phrase must stand in a composition, see `compose`), `motion` (a movement of an animated frame, in words), `framing` (a frame of the cover constructor saved to be picked again beside the eight layouts - since v0.173; never a part of a prompt by its words). The application knows the forms, never the types. |
+| `form` | string, optional | What a style of this type is made of beside its description, and so how its card and editor are drawn: `picture` (the default - reference pictures, and a palette while there are none), `lettering` (a live sample of the typeface), `treatment` (how a title's letters are worked over whichever lettering - a material, an outline, drips, depth - shown by a sample of CSS on a ground, as a lettering is; a cover takes one beside its lettering; since v0.256), `dressing` (a description with `{slots}`), `colour` (a ground: one colour, or a gradient of up to four), `accent` (a colour the cover leans on, one or a gradient - offered as the cover's accent, never as its ground), `phrase` (a phrase written into a text word for word - a style prompt's `noise guitar bursts` - with what it means beside it and nothing else; a type of phrase must stand in a composition, see `compose`), `motion` (a movement of an animated frame, in words), `framing` (a frame of the cover constructor saved to be picked again beside the eight layouts - since v0.173; never a part of a prompt by its words), `rules` (how a text is built - the form of a poem, the format of a letter - named by a work's field of the type `rules` and sent with every action on it; since v1.40, never offered to a picture). The application knows the forms, never the types. |
 | `families` | list, optional | `{ "key", "label" }` pairs a style of this type is filed under - *Tattoo*, *Classic* for an image style. The dictionary narrows by them. A family may name in `was` the keys of the families it took over (v0.205): a stored copy that still has one of them gains it in their place, and the styles filed under them move to it. |
 | `retired` | string or map, optional | Set when styles of this type are no longer made: what does their work now, in a sentence the dictionary shows above them. They still read; a new one, or moving one into the type, is refused. |
 | `canon_kind` | string, optional | A kind of card of the canon that stands in for this type: a hero with a card is described from its facts and needs no style. The dictionary says so above the type. Must name a kind with sections. |
@@ -1491,7 +1502,7 @@ yours. A profile you made yourself has none.
 | `when` | When to take it, in English - read by whoever picks styles for a picture (`{style_library}`). |
 | `colours` | `#RRGGBB`: a background's or an accent's one, or the stops of its gradient in order (up to four); an image style's palette; the ground of a lettering sample. |
 | `sample` | CSS declarations for the live sample of a lettering style. |
-| `explanation` | What it is and what it gives, per language - what a person reads, never part of a prompt. Every phrase of sound carries one in English and Russian, and its name is its phrase. |
+| `explanation` | What it is and what it gives, per language - what a person reads, never part of a prompt. Every phrase of sound carries one in English and Russian, and its name is its phrase. So does every entry of `rules`: a line of what it comes to, shown where one is chosen. |
 | `facets` | What it is found by (v1.0): `axis:value` tags of the axes `era`, `genre`, `technique` and `script`, in the vocabulary's order. Every shipped style has at least one; an image style and a lettering name a technique, and a lettering its `script:cyrillic` or `script:latin`. |
 
 A style nobody touched since it was seeded takes a newer wording at the next
@@ -1504,6 +1515,10 @@ all of the form `phrase`: `genre`, `vocal`, `groove`, `instrument`, `bass`,
 `mood`, `texture`, `tempo`, `dynamics`, `knob`, and since v1.31 `era` and
 `form`. A space made before gains the two, and their blocks of the
 composition, at the next start.
+
+Since v1.40 Poetry ships `form`, eleven fixed forms and metres, and Newsletter
+`format`, six formats of a letter - both of the form `rules`, both named by a
+field of the work.
 
 ## `lab`
 

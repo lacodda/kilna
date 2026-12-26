@@ -84,10 +84,13 @@ export function NewSpaceDialog({ open, onOpenChange }: Props) {
       setName('')
       setFolder(null)
       setLook({ colour: null, mark: null })
-      enter.mutate(space.id, {
-        onSuccess: () => {
+      setDemo(false)
+      // The promise rather than a callback of `mutate`: the window is drawn
+      // anew in the space it opens, and a callback goes with the component
+      // that asked. The demo ticked in the menu of spaces never came (v1.40).
+      enter.mutateAsync(space.id).then(
+        () => {
           if (!demo) return
-          setDemo(false)
           seedDemo(language)
             .then(async (report) => {
               await client.resetQueries()
@@ -95,7 +98,9 @@ export function NewSpaceDialog({ open, onOpenChange }: Props) {
             })
             .catch((cause: unknown) => say.failed(cause))
         },
-      })
+        // Said where the opening failed.
+        () => {},
+      )
     },
   })
 

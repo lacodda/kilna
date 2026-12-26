@@ -416,6 +416,10 @@ fn compose_with_pair(
     if let Some(block) = super::prompt::protected_block(&profile.config, &work) {
         prompt.push_str(&block);
     }
+    // And so do the rules of the form it is written in (v1.40, ADR 0215): a
+    // critique that knows a villanelle by its name alone judges by whatever
+    // the model remembers of it.
+    super::prompt::push_rules(conn, &profile.config, &work, &mut prompt)?;
 
     // An action that asks for something the application can act on says the
     // shape it needs. Ordinary actions say nothing and get prose.
@@ -1836,6 +1840,7 @@ pub fn compose_for_board(
             &others,
         ),
     );
+    super::prompt::push_rules(conn, &profile.config, &work, &mut prompt)?;
     prompt.push_str(&crate::board::answer::instruction(board, request));
     let prompt = super::waiting::instruct(&prompt);
 
@@ -2286,6 +2291,67 @@ mod tests {
         );
         assert!(prompt.contains("exactly 3 trials"));
         assert!(!prompt.contains("{trials}") && !prompt.contains("{choices}"));
+    }
+
+    /// The form a poem names goes with every action on it, by the rules its
+    /// entry of the dictionary says (ADR 0215).
+    #[test]
+    fn a_poem_is_read_and_written_by_the_rules_of_its_form() {
+        let (conn, profile_id) = fixtures::workspace_of("poetry");
+        crate::style_set::seed(&conn).unwrap();
+        let poem = fixtures::work(&conn, &profile_id, "poem", "Winter garden");
+        fixtures::version(
+            &conn,
+            &poem.id,
+            "draft",
+            "The garden under snow recalls the summer.",
+        );
+        // What the scenarios are written from.
+        fixtures::version(&conn, &poem.id, "brief", "A garden that remembers.");
+        let say = |form: &str| {
+            work::update(
+                &conn,
+                &poem.id,
+                work::WorkPatch {
+                    meta: serde_json::json!({ "form": form }).as_object().cloned(),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
+        };
+        let rules = "Nineteen lines: five tercets and a closing quatrain.";
+        let sent = |action: &str| {
+            compose(&conn, &poem.id, action, About::default())
+                .unwrap()
+                .prompt
+        };
+        let researched = || {
+            let request = crate::board::answer::CardRequest {
+                count: 3,
+                ..Default::default()
+            };
+            let (composed, _) = compose_for_board(&conn, &poem.id, "scenarios", &request).unwrap();
+            composed.prompt
+        };
+        let told = || crate::assistant::told::sheet(&conn, &poem.id, None, None).unwrap();
+
+        // Named in the window's language, and given once - to the action that
+        // reads the whole order too.
+        say("Вилланель");
+        for asked in [sent("critique"), sent("write"), researched(), told()] {
+            assert_eq!(asked.matches(rules).count(), 1, "{asked}");
+            assert!(asked.contains("Form: Villanelle"), "{asked}");
+        }
+
+        // A form of the author's own is a word, and nothing is made up for it.
+        say("nine lines of mine");
+        for asked in [sent("critique"), sent("write"), researched(), told()] {
+            assert!(
+                !asked.contains(super::super::prompt::RULES_ARE_KEPT),
+                "{asked}"
+            );
+        }
+        assert!(told().contains("- Form: nine lines of mine"));
     }
 
     /// A lab whose trials are read asks for texts: the ones on the board stand

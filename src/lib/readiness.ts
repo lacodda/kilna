@@ -49,7 +49,7 @@ export function missing(readiness: Readiness): Need[] {
 /** One need as one stable string: a React key, and part of a complaint a
  *  dismissal remembers. */
 export function needKey(need: Need): string {
-  return need.kind === 'role' || need.kind === 'field' ? `${need.kind}:${need.key}` : need.kind
+  return 'key' in need ? `${need.kind}:${need.key}` : need.kind
 }
 
 /** Whether works of a kind are not to be reminded of a need (v0.268). */
@@ -92,9 +92,15 @@ export function needsOfKind(kind: WorkKind): AskedNeed[] {
       if (field.required === true) add({ kind: 'field', key: field.key }, door)
     }
   }
+  for (const door of doors) {
+    for (const key of door.checked_by ?? []) add({ kind: 'check', key }, door)
+  }
   for (const need of kind.quiet ?? []) if (!found.has(needKey(need))) add(need)
   return [...found.values()]
 }
+
+/** An executable without the start every plugin's name has. */
+export const pluginWord = (executable: string): string => executable.replace(/^kilna-plugin-/, '')
 
 /** The release a need is read against: which kind of work it is, and which
  *  door it goes out through - the door's fields are what a field need names. */
@@ -128,6 +134,11 @@ export function sayNeed(
       return form === 'name' ? t('readiness.score') : t('calendar.missingScore')
     case 'cover':
       return form === 'name' ? t('readiness.cover') : t('calendar.missingCover')
+    // A plugin is said by its own name: it may not be here to say its label.
+    case 'check':
+      return t(form === 'name' ? 'readiness.check' : 'calendar.missingCheck', {
+        plugin: pluginWord(need.key),
+      })
   }
 }
 
@@ -148,6 +159,7 @@ export function answeredOn(need: Need, config: ProfileConfig, workKind: string):
     case 'score':
       return 'score'
     case 'field':
+    case 'check':
       return 'overview'
     case 'cover':
       return vocabularyOf(config, workKind).cover ? 'cover' : 'files'
