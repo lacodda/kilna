@@ -7,7 +7,7 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
 
-use crate::api::{Account, FileKind, Heard, Me, Message, Press, Sent, Update};
+use crate::api::{Account, FileKind, Heard, LARGEST, Me, Message, Press, Sent, Update};
 
 #[derive(Deserialize)]
 struct WireUser {
@@ -73,9 +73,6 @@ struct WirePressed {
     message_id: i64,
     chat: WireChat,
 }
-
-/// The largest picture Telegram gives a bot.
-const LARGEST: u64 = 20 * 1024 * 1024;
 
 pub(super) fn me(said: Value) -> Option<Me> {
     let user: WireUser = serde_json::from_value(said).ok()?;

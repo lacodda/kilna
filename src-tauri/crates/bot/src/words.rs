@@ -208,6 +208,41 @@ words! {
     }
     Was { "was: {text}", "было: {text}" }
     Becomes { "becomes: {text}", "станет: {text}" }
+    /// To what was sent, once it is a note.
+    KeptIn {
+        "Kept in the notes of “{space}”.",
+        "Положил в заметки пространства «{space}»."
+    }
+    /// After it, for a voice message.
+    KeptUnheard {
+        "The recording is with the note. I do not write speech down.",
+        "Запись лежит при заметке. Расшифровывать речь я не умею."
+    }
+    /// The words of the note itself.
+    VoiceNote {
+        "Voice message, {length}. Not transcribed.",
+        "Голосовое сообщение, {length}. Не расшифровано."
+    }
+    Recording { "Recording", "Запись" }
+    /// To what was sent and could not be kept, with why.
+    NotKept { "Not kept. {why}", "Не сохранил. {why}" }
+    IntoTrash {
+        "It is in the trash of “{space}”.",
+        "Лежит в корзине пространства «{space}»."
+    }
+    OnlyThese {
+        "I take text, voice messages and pictures. This I cannot keep.",
+        "Я принимаю текст, голосовые и картинки. Это сохранить не могу."
+    }
+    TooLarge {
+        "This is over 20 MB: Telegram does not give a bot a file so large.",
+        "Здесь больше 20 МБ: таких больших файлов Telegram боту не отдаёт."
+    }
+    /// To what was tried several times and let go.
+    NotTakenIn {
+        "I could not take this in. Send it once more, please.",
+        "Не смог это принять. Пришлите, пожалуйста, ещё раз."
+    }
     /// Under a message put off: when it comes again.
     WillRemind { "I will remind you at {time}", "Напомню в {time}" }
     /// The title of a digest.

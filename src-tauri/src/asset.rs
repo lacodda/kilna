@@ -774,6 +774,17 @@ pub fn for_card(conn: &Connection, note_id: &str) -> Result<Vec<Asset>> {
     Ok(rows)
 }
 
+/// The files written into the body of a note, oldest first.
+pub fn in_body(conn: &Connection, note_id: &str) -> Result<Vec<Asset>> {
+    let mut statement = conn.prepare(&format!(
+        "{SELECT} WHERE note_id = ?1 AND kind = ?2 ORDER BY created_at, rowid"
+    ))?;
+    let rows = statement
+        .query_map(params![note_id, INLINE], read)?
+        .collect::<rusqlite::Result<Vec<_>>>()?;
+    Ok(rows)
+}
+
 /// A role a picture of a card can have.
 fn check_role(role: &str) -> Result<()> {
     if crate::canon::fact::PICTURE_ROLES.contains(&role) {

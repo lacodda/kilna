@@ -79,6 +79,9 @@ pub struct Message {
     pub album: Option<String>,
 }
 
+/// The largest file Telegram gives a bot.
+pub const LARGEST: u64 = 20 * 1024 * 1024;
+
 /// A file somebody sent, not brought down yet.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Sent {

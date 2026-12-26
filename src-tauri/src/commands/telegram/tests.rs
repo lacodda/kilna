@@ -76,6 +76,9 @@ impl Desk for TestDesk {
     fn press(&self, card: &Card, key: &str) -> kilna_bot::Result<Turn> {
         Ok(press(&self.0, card, key, &Says::of("en")).unwrap().turn)
     }
+    fn take_in(&self, arrival: &Arrival) -> kilna_bot::Result<Option<Card>> {
+        Ok(take_in(&self.0, arrival, &Says::of("en")).unwrap())
+    }
     fn log(&self, _: &str) {}
 }
 
@@ -419,4 +422,59 @@ fn an_evening_of_proposals_is_told_as_a_number() {
     }
     assert_eq!(kilna.told(true), ["11 proposals wait"]);
     assert_eq!(kilna.told(true), Vec::<String>::new());
+}
+
+/// What is sent goes where the person said, and where they are while they did
+/// not say; the answer names the space either way.
+#[test]
+fn what_is_sent_goes_to_the_space_chosen() {
+    let dir = tempfile::tempdir().unwrap();
+    let state = AppState::start(dir.path(), None).unwrap();
+    let new = |name: &str| space::NewSpace {
+        name: name.into(),
+        kind: "novel".into(),
+        colour: None,
+        mark: None,
+        type_id: None,
+    };
+    let second = space::create(&state.app(), dir.path(), &new("Second"), None)
+        .unwrap()
+        .id;
+    let send = |key: &str| {
+        let arrival = Arrival {
+            key: key.into(),
+            album: None,
+            text: Some(format!("line {key}")),
+            file: None,
+        };
+        take_in(&state, &arrival, &Says::of("en")).unwrap().unwrap()
+    };
+    let lines = |space: &str| -> i64 {
+        super::super::desk::to_read(&state, space)
+            .unwrap()
+            .query_row(
+                "SELECT count(*) FROM note WHERE body LIKE 'line %'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap()
+    };
+    send("1");
+    assert_eq!((lines(&state.space_id()), lines(&second)), (1, 0));
+
+    telegram::set_space(dir.path(), Some(&second)).unwrap();
+    let card = send("2");
+    assert_eq!(card.text, "Kept in the notes of “Second”.");
+    assert_eq!((lines(&state.space_id()), lines(&second)), (1, 1));
+    let undone = press(&state, &card, proposal::UNDO, &Says::of("en")).unwrap();
+    assert_eq!(
+        undone.turn.card.unwrap().text,
+        "It is in the trash of “Second”."
+    );
+    assert_eq!(lines(&second), 0);
+
+    // The space chosen is gone from the list: nothing is lost with it.
+    telegram::set_space(dir.path(), Some("no-such-space")).unwrap();
+    send("3");
+    assert_eq!(lines(&state.space_id()), 2);
 }

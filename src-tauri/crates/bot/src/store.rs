@@ -10,7 +10,7 @@ use std::time::Duration;
 
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
 
-use crate::api::Account;
+use crate::api::{Account, Message};
 use crate::error::{Error, Result};
 use crate::outbox;
 
@@ -40,6 +40,13 @@ pub struct Binding {
     pub name: String,
     /// In seconds since 1970.
     pub bound_at: i64,
+}
+
+impl Binding {
+    /// Whether this account sent a message, in its own chat with the bot.
+    pub fn is(&self, message: &Message) -> bool {
+        message.private && self.account == message.from.id && self.chat == message.chat
+    }
 }
 
 /// Whether something heard is to be acted on.
@@ -113,6 +120,13 @@ impl Store {
         tx.execute("INSERT INTO bot (one, id) VALUES (1, ?1)", [bot])?;
         tx.commit()?;
         Ok(kept.is_some())
+    }
+
+    /// Which bot the file is of.
+    pub fn bot(&self) -> Result<i64> {
+        Ok(self
+            .conn()
+            .query_row("SELECT id FROM bot", [], |row| row.get(0))?)
     }
 
     /// The name the bot goes by, as Telegram said it last.

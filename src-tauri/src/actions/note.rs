@@ -4,15 +4,120 @@
 use rusqlite::Connection;
 
 use super::gesture;
+use crate::asset::{self, NewAsset};
 use crate::error::Result;
 use crate::journal::Record;
 use crate::note::{self, NewNote, Note, NotePatch};
+use crate::trash;
 
 pub fn create(conn: &Connection, new: NewNote) -> Result<Note> {
     gesture(conn, "note.create", |act| {
         act.json("note", &new)?;
         let minted = act.mint();
         note::create_minted(act, act.profile_id(), new, minted)
+    })
+}
+
+/// A file sent with a note.
+#[derive(Debug, Clone, Copy)]
+pub struct Enclosed<'a> {
+    /// The name it is known by: the same file is not kept twice.
+    pub name: &'a str,
+    pub bytes: &'a [u8],
+    /// What the body calls it by; none for a picture, which it shows.
+    pub label: Option<&'a str>,
+}
+
+/// Where something sent went.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TakenIn {
+    /// A note is there, made now or by the same thing sent before.
+    Note,
+    /// It joined a note that was there.
+    Joined,
+    /// Its note is in the trash already, and is left there.
+    Trashed,
+}
+
+/// Keep something sent from elsewhere as a note, its file in the body (ADR
+/// 0305). `id` is the note's, made of what was sent: the same thing given
+/// twice is one note, and pictures sent together share theirs.
+pub fn take_in(
+    conn: &Connection,
+    media: &std::path::Path,
+    id: &str,
+    text: &str,
+    enclosed: Option<Enclosed<'_>>,
+) -> Result<TakenIn> {
+    crate::db::unit::named(conn, "takeIn", |conn| {
+        let there = note::get(conn, id)?;
+        if there.is_none() && trash::entry_of(conn, trash::Entity::Note, id)?.is_some() {
+            return Ok(TakenIn::Trashed);
+        }
+        let joins = there.is_some();
+        let mut body = match there {
+            Some(there) => there.body,
+            None => {
+                gesture(conn, "note.create", |act| {
+                    let new = NewNote {
+                        body: text.to_owned(),
+                        ..NewNote::default()
+                    };
+                    act.json("note", &new)?;
+                    let minted = act.mint_as(id);
+                    note::create_minted(act, act.profile_id(), new, minted)
+                })?
+                .body
+            }
+        };
+        let Some(enclosed) = enclosed else {
+            return Ok(TakenIn::Note);
+        };
+        let kept = asset::in_body(conn, id)?;
+        if kept
+            .iter()
+            .any(|one| one.original_name.as_deref() == Some(enclosed.name))
+        {
+            return Ok(TakenIn::Note);
+        }
+        let file = super::asset::paste(
+            conn,
+            media,
+            enclosed.bytes,
+            enclosed.name,
+            NewAsset {
+                note_id: Some(id.to_owned()),
+                kind: Some(asset::INLINE.to_owned()),
+                ..NewAsset::default()
+            },
+            None,
+        )?;
+        let link = asset::body_link(&file);
+        let line = match enclosed.label {
+            Some(label) => format!("[{label}]({link})"),
+            None => format!("![]({link})"),
+        };
+        for more in [if joins { text } else { "" }, &line] {
+            if !more.is_empty() {
+                if !body.is_empty() {
+                    body.push_str("\n\n");
+                }
+                body.push_str(more);
+            }
+        }
+        update(
+            conn,
+            id,
+            NotePatch {
+                body: Some(body),
+                ..NotePatch::default()
+            },
+        )?;
+        Ok(if joins {
+            TakenIn::Joined
+        } else {
+            TakenIn::Note
+        })
     })
 }
 

@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use kilna_bot::api::{Api, Fault};
 use kilna_bot::bot::Bot;
-use kilna_bot::desk::{Card, Desk, Turn};
+use kilna_bot::desk::{Arrival, Card, Desk, Turn};
 use kilna_bot::door::Door;
 use kilna_bot::health::Standing;
 use kilna_bot::http::Http;
@@ -27,8 +27,9 @@ use crate::error::{Error, Result};
 use crate::notices::{self, Notice, Source};
 use crate::state::AppState;
 use crate::telegram::feed::{self, About, Look};
+use crate::telegram::proposal::Answered;
 use crate::telegram::words::Says;
-use crate::telegram::{self, TelegramSources, proposal};
+use crate::telegram::{self, TelegramSources, arrival, proposal};
 use crate::{space, tray};
 
 /// The event that says the bot is not how it was.
@@ -127,6 +128,16 @@ impl Desk for KilnaDesk {
         Ok(done.turn)
     }
 
+    fn take_in(&self, arrival: &Arrival) -> kilna_bot::Result<Option<Card>> {
+        let locale = self.0.state::<tray::Words>().language();
+        take_in(
+            self.0.state::<AppState>().inner(),
+            arrival,
+            &Says::of(&locale),
+        )
+        .map_err(|cause| kilna_bot::Error::Desk(cause.kind().to_owned()))
+    }
+
     fn changed(&self) {
         let _ = self.0.emit(EVENT, ());
     }
@@ -167,6 +178,8 @@ fn stands(state: &AppState, about: &Value) -> bool {
             answered: None,
         }) => super::desk::to_read(state, &space).and_then(|conn| proposal::waits(&conn, &message)),
         Some(About::Proposal { .. }) => Ok(false),
+        // An answer to what was sent: it is about nothing that passes.
+        Some(About::Arrival { .. }) => Ok(true),
         Some(About::Proposals { space }) => super::notices::every(state).map(|found| {
             found
                 .iter()
@@ -207,37 +220,110 @@ impl Done {
 
 /// Answer a button under a message about something of kilna's.
 fn press(state: &AppState, card: &Card, key: &str, says: &Says<'_>) -> Result<Done> {
-    let Some(About::Proposal {
-        space,
-        message,
-        answered,
-    }) = About::read(&card.about)
-    else {
-        return Ok(Done::told(says.bot.say(Word::PastButton)));
-    };
-    let is_open = state.space_id() == space;
-    let answer = super::desk::to_write(state, &space)
-        .and_then(|conn| proposal::press(&conn, card, &message, answered, key, says));
-    match answer {
-        Ok(answer) => {
-            let card = answer.card.about(
-                About::Proposal {
-                    space,
-                    message,
-                    answered: answer.answered,
-                }
-                .value(),
-            );
-            Ok(Done {
-                turn: Turn::reads(card),
-                kept: answer.kept.filter(|_| is_open),
-                moved: answer.moved && is_open,
-            })
+    let done = match (About::read(&card.about), key) {
+        (
+            Some(About::Proposal {
+                space,
+                message,
+                answered,
+            }),
+            _,
+        ) => answer(state, card, key, says, (space, message, answered)),
+        (Some(About::Arrival { space, note }), proposal::UNDO) => {
+            throw_away(state, says, &space, &note)
         }
+        _ => return Ok(Done::told(says.bot.say(Word::PastButton))),
+    };
+    match done {
         // A disk that was busy is asked again. Whatever else is wrong will be
         // wrong the next time too: that is the answer.
         Err(cause @ (Error::Database(_) | Error::Io(_) | Error::Busy(_))) => Err(cause),
         Err(cause) => Ok(Done::told(says.reason(&crate::holders::named(cause)))),
+        done => done,
+    }
+}
+
+/// Answer a proposal of a space.
+fn answer(
+    state: &AppState,
+    card: &Card,
+    key: &str,
+    says: &Says<'_>,
+    (space, message, answered): (String, String, Option<Answered>),
+) -> Result<Done> {
+    let is_open = state.space_id() == space;
+    let answer = {
+        let conn = super::desk::to_write(state, &space)?;
+        proposal::press(&conn, card, &message, answered, key, says)?
+    };
+    let card = answer.card.about(
+        About::Proposal {
+            space,
+            message,
+            answered: answer.answered,
+        }
+        .value(),
+    );
+    Ok(Done {
+        turn: Turn::reads(card),
+        kept: answer.kept.filter(|_| is_open),
+        moved: answer.moved && is_open,
+    })
+}
+
+/// Put what was sent into the trash.
+fn throw_away(state: &AppState, says: &Says<'_>, space: &str, note: &str) -> Result<Done> {
+    let name = space::registry::get(&state.app(), state.app_dir(), space, None)?.name;
+    let conn = super::desk::to_write(state, space)?;
+    Ok(Done {
+        turn: Turn::reads(arrival::undo(&conn, note, says, &name)?),
+        ..Done::default()
+    })
+}
+
+/// The space chosen for what is sent, while it is there.
+fn chosen(state: &AppState) -> Result<Option<space::Space>> {
+    let Some(chosen) = telegram::space(state.app_dir()) else {
+        return Ok(None);
+    };
+    match space::registry::get(&state.app(), state.app_dir(), &chosen, None) {
+        Ok(found) => Ok(Some(found).filter(|found| found.trashed_at.is_none())),
+        Err(Error::NotFound { .. }) => Ok(None),
+        Err(cause) => Err(cause),
+    }
+}
+
+/// The space that what is sent goes to: the one chosen, else the one that is
+/// open.
+fn home(state: &AppState) -> Result<space::Space> {
+    if let Some(chosen) = chosen(state)? {
+        return Ok(chosen);
+    }
+    let open = state.space_id();
+    space::registry::get(&state.app(), state.app_dir(), &open, None)
+}
+
+/// Keep what was sent from the phone in the notes.
+fn take_in(state: &AppState, arrival: &Arrival, says: &Says<'_>) -> Result<Option<Card>> {
+    let kept = home(state).and_then(|space| {
+        let conn = super::desk::to_write(state, &space.id)?;
+        let media = crate::state::media_dir_of(&conn)?;
+        let into = arrival::Into {
+            id: &space.id,
+            name: &space.name,
+        };
+        arrival::take_in(&conn, &media, arrival, says, into)
+    });
+    match kept {
+        Err(cause @ (Error::Database(_) | Error::Io(_) | Error::Busy(_))) => Err(cause),
+        // Refused, it will be refused again. The person still has what they
+        // sent, and is told that kilna does not.
+        Err(cause) => {
+            let why = says.reason(&cause);
+            let told = says.bot.say_with(Word::NotKept, &[("why", &why)]);
+            Ok(Some(Card::text(told)))
+        }
+        kept => kept,
     }
 }
 
@@ -477,12 +563,16 @@ pub struct TelegramState {
     /// the quiet hours, or kept back by the network.
     pub waiting: usize,
     pub sources: TelegramSources,
+    /// The space chosen for what is sent from the phone, by its id; none
+    /// while it goes to whichever is open.
+    pub space_id: Option<String>,
 }
 
 fn state_of(telegram: &Telegram, state: &AppState) -> Result<TelegramState> {
     let running = telegram.running();
     let bot = running.as_deref().map(Running::bot);
     let sources = telegram::sources(state.app_dir());
+    let space_id = chosen(state)?.map(|space| space.id);
     let Some(bot) = bot else {
         return Ok(TelegramState {
             standing: TelegramStanding::Off,
@@ -491,6 +581,7 @@ fn state_of(telegram: &Telegram, state: &AppState) -> Result<TelegramState> {
             code: None,
             waiting: 0,
             sources,
+            space_id,
         });
     };
     Ok(TelegramState {
@@ -503,6 +594,7 @@ fn state_of(telegram: &Telegram, state: &AppState) -> Result<TelegramState> {
         code: telegram.door.shown(kilna_bot::now()).map(code),
         waiting: bot.waiting()?,
         sources,
+        space_id,
     })
 }
 
@@ -599,6 +691,22 @@ pub fn set_telegram_sources(
     telegram::set_sources(state.app_dir(), &wanted)?;
     look(&app);
     Ok(telegram::sources(state.app_dir()))
+}
+
+/// Choose the space that what is sent from the phone goes to, or none, which
+/// is the one that is open.
+#[tauri::command(async)]
+#[allow(clippy::needless_pass_by_value)]
+pub fn set_telegram_space(
+    telegram: State<'_, Telegram>,
+    state: State<'_, AppState>,
+    space: Option<String>,
+) -> Result<TelegramState> {
+    if let Some(space) = &space {
+        space::registry::get(&state.app(), state.app_dir(), space, None)?;
+    }
+    telegram::set_space(state.app_dir(), space.as_deref())?;
+    state_of(telegram.inner(), state.inner())
 }
 
 #[cfg(test)]

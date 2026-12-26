@@ -30,6 +30,7 @@ const AWAITING: Record<string, { version: string; screen: string }> = {
   try_telegram: { version: '2.0.0', screen: 'Settings - Telegram' },
   send_telegram_waiting: { version: '2.0.0', screen: 'Settings - Telegram' },
   set_telegram_sources: { version: '2.0.0', screen: 'Settings - Telegram' },
+  set_telegram_space: { version: '2.0.0', screen: 'Settings - Telegram' },
 }
 
 function* files(dir: string, extension: RegExp): Generator<string> {

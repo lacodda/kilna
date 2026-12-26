@@ -12,7 +12,7 @@ use crate::api::{
     Account, Api, Command, Fault, Heard, KeyDoes, Me, Message, Outgoing, Press, Update,
 };
 use crate::bot::{Bot, Next};
-use crate::desk::{Card, Desk, Turn};
+use crate::desk::{Arrival, Card, Desk, Turn};
 use crate::door::Door;
 use crate::error::{Error, Result};
 use crate::store::Store;
@@ -36,6 +36,8 @@ pub(crate) struct FakeApi {
     /// What the next calls that send come to; then they go through.
     faults: Mutex<VecDeque<Fault>>,
     unread: Mutex<Option<Fault>>,
+    /// What a file that is asked for comes to.
+    pub file: Mutex<Option<std::result::Result<Vec<u8>, Fault>>>,
     /// Set, questions are held open until it is taken away; told of each.
     pub held: Mutex<Option<Sender<()>>>,
 }
@@ -120,7 +122,9 @@ impl Api for FakeApi {
     }
 
     fn file(&self, _: &str, _: u64) -> std::result::Result<Vec<u8>, Fault> {
-        Err(Fault::TooLarge)
+        let file = self.file.lock().unwrap();
+        file.clone()
+            .expect("a file was asked for and none is there")
     }
 }
 
@@ -134,6 +138,9 @@ pub(crate) struct FakeDesk {
     pub past: Mutex<Vec<Value>>,
     /// The words of the desk's own that were pressed.
     pub pressed: Mutex<Vec<String>>,
+    pub kept: Mutex<Vec<Arrival>>,
+    /// It takes nothing in, now.
+    pub refuses: AtomicBool,
 }
 
 impl Default for FakeDesk {
@@ -145,6 +152,8 @@ impl Default for FakeDesk {
             stumbles: AtomicBool::new(false),
             past: Mutex::default(),
             pressed: Mutex::default(),
+            kept: Mutex::default(),
+            refuses: AtomicBool::new(false),
         }
     }
 }
@@ -196,6 +205,15 @@ impl Desk for FakeDesk {
             "busy" => Err(Error::Desk("the space is held".into())),
             _ => Ok(Turn::told("Not today")),
         }
+    }
+
+    fn take_in(&self, arrival: &Arrival) -> Result<Option<Card>> {
+        if self.refuses.load(Ordering::SeqCst) {
+            return Err(Error::Desk("the disk is full".into()));
+        }
+        self.kept.lock().unwrap().push(arrival.clone());
+        let is_quiet = arrival.text.as_deref() == Some("quietly");
+        Ok((!is_quiet).then(|| Card::text("Kept.").button("Undo", "undo")))
     }
 
     fn log(&self, line: &str) {

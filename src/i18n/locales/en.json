@@ -4055,6 +4055,7 @@
     "file.moveAll": "moving files into a folder",
     "asset.markCandidates": "marking pictures as cover candidates",
     "gesture": {
+      "takeIn": "keeping what was sent from the phone",
       "restoreCuts": "the stretches brought back to how they stood",
       "fillRelease": "filling a release from the assistant's answer",
       "writeReleaseFields": "writing the fields of several releases",

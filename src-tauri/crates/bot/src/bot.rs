@@ -14,6 +14,7 @@ use crate::outbox::{Kept, Kind, Mark};
 use crate::store::{Begun, Binding, Store};
 use crate::words::Word;
 
+mod arrive;
 mod say;
 
 pub use say::Next;
@@ -121,28 +122,32 @@ impl Bot {
             let Some(_pass) = self.gate.enter() else {
                 break;
             };
-            self.take(update)?;
+            self.take(&update)?;
         }
         Ok(heard)
     }
 
     /// Act on one update, once. What fails is not finished: Telegram gives it
     /// again, and everything after it, in the same order.
-    fn take(&self, update: Update) -> Result<()> {
+    fn take(&self, update: &Update) -> Result<()> {
         let id = update.id;
         match self.store.begin(id, self.desk.now())? {
             Begun::Now | Begun::Again => {
-                catch_unwind(AssertUnwindSafe(|| match update.what {
-                    Some(Heard::Message(message)) => self.hear(&message),
-                    Some(Heard::Press(press)) => self.pressed(&press),
+                catch_unwind(AssertUnwindSafe(|| match &update.what {
+                    Some(Heard::Message(message)) => self.hear(message),
+                    Some(Heard::Press(press)) => self.pressed(press),
                     None => Ok(()),
                 }))
                 .unwrap_or(Err(Error::Panicked))?;
             }
             Begun::Done => {}
-            Begun::GivenUp => self
-                .desk
-                .log(&format!("update {id} was begun too often and is let go")),
+            Begun::GivenUp => {
+                self.desk
+                    .log(&format!("update {id} was begun too often and is let go"));
+                if let Some(Heard::Message(message)) = &update.what {
+                    self.not_taken(message)?;
+                }
+            }
         }
         self.store.finish(id, self.desk.now())
     }
@@ -156,9 +161,7 @@ impl Bot {
         if self.knocked(message, bound.as_ref())? {
             return Ok(());
         }
-        let is_owner = bound
-            .as_ref()
-            .is_some_and(|bound| bound.account == message.from.id && bound.chat == message.chat);
+        let is_owner = bound.as_ref().is_some_and(|bound| bound.is(message));
         let starts = message.text.as_deref().is_some_and(is_start);
         match (is_owner, starts) {
             (true, true) => self.welcome(message.chat),
@@ -167,7 +170,8 @@ impl Bot {
             (false, true) if self.door.is_open(self.desk.now()) => {
                 self.say(message.chat, self.desk.language().say(Word::Hello))
             }
-            (_, _) => Ok(()),
+            (true, false) => self.arrived(message),
+            (false, _) => Ok(()),
         }
     }
 

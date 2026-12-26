@@ -713,6 +713,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
             commands::telegram::try_telegram,
             commands::telegram::send_telegram_waiting,
             commands::telegram::set_telegram_sources,
+            commands::telegram::set_telegram_space,
             commands::time_off::list_time_off,
             commands::work_plans::work_plans,
             commands::work_plans::plan_work,

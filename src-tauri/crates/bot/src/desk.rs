@@ -7,6 +7,7 @@
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::api::FileKind;
 use crate::error::Result;
 use crate::words::{Language, Word};
 
@@ -35,6 +36,12 @@ pub trait Desk: Send + Sync {
     /// [`Turn`]; an error is tried again.
     fn press(&self, card: &Card, key: &str) -> Result<Turn>;
 
+    /// Keep what the person sent: what is said of it, or nothing when it has
+    /// joined something spoken of already. What cannot be kept and never will
+    /// is said in the card; an error is tried again, and so may be what was
+    /// kept: the same key is the same thing.
+    fn take_in(&self, arrival: &Arrival) -> Result<Option<Card>>;
+
     /// What the settings show of the bot is not what it was: it was bound, the
     /// token stopped working, the queue moved.
     fn changed(&self) {}
@@ -42,6 +49,33 @@ pub trait Desk: Send + Sync {
     /// Write a line into the log. What a person wrote is never in it, nor the
     /// token.
     fn log(&self, line: &str);
+}
+
+/// Something the person sent.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Arrival {
+    /// The same for the same message, however often it is given.
+    pub key: String,
+    /// The same for the pictures sent together: each comes by itself, and the
+    /// words are under one of them.
+    pub album: Option<String>,
+    pub text: Option<String>,
+    pub file: Option<Brought>,
+}
+
+/// A file the person sent. There is one or there are words, or both.
+#[derive(Clone, PartialEq, Eq)]
+pub struct Brought {
+    /// A name of the bot's making, the same for the same file.
+    pub name: String,
+    pub kind: FileKind,
+    pub bytes: Vec<u8>,
+}
+
+impl std::fmt::Debug for Brought {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{} ({} bytes)", self.name, self.bytes.len())
+    }
 }
 
 /// What came of a press.

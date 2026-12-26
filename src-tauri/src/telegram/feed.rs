@@ -44,6 +44,11 @@ pub enum About {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         answered: Option<Answered>,
     },
+    /// Something sent from the phone, and the note it became.
+    Arrival {
+        space: String,
+        note: String,
+    },
     /// The proposals of a space, told as a number.
     Proposals {
         space: String,

@@ -16,6 +16,7 @@ use serde::{Deserialize, Serialize};
 use crate::error::{Error, Result};
 use crate::notices::Source;
 
+pub mod arrival;
 pub mod feed;
 pub mod proposal;
 pub mod words;
@@ -89,6 +90,33 @@ struct Kept {
     notices: BTreeMap<String, bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     went_out: Option<bool>,
+    /// The space that what is sent from the phone goes to, by its id.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    space: Option<String>,
+}
+
+impl Kept {
+    fn write(&self, app_dir: &Path) -> Result<()> {
+        std::fs::create_dir_all(app_dir)?;
+        std::fs::write(
+            app_dir.join(SETTINGS_FILE),
+            serde_json::to_string_pretty(self)?,
+        )?;
+        Ok(())
+    }
+}
+
+/// The space chosen for what is sent from the phone; none until one is.
+pub fn space(app_dir: &Path) -> Option<String> {
+    kept(app_dir).space
+}
+
+pub fn set_space(app_dir: &Path, space: Option<&str>) -> Result<()> {
+    Kept {
+        space: space.map(str::to_owned),
+        ..kept(app_dir)
+    }
+    .write(app_dir)
 }
 
 fn kept(app_dir: &Path) -> Kept {
@@ -158,12 +186,7 @@ pub fn set_sources(app_dir: &Path, wanted: &TelegramSources) -> Result<()> {
         }
     }
     kept.went_out = (!wanted.went_out).then_some(false);
-    std::fs::create_dir_all(app_dir)?;
-    std::fs::write(
-        app_dir.join(SETTINGS_FILE),
-        serde_json::to_string_pretty(&kept)?,
-    )?;
-    Ok(())
+    kept.write(app_dir)
 }
 
 impl From<kilna_bot::Error> for Error {
@@ -239,6 +262,7 @@ mod tests {
         assert!(!wanted.notices.contains(&Source::Packs));
         set_sources(dir.path(), &wanted).unwrap();
         assert_eq!(kept(dir.path()), Kept::default());
+        set_space(dir.path(), Some("harbour")).unwrap();
 
         wanted.notices.remove(&Source::Comments);
         wanted.notices.insert(Source::Packs);
@@ -246,5 +270,10 @@ mod tests {
         set_sources(dir.path(), &wanted).unwrap();
         assert_eq!(sources(dir.path()), wanted);
         assert_eq!(kept(dir.path()).notices.len(), 2);
+        // The two are chosen on their own.
+        assert_eq!(space(dir.path()).as_deref(), Some("harbour"));
+        set_space(dir.path(), None).unwrap();
+        assert_eq!(space(dir.path()), None);
+        assert_eq!(sources(dir.path()), wanted);
     }
 }

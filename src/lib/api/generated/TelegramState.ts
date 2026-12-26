@@ -17,4 +17,9 @@ username: string | null, account: TelegramAccount | null, code: TelegramCode | n
  * The notices that should have been sent by now and were not: held by
  * the quiet hours, or kept back by the network.
  */
-waiting: number, sources: TelegramSources, };
+waiting: number, sources: TelegramSources, 
+/**
+ * The space chosen for what is sent from the phone, by its id; none
+ * while it goes to whichever is open.
+ */
+space_id: string | null, };
