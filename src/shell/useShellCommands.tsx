@@ -18,7 +18,7 @@ import {
   Sun,
   type LucideIcon,
 } from 'lucide-react'
-import { onRail } from '@/app/screens'
+import { offered } from '@/app/screens'
 import { useCommands, type Command } from '@/components/ui/commands'
 import { LANGUAGES, useLanguage } from '@/lib/language'
 import { queries } from '@/lib/query/queries'
@@ -56,7 +56,7 @@ const THEME_ICONS: Record<Theme, LucideIcon> = {
  *
  * Declared on dowel's list (wish 4308), so the palette, the keyboard and the
  * sheet of shortcuts read one list. The screens are the rail's own list
- * (`app/screens.tsx`, through `onRail`), each with its `G` sequence, so
+ * (`app/screens.tsx`, through `offered`), each with its `G` sequence, so
  * neither the palette nor the keyboard reaches a door the rail does not
  * have. Every other space is a place to go too (ADR 0077). The actions are
  * the shell's, plus two for the work that is open - scoring it and putting
@@ -175,8 +175,7 @@ export function useShellCommands(shell: ShellCommands): void {
       icon: <Power aria-hidden />,
       run: () => void quit(),
     },
-    ...onRail(import.meta.env.DEV, config).map((screen): Command => {
-      const Icon = screen.rail!.icon
+    ...offered(import.meta.env.DEV, config).map(({ screen, icon: Icon }): Command => {
       return {
         id: `screen-${screen.key}`,
         label: t(screen.nav),

@@ -184,6 +184,11 @@ Everything put away is behind a count at the bottom of the board — `3 put away
 — which opens into the list. Clicking one shows it again. Nothing is hidden
 permanently and nothing is hidden by accident beyond recovery.
 
+Old marks to check (since v1.39) are said once a month for each kind of work, with
+how many are left, and open
+[their screen](/kilna/guides/scoring-a-work/#whether-an-old-mark-still-means-the-same).
+Put away, they stay away until the next month.
+
 Complaints about a work you later delete are forgotten the next time kilna
 starts.
 

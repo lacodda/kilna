@@ -32,6 +32,8 @@ export const keys = {
   pairs: ['works', 'pairs'] as const,
   nextPair: (kind: string) => ['works', 'pairs', 'next', kind] as const,
   workPlaces: (kind: string) => ['works', 'pairs', 'places', kind] as const,
+  /** The old works a month asks for (v1.39), under `works` for the same. */
+  calibration: (kind: string, day: string) => ['works', 'calibration', kind, day] as const,
   /** Under `works`: whatever changes a work may change what it shows. */
   shownVibe: (id: string) => ['works', 'vibe', id] as const,
   /** What was made from a work, and where each stands (v0.86). Under the

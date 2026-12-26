@@ -3,6 +3,7 @@ import type { Weekday } from '@/lib/api/generated/Weekday'
 import type {
   Dismissal,
   FocusNote,
+  Label,
   ProfileConfig,
   ScheduledRelease,
   ScoredWork,
@@ -13,6 +14,7 @@ import { formatDay, formatMonth } from '@/lib/format'
 import { goalChoices, goalKey } from '@/lib/rhythm'
 import { addDays, daysInMonth, monthKey, monthOf, shiftMonth } from '@/lib/month'
 import { daysBetween, isQuiet } from '@/lib/readiness'
+import { say as sayLabel } from '@/lib/useProfile'
 
 /**
  * What the workspace notices about itself.
@@ -72,6 +74,9 @@ export type FindingKind =
   /** A work's planned slot is near or past its day and nothing of it is
    *  booked yet (v0.138, FR-11): said from the profile's lead days before. */
   | 'work-plan-due'
+  /** Old works a month asks to be scored again (v1.39, ADR 0206). About the
+   *  marks, not a work: it opens the screen they are given on. */
+  | 'score-again'
   /** A seasonal playlist is due on the channel's page, or off it (v0.252).
    *  This one and the rest are about a playlist: `lib/playlistChecks`. */
   | 'playlist-season'
@@ -629,5 +634,26 @@ export function linesDue(notes: readonly FocusNote[], today: string): Finding[] 
       title: note.body,
       complaint: `line-due:${note.id}:${note.due_on ?? ''}`,
       params: { day: formatDay(note.due_on as string) },
+    }))
+}
+
+/**
+ * The old works this month asks to be scored again (v1.39), a line for each kind
+ * that has any left. How many are left is not in the complaint: a month put away
+ * stays put away, however many of the five were done.
+ */
+export function scoresAgain(
+  asked: readonly { kind: { key: string; label: Label }; left: number }[],
+  day: string,
+): Finding[] {
+  return asked
+    .filter(({ left }) => left > 0)
+    .map(({ kind, left }) => ({
+      kind: 'score-again' as const,
+      workId: '',
+      title: sayLabel(kind.label),
+      complaint: `score-again:${day.slice(0, 7)}:${kind.key}`,
+      params: { count: left },
+      to: { path: `/calibration/${kind.key}` },
     }))
 }

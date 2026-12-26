@@ -43,3 +43,10 @@ lies between the two is the drift, axis by axis and month by month.
 - The old total is not sent to the window before the new one is given.
 - In a space younger than three months there is nothing to ask for, and two
   raters can still be held against each other.
+- The screen takes a score on every axis or none: half of them make a total that
+  says nothing beside a whole one.
+- The same screen scores again the works whose place among the pairs (ADR 0204)
+  is far from their score. They are named in the address, and what they stood at
+  is read when it opens.
+- The month's five are a finding of the dashboard, one a month for each kind:
+  how many are left is said in it and is no part of what it is remembered by.

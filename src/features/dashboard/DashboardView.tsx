@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
+import { useQueries, useQuery } from '@tanstack/react-query'
 import { CalendarDays, Check, RotateCcw, SlidersHorizontal } from 'lucide-react'
 import { dismissFinding, restoreFinding } from '@/lib/api/focus'
 import type { Dismissal, ScheduledRelease, ScoredWork } from '@/lib/api/types'
@@ -14,6 +14,7 @@ import {
   rhythmGoals,
   visible,
   type Finding,
+  scoresAgain,
 } from '@/lib/findings'
 import { today } from '@/lib/month'
 import { channelFindings } from '@/lib/channelApart'
@@ -157,6 +158,9 @@ function Summary({
   // no channel through one.
   const apart = channels.data?.some((one) => one.apart.length > 0) === true
   const plugins = useQuery({ ...queries.plugins(), enabled: apart })
+  // The old works the month asks to be scored again (v1.39).
+  const judged = profile.config.work_kinds.filter((kind) => (kind.axes?.length ?? 0) > 0)
+  const again = useQueries({ queries: judged.map((kind) => queries.calibration(kind.key, day)) })
   const summary = summarise(slots, day)
   const making = inHand(works, slots, profile.config)
   const standing = visible(
@@ -171,6 +175,14 @@ function Summary({
       // short of altogether.
       ...rhythmGoals(slots, profile.config, day),
       ...linesDue(lines.data ?? [], day),
+      ...scoresAgain(
+        judged.map((kind, at) => ({
+          kind,
+          left: (again[at]?.data?.works ?? []).filter((work) => work.was_and_is === undefined)
+            .length,
+        })),
+        day,
+      ),
       // Planned slots whose time has come (v0.138).
       ...plansDue(
         plans.data ?? [],

@@ -164,7 +164,7 @@ import type {
   TaskAbout,
 } from '@/lib/api/types'
 import { getVersion, listVersions } from '@/lib/api/versions'
-import { nextPair, workPlaces } from '@/lib/api/pairs'
+import { nextPair, scoreCalibration, workPlaces } from '@/lib/api/pairs'
 import {
   cardCounts,
   catalogue,
@@ -235,6 +235,11 @@ export const queries = {
 
   works: () => queryOptions({ queryKey: keys.works, queryFn: () => listWorks() }),
   work: (id: string) => queryOptions({ queryKey: keys.work(id), queryFn: () => getWork(id) }),
+  calibration: (kind: string, day: string) =>
+    queryOptions({
+      queryKey: keys.calibration(kind, day),
+      queryFn: () => scoreCalibration(kind, day),
+    }),
   nextPair: (kind: string) =>
     queryOptions({ queryKey: keys.nextPair(kind), queryFn: () => nextPair(kind) }),
   workPlaces: (kind: string) =>

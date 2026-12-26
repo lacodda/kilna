@@ -15,6 +15,7 @@ import {
   type Finding,
   type FindingKind,
   visible,
+  scoresAgain,
 } from '@/lib/findings'
 
 const TODAY = '2026-08-28'
@@ -653,5 +654,24 @@ describe('planned slots whose time has come (v0.138)', () => {
       context: 'late',
       count: 2,
     })
+  })
+})
+
+describe('old works to score again', () => {
+  const song = { key: 'song', label: { en: 'Song', ru: 'Песня' } }
+
+  it('says a line for each kind that has any left, and one complaint a month', () => {
+    const asked = (left: number, day: string) => scoresAgain([{ kind: song, left }], day)
+    expect(asked(0, '2026-12-05')).toEqual([])
+    const [five] = asked(5, '2026-12-05')
+    const [two] = asked(2, '2026-12-28')
+    expect(five).toMatchObject({
+      title: 'Song',
+      params: { count: 5 },
+      to: { path: '/calibration/song' },
+    })
+    // Put away with five left, it stays away with two.
+    expect(two?.complaint).toBe(five?.complaint)
+    expect(asked(5, '2027-01-01')[0]?.complaint).not.toBe(five?.complaint)
   })
 })

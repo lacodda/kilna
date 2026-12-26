@@ -1726,6 +1726,7 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     }),
     run_sight: () => [],
     next_pair: () => null,
+    score_calibration: () => ({ works: [], axes: [], months: [], hands: [] }),
     work_places: () => ({ enough: 3, works: [] }),
     question_sight: () => ({ always: 0, parts: [], usual: ['text', 'methods'] }),
     waiting_scores: () => [],

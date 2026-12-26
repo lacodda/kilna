@@ -6,14 +6,15 @@ import {
   Disc,
   FileText,
   FlaskConical,
+  Gauge,
   History,
   LayoutDashboard,
   List,
   ListVideo,
-  type LucideIcon,
   MessagesSquare,
   Palette,
   Repeat2,
+  Scale,
   Settings,
   Shapes,
   SlidersHorizontal,
@@ -21,6 +22,7 @@ import {
   Trash2,
   UsersRound,
   Wrench,
+  type LucideIcon,
 } from 'lucide-react'
 import type { ProfileConfig } from '@/lib/api/types'
 import { cloudPlaced } from '@/lib/cloud'
@@ -31,6 +33,7 @@ import { hasPlaylists } from '@/lib/playlists'
 import { styleTypesOf } from '@/lib/useProfile'
 import { Catalogue } from '@/features/catalogue/Catalogue'
 import { CalendarView } from '@/features/calendar/CalendarView'
+import { CalibrationView } from '@/features/calibration/CalibrationView'
 import { CanonView } from '@/features/canon/CanonView'
 import { CharactersView } from '@/features/characters/CharactersView'
 import { CollectionsView } from '@/features/collections/CollectionsView'
@@ -75,9 +78,9 @@ export interface ScreenSpec {
    * translation would have to be relearned per language.
    */
   jump?: string
-  /** The rail entry a screen reached only from another belongs to, when it is
-   *  not the one it is named after. */
-  under?: string
+  /** For a screen with no door of its own in the rail: the entry it belongs to,
+   *  and how the palette, which does offer it, draws it. */
+  under?: { key: string; icon: LucideIcon }
   /** Development builds only. */
   dev?: boolean
   /**
@@ -139,9 +142,19 @@ export const SCREENS: readonly ScreenSpec[] = [
     key: 'pairs',
     path: '/pairs/:kind?',
     nav: 'nav.pairs',
-    under: 'catalogue',
+    under: { key: 'catalogue', icon: Scale },
     headed: true,
     render: () => <PairsView />,
+  },
+  {
+    // Old works scored again with the old marks out of sight (v1.39), and how
+    // far the marks moved: this month's, or the ones named in the address.
+    key: 'calibration',
+    path: '/calibration/:kind?',
+    nav: 'nav.calibration',
+    under: { key: 'catalogue', icon: Gauge },
+    headed: true,
+    render: () => <CalibrationView />,
   },
   {
     // The queue scrolls inside its own column and the month it is being read
@@ -355,6 +368,18 @@ export const drawn = (dev: boolean): readonly ScreenSpec[] =>
 export const onRail = (dev: boolean, config: ProfileConfig): readonly ScreenSpec[] =>
   drawn(dev).filter((screen) => screen.rail !== undefined && (screen.rail.when?.(config) ?? true))
 
+/** The screens the palette offers: the rail's, and the ones under them. */
+export const offered = (
+  dev: boolean,
+  config: ProfileConfig,
+): readonly { screen: ScreenSpec; icon: LucideIcon }[] => {
+  const doors = new Set(onRail(dev, config))
+  return drawn(dev).flatMap((screen) => {
+    const icon = doors.has(screen) ? screen.rail?.icon : screen.under?.icon
+    return icon === undefined ? [] : [{ screen, icon }]
+  })
+}
+
 /**
  * The screen at `pathname`, by the first segment of the address. An address
  * no screen has is sent to the dashboard by the router, so that is what it is.
@@ -385,6 +410,6 @@ export const isThere = (pathname: string, config: ProfileConfig): boolean =>
 export function railAt(pathname: string): string | undefined {
   const here = screenAt(pathname)
   if (here.rail !== undefined) return here.key
-  if (here.under !== undefined) return here.under
+  if (here.under !== undefined) return here.under.key
   return SCREENS.find((screen) => screen.rail !== undefined && screen.nav === here.nav)?.key
 }

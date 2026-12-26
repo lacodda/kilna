@@ -205,6 +205,38 @@ the place says so: *19 by score*. One of the two is worth another look.
 **See the order** at the end of a sitting opens the works by their place; the
 columns come with that order and go with it, unless you turn them on yourself.
 
+## Whether an old mark still means the same
+
+A total of 82 given in March and one given in December stand in one list. In
+between you have heard and written a good deal, or another assistant scores for
+you now. **Old marks, again** (since v1.39) says how far the measure has moved.
+
+Each month kilna picks up to five works of a kind whose score is at least three
+months old and whose text is still the one that was scored. The
+[dashboard](/kilna/guides/the-dashboard/) says when there are any left, and the
+palette (`Ctrl+K`) opens the screen at any time. You score each one again, on
+every axis, by that same text: **Show the text** opens it beside the scales.
+The old marks stay out of sight until yours are in - a mark that is seen is a
+mark that is repeated. **Later** puts a work behind the others. What you mark is
+kept if you leave half way.
+
+The new score is a score like any other: it becomes the work's standing one, and
+the old one stays in its history. Beside the scales stands what the two of them
+come to, over the last year:
+
+- **each axis**, and by how much it is judged stricter or softer now. From half a
+  mark it is said in words: *old marks there stand about 0.8 too high*;
+- **month by month**, once there are two months to compare;
+- **who scored, over the same texts**: how the totals of one rater stand to
+  another's. Two assistants can differ by more than a year does.
+
+Every text scored twice counts here, asked for or not. Nothing is corrected by it:
+the old scores stay as they were given.
+
+From the catalogue in the order of its [places](#which-of-two-is-stronger),
+**Score these again** opens the same screen on the works whose place and score
+are far apart.
+
 ## Reading staleness
 
 If the text moves on after scoring — a new version, or a draft that wasn't

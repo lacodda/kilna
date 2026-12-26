@@ -75,6 +75,7 @@ import { CatalogueGallery } from './CatalogueGallery'
 import { CatalogueTable } from './CatalogueTable'
 import { CatalogueToolbar } from './CatalogueToolbar'
 import { BatchMatcher } from '@/features/receiver/BatchMatcher'
+import { PlacesFoot } from './PlacesFoot'
 import { useShownRows } from './useShownRows'
 import { useEntryState } from '@/lib/trail'
 
@@ -531,7 +532,15 @@ export function Catalogue({ onSelect, lab = false }: Props) {
             over={over}
             target={dropTarget}
           />
-        ) : chosen.length === 0 ? undefined : (
+        ) : chosen.length === 0 ? (
+          kind !== undefined &&
+          drawn.includes('place') && (
+            <PlacesFoot
+              rows={shown?.visible ?? []}
+              onAgain={(ids) => void navigate(`/calibration/${kind}?works=${ids.join(',')}`)}
+            />
+          )
+        ) : (
           <BulkBar
             workIds={chosen}
             busy={busy}

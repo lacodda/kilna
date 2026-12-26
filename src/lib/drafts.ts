@@ -73,9 +73,12 @@ export interface ScoreDraft {
 
 /** Not a role: a profile's role keys are identifiers, and this is not one. */
 const SCORE = '#score'
+/** An old work being scored again (v1.39): a slot of its own, so neither it nor
+ *  a score half given on the card writes over the other. */
+export const SCORE_AGAIN = '#score-again'
 
-export function readScoreDraft(workId: string): ScoreDraft | undefined {
-  const raw = readDraft(workId, SCORE)
+export function readScoreDraft(workId: string, slot = SCORE): ScoreDraft | undefined {
+  const raw = readDraft(workId, slot)
   if (raw === '') return undefined
   try {
     const parsed = JSON.parse(raw) as Partial<ScoreDraft>
@@ -95,12 +98,12 @@ export function readScoreDraft(workId: string): ScoreDraft | undefined {
 }
 
 /** Keeps the draft; one with nothing in it is no draft, and goes. */
-export function writeScoreDraft(workId: string, draft: ScoreDraft): void {
+export function writeScoreDraft(workId: string, draft: ScoreDraft, slot = SCORE): void {
   const empty =
     Object.keys(draft.axes).length === 0 && draft.note.trim() === '' && draft.version === ''
-  writeDraft(workId, SCORE, empty ? '' : JSON.stringify(draft))
+  writeDraft(workId, slot, empty ? '' : JSON.stringify(draft))
 }
 
-export function clearScoreDraft(workId: string): void {
-  writeDraft(workId, SCORE, '')
+export function clearScoreDraft(workId: string, slot = SCORE): void {
+  writeDraft(workId, slot, '')
 }

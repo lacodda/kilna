@@ -22,9 +22,7 @@ import { version } from '../../package.json'
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 
 /** Commands with no caller yet, each with the version whose screen calls it. */
-const AWAITING: Record<string, { version: string; screen: string }> = Object.fromEntries([
-  ['score_calibration', { version: '1.39.0', screen: 'old works scored again' }],
-])
+const AWAITING: Record<string, { version: string; screen: string }> = {}
 
 function* files(dir: string, extension: RegExp): Generator<string> {
   for (const name of readdirSync(dir)) {
