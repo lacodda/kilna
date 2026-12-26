@@ -159,7 +159,7 @@ function Contents({ shown }: { shown: RegistryProfile }) {
           size="xl"
           dismiss="close"
         >
-          <ul className="flex flex-col gap-5">
+          <ul className="flex flex-col gap-3">
             {skills.map((one) => (
               <Skill
                 key={one.id}
@@ -211,7 +211,7 @@ function Skill({
   const { t } = useTranslation()
   if (prompt === undefined) return null
   return (
-    <li className="flex flex-col gap-2">
+    <li className="flex flex-col gap-2 border-line not-first:border-t not-first:pt-3">
       <h3 className="flex flex-wrap items-center gap-2 text-sm font-semibold">
         {name}
         {was && <Badge>{t('spaces.registry.reworded')}</Badge>}
