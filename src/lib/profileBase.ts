@@ -124,8 +124,8 @@ const KIND_LISTS = [
 ] as const
 
 /** What the editor shows beside the lists, by the part it is on. */
-export const CRAFT_FIELDS = ['rhythm', 'cover_ideas', 'cover_references', 'guard'] as const
-export const KIND_FIELDS = ['made_title', 'folder', 'file'] as const
+const CRAFT_FIELDS = ['rhythm', 'cover_ideas', 'cover_references', 'guard'] as const
+const KIND_FIELDS = ['made_title', 'folder', 'file'] as const
 
 /** Every list and field a part of the editor shows. */
 function shownIn(
