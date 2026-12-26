@@ -103,9 +103,9 @@ profiles, scenes, the assistant, the keyboard and the plugin protocol.
 
 Writing a plugin: integrations are ordinary executables named `kilna-plugin-*`
 that answer on stdin - see
-[the guide](https://lacodda.github.io/kilna/guides/writing-a-plugin/) and
-[kilna-plugin-wordcount](https://github.com/lacodda/kilna-plugin-wordcount),
-the reference implementation.
+[the guide](https://lacodda.github.io/kilna/guides/writing-a-plugin/), and start
+your own from
+[kilna-plugin-template](https://github.com/lacodda/kilna-plugin-template).
 
 Building it yourself:
 [CONTRIBUTING.md](https://github.com/lacodda/kilna/blob/main/CONTRIBUTING.md).
