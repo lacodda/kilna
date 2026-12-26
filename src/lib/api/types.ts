@@ -800,6 +800,8 @@ export type { PluginWrote } from './generated/PluginWrote'
 export type { Find } from './generated/Find'
 export type { ChosenFind } from './generated/ChosenFind'
 export type { FindsKept } from './generated/FindsKept'
+export type { FindsSurvey } from './generated/FindsSurvey'
+export type { FindWork } from './generated/FindWork'
 export type { CoverSubject } from './generated/CoverSubject'
 export type { CoverGround } from './generated/CoverGround'
 

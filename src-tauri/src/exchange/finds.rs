@@ -53,11 +53,15 @@ pub enum FindStanding {
     Deleted,
 }
 
-/// A work a row may be of.
+/// A work a row may be of, with what tells it from another of its name: a
+/// song and the video of it, or two recordings that went out a year apart.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, ts_rs::TS)]
 pub struct FindWork {
     pub id: String,
     pub title: String,
+    pub kind: String,
+    /// The day it went out, or is to.
+    pub day: Option<String>,
 }
 
 /// One row the plugin found, and what it is to this space.
@@ -160,7 +164,8 @@ impl Shelf {
             titles: BTreeMap::new(),
         };
         let mut statement = conn.prepare(
-            "SELECT w.id, w.title, r.url, json_extract(r.meta, '$.title')
+            "SELECT w.id, w.title, r.url, json_extract(r.meta, '$.title'),
+                    w.kind, substr(coalesce(r.released_at, r.scheduled_at), 1, 10)
                FROM work w LEFT JOIN release r ON r.work_id = w.id
               WHERE w.profile_id = ?1
               ORDER BY w.created_at, w.rowid",
@@ -170,6 +175,8 @@ impl Shelf {
                 FindWork {
                     id: row.get(0)?,
                     title: row.get(1)?,
+                    kind: row.get(4)?,
+                    day: row.get(5)?,
                 },
                 row.get::<_, Option<String>>(2)?,
                 row.get::<_, Option<String>>(3)?,
@@ -335,6 +342,29 @@ fn door_for(config: &ProfileConfig, kind: &str, url: Option<&str>) -> Option<Str
             _ => None,
         },
     }
+}
+
+/// The kind the rows that name none most likely become: the one whose places
+/// take the most of them, and the first of the craft where none stands out.
+/// A table of a channel is of videos, however the craft begins with songs.
+pub fn kind_for(conn: &Connection, profile_id: &str, found: &[Found]) -> Result<Option<String>> {
+    let config = crate::profile::config_for(conn, profile_id)?;
+    let takes = |kind: &str| {
+        found
+            .iter()
+            .filter(|one| kind_of(&config, one, None).is_none())
+            .filter(|one| said(one.url.as_deref()).is_some() || !numbers_of(one).is_empty())
+            .filter(|one| door_for(&config, kind, one.url.as_deref()).is_some())
+            .count()
+    };
+    let mut best: Option<(usize, &str)> = None;
+    for kind in &config.work_kinds {
+        let taken = takes(&kind.key);
+        if best.is_none_or(|(most, _)| taken > most) {
+            best = Some((taken, &kind.key));
+        }
+    }
+    Ok(best.map(|(_, kind)| kind.to_owned()))
 }
 
 /// Hold what a plugin found against the space, each row in the order it was
@@ -724,6 +754,39 @@ mod tests {
             ["Lighthouse and fog", "Lighthouse"],
             "nearest first"
         );
+    }
+
+    #[test]
+    fn works_of_one_name_are_told_apart_and_a_channels_rows_become_videos() {
+        let (conn, profile_id) = fixtures::workspace();
+        out(&conn, &profile_id, "Lighthouse", "aaaaaaaaaaa");
+        fixtures::work(&conn, &profile_id, "song", "Lighthouse");
+
+        let found = read(&conn, &profile_id, None, vec![row("Lighthouse", 5.0)]).unwrap();
+        assert_eq!(standings(&found), [FindStanding::Choose]);
+        let told: Vec<(&str, Option<&str>)> = found[0]
+            .offered
+            .iter()
+            .map(|one| (one.kind.as_str(), one.day.as_deref()))
+            .collect();
+        assert_eq!(told, [("video", Some("2026-11-02")), ("song", None)]);
+
+        let seen = |title: &str, video: &str| Found {
+            url: Some(format!("https://youtu.be/{video}")),
+            ..row(title, 1.0)
+        };
+        let of_a_channel = [
+            seen("Sand and salt", "bbbbbbbbbbb"),
+            seen("Tide tables", "ccccccccccc"),
+        ];
+        let kind = |found: &[Found]| kind_for(&conn, &profile_id, found).unwrap();
+        assert_eq!(kind(&of_a_channel).as_deref(), Some("video"));
+        let first = crate::profile::config_for(&conn, &profile_id)
+            .unwrap()
+            .work_kinds[0]
+            .key
+            .clone();
+        assert_eq!(kind(&[]), Some(first), "the first where nothing says");
     }
 
     #[test]

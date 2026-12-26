@@ -135,7 +135,7 @@ function PluginBlock({ plugin, folded }: { plugin: Plugin; folded: boolean }) {
   const toggle = useAppMutation({
     mutationFn: (enabled: boolean) => setPluginEnabled(plugin.executable, enabled),
     failure: 'plugins.saveFailed',
-    refresh: [keys.plugins],
+    refresh: [keys.plugins, keys.checks],
     onSuccess: (_, enabled) => write((now) => ({ ...now, enabled })),
   })
 
@@ -272,7 +272,7 @@ function SettingField({ plugin, setting }: { plugin: Plugin; setting: PluginSett
   const save = useAppMutation({
     mutationFn: (next: JsonValue | null) => setPluginSetting(plugin.executable, setting.key, next),
     failure: 'plugins.saveFailed',
-    refresh: [keys.plugins],
+    refresh: [keys.plugins, keys.checks],
     onSuccess: (_, next) =>
       write((now) => {
         const settings = { ...now.settings }

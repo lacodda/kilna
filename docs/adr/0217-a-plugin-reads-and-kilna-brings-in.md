@@ -32,7 +32,8 @@ keeps, a text, fields. It is not shown the space, and does not say whose the row
 - a row with numbers whose title only looks like some is asked about, with the
   works it looks like offered. It is never guessed: numbers on the wrong release are
   a mistake nobody notices;
-- anything else is a new work.
+- anything else is a new work, of the kind its row names. Where it names none, the
+  person says it, starting from the kind whose places take the most of the rows.
 
 **Nothing merges.** A row of a work that is here gives its release the numbers and
 leaves the rest of the work alone, as bringing works in does everywhere else.

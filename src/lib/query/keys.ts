@@ -174,6 +174,8 @@ export const keys = {
   /** The takes a plugin offered on a work (v0.231). Under the works'
    *  prefix: keeping one changes the work's fields and its finished file. */
   workTakes: (workId: string) => ['works', 'takes', workId] as const,
+  /** Every work's checks: what they say follows how the plugin is set. */
+  checks: ['works', 'checks'] as const,
   /** What the plugins said of a work before it goes out (v1.40), by the
    *  commands asked. Under the work's own: another file, another text or
    *  another word of its release may be what they looked at. */

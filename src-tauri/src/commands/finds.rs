@@ -19,6 +19,15 @@ pub struct PluginRead {
     pub message: Option<String>,
 }
 
+/// What a plugin found, held against the space.
+#[derive(Debug, Clone, Serialize, ts_rs::TS)]
+pub struct FindsSurvey {
+    /// What a new work becomes when its row names no kind: the one asked
+    /// with, or the one kilna took to be meant.
+    pub kind: Option<String>,
+    pub finds: Vec<Find>,
+}
+
 /// What an exporting plugin left behind it.
 #[derive(Debug, Clone, Serialize, ts_rs::TS)]
 pub struct PluginWrote {
@@ -58,16 +67,25 @@ pub fn read_through_plugin(
 
 /// Hold what a plugin found against the open space: whose each row is, and
 /// what bringing it in would do. `kind` is what a new work becomes when its
-/// row names no kind. Writes nothing.
+/// row names no kind; asked with none, kilna says which it takes to be meant.
+/// Writes nothing.
 #[tauri::command(async)]
 #[allow(clippy::needless_pass_by_value)]
 pub fn survey_finds(
     state: State<'_, AppState>,
     found: Vec<Found>,
     kind: Option<String>,
-) -> Result<Vec<Find>> {
+) -> Result<FindsSurvey> {
     let conn = state.conn();
-    finds::read(&conn, &active(&conn)?, kind.as_deref(), found)
+    let profile_id = active(&conn)?;
+    let kind = match kind {
+        Some(kind) => Some(kind),
+        None => finds::kind_for(&conn, &profile_id, &found)?,
+    };
+    Ok(FindsSurvey {
+        finds: finds::read(&conn, &profile_id, kind.as_deref(), found)?,
+        kind,
+    })
 }
 
 /// Bring in the rows the person ticked, as one gesture.

@@ -25,8 +25,12 @@ const find = (title: string, standing: Find['standing'], over: Partial<Find> = {
 })
 
 const ROWS = [
-  find('The night ferry', 'numbers', { work: { id: 'w-1', title: 'The night ferry' } }),
-  find('Lighthouse (live)', 'choose', { offered: [{ id: 'w-2', title: 'Lighthouse' }] }),
+  find('The night ferry', 'numbers', {
+    work: { id: 'w-1', title: 'The night ferry', kind: 'song', day: null },
+  }),
+  find('Lighthouse (live)', 'choose', {
+    offered: [{ id: 'w-2', title: 'Lighthouse', kind: 'song', day: null }],
+  }),
   find('Sand and salt', 'new'),
   find('Still water', 'here'),
 ]

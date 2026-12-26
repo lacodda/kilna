@@ -400,10 +400,12 @@ and the rows it found are listed before anything is written:
   release or by its whole title. **new release** - the work is here and goes out
   nowhere yet: it is given the release the row tells of;
 - **choose the work** - the row has numbers and its title only looks like some. kilna
-  does not guess: say which work it is, look for another, or make it a new one.
+  does not guess: say which work it is, look for another, or make it a new one. Each
+  work offered says its kind and the day it went out, which tells two of one name apart.
   **Need an answer** leaves only these rows in the list;
 - **new work** - nothing here has that title. **A new work becomes** says its kind when
-  the row does not;
+  the row does not. It starts as the kind whose places take the links of the rows: a
+  table of a video channel makes videos;
 - **already here** - the same numbers stand, or a work of that title does. Nothing is
   merged into a work that is here;
 - **no release** and **deleted here** are passed over too, and the row says why.

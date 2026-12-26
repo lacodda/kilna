@@ -1,6 +1,13 @@
 import { invoke } from '@tauri-apps/api/core'
 import i18n from '@/i18n'
-import type { ChosenFind, Find, FindsKept, PluginFound, PluginRead, PluginWrote } from './types'
+import type {
+  ChosenFind,
+  FindsKept,
+  FindsSurvey,
+  PluginFound,
+  PluginRead,
+  PluginWrote,
+} from './types'
 
 // Bringing in and taking out through a plugin (v1.40, ADR 0217).
 
@@ -21,9 +28,10 @@ export const readThroughPlugin = (
   })
 
 /** Whose each row is, and what bringing it in would do; `kind` is what a new
- *  work becomes when its row names none. */
+ *  work becomes when its row names none, `null` to be told what kilna takes
+ *  to be meant. */
 export const surveyFinds = (found: readonly PluginFound[], kind: string | null) =>
-  invoke<Find[]>('survey_finds', { found, kind })
+  invoke<FindsSurvey>('survey_finds', { found, kind })
 
 /** Bring in the rows chosen, as one gesture. */
 export const bringFinds = (

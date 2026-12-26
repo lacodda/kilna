@@ -423,6 +423,7 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::plugin::manifest::Place,
         kilna_lib::commands::finds::PluginRead,
         kilna_lib::commands::finds::PluginWrote,
+        kilna_lib::commands::finds::FindsSurvey,
         kilna_lib::exchange::finds::Find,
         kilna_lib::exchange::finds::ChosenFind,
         kilna_lib::exchange::finds::FindsKept,

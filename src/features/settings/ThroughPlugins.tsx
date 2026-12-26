@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { open, save } from '@tauri-apps/plugin-dialog'
@@ -56,6 +57,7 @@ export function ImportThroughPlugin() {
   const [chosen, setChosen] = useState<string | null>(null)
   const [place, setPlace] = useState<string | null>(null)
   const [read, setRead] = useState<Read | null>(null)
+  const section = useRef<HTMLElement>(null)
   if (offers.length === 0) return null
 
   const current = offers.find((offer) => offer.id === chosen)
@@ -78,6 +80,17 @@ export function ImportThroughPlugin() {
     }
   }
 
+  // The list was a screen long and is gone: without this the window stays
+  // where its foot was, below the section the person was in.
+  const close = () => {
+    flushSync(() => {
+      setRead(null)
+      setChosen(null)
+      setPlace(null)
+    })
+    section.current?.scrollIntoView({ block: 'nearest' })
+  }
+
   const start = async (offer: Offer) => {
     const asked = offer.command.place
     if (asked === undefined) return readAt(offer, null)
@@ -94,7 +107,7 @@ export function ImportThroughPlugin() {
   }
 
   return (
-    <section className="flex max-w-3xl flex-col gap-3">
+    <section ref={section} className="flex max-w-3xl flex-col gap-3">
       <h3 className="caption">{t('finds.title')}</h3>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-2">
         {offers.map((offer) => (
@@ -147,11 +160,7 @@ export function ImportThroughPlugin() {
           executable={read.offer.plugin.executable}
           found={read.found}
           left={read.left}
-          onClose={() => {
-            setRead(null)
-            setChosen(null)
-            setPlace(null)
-          }}
+          onClose={close}
         />
       )}
     </section>

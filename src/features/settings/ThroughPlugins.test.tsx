@@ -83,7 +83,7 @@ const FINDS: Find[] = [
   {
     found: FOUND[0]!,
     standing: 'numbers',
-    work: { id: 'w-ferry', title: 'The night ferry' },
+    work: { id: 'w-ferry', title: 'The night ferry', kind: 'song', day: '2026-11-02' },
     offered: [],
     since: null,
     placeless: false,
@@ -93,8 +93,8 @@ const FINDS: Find[] = [
     standing: 'choose',
     work: null,
     offered: [
-      { id: 'w-light', title: 'Lighthouse' },
-      { id: 'w-fog', title: 'Lighthouse and fog' },
+      { id: 'w-light', title: 'Lighthouse', kind: 'video', day: '2026-11-02' },
+      { id: 'w-fog', title: 'Lighthouse and fog', kind: 'song', day: null },
     ],
     since: null,
     placeless: false,
@@ -110,7 +110,7 @@ const FINDS: Find[] = [
   {
     found: FOUND[3]!,
     standing: 'here',
-    work: { id: 'w-still', title: 'Still water' },
+    work: { id: 'w-still', title: 'Still water', kind: 'song', day: null },
     offered: [],
     since: '2026-12-20',
     placeless: false,
@@ -130,7 +130,7 @@ beforeEach(() => {
     ...answersFor(workspace),
     list_plugins: () => [READER],
     read_through_plugin: () => ({ found: FOUND, left: [], message: null }),
-    survey_finds: () => FINDS,
+    survey_finds: ({ kind }) => ({ kind: kind ?? 'video', finds: FINDS }),
     bring_finds: () => ({ numbers: 2, works: ['w-new'], passed: 0, refused: [] }),
     write_through_plugin: () => ({ files: ['C:/Downloads/works.csv'], message: null }),
   })
@@ -151,6 +151,7 @@ const box = (name: string) => screen.getByRole('checkbox', { name })
 
 describe('bringing in through a plugin', () => {
   it('shows whose each row is, asks about the unclear one and brings in what is ticked', async () => {
+    const shown = vi.spyOn(Element.prototype, 'scrollIntoView')
     const view = await openData()
     fireEvent.click(await screen.findByRole('button', { name: /Channel table/ }))
 
@@ -177,7 +178,7 @@ describe('bringing in through a plugin', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Need an answer 1' }))
     expect(screen.queryByRole('checkbox', { name: 'The night ferry' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Whose row “Lighthouse (live)” is' }))
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Lighthouse' }))
+    fireEvent.click(await screen.findByRole('menuitem', { name: /^Lighthouse\s*Video · Nov 2$/ }))
     await waitFor(() => expect(box('Lighthouse (live)')).toBeChecked())
     // Nothing is left to ask, so the list is whole again.
     expect(box('The night ferry')).toBeChecked()
@@ -197,6 +198,38 @@ describe('bringing in through a plugin', () => {
     expect(await screen.findByText('Numbers kept for 2 works. 1 new work.')).toBeVisible()
     await settled(view.client)
     expect(screen.queryByText('4 rows found')).toBeNull()
+    // The list folded away under the window: the section is brought back.
+    expect(shown.mock.contexts.at(-1)).toBe(
+      screen.getByRole('heading', { name: en.finds.title }).parentElement,
+    )
+  })
+
+  it('takes the kind kilna reads off the rows until another is said', async () => {
+    backend.answer('survey_finds', ({ kind }) => ({
+      kind: kind ?? 'video',
+      finds: [
+        { ...FINDS[2]!, found: row('Sand and salt') },
+        {
+          ...FINDS[1]!,
+          offered: [
+            { id: 'w-1', title: 'Lighthouse', kind: 'song', day: '2026-11-02' },
+            { id: 'w-2', title: 'Lighthouse', kind: 'song', day: null },
+          ],
+        },
+      ],
+    }))
+    await openData()
+    fireEvent.click(await screen.findByRole('button', { name: 'The library' }))
+    const kinds = await screen.findByRole('combobox', { name: en.finds.kind })
+    expect(kinds).toHaveTextContent('Video')
+    // Two of one name say which each is.
+    expect(
+      screen.getByText('its name is like “Lighthouse” (Song · Nov 2) and “Lighthouse” (Song)'),
+    ).toBeVisible()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bring in 1' }))
+    await waitFor(() => expect(backend.argsOf('bring_finds')).toHaveLength(1))
+    expect(backend.argsOf('bring_finds')[0]).toMatchObject({ kind: 'video' })
   })
 
   it('reads a service without asking for a file, and does nothing when none is chosen', async () => {

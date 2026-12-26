@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChevronDown, FileText, Plus, Search } from 'lucide-react'
 import { bringFinds } from '@/lib/api/finds'
-import type { Find, PlatformLeft, PluginFound } from '@/lib/api/types'
+import type { Find, FindWork, PlatformLeft, PluginFound } from '@/lib/api/types'
 import { sayReason } from '@/lib/errors'
 import { asks, chosenOf, comes, isNew, UNANSWERED, type Answers } from '@/lib/finds'
 import { formatDay, formatList } from '@/lib/format'
@@ -53,14 +53,17 @@ export function FindsList({ executable, found, left, onClose }: Props) {
   const client = useQueryClient()
   const profile = useProfile()
   const kinds = profile.config.work_kinds
-  const [kind, setKind] = useState(kinds[0]?.key ?? '')
+  // What a new work becomes, once the person says it: until then it is the
+  // kind kilna takes the rows to be of.
+  const [said, setSaid] = useState<string | null>(null)
   const [answers, setAnswers] = useState<Answers>(UNANSWERED)
   const [asking, setAsking] = useState(false)
   // The row a work is looked for, while it is looked for by name.
   const [picking, setPicking] = useState<number | null>(null)
 
-  const survey = useQuery(queries.surveyFinds(found, kind === '' ? null : kind))
-  const finds = survey.data ?? []
+  const survey = useQuery(queries.surveyFinds(found, said))
+  const finds = survey.data?.finds ?? []
+  const kind = said ?? survey.data?.kind ?? null
   const waiting = finds.filter((find, at) => asks(find, at, answers)).length
   const rows = finds
     .map((find, at) => ({ find, at }))
@@ -73,23 +76,23 @@ export function FindsList({ executable, found, left, onClose }: Props) {
   )
 
   const bring = useAppMutation({
-    mutationFn: () => bringFinds(executable, chosen, kind === '' ? null : kind),
+    mutationFn: () => bringFinds(executable, chosen, kind),
     failure: 'finds.failed',
     onSuccess: (kept) => {
       // Works, texts, releases, numbers: everything read so far.
       void client.invalidateQueries()
-      const said = [
+      const done = [
         kept.numbers > 0 ? t('finds.broughtNumbers', { count: kept.numbers }) : null,
         kept.works.length > 0 ? t('finds.broughtNew', { count: kept.works.length }) : null,
         kept.passed > 0 ? t('finds.passed', { count: kept.passed }) : null,
       ].filter((part) => part !== null)
       if (kept.refused.length > 0) {
         say.warn(
-          said.join(' '),
+          done.join(' '),
           kept.refused.map((one) => `${one.title}: ${sayReason(one.reason)}`).join('\n'),
         )
       } else {
-        say.ok(said.join(' '))
+        say.ok(done.join(' '))
       }
       onClose()
     },
@@ -166,8 +169,8 @@ export function FindsList({ executable, found, left, onClose }: Props) {
         <FieldGroup label={t('finds.kind')} className="max-w-60">
           <Select
             aria-label={t('finds.kind')}
-            value={kind}
-            onChange={setKind}
+            value={kind ?? ''}
+            onChange={setSaid}
             options={kinds.map((entry) => ({ value: entry.key, label: sayLabel(entry.label) }))}
           />
         </FieldGroup>
@@ -237,6 +240,7 @@ function FindRow({
   const { t } = useTranslation()
   const { title } = find.found
   const about = useAbout(find, whose)
+  const tells = useTells()
 
   return (
     <li className="flex items-center gap-2.5 border-b border-line px-3 py-2 last:border-b-0">
@@ -244,9 +248,9 @@ function FindRow({
       <span className="w-48 shrink-0 truncate text-sm font-medium" title={title}>
         {title}
       </span>
-      <span className="min-w-0 flex-1 truncate text-xs text-dim" title={about}>
-        {about}
-      </span>
+      {/* Whole, on two lines if it takes them: what will become of the row is
+          the end of the sentence as often as its beginning. */}
+      <span className="min-w-0 flex-1 text-xs text-dim">{about}</span>
       {find.standing === 'choose' ? (
         <Menu>
           <MenuTrigger
@@ -270,7 +274,8 @@ function FindRow({
           <MenuPopup align="end">
             {find.offered.map((work) => (
               <MenuAction key={work.id} icon={FileText} onClick={() => onAnswer(work)}>
-                {work.title}
+                <span className="min-w-0 flex-1 truncate">{work.title}</span>
+                <span className="shrink-0 text-xs text-dim">{tells(work)}</span>
               </MenuAction>
             ))}
             <MenuAction icon={Search} onClick={onLook}>
@@ -289,9 +294,22 @@ function FindRow({
   )
 }
 
+/** What tells a work from another of its name: its kind, where the craft has
+ *  several, and the day it went out. */
+function useTells(): (work: FindWork) => string {
+  const { work_kinds: kinds } = useProfile().config
+  return (work) => {
+    const kind = kinds.length > 1 && kinds.find((entry) => entry.key === work.kind)
+    return [kind ? sayLabel(kind.label) : null, work.day === null ? null : formatDay(work.day)]
+      .filter((part) => part !== null)
+      .join(' · ')
+  }
+}
+
 /** The line under a row's eye: its numbers, or why it is what it is. */
 function useAbout(find: Find, whose: { title: string } | null | undefined): string {
   const { t } = useTranslation()
+  const tells = useTells()
   const counted = partsOf(find.found.numbers, t).join(', ')
   // The work it is of, when it goes by another name there.
   const of = (work: { title: string } | null) =>
@@ -306,7 +324,16 @@ function useAbout(find: Find, whose: { title: string } | null | undefined): stri
     case 'choose':
       if (whose !== undefined) return line(of(whose), counted)
       return t('finds.like', {
-        titles: formatList(find.offered.map((work) => t('finds.quoted', { title: work.title }))),
+        titles: formatList(
+          find.offered.map((work) => {
+            const quoted = t('finds.quoted', { title: work.title })
+            // Several of one name are no list until each says which it is.
+            const alone = find.offered.every(
+              (other) => other === work || other.title !== work.title,
+            )
+            return alone ? quoted : `${quoted} (${tells(work)})`
+          }),
+        ),
       })
     case 'new':
       return line(
