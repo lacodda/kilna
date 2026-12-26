@@ -9,9 +9,14 @@ found on your `PATH` or in the workspace's `plugins` directory — written in
 whatever language you like, run for the duration of a single call, and never
 started as a background service.
 
+To start your own, press **Use this template** on
+[kilna-plugin-template](https://github.com/lacodda/kilna-plugin-template): a
+plugin in Rust that works as it stands, with a command, a check and an import
+to replace, tests that run it as kilna does, and a workflow that builds its
+releases.
 [kilna-plugin-wordcount](https://github.com/lacodda/kilna-plugin-wordcount)
-is the reference implementation — read it alongside this page if you want a
-working example rather than just the shape of the protocol.
+is the smallest whole one: read it alongside this page if you want a working
+example rather than just the shape of the protocol.
 [kilna-plugin-cut](https://github.com/lacodda/kilna-plugin-cut) is the one
 for everything a long command does: a `cuts` target, its own time allowance,
 progress on stderr and the files it made in the reply - see

@@ -193,7 +193,10 @@ interface PromptDialogProps {
   /** Lets an empty answer through. Off by default: a prompt usually wants
    * something, and the affirmative button staying inert says so. */
   allowEmpty?: boolean
-  onSubmit: (value: string) => void
+  /** Takes the answer. A promise keeps the dialog open until it is kept: an
+   * answer that was refused stays in the field, to be mended rather than typed
+   * again. */
+  onSubmit: (value: string) => void | Promise<unknown>
 }
 
 /**
@@ -217,6 +220,7 @@ export function PromptDialog({
 }: PromptDialogProps) {
   const [value, setValue] = useState(initialValue)
   const [openedWith, setOpenedWith] = useState<string | null>(null)
+  const [waiting, setWaiting] = useState(false)
 
   // Each opening starts from the given value rather than whatever was typed and
   // abandoned last time. Tracked by a render-phase reset so the first paint of
@@ -230,9 +234,21 @@ export function PromptDialog({
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (!allowEmpty && value.trim() === '') return
-    onSubmit(value.trim())
-    onOpenChange(false)
+    if (waiting || (!allowEmpty && value.trim() === '')) return
+    const taken = onSubmit(value.trim())
+    if (!(taken instanceof Promise)) {
+      onOpenChange(false)
+      return
+    }
+    setWaiting(true)
+    // Why it was refused is said by whoever asked.
+    taken.then(
+      () => {
+        setWaiting(false)
+        onOpenChange(false)
+      },
+      () => setWaiting(false),
+    )
   }
 
   return (
@@ -242,7 +258,7 @@ export function PromptDialog({
       title={title}
       description={description}
       footer={
-        <Button type="submit" form="prompt-dialog" variant="primary">
+        <Button type="submit" form="prompt-dialog" variant="primary" disabled={waiting}>
           {confirmLabel}
         </Button>
       }
@@ -251,6 +267,11 @@ export function PromptDialog({
         <Input
           value={value}
           onChange={(event) => setValue(event.target.value)}
+          // A value nobody has touched is there to be replaced: typed over, not
+          // added to.
+          onFocus={(event) => {
+            if (value === initialValue) event.target.select()
+          }}
           placeholder={placeholder}
           aria-label={label}
         />

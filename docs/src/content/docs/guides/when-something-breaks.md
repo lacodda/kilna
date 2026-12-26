@@ -32,7 +32,9 @@ and says so in [the bell](/kilna/guides/the-history/#the-bell), whose settings
 switch that off. The newer version then also stands beside this one's in the
 title bar (v1.28). **Check for updates** on the page About kilna asks at once;
 when it cannot tell - offline, or the page is down - it says so rather than
-guessing.
+guessing. On the alpha channel it may also say when to ask again: the list the
+early builds are found in is read sixty times an hour for one network, for
+everybody and every program behind it together.
 
 Pressed, the newer version shows what it brings since the one you have, and
 **Update and restart** (v1.28): every space on this machine is copied first

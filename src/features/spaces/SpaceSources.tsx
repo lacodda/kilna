@@ -235,7 +235,7 @@ function Address({
         initialValue={address}
         confirmLabel={t('spaces.registry.changeConfirm')}
         allowEmpty
-        onSubmit={(next) => change.mutate(next)}
+        onSubmit={(next) => change.mutateAsync(next)}
       />
     </div>
   )

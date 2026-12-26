@@ -44,8 +44,10 @@ const TYPE: SpaceType = {
 
 let backend: Backend
 let registry: ProfileRegistry
+let refuses: boolean
 
 beforeEach(() => {
+  refuses = false
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(NOW))
   const workspace = studio()
@@ -68,7 +70,10 @@ beforeEach(() => {
   backend = mockBackend({
     ...answersFor(workspace),
     profile_registry: () => registry,
-    set_profile_registry: () => null,
+    set_profile_registry: () => {
+      if (refuses) throw new Error('not an address')
+      return null
+    },
     registry_profile: () => ({
       entry: RAP.entry,
       work_kinds: 5,
@@ -81,6 +86,16 @@ beforeEach(() => {
           how: 'added',
           was: null,
           now: skill,
+          after: null,
+        },
+        // One of kilna's own, offered for other kinds: nothing new in it to read.
+        {
+          id: 'prompts/critique',
+          collection: 'prompts',
+          key: 'critique',
+          how: 'changed',
+          was: { key: 'critique', template: 'Read it.', kinds: ['song'] },
+          now: { key: 'critique', template: 'Read it.', kinds: ['song', 'audio'] },
           after: null,
         },
         {
@@ -174,7 +189,7 @@ describe('a space made of a profile from the registry', () => {
     const facts = within(dialog).getByRole('region', { name: 'Rap' })
     expect(facts).toHaveTextContent('version 3 · by somebody')
     expect(facts).toHaveTextContent('Studio: 5 kinds of work, 38 skills')
-    expect(facts).toHaveTextContent('Skill: Count the syllables · Axis: Flow')
+    expect(facts).toHaveTextContent('Skill: Count the syllables, critique · Axis: Flow')
     expect(facts).toHaveTextContent('Axis: Melody')
     expect(facts).toHaveTextContent('42 styles: Beats')
     expect(facts).toHaveTextContent('1 skill is not kilna’s')
@@ -261,5 +276,28 @@ describe('a space made of a profile from the registry', () => {
       { address: 'github.com/somebody/shelf' },
     ])
     expect(backend.argsOf('profile_registry')).toHaveLength(2)
+  })
+
+  it('keeps an address that was refused, and opens with the one read now chosen', async () => {
+    const { client, dialog } = await open()
+    fireEvent.click(within(dialog).getByRole('radio', { name: en.spaces.sources.registry }))
+    fireEvent.click(await within(dialog).findByRole('button', { name: words.change }))
+    const asked = await screen.findByRole('dialog', { name: words.changeTitle })
+    const field = within(asked).getByRole<HTMLInputElement>('textbox', { name: words.addressLabel })
+    await waitFor(() => expect(field).toHaveFocus())
+    expect(field.selectionStart).toBe(0)
+    expect(field.selectionEnd).toBe(field.value.length)
+
+    refuses = true
+    fireEvent.change(field, { target: { value: 'somewhere else' } })
+    fireEvent.click(within(asked).getByRole('button', { name: words.changeConfirm }))
+    await settled(client)
+    expect(screen.getByRole('dialog', { name: words.changeTitle })).toBeVisible()
+    expect(field).toHaveValue('somewhere else')
+
+    refuses = false
+    fireEvent.click(within(asked).getByRole('button', { name: words.changeConfirm }))
+    await settled(client)
+    expect(screen.queryByRole('dialog', { name: words.changeTitle })).toBeNull()
   })
 })

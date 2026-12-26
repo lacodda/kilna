@@ -9039,6 +9039,7 @@
     "latest": "This is the latest version.",
     "newer": "Version {{version}} is out.",
     "cannotTell": "The releases could not be read - offline, or the page is down.",
+    "askedTooOften": "GitHub takes no more questions from your network for now. Ask again after {{time}}.",
     "checkFailed": "Updates could not be checked.",
     "download": "Download {{version}}",
     "problem": "Something broke?",

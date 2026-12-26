@@ -17,8 +17,10 @@ use serde_json::Value;
 
 use crate::error::Result;
 
-/// The project's newest stable release.
-const LATEST: &str = "https://api.github.com/repos/lacodda/kilna/releases/latest";
+/// The site the releases are on.
+const SITE: &str = "https://github.com/";
+/// Where the project's newest stable release is.
+const LATEST: &str = "https://github.com/lacodda/kilna/releases/latest";
 /// The releases it put out last, of both lines.
 const RECENT: &str = "https://api.github.com/repos/lacodda/kilna/releases?per_page=20";
 /// The project's releases as a person sees them.
@@ -134,6 +136,8 @@ pub struct UpdateCheck {
     /// Its page, to download it from.
     pub url: Option<String>,
     pub newer: bool,
+    /// When GitHub answers again, if it takes no more questions for now.
+    pub again_at: Option<String>,
 }
 
 /// One release as the project's page on GitHub describes it.
@@ -182,40 +186,123 @@ fn newest(releases: &[Release], channel: Channel) -> Option<&Release> {
         .max_by_key(|release| number(&release.version))
 }
 
-/// Ask GitHub; none when nothing answered, or not in a shape kilna reads.
-fn ask(address: &str) -> Option<Value> {
-    let text = ureq::get(address)
-        .config()
+/// Why nothing was learnt of the releases.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Silence {
+    /// Nothing answered, or not in a shape kilna reads.
+    Nothing,
+    /// GitHub takes no more questions from this address until then.
+    Until(String),
+}
+
+fn agent() -> ureq::Agent {
+    ureq::Agent::config_builder()
         .timeout_global(Some(Duration::from_secs(10)))
+        // A refusal comes with its reason, and where a page leads is read
+        // rather than followed.
+        .http_status_as_error(false)
+        .max_redirects(0)
+        .user_agent("kilna")
         .build()
-        .header("User-Agent", "kilna")
+        .new_agent()
+}
+
+/// What did not answer, for whoever reads the log.
+fn unanswered(address: &str, why: &dyn std::fmt::Display) {
+    crate::log::warn("updates", &format!("{address} did not answer: {why}"));
+}
+
+/// Ask GitHub's API. It takes sixty questions an hour from one address on the
+/// network, everybody behind it together: only what no page says is asked here.
+fn ask(address: &str) -> std::result::Result<Value, Silence> {
+    let answer = agent()
+        .get(address)
         .header("Accept", "application/vnd.github+json")
-        .call()
-        .ok()?
+        .call();
+    let mut answer = answer.map_err(|cause| {
+        unanswered(address, &cause);
+        Silence::Nothing
+    })?;
+    if !answer.status().is_success() {
+        unanswered(address, &answer.status());
+        let said = |name| answer.headers().get(name)?.to_str().ok();
+        return Err(silence(
+            said("x-ratelimit-remaining"),
+            said("x-ratelimit-reset"),
+        ));
+    }
+    answer
         .body_mut()
         .read_to_string()
-        .ok()?;
-    serde_json::from_str(&text).ok()
+        .ok()
+        .and_then(|text| serde_json::from_str(&text).ok())
+        .ok_or(Silence::Nothing)
+}
+
+/// What a refusal of the API comes to, by how many questions it says are left
+/// and when, in seconds since 1970, they are counted anew.
+fn silence(left: Option<&str>, anew: Option<&str>) -> Silence {
+    anew.filter(|_| left == Some("0"))
+        .and_then(|anew| anew.parse().ok())
+        .map_or(Silence::Nothing, |anew| {
+            Silence::Until(crate::time::moment(anew))
+        })
+}
+
+/// The release `address`, a repository's `/releases/latest`, leads to. None
+/// when nothing answered, or nothing was released.
+///
+/// The page sends whoever opens it on to the newest release, whose tag ends
+/// the address: that is all there is to know, and the site does not ration it
+/// by the hour, as the API does.
+fn latest(address: &str) -> Option<Release> {
+    let agent = agent();
+    let mut address = address.to_owned();
+    // A repository under a new name leads there first.
+    for _ in 0..3 {
+        let answer = agent.head(&address).call();
+        let answer = answer.map_err(|cause| unanswered(&address, &cause)).ok()?;
+        let Some(next) = answer.headers().get("location") else {
+            if !answer.status().is_success() {
+                unanswered(&address, &answer.status());
+            }
+            return None;
+        };
+        let next = next.to_str().ok()?;
+        if let Some(found) = tagged(next) {
+            return Some(found);
+        }
+        if !next.starts_with(SITE) {
+            return None;
+        }
+        next.clone_into(&mut address);
+    }
+    None
+}
+
+/// The release a page of the site is of, by the address of the page.
+fn tagged(page: &str) -> Option<Release> {
+    let (_, tag) = page.strip_prefix(SITE)?.split_once("/releases/tag/")?;
+    (!tag.is_empty()).then(|| Release {
+        version: tag.trim_start_matches('v').to_owned(),
+        page: Some(page.to_owned()),
+        files: Vec::new(),
+    })
 }
 
 /// The releases of both lines put out last.
-fn recent() -> Option<Vec<Release>> {
+fn recent() -> std::result::Result<Vec<Release>, Silence> {
     let answer = ask(RECENT)?;
-    Some(
-        answer
-            .as_array()?
-            .iter()
-            .filter_map(Release::read)
-            .collect(),
-    )
+    let listed = answer.as_array().ok_or(Silence::Nothing)?;
+    Ok(listed.iter().filter_map(Release::read).collect())
 }
 
-/// Where the releases of a repository are asked for, by its address. Only
-/// GitHub keeps them in a shape kilna reads.
+/// Where the newest release of a repository is, by its address. Only GitHub
+/// keeps one where kilna looks.
 pub fn releases_of(repository: &str) -> Option<String> {
     let path = repository
         .trim()
-        .strip_prefix("https://github.com/")?
+        .strip_prefix(SITE)?
         .trim_end_matches('/')
         .trim_end_matches(".git");
     let (owner, name) = path.split_once('/')?;
@@ -226,8 +313,7 @@ pub fn releases_of(repository: &str) -> Option<String> {
                 .chars()
                 .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
     };
-    (plain(owner) && plain(name))
-        .then(|| format!("https://api.github.com/repos/{owner}/{name}/releases/latest"))
+    (plain(owner) && plain(name)).then(|| format!("{SITE}{owner}/{name}/releases/latest"))
 }
 
 fn against(current: &str, latest: Option<&Release>) -> UpdateCheck {
@@ -236,15 +322,15 @@ fn against(current: &str, latest: Option<&Release>) -> UpdateCheck {
         newer: latest.is_some_and(|latest| is_newer(&latest.version, current)),
         latest: latest.map(|latest| latest.version.clone()),
         url: latest.and_then(|latest| latest.page.clone()),
+        again_at: None,
     }
 }
 
-/// Whether `current` of the project at `releases` is behind its newest one. A
-/// machine offline, or a page that cannot be read, says nothing is known
-/// rather than failing.
-pub fn check_at(releases: &str, current: &str) -> UpdateCheck {
-    let latest = ask(releases).as_ref().and_then(Release::read);
-    against(current, latest.as_ref())
+/// Whether `current` is behind the newest release, which is at `address`
+/// ([`releases_of`]). A machine offline, or a page that cannot be read, says
+/// nothing is known rather than failing.
+pub fn check_at(address: &str, current: &str) -> UpdateCheck {
+    against(current, latest(address).as_ref())
 }
 
 /// Whether kilna `current` is behind the newest one its channel gives. What
@@ -257,11 +343,17 @@ pub fn check(app_dir: &Path, current: &str) -> UpdateCheck {
             (found, stable)
         }
         Channel::Alpha => {
-            let recent = recent().unwrap_or_default();
-            (
-                against(current, newest(&recent, Channel::Alpha)),
-                newest(&recent, Channel::Stable).map(|one| one.version.clone()),
-            )
+            let (recent, again_at) = match recent() {
+                Ok(recent) => (recent, None),
+                Err(Silence::Until(at)) => (Vec::new(), Some(at)),
+                Err(Silence::Nothing) => (Vec::new(), None),
+            };
+            let found = UpdateCheck {
+                again_at,
+                ..against(current, newest(&recent, Channel::Alpha))
+            };
+            let stable = newest(&recent, Channel::Stable).map(|one| one.version.clone());
+            (found, stable)
         }
     };
     if stable.is_some()
@@ -279,7 +371,7 @@ pub fn check(app_dir: &Path, current: &str) -> UpdateCheck {
 /// when nothing answered. The stable line needs no asking: GitHub keeps its
 /// newest at one address, which is the one kilna is built with.
 pub fn alpha_feed() -> Option<String> {
-    let recent = recent()?;
+    let recent = recent().ok()?;
     let newest = newest(&recent, Channel::Alpha)?;
     Some(format!("{PAGES}/download/v{}/{FEED}", newest.version))
 }
@@ -374,10 +466,62 @@ mod tests {
     }
 
     #[test]
+    fn the_newest_release_is_read_off_the_address_its_page_leads_to() {
+        let page = "https://github.com/someone/kilna-plugin-tide/releases/tag/v1.4.0";
+        let found = tagged(page).unwrap();
+        assert_eq!(found.version, "1.4.0");
+        assert_eq!(found.page.as_deref(), Some(page));
+        for wrong in [
+            // Nothing was released there.
+            "https://github.com/someone/kilna-plugin-tide/releases",
+            "https://github.com/someone/kilna-plugin-tide/releases/tag/",
+            "https://example.com/a/b/releases/tag/v9.0.0",
+        ] {
+            assert_eq!(tagged(wrong), None, "{wrong}");
+        }
+    }
+
+    /// GitHub's API refuses the sixty-first question of an hour; without the
+    /// hour said, a person is told that there is no network.
+    #[test]
+    fn a_refusal_for_asking_too_often_says_when_to_ask_again() {
+        assert_eq!(
+            silence(Some("0"), Some("1798000000")),
+            Silence::Until("2026-12-23T04:26:40.000Z".into())
+        );
+        // Refused for another reason, or not by the API at all.
+        for (left, anew) in [
+            (Some("12"), Some("1798000000")),
+            (Some("0"), None),
+            (Some("0"), Some("soon")),
+            (None, None),
+        ] {
+            assert_eq!(silence(left, anew), Silence::Nothing, "{left:?} {anew:?}");
+        }
+    }
+
+    #[test]
+    #[ignore = "asks github.com"]
+    fn the_newest_kilna_is_found_without_the_api() {
+        let found = check_at(LATEST, "1.39.0");
+        assert!(found.newer, "{found:?}");
+        assert!(
+            found
+                .url
+                .is_some_and(|url| url.ends_with(&found.latest.unwrap()))
+        );
+        // One that was released nowhere, and one that is not there.
+        for none in ["kilna-profiles", "no-such-repository"] {
+            let at = releases_of(&format!("https://github.com/lacodda/{none}")).unwrap();
+            assert_eq!(check_at(&at, "1.0.0").latest, None, "{none}");
+        }
+    }
+
+    #[test]
     fn a_repository_says_where_its_releases_are_and_nothing_else_does() {
         assert_eq!(
             releases_of("https://github.com/someone/kilna-plugin-tide.git").as_deref(),
-            Some("https://api.github.com/repos/someone/kilna-plugin-tide/releases/latest")
+            Some("https://github.com/someone/kilna-plugin-tide/releases/latest")
         );
         for wrong in [
             "",

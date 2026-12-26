@@ -2,6 +2,43 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.40.0] - 2026-12-26
+
+### Bug Fixes
+- Open on the first field a person can type in
+- Keep the dialog's own step between a profile's skills
+- Keep a refusal's name out of a closure's
+- Let go of a profile's draft once it is saved
+- Fill a new space with the demo asked for
+- End a sentence once after a day written with a stop
+- Speak of trials in words any craft can use
+- Say which work a row is of and what a new one becomes
+- Name the profiles kilna ships in the change of base
+- Ask a check again in the language the window speaks
+- Keep toasts off the bar at the foot of a pane
+- Show the whole of what a tab holds
+- Keep a refused answer in the field that asked for it
+- Count as foreign only the skills somebody else worded
+
+### Documentation
+- Start an author from the template
+
+### Features
+- Stand a profile on a base and change it in one move
+- Let a kind of work arrange its tabs, and wear a colour
+- Switch what works of a kind have in the window
+- Renew a type from a space, and let spaces follow it
+- Make a space of a profile other people wrote
+- Try out texts in Novel and Blog, and read meanings in prose
+- Name the form a text is written in from the dictionary
+- Tell a plugin the window's language before it is run
+- Bring works and numbers in through a plugin, and out
+- Let a plugin check a work before it goes out
+
+### Testing
+- Ask the board for cards in the poem's test
+- Hold the rules of a text to points of their own
+
 ## [1.39.0] - 2026-12-26
 
 ### Features
