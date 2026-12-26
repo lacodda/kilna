@@ -591,6 +591,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0095_chat_against.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 96,
+        name: "pairing",
+        sql: include_str!("../../migrations/0096_pairing.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what

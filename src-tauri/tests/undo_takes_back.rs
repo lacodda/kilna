@@ -2205,6 +2205,42 @@ fn a_word_that_is_no_repeat_is_taken_back() {
     assert_eq!(dismissals(&conn, &profile_id).unwrap(), ["lantern"]);
 }
 
+/// What was said of two works goes into the trash with either and comes back
+/// when both are there again - every answer of several about the one pair
+/// (v1.39).
+#[test]
+fn what_was_said_of_two_works_comes_back_with_both() {
+    use kilna_lib::pairing::{NewPairing, Stronger};
+
+    let (conn, profile_id, tide) = workspace();
+    let harbour = fixtures::song(&conn, &profile_id, "Harbour").id;
+    let texts = [&tide, &harbour]
+        .map(|work| fixtures::version(&conn, work, "lyrics", "the lamp is low").id);
+    for stronger in [Stronger::One, Stronger::Other] {
+        let said = NewPairing {
+            one_version_id: texts[0].clone(),
+            other_version_id: texts[1].clone(),
+            stronger,
+        };
+        actions::pairing::answer(&conn, &said).unwrap();
+    }
+    let kept = || -> i64 {
+        conn.query_row("SELECT count(*) FROM pairing", [], |row| row.get(0))
+            .unwrap()
+    };
+    let gone = [&tide, &harbour].map(|work| {
+        actions::work::discard(&conn, std::slice::from_ref(work))
+            .unwrap()
+            .entries
+            .remove(0)
+    });
+    assert_eq!(kept(), 0);
+    actions::trash::restore(&conn, &gone[0]).unwrap();
+    assert_eq!(kept(), 0, "the other work is still away");
+    actions::trash::restore(&conn, &gone[1]).unwrap();
+    assert_eq!(kept(), 2);
+}
+
 /// A mixtape goes back and forth whole: its list, its name, the row itself.
 #[test]
 fn a_mixtape_is_taken_back_whole() {

@@ -3688,6 +3688,7 @@
     "mixtape.create": "keeping a mixtape",
     "mixtape.update": "an edit to a mixtape",
     "mixtape.delete": "letting a mixtape go",
+    "pairing.answer": "an answer about two works",
     "marginNote.create": "a note in the margin",
     "marginNote.update": "an edit to a note in the margin",
     "marginNote.delete": "letting a note in the margin go",
@@ -5845,6 +5846,9 @@
       "none": "This is the latest version already.",
       "notCopied": "Nothing was updated: the space “{{space}}” could not be copied first. {{cause}}"
     },
+    "pairing": {
+      "notAPair": "“{{one}}” and “{{other}}” cannot be held side by side: it takes two works of one kind."
+    },
     "margin": {
       "noLines": "There is nothing on these lines to note something about.",
       "empty": "A note needs words."
@@ -6250,11 +6254,11 @@
     "releaseScope": "{{place}} produces `release`, which only an action about a release can: give it `\"scope\": \"release\"`",
     "coverIdeasScope": "{{place}} produces `cover-ideas`, which only an action about a cover can: give it `\"scope\": \"cover\"`",
     "wordsScope": "{{place}} produces `words`, which an action about a work can",
+    "propertiesScope": "{{place}} produces `properties`, which an action about a work can",
     "bricksScope": "{{place}} produces `bricks`, which only an action about phrases can: give it `\"scope\": \"phrases\"`",
     "trialsScope": "{{place}} produces `trials`, which only an action about an experiment's board can: give it `\"scope\": \"lab\"`",
     "cardsScope": "{{place}} produces cards, which only an action about a board can: give it `\"scope\": \"board\"`",
     "cardsUnknownBoard": "{{place}} produces `cards:{{board}}`, but the profile names no board `{{board}}`",
-    "propertiesScope": "{{place}} produces `properties`, which an action about a work can",
     "cardsNoBoardOne": "{{place}} produces `cards:{{board}}`, but {{kinds}} lays out no such board",
     "cardsNoBoardMany": "{{place}} produces `cards:{{board}}`, but {{kinds}} lay out no such board",
     "conceptionScope": "{{place}} produces `conception`, which an action about a work can",

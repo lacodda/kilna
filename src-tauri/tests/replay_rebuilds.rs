@@ -24,7 +24,7 @@ use kilna_lib::{actions, fixtures, operation, profile, release, replay, undo, wo
 
 /// Tables a rebuilt workspace has to match on. Everything the person's work
 /// lives in; nothing about this machine or this conversation.
-const COMPARED: [&str; 22] = [
+const COMPARED: [&str; 23] = [
     "canon_fact",
     "canon_link",
     "work",
@@ -46,6 +46,7 @@ const COMPARED: [&str; 22] = [
     "mixtape",
     "margin_note",
     "gathered_dismissal",
+    "pairing",
     "tombstone",
 ];
 
@@ -1114,6 +1115,56 @@ fn the_notes_in_a_margin_rebuild() {
     let (built, left) = (contents(&rebuilt), contents(&source));
     assert_eq!(built["margin_note"], left["margin_note"]);
     assert_eq!(left["margin_note"].as_array().unwrap().len(), 3);
+}
+
+/// Which of two works is stronger rebuilds as it was said, less the answer
+/// taken back (v1.39, ADR 0204).
+#[test]
+fn which_of_two_is_stronger_rebuilds() {
+    use kilna_lib::pairing::{NewPairing, Stronger};
+
+    let mut source = workspace();
+    let mut texts = Vec::new();
+    for title in ["Harbour lights", "Lantern"] {
+        let song = actions::work::create(
+            &source,
+            work::NewWork {
+                kind: "song".into(),
+                title: title.into(),
+                ..work::NewWork::default()
+            },
+        )
+        .unwrap();
+        let text = actions::version::create(
+            &source,
+            &song.id,
+            work::version::NewVersion {
+                role: "lyrics".into(),
+                body: format!("{title}, and the tide is out"),
+                ..work::version::NewVersion::default()
+            },
+        )
+        .unwrap();
+        texts.push(text.id);
+    }
+    for stronger in [Stronger::One, Stronger::Neither, Stronger::Other] {
+        let said = NewPairing {
+            one_version_id: texts[0].clone(),
+            other_version_id: texts[1].clone(),
+            stronger,
+        };
+        actions::pairing::answer(&source, &said).unwrap();
+    }
+    let last = undo::last(&source).unwrap().unwrap();
+    assert_eq!(last.action, "undo.pairing.answer");
+    undo::undo(&mut source, &last.operation_id).unwrap();
+
+    let mut rebuilt = workspace();
+    let report = replay::rebuild(&source, &mut rebuilt).unwrap();
+    assert!(report.unknown.is_empty(), "unknown: {:?}", report.unknown);
+    let (built, left) = (contents(&rebuilt), contents(&source));
+    assert_eq!(built["pairing"], left["pairing"]);
+    assert_eq!(left["pairing"].as_array().unwrap().len(), 2);
 }
 
 /// A word said not to be a repeat is in the log; what the register gathered

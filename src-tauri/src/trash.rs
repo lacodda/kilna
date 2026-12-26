@@ -312,6 +312,16 @@ fn cascade(entity: Entity) -> &'static [Capture] {
                 table: "comment",
                 key: "work_id",
             },
+            // What was said of it beside another work (v1.39), from both sides
+            // for the reason the link gives.
+            Capture {
+                table: "pairing",
+                key: "one_id",
+            },
+            Capture {
+                table: "pairing",
+                key: "other_id",
+            },
             // What was noted in the margins of its versions, likewise.
             Capture {
                 table: "margin_note",
@@ -890,6 +900,20 @@ fn restore_in(tx: &Connection, deletion_id: &str) -> Result<()> {
                     "work_link",
                     row,
                     [("work_id", "work"), ("source_id", "work")],
+                )?;
+                continue;
+            }
+            // And an answer about two works, which there may be several of: it
+            // is not one of the `PAIRS` below, that are kept once.
+            if capture.table == "pairing"
+                && !(alive(tx, "work", row.get("one_id"))?
+                    && alive(tx, "work", row.get("other_id"))?)
+            {
+                hand_over(
+                    tx,
+                    "pairing",
+                    row,
+                    [("one_id", "work"), ("other_id", "work")],
                 )?;
                 continue;
             }

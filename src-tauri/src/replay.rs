@@ -1141,6 +1141,11 @@ pub(crate) fn apply(conn: &Connection, entry: &Operation) -> Result<bool> {
             crate::margin::delete(conn, &id)?;
         }
 
+        "pairing.answer" => {
+            let new: crate::pairing::NewPairing = from_params(params, "pairing")?;
+            crate::pairing::answer_minted(conn, &new, &minted(params)?)?;
+        }
+
         "mixtape.create" => {
             let profile_id = workspace_profile(conn, params)?;
             let new = from_params(params, "mixtape")?;

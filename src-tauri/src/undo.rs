@@ -484,6 +484,7 @@ pub fn reversible(kind: &str) -> bool {
             | "mixtape.create"
             | "mixtape.update"
             | "mixtape.delete"
+            | "pairing.answer"
             | "marginNote.create"
             | "marginNote.update"
             | "marginNote.delete"
@@ -1699,6 +1700,11 @@ pub(crate) fn reverse(
             apply(conn, |tx| {
                 crate::time_off::update_at(tx, &id, patch, &at).map(|_| ())
             })?;
+        }
+        // An answer about two works is taken back whole: every place follows.
+        "pairing.answer" => {
+            let id = crate::minted::Minted::from_params(params)?.id().to_owned();
+            apply(conn, |tx| crate::pairing::delete(tx, &id))?;
         }
         // And a note in the margin, whose row goes back as it was.
         "marginNote.create" => {

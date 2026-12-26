@@ -40,6 +40,7 @@ pub mod notes;
 pub mod notices;
 pub mod numbers;
 pub mod packs;
+pub mod pairing;
 pub mod pictures;
 pub mod pins;
 pub mod playlists;

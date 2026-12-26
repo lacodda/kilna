@@ -64,6 +64,7 @@ pub mod operation;
 pub mod ordinal;
 pub mod origin;
 pub mod packs;
+pub mod pairing;
 pub mod parts;
 pub mod period;
 pub mod phrase;
@@ -427,6 +428,9 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
             commands::workspace::read_skill_set,
             commands::workspace::seed_demo,
             commands::spaces::welcome_space,
+            commands::pairing::next_pair,
+            commands::pairing::answer_pair,
+            commands::pairing::work_places,
             commands::packs::style_packs,
             commands::packs::style_pack,
             commands::packs::install_style_pack,

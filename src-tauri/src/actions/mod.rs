@@ -36,6 +36,7 @@ pub mod media;
 pub mod media_folder;
 pub mod mixtape;
 pub mod note;
+pub mod pairing;
 pub mod period;
 pub mod phrase;
 pub mod playlist;

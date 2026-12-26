@@ -4036,6 +4036,7 @@
     "mixtape.create": "сохранение подборки",
     "mixtape.update": "правку подборки",
     "mixtape.delete": "удаление подборки",
+    "pairing.answer": "ответ о двух произведениях",
     "marginNote.create": "заметку на полях",
     "marginNote.update": "правку заметки на полях",
     "marginNote.delete": "удаление заметки на полях",
@@ -6251,6 +6252,9 @@
       "none": "Это уже последняя версия.",
       "notCopied": "Обновление не начато: не удалось сначала сделать копию пространства «{{space}}». {{cause}}"
     },
+    "pairing": {
+      "notAPair": "«{{one}}» и «{{other}}» нельзя сравнить: нужны два произведения одного вида."
+    },
     "margin": {
       "noLines": "На этих строках нет ничего, о чём можно сделать заметку.",
       "empty": "В заметке должны быть слова."
@@ -6658,11 +6662,11 @@
     "releaseScope": "{{place}}: порождает `release`, а так может только действие о выпуске: задайте `\"scope\": \"release\"`",
     "coverIdeasScope": "{{place}}: порождает `cover-ideas`, а так может только действие об обложке: задайте `\"scope\": \"cover\"`",
     "wordsScope": "{{place}}: порождает `words`, а так может действие о произведении",
+    "propertiesScope": "{{place}}: порождает `properties`, а так может действие о произведении",
     "bricksScope": "{{place}}: порождает `bricks`, а так может только действие о фразах: задайте `\"scope\": \"phrases\"`",
     "trialsScope": "{{place}}: порождает `trials`, а так может только действие о доске эксперимента: задайте `\"scope\": \"lab\"`",
     "cardsScope": "{{place}}: порождает карточки, а так может только действие о доске: задайте `\"scope\": \"board\"`",
     "cardsUnknownBoard": "{{place}}: порождает `cards:{{board}}`, но в профиле нет доски `{{board}}`",
-    "propertiesScope": "{{place}}: порождает `properties`, а так может действие о произведении",
     "cardsNoBoardOne": "{{place}}: порождает `cards:{{board}}`, но у {{kinds}} такой доски нет",
     "cardsNoBoardMany": "{{place}}: порождает `cards:{{board}}`, но у {{kinds}} такой доски нет",
     "conceptionScope": "{{place}}: порождает `conception`, а так может действие о произведении",
