@@ -113,6 +113,28 @@ describe('the profile draft', () => {
     expect(bar()).not.toBeNull()
   })
 
+  it('lets go of what was saved, however the backend writes it down', async () => {
+    // A switch that is off is left out of what is stored.
+    backend.answer('update_profile_config', ({ config }) => {
+      const stored = structuredClone(config as ProfileConfig)
+      for (const role of stored.work_kinds[0]!.version_roles ?? []) {
+        if (role.sung === false) delete role.sung
+      }
+      workspace.profile = { ...workspace.profile, config: stored }
+      return workspace.profile
+    })
+    const { client } = await openProfile()
+    const { box } = firstAxis()
+    fireEvent.change(box(), { target: { value: 'Stays with you' } })
+    const sung = () => screen.getAllByRole('switch', { name: en.editor.sung })[0]!
+    if (sung().getAttribute('aria-checked') === 'false') fireEvent.click(sung())
+    fireEvent.click(sung())
+    fireEvent.click(within(bar()!).getByRole('button', { name: en.editor.save }))
+    await settled(client)
+    expect(box()).toHaveValue('Stays with you')
+    expect(bar()).toBeNull()
+  })
+
   it('is saved whole, and lets go once it is what is stored', async () => {
     const { client } = await openProfile()
     const { axis, box } = firstAxis()

@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { ProfileConfig } from '@/lib/api/types'
-import { parseProfileDraft, rebase, rebaseDraft, sameValue } from '@/lib/profileDraft'
+import {
+  keepProfileDraft,
+  parseProfileDraft,
+  readProfileDraft,
+  rebase,
+  rebaseDraft,
+  sameValue,
+  settleProfileDraft,
+} from '@/lib/profileDraft'
 import music from '@/test/fixtures/profiles/music.json'
 
 /*
@@ -95,6 +103,40 @@ describe('a draft carried onto what is stored', () => {
     const text = JSON.stringify({ base: shipped, config: draft })
     const kept = parseProfileDraft(text)!
     expect(sameValue(rebaseDraft(kept, shipped), draft)).toBe(true)
+  })
+})
+
+describe('a draft that was saved', () => {
+  /** What the backend writes of it: a switch that is off is left out. */
+  const written = (config: ProfileConfig): ProfileConfig => {
+    const stored = structuredClone(config)
+    for (const role of stored.work_kinds[0]!.version_roles ?? []) {
+      if (role.sung === false) delete role.sung
+    }
+    return stored
+  }
+  const sent = copy()
+  sent.work_kinds[0]!.version_roles![0]!.sung = false
+
+  it('lets go, though what is stored says it in other words', () => {
+    expect(sameValue(sent, written(sent))).toBe(false)
+    keepProfileDraft('p', { base: shipped, config: sent })
+    settleProfileDraft('p', sent, written(sent))
+    expect(readProfileDraft('p')).toBeNull()
+  })
+
+  it('keeps only what was typed while it was on its way', () => {
+    const typed = structuredClone(sent)
+    typed.work_kinds[0]!.label = 'Typed meanwhile'
+    keepProfileDraft('p', { base: shipped, config: typed })
+    settleProfileDraft('p', sent, written(sent))
+
+    const kept = parseProfileDraft(readProfileDraft('p'))
+    const stored = written(sent)
+    const expected = structuredClone(stored)
+    expected.work_kinds[0]!.label = 'Typed meanwhile'
+    expect(rebaseDraft(kept!, stored)).toEqual(expected)
+    keepProfileDraft('p', null)
   })
 })
 
