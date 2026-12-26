@@ -275,6 +275,7 @@ pub struct BaseChoice {
     /// The shipped profile it is, or stands on.
     pub key: String,
     /// The type of the person's, when it is one.
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub type_id: Option<String>,
     pub name: String,
     pub description: String,

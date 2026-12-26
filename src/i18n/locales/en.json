@@ -2899,6 +2899,7 @@
       "brings": "adds: {{kinds}}",
       "drops": "takes away: {{kinds}}",
       "skills": "skills: {{more}} more, {{less}} fewer",
+      "same": "the same kinds and skills",
       "stranded": "There are works of kinds it does not have: {{kinds}}",
       "changed": "The profile stands on “{{name}}” now.",
       "titleType": "Stands on: {{name}}, over {{kind}}",

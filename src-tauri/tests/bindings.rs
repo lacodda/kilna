@@ -748,3 +748,86 @@ fn no_type_writes_past_the_shape_its_binding_says() {
          and widen this test, or write the type another way: {found:#?}"
     );
 }
+
+/// The fields of the types that only go out whose binding says "absent when
+/// there is none" and which are written as `null` all the same. The window
+/// asks such a field `=== undefined` and is answered no: every profile kilna
+/// ships was called the person's own in the change of base (v1.40).
+fn absent_fields_written_as_null(text: &str) -> (usize, Vec<String>) {
+    let mut outgoing = 0;
+    let mut found = Vec::new();
+    // The attributes over the line being read, and the struct it stands in:
+    // its name, and whether all its options are said to be absent.
+    let mut attributes = String::new();
+    let mut inside: Option<(String, bool)> = None;
+    for line in text.lines() {
+        let said = line.trim();
+        if said.starts_with("//") {
+            continue;
+        }
+        if line.starts_with('}') {
+            inside = None;
+            attributes.clear();
+        } else if said.starts_with("#[")
+            || attributes.matches('[').count() > attributes.matches(']').count()
+        {
+            attributes.push_str(said);
+        } else if let Some((name, whole)) = &inside {
+            let own = attributes.contains("ts(optional)") || attributes.contains("ts(optional,");
+            if (*whole || own)
+                && said.contains(": Option<")
+                && !attributes.contains("skip_serializing_if")
+            {
+                let field = said.split(':').next().unwrap_or(said);
+                found.push(format!("{name}.{}", field.trim_start_matches("pub ")));
+            }
+            attributes.clear();
+        } else {
+            if let Some(name) = said.strip_prefix("pub struct ")
+                && said.ends_with('{')
+                && attributes.contains("ts_rs::TS")
+                && attributes.contains(" Serialize")
+                && !attributes.contains("Deserialize")
+            {
+                outgoing += 1;
+                let whole = attributes.contains("optional_fields")
+                    && !attributes.contains("optional_fields = nullable");
+                inside = Some((name.trim_end_matches(" {").to_owned(), whole));
+            }
+            attributes.clear();
+        }
+    }
+    (outgoing, found)
+}
+
+#[test]
+fn a_field_said_to_be_absent_is_left_out_of_what_is_written() {
+    let caught = absent_fields_written_as_null(
+        "#[derive(Debug, Serialize, ts_rs::TS)]\n\
+         #[ts(optional_fields)]\n\
+         pub struct Offer {\n\
+             /// The type it is.\n\
+             pub type_id: Option<String>,\n\
+             #[serde(skip_serializing_if = \"Option::is_none\")]\n\
+             pub day: Option<String>,\n\
+         }\n",
+    );
+    assert_eq!(caught, (1, vec!["Offer.type_id".to_owned()]), "the guard");
+
+    let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut outgoing = 0;
+    let mut found = Vec::new();
+    for (path, text) in read_tree(&src) {
+        if path.extension().is_some_and(|ext| ext == "rs") {
+            let (types, fields) = absent_fields_written_as_null(&text);
+            outgoing += types;
+            found.extend(fields);
+        }
+    }
+    assert!(outgoing >= 100, "read only {outgoing} types that go out");
+    assert!(
+        found.is_empty(),
+        "these fields are bound as absent and written as null - give each \
+         `skip_serializing_if`, or bind it `optional = nullable`: {found:#?}"
+    );
+}
