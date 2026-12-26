@@ -78,7 +78,7 @@ export function NewerData({ refusal }: { refusal: StartRefusal }) {
             </p>
           </div>
 
-          <Panel className="overflow-hidden rounded-lg bg-raise p-0">
+          <Panel className="rounded-lg bg-raise p-0">
             <Way
               title={t(early ? 'newerData.toAlpha' : 'newerData.toNewer')}
               hint={t(early ? 'newerData.toAlphaHint' : 'newerData.toNewerHint')}

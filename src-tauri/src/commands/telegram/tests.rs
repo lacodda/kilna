@@ -290,7 +290,7 @@ impl Kilna {
     }
 
     /// What the phone was sent since the last look.
-    fn new(&self) -> Outgoing {
+    fn just_sent(&self) -> Outgoing {
         self.speaks();
         let mut sent = self.sent.messages.lock().unwrap();
         assert_eq!(sent.len(), 1, "{sent:?}");
@@ -748,7 +748,7 @@ fn an_answer_goes_out_after_a_second_question() {
     assert!(second.text.ends_with("Two."), "{}", second.text);
 
     kilna.presses(&second, "Reply on YouTube");
-    let asks = kilna.new();
+    let asks = kilna.just_sent();
     assert_eq!(asks.title.as_deref(), Some("Publish the reply on YouTube?"));
     assert!(asks.text.starts_with("Two."), "{}", asks.text);
     assert_eq!(labels(&asks), ["Publish", "Cancel"]);
@@ -799,11 +799,11 @@ fn a_question_answered_with_no_publishes_nothing() {
     };
     let card = Card::text("Lovely").button("Reply", telegram::reply::ANSWER);
     kilna.bot.answer(&card.about(comment.value())).unwrap();
-    let told = kilna.new();
+    let told = kilna.just_sent();
     kilna.presses(&told, "Reply");
-    let draft = kilna.new();
+    let draft = kilna.just_sent();
     kilna.presses(&draft, "Reply on YouTube");
-    let asks = kilna.new();
+    let asks = kilna.just_sent();
     let left = kilna.presses(&asks, "Cancel").unwrap();
     assert!(left.text.ends_with("Not published."), "{}", left.text);
     assert!(left.buttons.is_empty());
@@ -819,12 +819,12 @@ fn what_did_not_go_out_can_be_tried_again() {
     kilna.read("Mara");
     crate::actions::comment::reply(&kilna.state.conn(), "Mara", "Thank you!").unwrap();
     kilna.bot.answer(&asked_about(&kilna, "Mara")).unwrap();
-    let told = kilna.new();
+    let told = kilna.just_sent();
     kilna.presses(&told, "Reply");
-    let written = kilna.new();
+    let written = kilna.just_sent();
     assert_eq!(labels(&written), ["Reply on YouTube"]);
     kilna.presses(&written, "Reply on YouTube");
-    let asks = kilna.new();
+    let asks = kilna.just_sent();
     *kilna.world.fails.lock().unwrap() = Some(Error::refused("comment.noReply"));
     kilna.presses(&asks, "Publish");
     let failed = kilna.goes_on();
@@ -867,7 +867,7 @@ fn a_draft_asked_for_comes_to_the_phone() {
     )
     .unwrap();
     kilna.bot.answer(&asked_about(&kilna, "Mara")).unwrap();
-    let told = kilna.new();
+    let told = kilna.just_sent();
     kilna.presses(&told, "Reply");
     kilna.presses(&told, "Reply");
     let toast = "The assistant is drafting a reply. It will come here.";
@@ -896,11 +896,11 @@ fn a_comment_answered_at_the_desk_is_not_answered_from_the_phone() {
     kilna.read("Mara");
     kilna.drafted("Mara");
     kilna.bot.answer(&asked_about(&kilna, "Mara")).unwrap();
-    let told = kilna.new();
+    let told = kilna.just_sent();
     kilna.presses(&told, "Reply");
-    let draft = kilna.new();
+    let draft = kilna.just_sent();
     kilna.presses(&draft, "Reply on YouTube");
-    let asks = kilna.new();
+    let asks = kilna.just_sent();
     kilna
         .state
         .conn()
@@ -927,9 +927,9 @@ fn a_draft_turned_down_is_taken_up_again() {
     kilna.read("Mara");
     let message = kilna.drafted("Mara");
     kilna.bot.answer(&asked_about(&kilna, "Mara")).unwrap();
-    let told = kilna.new();
+    let told = kilna.just_sent();
     kilna.presses(&told, "Reply");
-    let draft = kilna.new();
+    let draft = kilna.just_sent();
     let second = kilna.presses(&draft, "Another variant").unwrap();
     let rejected = kilna.presses(&second, "Reject").unwrap();
     assert_eq!(labels(&rejected), ["Undo"]);
@@ -956,11 +956,11 @@ fn a_publication_cut_off_says_what_is_known_of_it() {
     kilna.read("Mara");
     crate::actions::comment::reply(&kilna.state.conn(), "Mara", "Thank you!").unwrap();
     kilna.bot.answer(&asked_about(&kilna, "Mara")).unwrap();
-    let told = kilna.new();
+    let told = kilna.just_sent();
     kilna.presses(&told, "Reply");
-    let written = kilna.new();
+    let written = kilna.just_sent();
     kilna.presses(&written, "Reply on YouTube");
-    let asks = kilna.new();
+    let asks = kilna.just_sent();
     kilna.presses(&asks, "Publish");
     let (_, card) = kilna.begun.lock().unwrap().remove(0);
     let cut = reply::cut_off(&kilna.state, &card, &Says::of("en"));

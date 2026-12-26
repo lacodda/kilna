@@ -250,12 +250,12 @@ fn a_failure_halfway_changes_nothing() {
 /// start, and the same press goes on from where it was.
 #[test]
 fn what_was_cut_off_is_finished_by_the_next_try() {
-    let all = |machine: Machine| machine.moved_on();
-    let spaces = |machine: Machine| machine.moved_on_but_for_the_list();
-    let cases: [(fn(Machine) -> Machine, usize, usize); 3] =
-        [(all, 1, 2), (all, 2, 1), (spaces, 1, 1)];
-    for (moved_on, at, left) in cases {
-        let machine = moved_on(machine());
+    for (is_list_a_newer_ones, at, left) in [(true, 1, 2), (true, 2, 1), (false, 1, 1)] {
+        let machine = if is_list_a_newer_ones {
+            machine().moved_on()
+        } else {
+            machine().moved_on_but_for_the_list()
+        };
         let count = AtomicUsize::new(0);
         let cut = catch_unwind(AssertUnwindSafe(|| {
             go_by(&machine.way(), NOW, &|from, to| {
