@@ -5,14 +5,17 @@ import type { Applied, WordsProposal } from '@/lib/api/types'
 import { keys } from '@/lib/query/keys'
 import { refresh } from '@/lib/query/refresh'
 import { useApplyProposal } from '@/lib/useApplyProposal'
-import { wordItems } from '@/lib/words'
+import { linksIn, wordItems } from '@/lib/words'
 import { Button } from '@/components/ui/button'
 import { ProposalCard } from '@/features/assistant/ProposalCard'
+import { ProposedLinks } from '@/features/assistant/ProposedLinks'
 import { WordsPackageView } from '@/features/words/WordsPackageView'
 
 interface Props {
   messageId: string
   proposal: WordsProposal
+  /** What was said of its links one by one (v1.39); read from the message. */
+  links: Record<string, string | null>
   /** Set once somebody applied it; read from the message. */
   applied: Applied | null
   /** Set once somebody turned it down; read from the message. */
@@ -29,8 +32,24 @@ interface Props {
  * Kept, the mark says how many words the record took (`Outcome.terms`) and
  * how many phrases were kept (`Outcome.notes`), and the way on leads where
  * they went: the phrases when any were kept, the register otherwise.
+ *
+ * A package of links alone is answered link by link (`ProposedLinks`, v1.39).
  */
-export function ProposedWords({ messageId, proposal, applied, dismissed }: Props) {
+export function ProposedWords({ links: said, ...props }: Props) {
+  const navigate = useNavigate()
+  const links = linksIn(props.proposal.package)
+  if (links === null) return <WordByWord {...props} />
+  return (
+    <ProposedLinks
+      {...props}
+      links={links}
+      said={said}
+      onOpen={(termId) => void navigate(`/register/${termId}`)}
+    />
+  )
+}
+
+function WordByWord({ messageId, proposal, applied, dismissed }: Omit<Props, 'links'>) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const pack = proposal.package

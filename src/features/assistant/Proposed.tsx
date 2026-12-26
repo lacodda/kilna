@@ -237,6 +237,7 @@ function ByKind({ answer, workId, body, from, onChooseVersion }: Props) {
         <ProposedWords
           messageId={messageId}
           proposal={proposal}
+          links={answer.links}
           applied={applied}
           dismissed={dismissed}
         />

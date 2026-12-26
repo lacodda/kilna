@@ -867,6 +867,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
             commands::assistant::apply_pending_proposals,
             commands::assistant::pending_proposals,
             commands::assistant::pending_comment_proposals,
+            commands::assistant::answer_link,
             commands::assistant::dismiss_proposal,
             commands::assistant::restore_proposal,
             commands::assistant::proposal_queue,

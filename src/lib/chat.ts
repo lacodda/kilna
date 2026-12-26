@@ -48,6 +48,9 @@ export interface Exchange {
     /** When somebody turned the proposal down, stamped on the message the
      * way `applied` is: a refused proposal is answered, and is not waiting. */
     dismissed: string | null
+    /** What was said of its links, one by one, while the proposal still waits
+     *  (v1.39): the entry linked, or null for one turned down. */
+    links: Record<string, string | null>
     /** Why its own proposer took it back, beside `dismissed` - an empty line
      * when it did not say (v1.22). */
     withdrawn: string | null
@@ -213,6 +216,12 @@ const appliedOf = (message: Message): Applied | null => {
   return typeof (raw as Partial<Applied>).at === 'string' ? (raw as Applied) : null
 }
 
+const linksOf = (message: Message): Record<string, string | null> => {
+  const raw = message.meta.links
+  if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return {}
+  return raw as Record<string, string | null>
+}
+
 /** The client a proposal came from, when it came from outside the window. */
 const sourceOf = (message: Message): string | null =>
   message.meta.source === 'mcp' && typeof message.meta.client === 'string'
@@ -259,6 +268,7 @@ export function conversation(messages: Message[], runs: Run[]): Exchange[] {
         note: typeof message.meta.note === 'string' ? message.meta.note : null,
         applied: appliedOf(message),
         dismissed: typeof message.meta.dismissed === 'string' ? message.meta.dismissed : null,
+        links: linksOf(message),
         withdrawn: typeof message.meta.withdrawn === 'string' ? message.meta.withdrawn : null,
         refused:
           typeof message.meta.proposal_refused === 'string' ? message.meta.proposal_refused : null,

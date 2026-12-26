@@ -46,6 +46,7 @@ use crate::work::version::{self, NewVersion};
 use crate::work::{self, NewWork, WorkPatch};
 
 mod boards;
+mod links;
 mod many;
 mod notes;
 mod package;
@@ -55,6 +56,8 @@ mod short;
 mod storyboard;
 mod text;
 
+pub(crate) use links::kept as links_kept;
+pub use links::{LINKS, answer_link};
 pub use review::{Part, ProposalReview, review};
 
 /// What a person may change about a proposal on the way in: the dialog lets
@@ -334,6 +337,12 @@ pub fn apply(conn: &Connection, message_id: &str, overrides: Overrides) -> Resul
                     .chain(slot.is_some().then(|| SLOT.to_owned()))
                     .collect(),
             );
+        }
+        // Links answered one by one are not asked about again (v1.39).
+        if let Proposal::Words { package } = &proposal
+            && overrides.items.is_none()
+        {
+            overrides.items = links::left(&message.meta, package);
         }
         let chat = assistant::get(conn, &message.chat_id)?
             .ok_or_else(|| Error::not_found("chat", &message.chat_id))?;

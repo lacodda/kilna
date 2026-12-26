@@ -169,9 +169,11 @@ closest to it (shared words weighed by how rare each one is), and answers
 with the lines that say a spent image in other words and the works this one
 says the same thing as. Under the answer are the links it proposes: an entry
 of the register, or a meaning it does not name yet, with the works that carry
-it and the line that says it in each. Tick the ones that are right and keep
-them. A line the text does not have is not shown, and a work already named for
-an entry is not proposed again.
+it and the line that says it in each. Since v1.39 each link is answered by
+itself: **Link** takes it at once, the cross says it is not the same thing, and
+**Link all** under them takes the ones you have said nothing of. Turning the rest
+down keeps the ones already linked. A line the text does not have is not shown,
+and a work already named for an entry is not proposed again.
 
 **Meanings**, Studio's other action on a song, reads it against the songs
 that already went out (`{released}`) and proposes links the same way. The

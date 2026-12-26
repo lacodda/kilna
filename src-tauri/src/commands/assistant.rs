@@ -336,6 +336,17 @@ pub fn pending_comment_proposals(
     assistant::apply::pending_comments(&conn, &active(&conn)?)
 }
 
+/// Say yes or no to one link of a proposal of words (v1.39, ADR 0208).
+#[tauri::command(async)]
+pub fn answer_link(
+    state: State<'_, AppState>,
+    message_id: String,
+    item: String,
+    yes: bool,
+) -> Result<()> {
+    actions::proposal::answer_link(&state.conn(), &message_id, &item, yes)
+}
+
 /// Turn a proposal down. The answer stays in the chat; it stops waiting.
 /// `space` names another space the message is in.
 #[tauri::command(async)]

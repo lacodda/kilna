@@ -312,8 +312,13 @@ pub fn dismiss(conn: &Connection, message_id: &str) -> Result<()> {
     if meta.contains_key("applied") {
         return Err(Error::refused("proposal.alreadyApplied"));
     }
-    // Twice is not a failure: two windows can show the same bell.
-    meta.insert(DISMISSED.to_owned(), Value::String(time::now()));
+    match crate::actions::proposal::links_kept(message_id, &meta) {
+        // Some of its links were kept one by one (v1.39): the rest is turned
+        // down, and the proposal is one that was kept in part.
+        Some(outcome) => meta.insert("applied".to_owned(), serde_json::to_value(outcome)?),
+        // Twice is not a failure: two windows can show the same bell.
+        None => meta.insert(DISMISSED.to_owned(), Value::String(time::now())),
+    };
 
     conn.execute(
         "UPDATE chat_message SET meta = ?2 WHERE id = ?1",

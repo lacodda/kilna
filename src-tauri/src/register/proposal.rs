@@ -174,6 +174,22 @@ pub fn item(index: usize) -> String {
     format!("word:{index}")
 }
 
+/// The item key of one link of a word: its `work`-th work, and nothing else the
+/// word says (v1.39).
+pub fn link_item(index: usize, work: usize) -> String {
+    format!("word:{index}:work:{work}")
+}
+
+/// Which works of the `index`-th word the items name one by one. None when they
+/// name none.
+fn links_taken(items: Option<&[String]>, index: usize, works: usize) -> Option<Vec<usize>> {
+    let items = items?;
+    let named: Vec<usize> = (0..works)
+        .filter(|work| items.contains(&link_item(index, *work)))
+        .collect();
+    (!named.is_empty()).then_some(named)
+}
+
 fn taken(items: Option<&[String]>, index: usize) -> bool {
     items.is_none_or(|items| items.iter().any(|one| *one == item(index)))
 }
@@ -572,7 +588,9 @@ pub fn check(
 ) -> Result<Vec<Reason>> {
     let mut problems = Vec::new();
     for (index, word) in package.words.iter().enumerate() {
-        if !taken(items, index) {
+        let whole = taken(items, index);
+        let links = links_taken(items, index, word.works.len()).unwrap_or_default();
+        if !whole && links.is_empty() {
             continue;
         }
         if word.action != WordAction::Upsert {
@@ -582,7 +600,10 @@ pub fn check(
                     .push(Reason::of("refusal.words.notInRecord").param("word", word.word.clone()));
             }
         }
-        for named in &word.works {
+        for (at, named) in word.works.iter().enumerate() {
+            if !whole && !links.contains(&at) {
+                continue;
+            }
             if crate::work::get(conn, &named.id)?.is_none() {
                 problems.push(
                     Reason::of("refusal.words.workGone")
@@ -617,6 +638,10 @@ pub fn keep(conn: &Connection, package: WordsPackage, items: Option<&[String]>) 
     let mut kept = Kept::default();
     for (index, word) in package.words.into_iter().enumerate() {
         if !taken(items, index) {
+            if let Some(links) = links_taken(items, index, word.works.len()) {
+                kept.terms
+                    .push(link_only(conn, &profile_id, &word, &links)?);
+            }
             continue;
         }
         match word.action {
@@ -698,19 +723,7 @@ pub fn keep(conn: &Connection, package: WordsPackage, items: Option<&[String]>) 
                 }
                 found
             }
-            None => crate::actions::register::create(
-                conn,
-                super::NewTerm {
-                    word: word.word.clone(),
-                    forms: word.forms.clone(),
-                    kind: word.kind,
-                    strictness: word.strictness,
-                    sung: word.sung.clone(),
-                    topic: word.topic.clone(),
-                    note: word.note.clone(),
-                    ..super::NewTerm::default()
-                },
-            )?,
+            None => crate::actions::register::create(conn, new_term(&word))?,
         };
         for named in &word.works {
             crate::actions::register::link(conn, &term.id, &named.id)?;
@@ -718,6 +731,38 @@ pub fn keep(conn: &Connection, package: WordsPackage, items: Option<&[String]>) 
         kept.terms.push(term.id);
     }
     Ok(kept)
+}
+
+/// The entry a word the record does not have is made as.
+fn new_term(word: &ProposedWord) -> super::NewTerm {
+    super::NewTerm {
+        word: word.word.clone(),
+        forms: word.forms.clone(),
+        kind: word.kind,
+        strictness: word.strictness,
+        sung: word.sung.clone(),
+        topic: word.topic.clone(),
+        note: word.note.clone(),
+        ..super::NewTerm::default()
+    }
+}
+
+/// Name some of a word's works for it and leave the entry as it stands. One the
+/// record does not have yet is made with its first link. The entry's id.
+fn link_only(
+    conn: &Connection,
+    profile_id: &str,
+    word: &ProposedWord,
+    links: &[usize],
+) -> Result<String> {
+    let term = match super::find_word(conn, profile_id, &word.word, None)? {
+        Some(found) => found,
+        None => crate::actions::register::create(conn, new_term(word))?,
+    };
+    for named in links.iter().filter_map(|at| word.works.get(*at)) {
+        crate::actions::register::link(conn, &term.id, &named.id)?;
+    }
+    Ok(term.id)
 }
 
 /// Make one word of the record into several: each part found or made with

@@ -88,6 +88,10 @@ export const pendingProposals = () => invoke<PendingProposal[]>('pending_proposa
 /** Turn a proposal down: it stops waiting, and nothing is written. */
 export const dismissProposal = (messageId: string, space?: string) =>
   invoke<void>('dismiss_proposal', { messageId, space })
+/** Say yes or no to one link of a proposal of words (v1.39). The last one
+ *  answers the proposal. */
+export const answerLink = (messageId: string, item: string, yes: boolean) =>
+  invoke<void>('answer_link', { messageId, item, yes })
 /** Take turning a proposal down back: it waits as it did (v1.9.2). */
 export const restoreProposal = (messageId: string, space?: string) =>
   invoke<void>('restore_proposal', { messageId, space })
