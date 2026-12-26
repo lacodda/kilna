@@ -3,7 +3,7 @@
 //   node tools/release-due.mjs
 //
 // A release is due when the manifests carry a number no tag on origin has, a
-// release commit says it - `chore(release): v1.37.0` - and nothing of the next
+// release commit says it - `chore(release): v1.38.0` - and nothing of the next
 // version was committed since. So a fix pushed over a red release commit goes
 // out under the same number, and work on what comes next never does.
 //

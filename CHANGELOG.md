@@ -2,6 +2,57 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.38.0] - 2026-12-26
+
+### Bug Fixes
+- Say the day in words in tomorrow's warning and over a picked day
+- Keep the lines of two texts side by side level
+- Count no repeat a chorus alone says
+- Take how an instrumental is played for no part of the text
+- Break the ties of the notes by the row, not by the id
+- Fold the bar of a version by measure
+- Name what an action about two versions is about
+- Say what has started in the window's language
+- Take a direction in other letters for no part of the text
+- Keep the open version and the comparison on the way back
+- Say what was undone in Russian that agrees with itself
+- Start writing on E from the whole tab
+
+### CI
+- Put early builds out from next as pre-releases
+
+### Documentation
+- Count an upload to YouTube apart from the day's units
+
+### Features
+- Show what a proposed version changes on its card
+- Say why kilna does not start
+- Follow the early builds of the next major on a channel
+- Meet the forms of a word no ending explains
+- Count a refrain once among the repeated words
+- Compare two versions with a skill of its own
+- Keep notes about the lines of a version
+- One height for every button
+- Note the lines of a text, count its syllables, walk its repeats
+- Put a version together from two
+- Read a text aloud
+- Put another text of the work beside the one being read
+- Compare the two versions on screen, and follow what it says
+- Read the texts of a work's neighbours in its collection
+- Say who answers in a space, and by which model an action does
+- Give a typed question the methods of the space
+- Tell a typed question of the work it is about
+- Let an action propose what a work is filed under
+- Let an answer about meanings propose links with their lines
+- Gather the words the texts lean on
+
+### Testing
+- Expect the day of tomorrow's warning in words
+- Follow the hyphen of the Russian texts and undo's plain reference
+- Take the count of gathered words off the exemptions
+- Undo a pairing through a shared reference
+- Wait for the notes asked for after the text
+
 ## [1.37.0] - 2026-12-25
 
 ### Bug Fixes
