@@ -291,14 +291,22 @@ mod tests {
     }
 
     fn told_of(look: &Look<'_>, conn: &Connection, seen: Option<&str>) -> Vec<Told> {
+        told_after(look, conn, seen, |_| false)
+    }
+
+    /// The same, when some of it was told before.
+    fn told_after(
+        look: &Look<'_>,
+        conn: &Connection,
+        seen: Option<&str>,
+        is_told: impl Fn(&str) -> bool,
+    ) -> Vec<Told> {
         let line = of_space(conn, HERE)
             .into_iter()
             .find(|notice| notice.source == Source::Comments)
             .unwrap();
-        comments(look, conn, &line, seen, &Says::of("en"), None, |_, _| {
-            Ok(false)
-        })
-        .unwrap()
+        let is_told = |thing: &str, _: &str| Ok(is_told(thing));
+        comments(look, conn, &line, seen, &Says::of("en"), None, is_told).unwrap()
     }
 
     #[test]
@@ -390,6 +398,11 @@ mod tests {
         // Each is told of by it, or they would follow one by one.
         assert_eq!(told[0].things.len(), 21);
         assert_eq!(told[0].things[0].0, "here:comments");
+
+        // What the phone knows of already makes no flood of the rest.
+        let told = told_after(&look, &conn, None, |thing| thing < "here:comments:c28");
+        assert_eq!(told.len(), 2);
+        assert_eq!(told[0].things[0].0, "here:comments:c28");
     }
 
     #[test]

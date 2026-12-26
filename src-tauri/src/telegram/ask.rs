@@ -16,7 +16,7 @@ use rusqlite::Connection;
 use super::words::Says;
 use crate::error::Result;
 use crate::profile::config::{Derive, ProfileConfig, WorkKind};
-use crate::release::{self, RELEASED};
+use crate::release;
 use crate::score;
 
 /// The answer to a question over one space, a line for each thing.
@@ -75,15 +75,12 @@ fn in_work(conn: &Connection, says: &Says<'_>) -> Result<Vec<String>> {
     let config = crate::profile::config_for(conn, &profile)?;
     let works = score::catalogue(conn, &profile)?;
     let calendar = release::calendar(conn, &profile)?;
-    let mut gone = HashSet::new();
     let mut next: HashMap<&str, &str> = HashMap::new();
     for row in &calendar {
-        let work = row.release.work_id.as_str();
-        if row.release.status == RELEASED {
-            gone.insert(work);
-        } else if let Some(day) = row.release.scheduled_at.as_deref() {
-            // The calendar is in the order of its days.
-            next.entry(work).or_insert(day);
+        if let Some(day) = row.release.scheduled_at.as_deref() {
+            // The calendar is in the order of its days. A work that went out
+            // is passed over below.
+            next.entry(row.release.work_id.as_str()).or_insert(day);
         }
     }
     let mut lines = Vec::new();
@@ -91,19 +88,14 @@ fn in_work(conn: &Connection, says: &Says<'_>) -> Result<Vec<String>> {
         let aside = set_aside(kind);
         let mut held = Vec::new();
         for work in works.iter().filter(|work| work.kind == kind.key) {
-            // A song goes out as what was made from it.
-            let own = || {
-                std::iter::once(&work.work_id)
-                    .chain(&work.publications)
-                    .map(String::as_str)
-            };
-            if work.released > 0
-                || own().any(|id| gone.contains(id))
-                || aside.contains(work.status.as_str())
-            {
+            // The catalogue counts what was made from a song as the song's own.
+            if work.released > 0 || aside.contains(work.status.as_str()) {
                 continue;
             }
-            let day = own().filter_map(|id| next.get(id).copied()).min();
+            let day = std::iter::once(&work.work_id)
+                .chain(&work.publications)
+                .filter_map(|id| next.get(id.as_str()).copied())
+                .min();
             let is_chosen = work.bookmarked_at.is_some() || day.is_some();
             if (1..100).contains(&work.stage) || (work.stage == 0 && is_chosen) {
                 held.push((day, work));
@@ -227,7 +219,10 @@ mod tests {
         video("Shelved", "stage = 50, status = 'shelved'");
         video("Old", "stage = 25, updated_at = '2026-08-01T10:00:00.000Z'");
         video("New", "stage = 25, updated_at = '2026-08-20T10:00:00.000Z'");
-        video("Starred", "bookmarked_at = '2026-08-02T10:00:00.000Z'");
+        video(
+            "Starred",
+            "bookmarked_at = '2026-08-02T10:00:00.000Z', updated_at = '2026-08-02T10:00:00.000Z'",
+        );
         let booked = video("Booked", "stage = 0");
         fixtures::release(&conn, &booked, "youtube", Some("2026-09-20"));
         let sooner = video("Sooner", "stage = 50");

@@ -229,7 +229,9 @@ fn what_was_answered_at_the_desk_is_not_told_after_the_quiet_hours() {
     for name in ["Mara", "Tomas", "Ines"] {
         kilna.comment(name, 10);
     }
+    let proposal = kilna.proposal("The light is out");
     assert_eq!(kilna.told(true), Vec::<String>::new());
+    crate::assistant::apply::dismiss(&kilna.state.conn(), &proposal).unwrap();
     kilna
         .state
         .conn()
@@ -425,6 +427,11 @@ fn an_evening_of_proposals_is_told_as_a_number() {
     }
     assert_eq!(kilna.told(true), ["11 proposals wait"]);
     assert_eq!(kilna.told(true), Vec::<String>::new());
+    // The next one is asked about by itself: the others were told of.
+    kilna.proposal("One more line");
+    let more = kilna.told(true);
+    assert_eq!(more.len(), 1);
+    assert!(!more[0].contains("proposals wait"), "{more:?}");
 }
 
 /// What is sent goes where the person said, and where they are while they did
@@ -480,6 +487,10 @@ fn what_is_sent_goes_to_the_space_chosen() {
     telegram::set_space(dir.path(), Some("no-such-space")).unwrap();
     send("3");
     assert_eq!(lines(&state.space_id()), 2);
+    telegram::set_space(dir.path(), Some(&second)).unwrap();
+    space::registry::trash(&state.app(), &second, &state.space_id()).unwrap();
+    send("4");
+    assert_eq!(lines(&state.space_id()), 3);
 }
 
 #[test]
