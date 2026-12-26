@@ -191,7 +191,12 @@ impl Runs {
     /// it: the queue and the start path have to agree on what "full" means,
     /// and two comparisons against the same constant is how they drift apart.
     pub fn has_slot(&self) -> bool {
-        self.active() < self.limit()
+        self.free_slots() > 0
+    }
+
+    /// How many more runs may start right now.
+    pub fn free_slots(&self) -> usize {
+        self.limit().saturating_sub(self.active())
     }
 
     /// Ids of the chats currently running something, for the panel's badge.

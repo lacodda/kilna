@@ -9,6 +9,7 @@ import type {
   ComposedTask,
   PhraseAsked,
   PhraseTasks,
+  PhrasesPreview,
   ShippedStyle,
   StartedTask,
   StyleBrick,
@@ -81,6 +82,6 @@ export const bringPhrasesBack = (composition: string, phrases: string[]) =>
 /** Explain phrases the dictionary lacks: the answer is bricks to keep. */
 export const startPhrasesTask = (composition: string, phrases: PhraseAsked[], action: string) =>
   invoke<PhraseTasks>('start_phrases_task', { composition, phrases, action })
-/** What explaining phrases would send, without sending it. */
+/** What explaining phrases would send, batch by batch, without sending it. */
 export const previewPhrasesTask = (composition: string, phrases: PhraseAsked[], action: string) =>
-  invoke<ComposedTask>('preview_phrases_task', { composition, phrases, action })
+  invoke<PhrasesPreview>('preview_phrases_task', { composition, phrases, action })

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, type QueryKey } from '@tanstack/react-query'
 import { open } from '@tauri-apps/plugin-dialog'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { startTask } from '@/lib/api/assistant'
 import { previewBoardTask, startBoardTask } from '@/lib/api/boards'
 import { startCardTask } from '@/lib/api/canon'
@@ -12,8 +13,11 @@ import { previewPhrasesTask, startPhrasesTask, startStyleTask } from '@/lib/api/
 import { previewLabTask, startLabTask } from '@/lib/api/trials'
 import type {
   CardRequest,
+  ComposedTask,
   IdeaRequest,
   PhraseAsked,
+  PhraseBatch,
+  PhrasesPreview,
   PromptTemplate,
   StartedTask,
   TrialRequest,
@@ -94,6 +98,10 @@ const pathsOf = (text: string): string[] =>
  * A style's and a comment's task are previewed the same way since v0.79:
  * each screen that starts one offers to read it first, as a work's action
  * bar does.
+ *
+ * A list of phrases longer than one run takes goes as several (v1.39), and
+ * each of them can be read: the first alone was shown before, over a button
+ * that started them all.
  */
 export function TaskPreviewDialog({
   open: isOpen,
@@ -149,7 +157,7 @@ export function TaskPreviewDialog({
                       action.key,
                       target.phrases,
                     ]),
-                    queryFn: () =>
+                    queryFn: (): Promise<ComposedTask | PhrasesPreview> =>
                       previewPhrasesTask(target.composition, target.phrases, action.key),
                   }
                 : target.on === 'lab'
@@ -173,7 +181,23 @@ export function TaskPreviewDialog({
                         queryFn: () => previewBoardTask(target.workId, action.key, target.request),
                       }
                     : queries.commentTaskPreview(target.id, action.key, i18n.language)
-  const preview = useQuery({ ...read, enabled: isOpen, staleTime: 0, retry: false })
+  const preview = useQuery<ComposedTask | PhrasesPreview>({
+    ...(read as { queryKey: QueryKey; queryFn: () => Promise<ComposedTask | PhrasesPreview> }),
+    enabled: isOpen,
+    staleTime: 0,
+    retry: false,
+  })
+  const inBatches =
+    preview.data !== undefined && 'batches' in preview.data ? preview.data : undefined
+  const batches = inBatches?.batches ?? []
+  const [turned, setTurned] = useState(0)
+  const at = Math.min(turned, Math.max(0, batches.length - 1))
+  const composed =
+    preview.data === undefined
+      ? undefined
+      : 'batches' in preview.data
+        ? preview.data.batches[at]?.composed
+        : preview.data
 
   const start = useAppMutation({
     mutationFn: async () => {
@@ -246,15 +270,24 @@ export function TaskPreviewDialog({
       description={t('assistant.previewHint')}
       size="xl"
       footer={
-        <Button
-          variant="primary"
-          disabled={start.isPending || preview.isError || preview.isPending}
-          onClick={() => {
-            start.mutate()
-          }}
-        >
-          {t('assistant.previewStart')}
-        </Button>
+        <>
+          {inBatches !== undefined && batches.length > 1 && (
+            <p className="mr-auto text-xs text-dim">
+              <WhenTheyStart preview={inBatches} />
+            </p>
+          )}
+          <Button
+            variant="primary"
+            disabled={start.isPending || preview.isError || preview.isPending}
+            onClick={() => {
+              start.mutate()
+            }}
+          >
+            {batches.length > 1
+              ? t('assistant.batches.start', { count: batches.length })
+              : t('assistant.previewStart')}
+          </Button>
+        </>
       }
     >
       <div className="flex flex-col gap-3">
@@ -263,18 +296,19 @@ export function TaskPreviewDialog({
             {problem}
           </p>
         )}
-        {preview.data !== undefined && (
+        {batches.length > 1 && <BatchPager batches={batches} at={at} onTurn={setTurned} />}
+        {composed !== undefined && (
           <>
             <FieldGroup label={t('assistant.previewMessage')}>
               <pre className="selectable whitespace-pre-wrap rounded-xl border border-line bg-soft px-3 py-2 font-mono text-xs">
-                {preview.data.prompt}
+                {composed.prompt}
               </pre>
             </FieldGroup>
-            {preview.data.method !== undefined && (
+            {composed.method !== undefined && (
               <details className="flex flex-col gap-1">
                 <summary className="cursor-pointer caption">{t('assistant.previewMethod')}</summary>
                 <pre className="selectable mt-1 whitespace-pre-wrap rounded-xl border border-line bg-soft px-3 py-2 font-mono text-xs">
-                  {preview.data.method}
+                  {composed.method}
                 </pre>
               </details>
             )}
@@ -316,5 +350,77 @@ export function TaskPreviewDialog({
         )}
       </div>
     </Dialog>
+  )
+}
+
+/** Which of the batches is read, and a step to the next. */
+function BatchPager({
+  batches,
+  at,
+  onTurn,
+}: {
+  batches: readonly PhraseBatch[]
+  at: number
+  onTurn: (at: number) => void
+}) {
+  const { t } = useTranslation()
+  const batch = batches[at]!
+  return (
+    <div
+      role="group"
+      aria-label={t('assistant.batches.title')}
+      className="flex min-w-0 items-center gap-1.5 rounded-xl border border-line bg-soft px-2 py-1.5 text-xs"
+    >
+      <Button
+        size="icon-sm"
+        variant="icon"
+        title={t('assistant.batches.previous')}
+        aria-label={t('assistant.batches.previous')}
+        disabled={at === 0}
+        onClick={() => onTurn(at - 1)}
+      >
+        <ChevronLeft aria-hidden />
+      </Button>
+      <span className="shrink-0 font-semibold tabular-nums" aria-live="polite">
+        {t('assistant.batches.at', { at: at + 1, of: batches.length })}
+      </span>
+      <Button
+        size="icon-sm"
+        variant="icon"
+        title={t('assistant.batches.next')}
+        aria-label={t('assistant.batches.next')}
+        disabled={at === batches.length - 1}
+        onClick={() => onTurn(at + 1)}
+      >
+        <ChevronRight aria-hidden />
+      </Button>
+      <span className="min-w-0 truncate text-dim">
+        {t('assistant.batches.phrases', { count: batch.phrases })},{' '}
+        <span className="font-mono">{batch.first}</span> -{' '}
+        <span className="font-mono">{batch.last}</span>
+      </span>
+    </div>
+  )
+}
+
+/** How many runs the phrases are, and which of them wait for a slot. */
+function WhenTheyStart({ preview }: { preview: PhrasesPreview }) {
+  const { t } = useTranslation()
+  const runs = preview.batches.length
+  const now = Math.min(preview.slots, runs)
+  const phrases = preview.batches.reduce((sum, batch) => sum + batch.phrases, 0)
+  return (
+    <>
+      {t('assistant.batches.phrases', { count: phrases })}
+      {', '}
+      {t('assistant.batches.runs', { count: runs })}:{' '}
+      {[
+        now > 0 ? t('assistant.batches.now', { count: now }) : null,
+        runs > now ? t('assistant.batches.wait', { count: runs - now }) : null,
+      ]
+        .filter((part) => part !== null)
+        .join(', ')}
+      .
+    </>
   )
 }

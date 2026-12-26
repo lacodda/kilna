@@ -371,6 +371,8 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::commands::assistant::TaskAbout,
         kilna_lib::commands::assistant::StartedTask,
         kilna_lib::commands::assistant::PhraseTasks,
+        kilna_lib::commands::assistant::PhraseBatch,
+        kilna_lib::commands::assistant::PhrasesPreview,
         kilna_lib::commands::assistant::TaskQueue,
         kilna_lib::commands::assistant::StartedBatch,
         kilna_lib::actions::Skipped,

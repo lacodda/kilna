@@ -642,16 +642,90 @@ pub fn start_style_task(
     launch(&app, state, prepared, None)
 }
 
-/// What explaining phrases would send, without sending it.
+/// What explaining phrases would send, without sending it: every batch the
+/// list is cut into (v1.39), since each is a message of its own.
+#[derive(serde::Serialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+pub struct PhrasesPreview {
+    pub batches: Vec<PhraseBatch>,
+    /// How many of them would start at once; the rest wait for a slot.
+    pub slots: usize,
+}
+
+/// One batch of phrases, as it would be sent.
+#[derive(serde::Serialize, ts_rs::TS)]
+#[serde(rename_all = "camelCase")]
+pub struct PhraseBatch {
+    pub composed: assistant::task::Composed,
+    pub phrases: usize,
+    pub first: String,
+    pub last: String,
+}
+
+/// The batches a list of phrases is explained in, less the ones already being
+/// explained or waiting to be. Asked by the preview and by the start alike, so
+/// what was read is what goes.
+fn phrase_batches<'a>(
+    state: &AppState,
+    composition: &str,
+    phrases: &'a [assistant::task::PhraseAsked],
+    action: &str,
+) -> Vec<&'a [assistant::task::PhraseAsked]> {
+    phrases
+        .chunks(assistant::task::PHRASES_AT_ONCE)
+        .filter(|batch| {
+            let key = assistant::task::phrases_key(action, composition, batch);
+            !state.runs().task_running(&key) && !state.queue().holds(&key)
+        })
+        .collect()
+}
+
+/// The phrases of a list that say something.
+fn said(phrases: Vec<assistant::task::PhraseAsked>) -> Vec<assistant::task::PhraseAsked> {
+    phrases
+        .into_iter()
+        .filter(|asked| !asked.phrase.trim().is_empty())
+        .collect()
+}
+
 #[tauri::command]
 pub fn preview_phrases_task(
     state: State<'_, AppState>,
     composition: String,
     phrases: Vec<assistant::task::PhraseAsked>,
     action: String,
-) -> Result<assistant::task::Composed> {
-    assistant::task::compose_for_phrases(&state.conn(), &composition, &phrases, &action)
-        .map(|(composed, _)| composed)
+) -> Result<PhrasesPreview> {
+    let state = state.inner();
+    let phrases = said(phrases);
+    let conn = state.conn();
+    if phrases.is_empty() {
+        // Refused in the words of the action, as the start refuses it.
+        assistant::task::compose_for_phrases(&conn, &composition, &phrases, &action)?;
+    }
+    let batches = phrase_batches(state, &composition, &phrases, &action)
+        .into_iter()
+        .map(|batch| {
+            let (composed, _) =
+                assistant::task::compose_for_phrases(&conn, &composition, batch, &action)?;
+            let named = |one: Option<&assistant::task::PhraseAsked>| {
+                one.map(|asked| asked.phrase.trim().to_owned())
+                    .unwrap_or_default()
+            };
+            Ok(PhraseBatch {
+                composed,
+                phrases: batch.len(),
+                first: named(batch.first()),
+                last: named(batch.last()),
+            })
+        })
+        .collect::<Result<Vec<_>>>()?;
+    if batches.is_empty() {
+        return Err(Error::AlreadyRunning);
+    }
+    Ok(PhrasesPreview {
+        batches,
+        slots: state.runs().free_slots(),
+    })
 }
 
 /// What explaining phrases started: a task per batch the slots had room
@@ -677,21 +751,12 @@ pub fn start_phrases_task(
     action: String,
 ) -> Result<PhraseTasks> {
     let state = state.inner();
-    let phrases: Vec<assistant::task::PhraseAsked> = phrases
-        .into_iter()
-        .filter(|asked| !asked.phrase.trim().is_empty())
-        .collect();
+    let phrases = said(phrases);
     if phrases.is_empty() {
         // Refused in the words of the action, as a single task is.
         assistant::task::compose_for_phrases(&state.conn(), &composition, &phrases, &action)?;
     }
-    let chunks: Vec<&[assistant::task::PhraseAsked]> = phrases
-        .chunks(assistant::task::PHRASES_AT_ONCE)
-        .filter(|batch| {
-            let key = assistant::task::phrases_key(&action, &composition, batch);
-            !state.runs().task_running(&key) && !state.queue().holds(&key)
-        })
-        .collect();
+    let chunks = phrase_batches(state, &composition, &phrases, &action);
     // Followed as one (v0.178), each task named by its first phrase.
     let followed = uuid::Uuid::new_v4().to_string();
     if chunks.len() > 1 {
