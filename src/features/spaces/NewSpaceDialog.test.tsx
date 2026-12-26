@@ -297,7 +297,9 @@ describe('a space made of a profile from the registry', () => {
 
     refuses = false
     fireEvent.click(within(asked).getByRole('button', { name: words.changeConfirm }))
-    await settled(client)
-    expect(screen.queryByRole('dialog', { name: words.changeTitle })).toBeNull()
+    // It fades out first, for as long as the machine takes.
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: words.changeTitle })).toBeNull(),
+    )
   })
 })
