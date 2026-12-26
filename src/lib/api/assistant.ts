@@ -12,6 +12,7 @@ import type {
   PendingProposal,
   ProposalOverrides,
   ProposalReview,
+  QuestionSight,
   QueuedProposal,
   Run,
   RunSees,
@@ -95,8 +96,13 @@ export const applyPendingProposals = (chatId: string) =>
   invoke<Applied[]>('apply_pending_proposals', { chatId })
 /** `action` names what wrote the prompt when the person only sent it: the
  *  conversation folds such a question away under that name. */
-export const startRun = (chatId: string, prompt: string, action?: string) =>
-  invoke<Run>('start_run', { chatId, prompt, action })
+/** Send a question. `told` is what was chosen to go with it, kept by the chat
+ *  for the ones after it (v1.39); absent, it goes with what the last one did. */
+export const startRun = (chatId: string, prompt: string, action?: string, told?: string[]) =>
+  invoke<Run>('start_run', { chatId, prompt, action, told })
+/** What a typed question can take with it, and how much of it that is. */
+export const questionSight = (workId?: string, versionId?: string) =>
+  invoke<QuestionSight>('question_sight', { workId, versionId })
 export const cancelRun = (id: string) => invoke<void>('cancel_run', { id })
 export const listRuns = (chatId: string) => invoke<Run[]>('list_runs', { chatId })
 export const activeRuns = () => invoke<string[]>('active_runs')

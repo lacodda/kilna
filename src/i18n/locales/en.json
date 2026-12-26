@@ -1197,6 +1197,18 @@
     "chooseAll": "Choose all {{count}}"
   },
   "assistant": {
+    "told": {
+      "title": "Goes with the question:",
+      "hint": "The title, the kind, the status and the filled fields always go.",
+      "methods": "Methods",
+      "collection": "Beside it in the collection",
+      "canon": "Canon",
+      "takeAway": "About {{tokens}} tokens. Press to leave it out.",
+      "add": "About {{tokens}} tokens. Press to send it too.",
+      "about": "about {{tokens}} tokens",
+      "read_one": "Read the method: {{methods}}",
+      "read_other": "Read the methods: {{methods}}"
+    },
     "preparedPrompt": "Prepared prompt",
     "steps_one": "{{count}} step",
     "steps_other": "{{count}} steps",

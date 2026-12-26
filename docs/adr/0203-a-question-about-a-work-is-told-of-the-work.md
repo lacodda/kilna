@@ -33,3 +33,8 @@ needs, and its session remembers it.
 
 - A typed question about a song costs about a thousand tokens more a turn.
 - An agent's chat a person writes into is about its work, and is told of it too.
+- Since v1.39 what goes is the person's to say, over the box: the text and the
+  methods can be taken away, and the other texts, the neighbours in the
+  collection and the canon added. The choice is kept on the chat (`chat.told`)
+  and not in Settings: it is about one question and the ones that follow it. A
+  text taken away is named among those to ask for.

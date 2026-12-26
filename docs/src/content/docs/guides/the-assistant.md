@@ -164,11 +164,20 @@ chat was opened on. The other texts it has are named and not sent, so the
 assistant can ask for one. A text is read anew at every question: rewrite a verse
 and ask again, and the answer is about the new one.
 
+**Goes with the question**, over the box, says all of it and lets you change it
+(since v1.39). The text and the methods go until you press them away. The work's
+other texts, the works beside it in its collection and the canon are offered with
+a plus, and go once pressed. Beside them stands about how many tokens that is in
+all; each part says its own under the pointer. A chat keeps what you chose for the
+questions after it. The chat of an action asks nothing: its message carries what
+the action needs.
+
 It has the methods too. Ask to *score this
 the way we do*, and the assistant reads the scoring method of your profile
 before it answers. It is given those for the kind of work the chat is about,
 written out for the one run and removed after it; your own Claude Code is not
-touched. The answer stays in the chat: to have marks offered as a score, press
+touched. A method it read is named under the question, so you see it was answered
+your way. The answer stays in the chat: to have marks offered as a score, press
 the button.
 
 ## Skills

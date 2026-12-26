@@ -30,6 +30,7 @@ import {
   actionCosts,
   assistantSettings,
   assistantStatus,
+  questionSight,
   runSight,
   waitingScores,
   getTranscript,
@@ -671,6 +672,13 @@ export const queries = {
     queryOptions({ queryKey: keys.assistantSettings, queryFn: assistantSettings }),
   actionCosts: (action: string) =>
     queryOptions({ queryKey: keys.actionCosts(action), queryFn: () => actionCosts(action) }),
+  // The persona and the methods are edited on another screen.
+  questionSight: (workId?: string, versionId?: string) =>
+    queryOptions({
+      queryKey: keys.questionSight(workId, versionId),
+      queryFn: () => questionSight(workId, versionId),
+      staleTime: 0,
+    }),
   runSight: (workId: string) =>
     queryOptions({ queryKey: keys.runSight(workId), queryFn: () => runSight(workId) }),
   waitingScores: (workId: string) =>

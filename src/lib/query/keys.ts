@@ -428,6 +428,12 @@ export const keys = {
   starred: (workId?: string) => ['chats', 'starred', workId ?? null] as const,
   assistantStatus: ['assistantStatus'] as const,
   assistantSettings: ['assistantSettings'] as const,
+  /** What a question typed in the panel can take with it (v1.39). Under the
+   *  work it is about: a text rewritten is another text to send. */
+  questionSight: (workId?: string, versionId?: string) =>
+    workId === undefined
+      ? (['questionSight'] as const)
+      : (['works', 'item', workId, 'question', versionId ?? null] as const),
   runSightAll: ['runSight'] as const,
   runSight: (workId: string) => ['runSight', workId] as const,
   // Under the waiting proposals: whatever answers one of those answers these.

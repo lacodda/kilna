@@ -25,6 +25,7 @@ import { Composer } from '@/features/assistant/Composer'
 import { answerAnchor, ExchangeItem, type Inserting } from '@/features/assistant/Exchange'
 import { InsertVersionDialog } from '@/features/assistant/InsertVersionDialog'
 import { KeepAsNoteDialog } from '@/features/assistant/KeepAsNoteDialog'
+import { WithQuestion } from '@/features/assistant/WithQuestion'
 
 interface Props {
   /** Null when the chat does not exist yet — sending the first message creates it. */
@@ -58,6 +59,9 @@ export function ChatView({ chatId, workId, onChatCreated, focus = null }: Props)
   const client = useQueryClient()
 
   const [draft, setDraft] = useState('')
+  /** What was chosen here to go with the next question. The chat keeps it once
+   *  the question is sent. */
+  const [told, setTold] = useState<string[] | null>(null)
   const [inserting, setInserting] = useState<Inserting | null>(null)
   /** The answer being kept as a note, or null. */
   const [keeping, setKeeping] = useState<string | null>(null)
@@ -88,7 +92,7 @@ export function ChatView({ chatId, workId, onChatCreated, focus = null }: Props)
         const chat = await createChat({ work_id: workId ?? null })
         id = chat.id
       }
-      return startRun(id, prompt, action)
+      return startRun(id, prompt, action, told ?? undefined)
     },
     // The run comes back the moment the CLI is spawned; putting it in the
     // cache is what makes the question appear at once.
@@ -156,6 +160,9 @@ export function ChatView({ chatId, workId, onChatCreated, focus = null }: Props)
   }, [focus, focusedHere])
 
   const loading = chatId !== null && (transcript.isPending || runs.isPending)
+  // An action's chat carries what its message says, and nothing is chosen.
+  const chat = transcript.data?.chat
+  const typed = chatId === null || (chat !== undefined && chat.action === undefined)
 
   return (
     <>
@@ -200,20 +207,30 @@ export function ChatView({ chatId, workId, onChatCreated, focus = null }: Props)
           ) : undefined
         }
         foot={
-          <Composer
-            workId={workId}
-            draft={draft}
-            onDraft={setDraft}
-            onSend={(prompt, action) => {
-              ask.mutate({ prompt, action })
-            }}
-            sending={ask.isPending}
-            working={going.length > 0}
-            onStop={() => {
-              stop.mutate(going)
-            }}
-            stopping={stop.isPending}
-          />
+          <div className="flex w-full flex-col gap-2">
+            {typed && (
+              <WithQuestion
+                workId={workId}
+                versionId={chat?.version_id}
+                told={told ?? chat?.told ?? null}
+                onTold={setTold}
+              />
+            )}
+            <Composer
+              workId={workId}
+              draft={draft}
+              onDraft={setDraft}
+              onSend={(prompt, action) => {
+                ask.mutate({ prompt, action })
+              }}
+              sending={ask.isPending}
+              working={going.length > 0}
+              onStop={() => {
+                stop.mutate(going)
+              }}
+              stopping={stop.isPending}
+            />
+          </div>
         }
       >
         {loading ? (

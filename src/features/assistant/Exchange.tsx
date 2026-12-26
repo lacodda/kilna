@@ -1,8 +1,17 @@
 import { useId, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ChevronRight, ClipboardPaste, Copy, MoreHorizontal, NotebookPen, Star } from 'lucide-react'
+import {
+  BookOpen,
+  ChevronRight,
+  ClipboardPaste,
+  Copy,
+  MoreHorizontal,
+  NotebookPen,
+  Star,
+} from 'lucide-react'
 import { offers, type Exchange } from '@/lib/chat'
 import { formatCost, formatDuration } from '@/lib/format'
+import { methodName } from '@/lib/runs'
 import { say } from '@/lib/toast'
 import { useTranscriptDetail } from '@/lib/transcriptDetail'
 import { say as sayLabel, useProfile } from '@/lib/useProfile'
@@ -92,6 +101,8 @@ export function ExchangeItem({
           {item.prompt}
         </p>
       )}
+
+      {run !== null && run.methods.length > 0 && <MethodsRead names={run.methods} />}
 
       {item.action === null && <Workings item={item} />}
 
@@ -282,6 +293,24 @@ function Workings({ item }: { item: Exchange }) {
         </div>
       )}
     </div>
+  )
+}
+
+/** The methods of the space a question sent the run to (v1.39): that it was
+ *  answered as the space does it, and not as it seemed right. */
+function MethodsRead({ names }: { names: string[] }) {
+  const { t } = useTranslation()
+  const profile = useProfile()
+  const read = profile.config.prompts.filter((one) => names.includes(methodName(one.key)))
+  if (read.length === 0) return null
+  return (
+    <p className="flex items-center gap-1.5 self-start pl-1 text-xs text-dim">
+      <BookOpen aria-hidden className="size-3.5 shrink-0" />
+      {t('assistant.told.read', {
+        count: read.length,
+        methods: read.map((one) => sayLabel(one.label)).join(', '),
+      })}
+    </p>
   )
 }
 

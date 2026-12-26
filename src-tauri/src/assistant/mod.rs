@@ -12,6 +12,7 @@ pub mod skills;
 pub mod spend;
 pub mod stream;
 pub mod task;
+pub mod told;
 pub mod waiting;
 
 use rusqlite::{Connection, OptionalExtension, params};
@@ -49,6 +50,11 @@ pub struct Chat {
     #[ts(optional)]
     #[serde(skip_serializing_if = "Option::is_none")]
     pub against_id: Option<String>,
+    /// What goes with its questions, once the person chose (v1.39): the keys
+    /// of [`told::QuestionPart`].
+    #[ts(optional)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub told: Option<Vec<String>>,
     pub created_at: String,
     pub updated_at: String,
 }
@@ -161,7 +167,8 @@ pub const USER: &str = "user";
 pub const ASSISTANT: &str = "assistant";
 
 const SELECT_CHAT: &str = "SELECT id, profile_id, work_id, title, session_id, waiting_since, \
-                            created_at, updated_at, action, version_id, against_id FROM chat";
+                            created_at, updated_at, action, version_id, against_id, told \
+                            FROM chat";
 
 pub fn create(conn: &Connection, profile_id: &str, new: NewChat) -> Result<Chat> {
     let id = uuid::Uuid::new_v4().to_string();
@@ -521,6 +528,15 @@ pub fn mark_waiting(conn: &Connection, chat_id: &str) -> Result<()> {
     Ok(())
 }
 
+/// Keep what the person chose to go with the questions of a chat (v1.39).
+pub fn tell(conn: &Connection, chat_id: &str, told: &[String]) -> Result<()> {
+    conn.execute(
+        "UPDATE chat SET told = ?2 WHERE id = ?1",
+        params![chat_id, serde_json::to_string(told)?],
+    )?;
+    Ok(())
+}
+
 /// Clear the question — answered, or dismissed by hand.
 ///
 /// Not an error when nothing was waiting: the button that clears it can be
@@ -613,6 +629,10 @@ fn read_chat(row: &rusqlite::Row<'_>) -> rusqlite::Result<Chat> {
         action: row.get(8)?,
         version_id: row.get(9)?,
         against_id: row.get(10)?,
+        // A list nobody can read is a choice nobody made.
+        told: row
+            .get::<_, Option<String>>(11)?
+            .and_then(|list| serde_json::from_str(&list).ok()),
     })
 }
 

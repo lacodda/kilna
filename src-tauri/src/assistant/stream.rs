@@ -120,7 +120,7 @@ fn block_event(block: &Value) -> Option<Event> {
 /// which file, which pattern, which command. Long values are cut — this is a
 /// caption, not a transcript.
 fn tool_detail(input: Option<&Value>) -> String {
-    const KEYS: [&str; 5] = ["file_path", "pattern", "command", "path", "query"];
+    const KEYS: [&str; 6] = ["file_path", "pattern", "command", "path", "query", "skill"];
     const LIMIT: usize = 80;
 
     let Some(Value::Object(input)) = input else {
@@ -652,6 +652,19 @@ mod tests {
             Some(Event::Tool {
                 name: "Bash".into(),
                 detail: "git status git diff".into()
+            })
+        );
+    }
+
+    #[test]
+    fn a_skill_is_told_by_its_name() {
+        let line = r#"{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Skill","input":{"skill":"kilna:score"}}]}}"#;
+
+        assert_eq!(
+            parse_line(line),
+            Some(Event::Tool {
+                name: "Skill".into(),
+                detail: "kilna:score".into()
             })
         );
     }

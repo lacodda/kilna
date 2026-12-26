@@ -853,6 +853,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
             commands::assistant::set_run_model,
             commands::assistant::set_run_sees,
             commands::assistant::run_sight,
+            commands::assistant::question_sight,
             commands::assistant::waiting_scores,
             commands::assistant::mcp_registration,
             commands::assistant::list_chat_summaries,

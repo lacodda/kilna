@@ -15,6 +15,9 @@ export interface RunView {
   prompt: string
   /** Tools used, in order, as short captions. */
   steps: string[]
+  /** The methods of the space it read on the way, by the names they are given
+   *  to it under (ADR 0202). */
+  methods: string[]
   /** The answer so far, blocks joined. */
   body: string
   /** Set when the run ended badly — the CLI's own wording where there is one. */
@@ -31,6 +34,7 @@ export interface RunView {
 /** Fold a run's events into what the panel draws. */
 export function view(run: Run): RunView {
   const steps: string[] = []
+  const methods = new Set<string>()
   const blocks: string[] = []
   let failure: string | null = null
   let cost: number | null = null
@@ -40,6 +44,9 @@ export function view(run: Run): RunView {
     switch (event.kind) {
       case 'tool':
         steps.push(event.detail === '' ? event.name : `${event.name} · ${event.detail}`)
+        if (event.name === 'Skill' && event.detail !== '') {
+          methods.add(event.detail.replace(/^kilna:/, ''))
+        }
         break
       case 'text':
         blocks.push(event.body)
@@ -67,6 +74,7 @@ export function view(run: Run): RunView {
     id: run.id,
     prompt: run.prompt,
     steps,
+    methods: [...methods],
     body: blocks.join('\n\n'),
     // A run the app abandoned has no failure event — its row carries the reason.
     failure: failure ?? (run.state === 'broken' ? (run.detail ?? null) : null),
@@ -108,3 +116,10 @@ export function inOrder(runs: Run[]): Run[] {
     return left.id < right.id ? -1 : 1
   })
 }
+
+/** An action's key as its method is named to a run: `name_of` of the core. */
+export const methodName = (key: string) =>
+  key
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '-')
+    .replace(/^-+|-+$/g, '')

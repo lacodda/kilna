@@ -991,6 +991,9 @@ pub fn scene_cast(conn: &Connection, scene_id: &str) -> Result<String> {
     Ok(out.trim_end().to_owned())
 }
 
+/// What is read where the space has no canon.
+pub(super) const NO_CANON: &str = "(the canon is empty)";
+
 /// The canon as a work's text reads it (ADR 0043).
 pub fn canon_of_work(
     conn: &Connection,
@@ -1023,7 +1026,7 @@ pub fn canon_through(
     .filter(|card| lens == Lens::Work || card.layer == crate::canon::Layer::Public)
     .collect();
     if cards.is_empty() {
-        return Ok("(the canon is empty)".to_owned());
+        return Ok(NO_CANON.to_owned());
     }
     let config = crate::profile::config_for(conn, &work.profile_id)?;
     let on_board: Vec<String> = crate::scene_note::for_work(conn, &work.id)?
@@ -1516,7 +1519,7 @@ pub fn compared(
 
 /// A version under its number and its name, the way the list of versions
 /// calls it: an answer about two texts has to say which one a line is from.
-fn version_sheet(version: &version::Version, current: Option<&str>) -> String {
+pub(super) fn version_sheet(version: &version::Version, current: Option<&str>) -> String {
     let mut out = format!("v{}", version.revision);
     if let Some(label) = version.label.as_deref().filter(|l| !l.trim().is_empty()) {
         out.push_str(&format!(" - “{}”", label.trim()));
@@ -1525,82 +1528,6 @@ fn version_sheet(version: &version::Version, current: Option<&str>) -> String {
         out.push_str(" (the current one)");
     }
     format!("{out}\n\n{}", version.body)
-}
-
-/// How many letters of a work's text a conversation about it is told: a song or
-/// a script whole, and the opening of a book.
-const TEXT_IN_A_CHAT: usize = 40_000;
-
-/// What a conversation about a work is told of it before the first question
-/// (v1.38, ADR 0203): what it is called and is, its fields, its text as it
-/// stands - or the version the conversation is about - and which other texts
-/// there are to ask for.
-pub fn work_sheet(conn: &Connection, work_id: &str, version_id: Option<&str>) -> Result<String> {
-    let work = work::get(conn, work_id)?.ok_or_else(|| Error::not_found("work", work_id))?;
-    let config = crate::profile::config_for(conn, &work.profile_id)?;
-    let kind = config.vocabulary(&work.kind);
-    let role_of = |key: &str| {
-        kind.version_roles
-            .iter()
-            .find(|role| role.key == key)
-            .map_or_else(|| key.to_owned(), |role| role.label.as_str().to_owned())
-    };
-    let status = kind
-        .statuses
-        .iter()
-        .find(|status| status.key == work.status)
-        .map_or(work.status.as_str(), |status| status.label.as_str());
-    let label = config
-        .kind(&work.kind)
-        .map_or(work.kind.as_str(), |kind| kind.label.as_str());
-    let mut out = format!(
-        "This conversation is about one work the person keeps in kilna: “{}” ({label}, {status}). \
-         You cannot change it: say what you would change, and the person does.",
-        work.title
-    );
-    let fields = fields_sheet(&config, &work);
-    if fields.starts_with('-') {
-        out.push_str(&format!("\n\n{}", fields.trim_end()));
-    }
-
-    // A version thrown away since is no reason to know nothing.
-    let current = work.current_version_id.as_deref();
-    let read = [version_id, current]
-        .into_iter()
-        .flatten()
-        .find_map(|id| version::get(conn, id).transpose())
-        .transpose()?
-        .filter(|version| version.work_id == work.id && !version.body.trim().is_empty());
-    match &read {
-        None => out.push_str("\n\nNothing is written in it yet."),
-        Some(version) => {
-            let mut sheet = version_sheet(version, current);
-            if let Some((end, _)) = sheet.char_indices().nth(TEXT_IN_A_CHAT) {
-                sheet.truncate(end);
-                sheet.push_str("\n\n(The rest is left out: the text is too long.)");
-            }
-            out.push_str(&format!("\n\n{} {sheet}", role_of(&version.role)));
-        }
-    }
-
-    let mut others: Vec<String> = Vec::new();
-    for version in version::list(conn, &work.id)? {
-        if read.as_ref().is_some_and(|read| read.role == version.role) {
-            continue;
-        }
-        let role = role_of(&version.role);
-        if !others.contains(&role) {
-            others.push(role);
-        }
-    }
-    if !others.is_empty() {
-        out.push_str(&format!(
-            "\n\nIt has other texts, which you were not given: {}. Ask for one if the question \
-             needs it.",
-            others.join(", ")
-        ));
-    }
-    Ok(out)
 }
 
 /// The collection a work stands in, for `{collection}` (v0.106): its title
@@ -1687,6 +1614,30 @@ pub fn collection_texts(
     work: &work::Work,
     role: &str,
 ) -> Result<String> {
+    Ok(match collection_others(conn, config, work, role)? {
+        None => "(the work is in no collection)".to_owned(),
+        Some(others) if others.count() == 0 => {
+            "(no other work of the collection has such a text)".to_owned()
+        }
+        Some(others) => others.sheet(),
+    })
+}
+
+/// The other works of a collection, as [`collection_texts`] reads them.
+pub(super) struct Others {
+    /// Where the work itself stands among them.
+    here: usize,
+    /// Where each stands, its title, and its text once there is one.
+    works: Vec<(usize, String, Option<String>)>,
+}
+
+/// None for a work in no collection.
+pub(super) fn collection_others(
+    conn: &Connection,
+    config: &ProfileConfig,
+    work: &work::Work,
+    role: &str,
+) -> Result<Option<Others>> {
     let Some(collection) = work
         .collection_id
         .as_deref()
@@ -1694,14 +1645,13 @@ pub fn collection_texts(
         .transpose()?
         .flatten()
     else {
-        return Ok("(the work is in no collection)".to_owned());
+        return Ok(None);
     };
     let here = collection
         .work_ids
         .iter()
         .position(|id| *id == work.id)
         .unwrap_or(0);
-    // Where it stands, its title, and its text once there is one.
     let mut others: Vec<(usize, String, Option<String>)> = Vec::new();
     for (at, id) in collection.work_ids.iter().enumerate() {
         if *id == work.id {
@@ -1724,37 +1674,47 @@ pub fn collection_texts(
             .filter(|text| !text.is_empty());
         others.push((at, member.title, text));
     }
-    if others.is_empty() {
-        return Ok("(no other work of the collection has such a text)".to_owned());
+    Ok(Some(Others {
+        here,
+        works: others,
+    }))
+}
+
+impl Others {
+    pub(super) fn count(&self) -> usize {
+        self.works.len()
     }
 
-    let mut nearest: Vec<usize> = (0..others.len()).collect();
-    nearest.sort_by_key(|&index| others[index].0.abs_diff(here));
-    let mut room = COLLECTION_TEXTS;
-    let mut whole = vec![true; others.len()];
-    for (rank, &index) in nearest.iter().enumerate() {
-        let length = others[index].2.as_deref().map_or(0, |t| t.chars().count());
-        // The nearest one is read whatever its length.
-        whole[index] = rank == 0 || length <= room;
-        room = if whole[index] {
-            room.saturating_sub(length)
-        } else {
-            0
-        };
-    }
-    let sheets: Vec<String> = others
-        .iter()
-        .zip(whole)
-        .map(|((at, title, text), whole)| {
-            let body = match text {
-                None => "(not written yet)",
-                Some(_) if !whole => "(left out: the texts of the collection are too long)",
-                Some(text) => text,
+    pub(super) fn sheet(&self) -> String {
+        let others = &self.works;
+        let mut nearest: Vec<usize> = (0..others.len()).collect();
+        nearest.sort_by_key(|&index| others[index].0.abs_diff(self.here));
+        let mut room = COLLECTION_TEXTS;
+        let mut whole = vec![true; others.len()];
+        for (rank, &index) in nearest.iter().enumerate() {
+            let length = others[index].2.as_deref().map_or(0, |t| t.chars().count());
+            // The nearest one is read whatever its length.
+            whole[index] = rank == 0 || length <= room;
+            room = if whole[index] {
+                room.saturating_sub(length)
+            } else {
+                0
             };
-            format!("### {}. {title}\n\n{body}", at + 1)
-        })
-        .collect();
-    Ok(sheets.join("\n\n"))
+        }
+        let sheets: Vec<String> = others
+            .iter()
+            .zip(whole)
+            .map(|((at, title, text), whole)| {
+                let body = match text {
+                    None => "(not written yet)",
+                    Some(_) if !whole => "(left out: the texts of the collection are too long)",
+                    Some(text) => text,
+                };
+                format!("### {}. {title}\n\n{body}", at + 1)
+            })
+            .collect();
+        sheets.join("\n\n")
+    }
 }
 
 /// The week so far, for `{week}` (v0.106): from the Monday of the person's
@@ -2772,35 +2732,6 @@ mod context_tests {
              1. Harbour lights\n\
              2. Tide - this work"
         );
-    }
-
-    /// A conversation knows the work it is about: what it is, its text and what
-    /// else there is; one about a version, that version.
-    #[test]
-    fn a_conversation_is_told_of_its_work() {
-        let (conn, profile_id) = fixtures::workspace();
-        let song = fixtures::song(&conn, &profile_id, "Tide");
-        let bare = work_sheet(&conn, &song.id, None).unwrap();
-        assert!(bare.contains("“Tide” (Song, "), "{bare}");
-        assert!(bare.ends_with("Nothing is written in it yet."), "{bare}");
-
-        let first = fixtures::version(&conn, &song.id, "lyrics", "The water comes in");
-        fixtures::version(&conn, &song.id, "style", "slow waltz");
-        fixtures::version(&conn, &song.id, "lyrics", "The water goes out");
-        let told = work_sheet(&conn, &song.id, None).unwrap();
-        assert!(
-            told.contains("\n\nLyrics v2 (the current one)\n\nThe water goes out\n\n"),
-            "{told}"
-        );
-        assert!(told.contains("which you were not given: Style"), "{told}");
-        assert!(!told.contains("slow waltz"), "{told}");
-        let about = |id: &str| work_sheet(&conn, &song.id, Some(id)).unwrap();
-        assert!(about(&first.id).contains("Lyrics v1\n\nThe water comes in"));
-        assert_eq!(about("gone"), told, "a version thrown away");
-
-        let long = fixtures::version(&conn, &song.id, "lyrics", &"я".repeat(TEXT_IN_A_CHAT * 2));
-        assert!(about(&long.id).contains("the text is too long"));
-        assert!(about(&long.id).chars().count() < TEXT_IN_A_CHAT + 1_000);
     }
 
     /// The other works are read in their order; one of a kind without the role

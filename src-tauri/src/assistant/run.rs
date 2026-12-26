@@ -507,20 +507,26 @@ fn told_of(conn: &Connection, chat: &super::Chat) -> Option<String> {
         return None;
     }
     let work_id = chat.work_id.as_deref()?;
-    super::prompt::work_sheet(conn, work_id, chat.version_id.as_deref())
-        .inspect_err(|cause| {
-            crate::log::warn(
-                "assistant",
-                &format!("a run goes without its work being told: {cause}"),
-            );
-        })
-        .ok()
+    super::told::sheet(
+        conn,
+        work_id,
+        chat.version_id.as_deref(),
+        chat.told.as_deref(),
+    )
+    .inspect_err(|cause| {
+        crate::log::warn(
+            "assistant",
+            &format!("a run goes without its work being told: {cause}"),
+        );
+    })
+    .ok()
 }
 
 /// The methods of the space, for a chat no action opened: an action's run has
-/// the one it needs. A run goes without them rather than not at all.
+/// the one it needs, and a person may have taken them away. A run goes without
+/// them rather than not at all.
 fn skills_for(conn: &Connection, chat: &super::Chat) -> Option<tempfile::TempDir> {
-    if chat.action.is_some() {
+    if chat.action.is_some() || !super::told::has_methods(chat.told.as_deref()) {
         return None;
     }
     let profile = crate::profile::active(conn).ok().flatten()?;
@@ -2249,6 +2255,12 @@ mod tests {
             told_of(&conn, &chat(Some("score"))).is_none(),
             "its message says what it is about"
         );
+
+        let bare = chat(None);
+        super::super::tell(&conn, &bare.id, &["canon".to_owned()]).unwrap();
+        let bare = super::super::get(&conn, &bare.id).unwrap().unwrap();
+        assert_eq!(bare.told.as_deref(), Some(&["canon".to_owned()][..]));
+        assert!(skills_for(&conn, &bare).is_none(), "they were taken away");
     }
 
     /// The profile says who answers, whatever is asked; an action adds how, by

@@ -23,4 +23,9 @@ version_id?: string,
 /**
  * The version it was held against, for an action about two (v1.38).
  */
-against_id?: string, created_at: string, updated_at: string, };
+against_id?: string, 
+/**
+ * What goes with its questions, once the person chose (v1.39): the keys
+ * of [`told::QuestionPart`].
+ */
+told?: Array<string>, created_at: string, updated_at: string, };

@@ -434,6 +434,16 @@ impl Sink for WindowSink {
     }
 }
 
+/// What a question typed in the panel can take with it (v1.39).
+#[tauri::command]
+pub fn question_sight(
+    state: State<'_, AppState>,
+    work_id: Option<String>,
+    version_id: Option<String>,
+) -> Result<assistant::told::QuestionSight> {
+    assistant::told::sight(&state.conn(), work_id.as_deref(), version_id.as_deref())
+}
+
 /// Start a run and return before the CLI answers.
 ///
 /// The run belongs to the chat from here on: navigating away, closing the
@@ -442,7 +452,8 @@ impl Sink for WindowSink {
 /// elsewhere can replay it.
 ///
 /// `action` is the key of the action that wrote the prompt, when the person
-/// only sent it.
+/// only sent it. `told` is what they chose to go with the question, kept for the
+/// ones after it.
 #[tauri::command]
 pub fn start_run(
     app: AppHandle,
@@ -450,6 +461,7 @@ pub fn start_run(
     chat_id: String,
     prompt: String,
     action: Option<String>,
+    told: Option<Vec<String>>,
 ) -> Result<Run> {
     let runs = Arc::clone(state.runs());
     let workdir = state.assistant_dir();
@@ -457,6 +469,9 @@ pub fn start_run(
     let chosen = settings::read(&state.app())?;
     let (run, stream) = {
         let conn = state.conn();
+        if let Some(told) = &told {
+            assistant::tell(&conn, &chat_id, told)?;
+        }
         assistant_run::start(
             &conn,
             &chosen,

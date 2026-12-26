@@ -1725,6 +1725,7 @@ export function answersFor(studio: Studio): Record<string, Handler> {
       auto_score_apply: false,
     }),
     run_sight: () => [],
+    question_sight: () => ({ always: 0, parts: [], usual: ['text', 'methods'] }),
     waiting_scores: () => [],
 
     workspace_path: () => 'C:\\Users\\someone\\AppData\\Roaming\\kilna\\workspace.db',

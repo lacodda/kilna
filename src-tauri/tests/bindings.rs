@@ -353,6 +353,8 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::assistant::ChatSummary,
         kilna_lib::assistant::NewChat,
         kilna_lib::assistant::Chat,
+        kilna_lib::assistant::told::QuestionPart,
+        kilna_lib::assistant::told::QuestionSight,
         kilna_lib::assistant::Transcript,
         kilna_lib::assistant::StarredAnswer,
         kilna_lib::actions::proposal::Overrides,

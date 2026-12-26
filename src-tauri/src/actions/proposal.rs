@@ -490,6 +490,7 @@ pub fn refuse_unkeepable(
         action: None,
         version_id: None,
         against_id: None,
+        told: None,
         created_at: String::new(),
         updated_at: String::new(),
     };
