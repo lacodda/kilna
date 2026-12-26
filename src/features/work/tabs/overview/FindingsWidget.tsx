@@ -12,6 +12,7 @@ import { labelOf, useProfile } from '@/lib/useProfile'
 import { Button } from '@/components/ui/button'
 import { Widget } from '@/features/work/tabs/overview/Widget'
 import { useWorkFindings } from '@/features/work/tabs/overview/useWorkFindings'
+import { useTaskStarted } from '@/lib/useChatLabel'
 
 /**
  * What needs a decision about this work: the widget catalogue's finding, in
@@ -25,6 +26,7 @@ import { useWorkFindings } from '@/features/work/tabs/overview/useWorkFindings'
  */
 export function FindingsWidget({ work }: { work: Work }) {
   const { t } = useTranslation()
+  const taskStarted = useTaskStarted()
   const profile = useProfile()
   const standing = useWorkFindings(work.id)
 
@@ -32,7 +34,7 @@ export function FindingsWidget({ work }: { work: Work }) {
     mutationFn: (action: string) => startTask(work.id, action),
     refresh: [keys.activeTasks, keys.taskQueue, keys.allChats],
     onSuccess: (started) => {
-      say.info(t('assistant.taskStarted', { title: started.title }))
+      say.info(taskStarted(started))
     },
   })
 

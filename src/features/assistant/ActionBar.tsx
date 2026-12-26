@@ -27,6 +27,7 @@ import { TaskPreviewDialog } from '@/features/assistant/TaskPreviewDialog'
 import { StylePickerDialog } from '@/features/styles/StylePickerDialog'
 import { openStyleEditor } from '@/lib/styleEditor'
 import { compositionFor } from '@/lib/phrases'
+import { useTaskStarted } from '@/lib/useChatLabel'
 
 interface Props {
   workId: string
@@ -110,6 +111,7 @@ export function ActionBar({
   menu = false,
 }: Props) {
   const { t } = useTranslation()
+  const taskStarted = useTaskStarted()
   const profile = useProfile()
   const kind = useWorkKind(workId)
   const [previewing, setPreviewing] = useState<PromptTemplate | null>(null)
@@ -134,7 +136,7 @@ export function ActionBar({
       }),
     refresh: [keys.activeTasks, keys.allChats],
     onSuccess: (started) => {
-      say.info(t('assistant.taskStarted', { title: started.title }))
+      say.info(taskStarted(started))
     },
   })
 

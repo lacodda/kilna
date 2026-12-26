@@ -30,6 +30,7 @@ import { CardList } from '@/features/canon/CardList'
 import { CardSide } from '@/features/canon/CardSide'
 import { NewCardDialog } from '@/features/canon/NewCardDialog'
 import { useEntryState } from '@/lib/trail'
+import { useTaskStarted } from '@/lib/useChatLabel'
 
 /**
  * The canon: the world a channel's works are made from, kept as facts on
@@ -50,6 +51,7 @@ import { useEntryState } from '@/lib/trail'
  */
 export function CanonView() {
   const { t } = useTranslation()
+  const taskStarted = useTaskStarted()
   const navigate = useNavigate()
   const assistant = useAssistant()
   const { cardId } = useParams()
@@ -112,7 +114,7 @@ export function CanonView() {
     mutationFn: (workId: string) => startTask(workId, gather?.key ?? '', {}),
     refresh: [keys.activeTasks, keys.allChats],
     onSuccess: (started) => {
-      say.info(t('assistant.taskStarted', { title: started.title }))
+      say.info(taskStarted(started))
       assistant.open(started.chatId)
     },
   })

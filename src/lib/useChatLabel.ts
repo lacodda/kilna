@@ -1,7 +1,7 @@
 import { useContext } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ChatSummary } from '@/lib/api/types'
-import { chatLabel } from '@/lib/chat'
+import { chatLabel, taskLabel } from '@/lib/chat'
 import { ProfileContext } from '@/lib/useProfile'
 
 /**
@@ -17,4 +17,12 @@ export function useChatLabel(): (summary: ChatSummary) => string {
   const { t } = useTranslation()
   const config = useContext(ProfileContext)?.config
   return (summary) => chatLabel(summary, t('assistant.untitled'), config)
+}
+
+/** What to say when a task has started: "Started: Draft a reply · ...", with
+ *  the action's word in the window's language, as its chat has it. */
+export function useTaskStarted(): (started: { title: string }) => string {
+  const { t } = useTranslation()
+  const config = useContext(ProfileContext)?.config
+  return (started) => t('assistant.taskStarted', { title: taskLabel(started.title, config) })
 }

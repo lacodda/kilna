@@ -16,6 +16,7 @@ import { CopyButton } from '@/components/ui/copy-button'
 import { Panel } from '@/components/ui/panel'
 import { PromptBar } from '@/features/cover/PromptBar'
 import { DraftText } from '@/features/cover/Section'
+import { useTaskStarted } from '@/lib/useChatLabel'
 
 type Part = 'picture' | 'negative' | 'typography'
 
@@ -159,6 +160,7 @@ export function CoverPromptBar({
   onShown?: (shown: boolean) => void
 }) {
   const { t } = useTranslation()
+  const taskStarted = useTaskStarted()
   const { copied, whole } = useCopied(view, change)
   // The profile's action that reads this prompt for contradictions, found by
   // what it reads rather than by its key: a profile names its own.
@@ -174,7 +176,7 @@ export function CoverPromptBar({
     mutationFn: (action: string) => startTask(workId, action),
     refresh: [keys.activeTasks, keys.allChats],
     onSuccess: (started) => {
-      say.info(t('assistant.taskStarted', { title: started.title }))
+      say.info(taskStarted(started))
       assistant.open(started.chatId)
     },
   })

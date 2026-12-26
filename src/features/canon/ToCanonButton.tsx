@@ -8,6 +8,7 @@ import { say } from '@/lib/toast'
 import { useAssistant } from '@/lib/useAssistant'
 import { say as sayLabel, useProfile } from '@/lib/useProfile'
 import { Button } from '@/components/ui/button'
+import { useTaskStarted } from '@/lib/useChatLabel'
 
 /**
  * "To the canon": the lines selected in a version, handed to the profile's
@@ -26,13 +27,14 @@ export function ToCanonButton({
   lines: string
 }) {
   const { t } = useTranslation()
+  const taskStarted = useTaskStarted()
   const assistant = useAssistant()
   const action = selectionAction(useProfile().config.prompts ?? [])
   const start = useAppMutation({
     mutationFn: () => startTask(workId, action?.key ?? '', { versionId, selection: lines }),
     refresh: [keys.activeTasks, keys.allChats],
     onSuccess: (started) => {
-      say.info(t('assistant.taskStarted', { title: started.title }))
+      say.info(taskStarted(started))
       assistant.open(started.chatId)
     },
   })

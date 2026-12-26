@@ -10,6 +10,7 @@ import { say } from '@/lib/toast'
 import { say as sayLabel } from '@/lib/useProfile'
 import { Button } from '@/components/ui/button'
 import { TaskPreviewDialog } from '@/features/assistant/TaskPreviewDialog'
+import { useTaskStarted } from '@/lib/useChatLabel'
 
 interface Props {
   releaseId: string
@@ -31,12 +32,13 @@ interface Props {
  */
 export function ReleaseMetaButton({ releaseId, action, writing }: Props) {
   const { t } = useTranslation()
+  const taskStarted = useTaskStarted()
   const [previewing, setPreviewing] = useState(false)
 
   const start = useAppMutation({
     mutationFn: () => startReleaseTask(releaseId, action.key),
     refresh: [keys.activeTasks, keys.allChats],
-    onSuccess: (started) => say.info(t('assistant.taskStarted', { title: started.title })),
+    onSuccess: (started) => say.info(taskStarted(started)),
   })
 
   // A click still in flight counts as writing: the list of running tasks has

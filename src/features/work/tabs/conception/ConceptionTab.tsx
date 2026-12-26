@@ -26,6 +26,7 @@ import { useWorkEdit } from '@/features/work/tabs/overview/useWorkEdit'
 import { AttachedNotes, NotePanel } from '@/features/work/tabs/notes/NotePanel'
 import { BoardSection } from '@/features/work/tabs/conception/BoardSection'
 import { BriefPanel } from '@/features/work/tabs/conception/BriefPanel'
+import { useTaskStarted } from '@/lib/useChatLabel'
 
 interface Props {
   work: Work
@@ -162,6 +163,7 @@ function ActionButton({
   icon: 'refine' | 'write'
 }) {
   const { t } = useTranslation()
+  const taskStarted = useTaskStarted()
   const navigate = useNavigate()
   const running = useRunningTasks()
   const going = running.has(taskKey(action.key, work.id))
@@ -170,7 +172,7 @@ function ActionButton({
     refresh: [keys.activeTasks, keys.allChats],
     onSuccess: (started) =>
       say.withAction(
-        t('assistant.taskStarted', { title: started.title }),
+        taskStarted(started),
         t('conception.openChat'),
         () => void navigate(`/works/${work.id}/assistant`, { replace: true }),
       ),

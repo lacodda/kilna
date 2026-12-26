@@ -13,6 +13,7 @@ import { labelOf, useProfile } from '@/lib/useProfile'
 import { Button } from '@/components/ui/button'
 import { PutAway } from '@/features/dashboard/PutAway'
 import { Widget } from '@/features/dashboard/Widget'
+import { useTaskStarted } from '@/lib/useChatLabel'
 
 interface Props {
   /** What stands and is said nowhere else on the screen (`lib/dashboard` `aside`). */
@@ -52,6 +53,7 @@ export function FindingsWidget({
   dismissing,
 }: Props) {
   const { t } = useTranslation()
+  const taskStarted = useTaskStarted()
   const navigate = useNavigate()
   const profile = useProfile()
   const [folds, setFolds] = useFoldedAll()
@@ -68,7 +70,7 @@ export function FindingsWidget({
       startTask(workId, action),
     refresh: [keys.activeTasks, keys.taskQueue, keys.allChats],
     onSuccess: (started) => {
-      say.info(t('assistant.taskStarted', { title: started.title }))
+      say.info(taskStarted(started))
     },
   })
 

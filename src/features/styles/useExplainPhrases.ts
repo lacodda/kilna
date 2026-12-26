@@ -7,6 +7,7 @@ import { say } from '@/lib/toast'
 import { useAssistant } from '@/lib/useAssistant'
 import { say as sayLabel, useProfile } from '@/lib/useProfile'
 import { isButton } from '@/lib/actions'
+import { useTaskStarted } from '@/lib/useChatLabel'
 
 /**
  * "Explain": phrases the dictionary does not know, handed to the profile's
@@ -20,6 +21,7 @@ import { isButton } from '@/lib/actions'
  */
 export function useExplainPhrases(composition: string | undefined) {
   const { t } = useTranslation()
+  const taskStarted = useTaskStarted()
   const assistant = useAssistant()
   const action: PromptTemplate | undefined = useProfile()
     .config.prompts.filter(isButton)
@@ -41,7 +43,7 @@ export function useExplainPhrases(composition: string | undefined) {
       } else if (tasks.started.length > 1) {
         say.info(t('phrases.batches', { count: tasks.started.length }))
       } else if (first !== undefined) {
-        say.info(t('assistant.taskStarted', { title: first.title }))
+        say.info(taskStarted(first))
       }
       if (first !== undefined) assistant.open(first.chatId)
     },

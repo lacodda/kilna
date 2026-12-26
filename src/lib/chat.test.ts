@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import i18n from '@/i18n'
 import type { JsonValue } from '@/lib/api/generated/serde_json/JsonValue'
 import type { Message, Run } from '@/lib/api/types'
-import { chatLabel, conversation, offers, pending, shownChat } from '@/lib/chat'
+import { chatLabel, conversation, offers, pending, shownChat, taskLabel } from '@/lib/chat'
 import { studio } from '@/test/workspace'
 import union from '@/lib/api/generated/Proposal.ts?raw'
 import reader from '@/lib/chat.ts?raw'
@@ -376,6 +376,16 @@ describe('chatLabel', () => {
       expect(chatLabel({ ...base, title: 'Draft a reply · Mara' }, 'New chat', config)).toBe(said)
       // Without the profile there is nothing to read it by.
       expect(chatLabel(reply, 'New chat')).toBe('Draft a reply · Mara')
+    })
+
+    it('says a task that has just started the way its chat is listed', async () => {
+      const title = 'Draft a reply · Mara'
+      expect(taskLabel(title, config)).toBe(title)
+
+      await i18n.changeLanguage('ru')
+      expect(taskLabel(title, config)).toBe(chatLabel({ ...base, title }, 'New chat', config))
+      expect(taskLabel(title, config)).not.toBe(title)
+      expect(taskLabel(title)).toBe(title)
     })
 
     it('says the door a release task is about, at the end of its name', async () => {

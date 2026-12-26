@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog } from '@/components/AppDialog'
 import { Field, FieldGroup } from '@/components/ui/field'
 import { Textarea } from '@/components/ui/textarea'
+import { useTaskStarted } from '@/lib/useChatLabel'
 
 /**
  * What a task is aimed at: a work (on one of its versions, scenes or prompt
@@ -103,6 +104,7 @@ export function TaskPreviewDialog({
   onStarted,
 }: Props) {
   const { t, i18n } = useTranslation()
+  const taskStarted = useTaskStarted()
   const [attachmentsText, setAttachmentsText] = useState('')
   // What the preview is composed against: set when the box is left, so a
   // half-typed path is not sent to be checked keystroke by keystroke.
@@ -218,7 +220,7 @@ export function TaskPreviewDialog({
         onOpenChange(false)
         return
       }
-      say.info(t('assistant.taskStarted', { title: started.title }))
+      say.info(taskStarted(started))
       onStarted(started)
     },
   })

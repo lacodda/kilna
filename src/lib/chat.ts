@@ -402,6 +402,12 @@ export function chatLabel(summary: ChatSummary, fallback: string, config?: Profi
   return config === undefined ? title : titleInLanguage(title, summary.action, config)
 }
 
+/** What a task just started is called, in the window's language: it is named
+ *  the way its chat is. */
+export function taskLabel(title: string, config?: ProfileConfig): string {
+  return config === undefined ? title : titleInLanguage(title, undefined, config)
+}
+
 /** How a task's name joins its parts. */
 const BETWEEN = ' · '
 

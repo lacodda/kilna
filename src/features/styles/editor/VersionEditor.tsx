@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { SkeletonList } from '@/components/ui/skeleton'
 import { LineBench, type LineNow } from '@/features/styles/editor/LineBench'
+import { useTaskStarted } from '@/lib/useChatLabel'
 
 /**
  * A work's style on the bench (v1.31, ADR 0187). What it opens is a version,
@@ -35,6 +36,7 @@ export function VersionEditor({
   composition: Composition
 }) {
   const { t } = useTranslation()
+  const taskStarted = useTaskStarted()
   const { config } = useProfile()
   const kind = useWorkKind(workId)
   const draftRole = isDraft(useVocabulary(workId).version_roles, composition.role)
@@ -88,7 +90,7 @@ export function VersionEditor({
     mutationFn: ({ action, about }: { action: string; about: TaskAbout }) =>
       startTask(workId, action, about),
     refresh: [keys.activeTasks, keys.allChats],
-    onSuccess: (started) => say.info(t('assistant.taskStarted', { title: started.title })),
+    onSuccess: (started) => say.info(taskStarted(started)),
   })
 
   const tools = ({ written, dirty }: LineNow) => {
