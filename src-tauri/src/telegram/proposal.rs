@@ -153,14 +153,24 @@ pub fn waits(conn: &Connection, message_id: &str) -> Result<bool> {
         .is_some_and(|message| assistant::apply::is_pending(&message)))
 }
 
-/// Keep a proposal whole, when it can be taken back: the operation it is taken
-/// back by comes with what it made. One that cannot is not kept at all.
+/// Keep a proposal whole, when it can be taken back.
 pub fn accept(conn: &Connection, message_id: &str) -> Result<(Outcome, String)> {
+    revocably(conn, |conn| {
+        proposal::apply(conn, message_id, Overrides::default())
+    })
+}
+
+/// Do a thing there is a way back from: the operation it is taken back by comes
+/// with what it made. One there is none from is not done at all.
+fn revocably<T>(
+    conn: &Connection,
+    keep: impl FnOnce(&Connection) -> Result<T>,
+) -> Result<(T, String)> {
     crate::db::unit::named(conn, "keepProposal", |conn| {
-        let outcome = proposal::apply(conn, message_id, Overrides::default())?;
+        let made = keep(conn)?;
         let back =
             undo::aside::way_back(conn)?.ok_or_else(|| Error::refused("telegram.noWayBack"))?;
-        Ok((outcome, back))
+        Ok((made, back))
     })
 }
 
@@ -314,5 +324,30 @@ mod tests {
         assert!(accept(&conn, &message).is_err(), "once");
         undo::aside::undo(&conn, &back).unwrap();
         assert_eq!(versions(&conn), before);
+    }
+
+    /// Nothing an assistant proposes today is of this kind. The day something
+    /// is, one press on a phone does not do it.
+    #[test]
+    fn what_there_is_no_way_back_from_is_not_done() {
+        let (conn, profile, work) = workspace();
+        let chat = chat_on(&conn, &profile, Some(&work));
+        let before = versions(&conn);
+        let message = propose(&conn, &chat, "The light is out", version());
+        let done = revocably(&conn, |conn| {
+            proposal::apply(conn, &message, Overrides::default())?;
+            assert!(versions(conn) > before);
+            let made_up = crate::operation::Intent::new("made.up").in_profile(&profile);
+            crate::operation::record(conn, made_up)
+        });
+        assert_eq!(
+            done.unwrap_err().refusal().map(|refusal| refusal.code),
+            Some("telegram.noWayBack")
+        );
+        assert_eq!(versions(&conn), before);
+        assert!(
+            waits(&conn, &message).unwrap(),
+            "it can be kept at the desk"
+        );
     }
 }
