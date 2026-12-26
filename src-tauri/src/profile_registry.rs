@@ -106,7 +106,7 @@ pub struct ListedProfile {
 /// stand in the index, and an index read in the open vouches for nothing.
 pub fn source_of(address: &str) -> Result<Source> {
     let address = address.trim().trim_end_matches('/');
-    let refused = || Error::refused("profiles.badAddress").param("address", address);
+    let unread = || Error::refused("profiles.badAddress").param("address", address);
     if Path::new(address).is_absolute() {
         return Ok(Source::Folder(address.to_owned()));
     }
@@ -117,7 +117,7 @@ pub fn source_of(address: &str) -> Result<Source> {
             [owner, name, rest @ ..] if !owner.is_empty() && !name.is_empty() => {
                 (*owner, name.trim_end_matches(".git"), rest)
             }
-            _ => return Err(refused()),
+            _ => return Err(unread()),
         };
         let place = match rest {
             [] => "HEAD".to_owned(),
@@ -126,7 +126,7 @@ pub fn source_of(address: &str) -> Result<Source> {
                 place.extend(folder);
                 place.join("/")
             }
-            _ => return Err(refused()),
+            _ => return Err(unread()),
         };
         return Ok(Source::Url(format!(
             "https://raw.githubusercontent.com/{owner}/{name}/{place}"
@@ -136,7 +136,7 @@ pub fn source_of(address: &str) -> Result<Source> {
         Some(host) if host.contains('.') && !host.contains(char::is_whitespace) => {
             Ok(Source::Url(address.to_owned()))
         }
-        _ => Err(refused()),
+        _ => Err(unread()),
     }
 }
 
