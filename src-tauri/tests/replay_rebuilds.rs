@@ -1123,7 +1123,7 @@ fn the_notes_in_a_margin_rebuild() {
 fn which_of_two_is_stronger_rebuilds() {
     use kilna_lib::pairing::{NewPairing, Stronger};
 
-    let mut source = workspace();
+    let source = workspace();
     let mut texts = Vec::new();
     for title in ["Harbour lights", "Lantern"] {
         let song = actions::work::create(
@@ -1157,7 +1157,7 @@ fn which_of_two_is_stronger_rebuilds() {
     }
     let last = undo::last(&source).unwrap().unwrap();
     assert_eq!(last.action, "undo.pairing.answer");
-    undo::undo(&mut source, &last.operation_id).unwrap();
+    undo::undo(&source, &last.operation_id).unwrap();
 
     let mut rebuilt = workspace();
     let report = replay::rebuild(&source, &mut rebuilt).unwrap();
