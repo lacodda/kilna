@@ -72,6 +72,7 @@ pub mod phrase;
 pub mod plan_import;
 pub mod playlist;
 pub mod plugin;
+pub mod plugin_check;
 pub mod profile;
 pub mod profile_registry;
 pub mod publication;
@@ -979,6 +980,8 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
             commands::studio::studio_link,
             commands::analytics::read_analytics,
             commands::analytics::keep_analytics,
+            commands::checks::work_checks,
+            commands::checks::run_check,
             commands::finds::read_through_plugin,
             commands::finds::survey_finds,
             commands::finds::bring_finds,

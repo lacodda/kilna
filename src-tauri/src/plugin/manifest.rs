@@ -364,6 +364,37 @@ pub struct Command {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub place: Option<Place>,
+    /// What of a work a `check` command looks at (v1.40, ADR 0218): it is run
+    /// when that changes, and not otherwise. Left out, the finished file.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub reads: Option<Vec<Reads>>,
+}
+
+/// A part of a work a checking command looks at.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
+#[serde(rename_all = "lowercase")]
+#[ts(rename = "CheckReads")]
+pub enum Reads {
+    /// The finished file.
+    File,
+    /// The cover chosen.
+    Cover,
+    /// The newest text of each role.
+    Text,
+    /// What it goes out under: the release's place, link and words.
+    Release,
+}
+
+impl Reads {
+    pub fn word(self) -> &'static str {
+        match self {
+            Self::File => "file",
+            Self::Cover => "cover",
+            Self::Text => "text",
+            Self::Release => "release",
+        }
+    }
 }
 
 /// What on this machine an importing or exporting command is about.
@@ -458,6 +489,10 @@ pub enum Target {
     /// Offered in Settings - Data (v1.40, ADR 0217): handed the works of the
     /// space, writes them where the person said.
     Export,
+    /// Run on a work before it goes out (v1.40, ADR 0218): handed what a
+    /// work's command is handed, and its `release`; answers with `checks`,
+    /// lines that stand on the checklist of the release.
+    Check,
 }
 
 impl Target {

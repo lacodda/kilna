@@ -219,7 +219,7 @@ A work kind may also say:
 | `folder` | string, optional | Where a work of this kind keeps its files on disk, under the media folder this machine names for the workspace (**Settings › Files**): `songs/{origin.title}`. See [A work's folder on disk](#a-works-folder-on-disk). Absent is no folder. Added in v0.93. |
 | `file` | string, optional | Which file in that folder a work of this kind is finished as - what a short is cut from, what a cutter made: `video/*.mp4`. See [A work's finished file](#a-works-finished-file). Absent is no rule: only a file chosen by hand. Added in v0.101. |
 | `excerpt` | boolean, optional | A work of this kind is a piece of what it is made from - Studio's short - rather than the whole of it. An excerpt never opens a song: a teaser out before the track leaves the track the [premiere](#what-a-release-goes-out-as). Absent is a whole work. Added in v0.100.1. |
-| `quiet` | object[], optional | What works of this kind are [not to be reminded of](/kilna/guides/planning-a-release/#not-being-reminded): items of the [checklist](#what-a-place-needs-before-it-goes-out), as `{"kind": "role", "key": "plot"}`, `{"kind": "score"}`, `{"kind": "cover"}` or `{"kind": "field", "key": "title"}`. The requirement stands; nothing chases it. Absent is every reminder. Added in v0.268. |
+| `quiet` | object[], optional | What works of this kind are [not to be reminded of](/kilna/guides/planning-a-release/#not-being-reminded): items of the [checklist](#what-a-place-needs-before-it-goes-out), as `{"kind": "role", "key": "plot"}`, `{"kind": "score"}`, `{"kind": "cover"}`, `{"kind": "field", "key": "title"}` or `{"kind": "check", "key": "kilna-plugin-sound"}`. The requirement stands; nothing chases it. Absent is every reminder. Added in v0.268. |
 
 The window's order of `work_kinds` is the order the **Make…** menu lists
 them in.
@@ -353,6 +353,7 @@ key and a label:
 | `links` | string[], optional | What an address of this place looks like, so a link pasted when a release is [marked released](/kilna/guides/planning-a-release/#marking-released) names the door it went out through: a host, and the start of a path where the host alone is shared - `youtube.com/shorts/`, `youtu.be`, `open.spotify.com`. A host matches itself and its subdomains (`youtube.com` holds `m.youtube.com`, never `notyoutube.com`). Refused at save with a scheme, a query or a host without a dot. Doors at one host share their links: a short handed back as `youtu.be/…` fits a door known by `youtube.com/shorts/` when another door of the profile is known by both hosts. |
 | `takes` | `video` or `audio`, optional | What the place is handed when a release is [put out by hand](/kilna/guides/planning-a-release/#putting-out-by-hand): the video, or the track - a streaming service takes the sound of a release whose finished file is a video. Absent is what the kind's [`file`](#a-works-finished-file) rule names; a kind with no rule hands over no file. Added in v0.180. |
 | `publisher` | string, optional | The [plugin](/kilna/guides/writing-a-plugin/#putting-releases-out) a release of this kind goes out through: its executable, such as `kilna-plugin-youtube`. The release then has a button that puts it out on the plugin's platform and keeps the link it comes back with. Absent is a place put out by hand. Chosen in Settings - Profile, under "Goes out through". Added in v0.224. |
+| `checked_by` | string[], optional | The [plugins](/kilna/guides/writing-a-plugin/#checking-a-work) a release of this kind waits for the word of, by their executables: `["kilna-plugin-sound"]`. Each is one of the [checklist](#what-a-place-needs-before-it-goes-out)'s items. Ticked in Settings - Profile, under "Checks". Added in v1.40. |
 
 A premiere lives or dies on its dynamics — the room is watching it live;
 the same video as an ordinary upload is carried by its fit to the track.
@@ -384,6 +385,7 @@ of the profile takes its requirement with it:
 | A score | the kind names `axes` | a score speaks for the work - a kind nobody judges asks for none |
 | A cover | the door's `requires_cover` | a cover is chosen for the work (a candidate is not one) |
 | A field written | the field's `required` | the field holds words: blanks, a list of commas or the field's own `suffix` alone are not words |
+| A plugin's word | the door's `checked_by` | the plugin has looked at the work and none of its lines is `bad` (v1.40) |
 
 The calendar's chips, the queue, the catalogue, the dashboard and the
 release's own block read one list in that order, so the first gap one screen

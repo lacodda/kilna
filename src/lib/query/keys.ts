@@ -174,6 +174,10 @@ export const keys = {
   /** The takes a plugin offered on a work (v0.231). Under the works'
    *  prefix: keeping one changes the work's fields and its finished file. */
   workTakes: (workId: string) => ['works', 'takes', workId] as const,
+  /** What the plugins said of a work before it goes out (v1.40), by the
+   *  commands asked. Under the work's own: another file, another text or
+   *  another word of its release may be what they looked at. */
+  workChecks: (workId: string, asked: unknown) => ['works', 'checks', workId, asked] as const,
   /** The boards of a work's conception (ADR 0065). Under the works' prefix:
    *  a card's place in the order follows the work's own changes. */
   boards: (workId: string) => ['works', 'boards', workId] as const,

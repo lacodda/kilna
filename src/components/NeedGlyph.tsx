@@ -1,4 +1,4 @@
-import { FileText, Gauge, Image, PenLine } from 'lucide-react'
+import { FileText, Gauge, Image, PenLine, ShieldCheck } from 'lucide-react'
 import type { Need } from '@/lib/api/types'
 
 /**
@@ -17,4 +17,5 @@ const GLYPH = {
   score: Gauge,
   cover: Image,
   field: PenLine,
+  check: ShieldCheck,
 } as const satisfies Record<Need['kind'], unknown>

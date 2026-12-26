@@ -19,6 +19,7 @@ pub mod boards;
 pub mod calibration;
 pub mod canon;
 pub mod channel_playlists;
+pub mod checks;
 pub mod cloud;
 pub mod cloud_copies;
 pub mod cloud_pictures;

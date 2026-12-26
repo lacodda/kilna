@@ -400,6 +400,21 @@ ready open on the same tab. The release's own row counts the gaps -
 _Missing: 2_ - and leaves naming them to the checklist under it; a pointer
 resting on the count reads the names.
 
+**Plugins look inside.** kilna knows that a cover is chosen; how loud the sound is, or
+whether the title is read when the cover is small, is for a
+[plugin](/kilna/guides/writing-a-plugin/#checking-a-work) to say (v1.40). With one that
+checks installed, the checklist is a list of lines, and what the plugin found stands
+among them with its name on the right: a tick, a doubt or a cross, why, and a button to
+the file or to more about it. A check runs by itself when what it looks at changes - a
+new render, another cover - and not at every glance: the answer is kept with the work,
+and an old line is dimmed until the new one comes. **Check again** asks every one now.
+**Who checks**, beside the list, has a switch for each.
+
+A cross from a plugin is said and holds nothing back. To have a place wait for it, tick
+the plugin under **Checks** in **Settings → Profile**, beside the versions, the picture
+and the fields: then the release is ready once the plugin has looked and found nothing
+bad. The calendar goes by the last answer.
+
 **The colour belongs to the deadline, not to the gap.** The same missing
 style prompt is a quiet grey note in the queue or a month out, amber inside a
 week, and red two days before the slot. What changed is not the work — it's

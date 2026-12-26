@@ -5,4 +5,4 @@
  * the versions, the score on the score, the cover on its tab, a field on
  * the release.
  */
-export type Need = { "kind": "role", key: string, } | { "kind": "score" } | { "kind": "cover" } | { "kind": "field", key: string, };
+export type Need = { "kind": "role", key: string, } | { "kind": "score" } | { "kind": "cover" } | { "kind": "field", key: string, } | { "kind": "check", key: string, };

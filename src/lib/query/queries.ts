@@ -82,6 +82,7 @@ import {
 } from '@/lib/api/cuts'
 import { workChanges } from '@/lib/api/undo'
 import { surveyFinds } from '@/lib/api/finds'
+import { workChecks } from '@/lib/api/checks'
 import { canExportPackage, logPath, surveyIntake, workspacePath } from '@/lib/api/data'
 import { dismissedFindings, listFocusNotes } from '@/lib/api/focus'
 import {
@@ -155,6 +156,7 @@ import { listDeletions } from '@/lib/api/trash'
 import { heldOriginals, picturesEstimate, picturesState } from '@/lib/api/pictures'
 import type {
   CardFilter,
+  CheckAsked,
   CommentFilter,
   MediaMoveRequest,
   IntakeRequest,
@@ -299,6 +301,15 @@ export const queries = {
     queryOptions({ queryKey: keys.trialBoard(workId), queryFn: () => trialBoard(workId) }),
   workTakes: (workId: string) =>
     queryOptions({ queryKey: keys.workTakes(workId), queryFn: () => workTakes(workId) }),
+  /** What the plugins said of a work, and whether it still holds. Looked at
+   *  again when the window comes back into focus, as the work's folder is: a
+   *  render finished meanwhile is another file. */
+  workChecks: (workId: string, asked: readonly CheckAsked[]) =>
+    queryOptions({
+      queryKey: keys.workChecks(workId, asked),
+      queryFn: () => workChecks(workId, asked),
+      refetchOnWindowFocus: 'always',
+    }),
   boards: (workId: string) =>
     queryOptions({ queryKey: keys.boards(workId), queryFn: () => workBoards(workId) }),
   frameView: (workId: string) =>

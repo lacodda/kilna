@@ -352,6 +352,10 @@ pub struct Outcome {
     /// stands there. What it could not read it says in `left`.
     #[serde(default)]
     pub found: Vec<Found>,
+    /// What a checking command says of the work (v1.40, ADR 0218), in the
+    /// order it is to be read.
+    #[serde(default)]
+    pub checks: Vec<crate::plugin_check::CheckLine>,
 }
 
 /// One result of several a command offers to choose from.

@@ -74,7 +74,9 @@ pub fn works_subject(conn: &Connection, place: Option<&str>) -> Result<Value> {
 /// - `short` - for a command on the Cuts tab of a work cut from another, what
 ///   it looks like and what its words are (v0.168);
 /// - `axes` - for a command on the Score tab, the axes to judge along, as the
-///   work's kind names them (v0.108).
+///   work's kind names them (v0.108);
+/// - `release` - for a command that checks the work before it goes out, what
+///   it goes out under (v1.40).
 ///
 /// A command on a trial (v0.231) is handed the experiment as a work's command
 /// is handed it, and beside it the `trial` - its text, what it moves, who to
@@ -88,7 +90,7 @@ pub fn subject(conn: &Connection, target: Target, id: &str) -> Result<Value> {
         Target::Trial => trial_subject(conn, id),
         // Of the space, not of a row: run by commands of their own.
         Target::Import | Target::Export => Err(Error::refused("plugin.notOnARow")),
-        Target::Work | Target::Cuts | Target::Score | Target::Cover => {
+        Target::Work | Target::Cuts | Target::Score | Target::Cover | Target::Check => {
             let found = work::get(conn, id)?.ok_or_else(|| Error::not_found("work", id))?;
             let config = crate::profile::config_for(conn, &found.profile_id)?;
             let mut value = serde_json::to_value(&found)?;
@@ -172,6 +174,14 @@ pub fn subject(conn: &Connection, target: Target, id: &str) -> Result<Value> {
                     object.insert(
                         "axes".into(),
                         serde_json::to_value(&config.vocabulary(&found.kind).axes)?,
+                    );
+                }
+                // What it goes out under, for a command that checks it before
+                // it does (v1.40).
+                if target == Target::Check {
+                    object.insert(
+                        "release".into(),
+                        serde_json::to_value(release::of_work(conn, id)?)?,
                     );
                 }
                 // What a picture generator draws from (v0.158): the cover's
@@ -372,8 +382,9 @@ pub fn keep(
             )?;
         }
         // A trial has no fields of its own to merge into: what a run on it
-        // offers waits on it as takes (v0.231).
-        Target::Trial | Target::Import | Target::Export => {}
+        // offers waits on it as takes (v0.231). A check changes nothing: what
+        // it says is kept beside the work, not in it (v1.40).
+        Target::Trial | Target::Import | Target::Export | Target::Check => {}
         Target::Work | Target::Cuts | Target::Score | Target::Cover => {
             // Only the plugin's own keys: a work's fields merge by key, so the
             // rest cannot be cleared and the undo takes back exactly what the

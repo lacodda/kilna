@@ -100,4 +100,52 @@ describe('the checklist of a door', () => {
     )
     expect(door(audio, 'youtube').requires).toEqual(['plot'])
   })
+
+  it('waits for a plugin where a box says so, and shows one that is gone (v1.40)', async () => {
+    const audio = workspace.profile.config.work_kinds[0]!
+    door(audio, 'youtube').checked_by = ['kilna-plugin-gone']
+    backend.answer('list_plugins', () => [
+      {
+        executable: 'kilna-plugin-sound',
+        path: 'C:/workspace/plugins/kilna-plugin-sound.exe',
+        usable: true,
+        reason: null,
+        enabled: true,
+        settings: {},
+        manifest: {
+          protocol_version: 1,
+          name: 'sound',
+          version: '0.1.0',
+          description: null,
+          descriptions: {},
+          commands: [
+            {
+              key: 'loudness',
+              label: 'Sound',
+              labels: {},
+              description: null,
+              descriptions: {},
+              target: 'check',
+            },
+          ],
+          settings: [],
+        },
+      },
+    ])
+    const { client } = renderApp('/settings/profile')
+    await settled(client)
+    await openProfilePart('Audio')
+
+    const youtube = await doorBlock('YouTube')
+    const gone = within(youtube).getByRole('checkbox', { name: 'gone' })
+    expect(gone).toBeChecked()
+    fireEvent.click(within(youtube).getByRole('checkbox', { name: 'Sound' }))
+    fireEvent.click(gone)
+    fireEvent.click(within(bar()!).getByRole('button', { name: en.editor.save }))
+    await settled(client)
+
+    const [saved] = backend.argsOf('update_profile_config')
+    const kept = (saved!.config as ProfileConfig).work_kinds.find((kind) => kind.key === 'audio')!
+    expect(door(kept, 'youtube').checked_by).toEqual(['kilna-plugin-sound'])
+  })
 })

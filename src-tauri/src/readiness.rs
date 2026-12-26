@@ -67,6 +67,10 @@ pub enum Need {
     Cover,
     /// Something written under this field of the release.
     Field { key: String },
+    /// A plugin that looked at the work and found nothing bad (v1.40, ADR
+    /// 0218). One that is not here any more can never be met, and is said by
+    /// its name, as a role is.
+    Check { key: String },
 }
 
 /// What is true of one release and its work, gathered by the caller - the
@@ -82,6 +86,8 @@ pub struct Facts<'a> {
     pub meta: &'a Map<String, Value>,
     /// It stands in a playlist the space keeps.
     pub listed: bool,
+    /// The plugins that looked at the work and found nothing bad.
+    pub passed: &'a BTreeSet<String>,
 }
 
 /// Judge one release from the facts already in hand.
@@ -139,6 +145,16 @@ pub fn assess(config: &ProfileConfig, work_kind: &str, kind: &str, facts: &Facts
                 },
             });
         }
+    }
+
+    for plugin in door.map(|door| &door.checked_by).into_iter().flatten() {
+        checks.push(Check {
+            need: Need::Check {
+                key: plugin.clone(),
+            },
+            quiet: false,
+            done: facts.passed.contains(plugin),
+        });
     }
 
     for check in &mut checks {
@@ -277,6 +293,7 @@ mod tests {
                 cover: false,
                 meta: &meta,
                 listed: false,
+                passed: &BTreeSet::new(),
             },
         )
     }
@@ -428,6 +445,7 @@ mod tests {
                 cover: false,
                 meta: &meta,
                 listed: false,
+                passed: &BTreeSet::new(),
             },
         );
 
@@ -454,6 +472,7 @@ mod tests {
                 cover: true,
                 meta: written.as_object().unwrap(),
                 listed: false,
+                passed: &BTreeSet::new(),
             },
         );
         assert!(full.ready, "{:?}", listed(&full));
@@ -477,6 +496,7 @@ mod tests {
                     cover: true,
                     meta: meta.as_object().unwrap(),
                     listed: false,
+                    passed: &BTreeSet::new(),
                 },
             )
             .missing()
@@ -629,5 +649,48 @@ mod tests {
         )
         .unwrap()
         .id
+    }
+
+    /// A plugin's word is asked for by the place, last on its list; what a
+    /// plugin nobody asked for found is not on it at all.
+    #[test]
+    fn a_place_may_ask_for_a_plugins_word() {
+        let mut config = config();
+        for door in config
+            .work_kinds
+            .iter_mut()
+            .flat_map(|kind| &mut kind.release_kinds)
+        {
+            if door.key == "teaser" {
+                door.checked_by = vec!["kilna-plugin-sound".into()];
+            }
+        }
+        let (roles, meta) = (roles(&[]), Map::new());
+        let by = |plugins: &[&str]| {
+            let passed = plugins.iter().map(|one| (*one).to_owned()).collect();
+            assess(
+                &config,
+                "song",
+                "teaser",
+                &Facts {
+                    roles: &roles,
+                    scored: true,
+                    cover: false,
+                    meta: &meta,
+                    listed: false,
+                    passed: &passed,
+                },
+            )
+        };
+        let sound = Need::Check {
+            key: "kilna-plugin-sound".into(),
+        };
+        let waits = by(&["kilna-plugin-rights"]);
+        assert_eq!(
+            listed(&waits),
+            [(Need::Score, true), (sound.clone(), false)]
+        );
+        assert!(!waits.ready);
+        assert!(by(&["kilna-plugin-sound"]).ready);
     }
 }

@@ -615,6 +615,12 @@ pub const MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../migrations/0099_profile_type.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 100,
+        name: "plugin_check",
+        sql: include_str!("../../migrations/0100_plugin_check.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The steps of the application's own database (`app.db`, ADR 0077): what

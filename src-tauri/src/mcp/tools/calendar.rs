@@ -251,6 +251,7 @@ fn told_short(one: &release::ScheduledRelease) -> Value {
                 Need::Score => "score".into(),
                 Need::Cover => "cover".into(),
                 Need::Field { key } => format!("field: {key}"),
+                Need::Check { key } => format!("check: {key}"),
             })
             .collect()
     };

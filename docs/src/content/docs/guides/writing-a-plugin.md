@@ -76,11 +76,12 @@ on a trial of an [experiment's board](/kilna/guides/the-lab/), where a
 generator makes what the trial is heard by - see
 [Takes to choose from](#takes-to-choose-from). Since v1.40 `"import"` and
 `"export"` are offered in **Settings → Data** - see [Bringing in](#bringing-in) and
-[Taking out](#taking-out).
+[Taking out](#taking-out) - and `"check"` speaks on the checklist of a release - see
+[Checking a work](#checking-a-work).
 
 A command whose target kilna does not know is left out, and the rest of the plugin
 works. A kilna before v1.40 cannot read a manifest that names a target it does not
-know, so a plugin with an `import` or an `export` command needs v1.40 or later.
+know, so a plugin with an `import`, an `export` or a `check` command needs v1.40 or later.
 
 `timeout` is how many seconds the command may run - see
 [How long a plugin may take](#how-long-a-plugin-may-take). `"batch": true`
@@ -373,6 +374,59 @@ A plugin need not change anything to be run in a batch: the progress lines it
 writes for a single run are what the batch shows beside its work. Since
 v0.231 the takes a run offers wait on its work, to be kept there one by one;
 a batch used to drop them.
+
+## Checking a work
+
+A `check` command (v1.40) looks at a work before it goes out and says what it finds. Its
+lines stand on the [checklist](/kilna/guides/planning-a-release/#ready-marks) of the
+work's release, each with the plugin's name.
+
+```jsonc
+{
+  "key": "loudness",
+  "label": "Sound",
+  "description": "loudness, silence",
+  "target": "check",
+  "reads": ["file"],
+}
+```
+
+It is handed what a [`work` command](#running-a-command-run) is, and `release` - the
+place, the link and the words the work goes out under, or `null`. It answers with
+`checks`, in the order they are to be read:
+
+```jsonc
+{
+  "checks": [
+    { "title": "Loudness −14.2 LUFS", "verdict": "ok", "detail": "within −15…−13" },
+    { "title": "4.1 s of silence at the end", "verdict": "bad" },
+    {
+      "title": "The music is known to the platform",
+      "verdict": "warn",
+      "detail": "1:12-1:31",
+      "url": "https://…",
+    },
+  ],
+}
+```
+
+- `verdict` is `ok`, `warn` or `bad`. `title` says what was found, not what was looked
+  for; `detail` how much, or why. Both are yours to word in the window's language.
+- `url` puts **More** on the line. Without one, a `warn` or a `bad` line of a command
+  that reads the file has **Open the file**.
+- No lines at all is a fine answer: there was nothing to say.
+
+**`reads` is when it runs**: any of `file` - the finished file, and what is meant when it
+is left out - `cover`, `text` and `release`. The answer is kept, and the command is run
+again only when something of that changes, when the plugin has another version or another
+setting, or when the person presses **Check again**. Where there is nothing of it yet, it
+is not run. A failure is kept as an answer is; one whose outcome says
+`"stop": "signed_out"`, `"quota"` or `"unreachable"` is not, and is tried again when the
+card is next opened.
+
+What a check says holds nothing back. A profile may ask for it - see
+[what a place needs](/kilna/reference/profile-document/#what-a-place-needs-before-it-goes-out) -
+and then a `bad` line, or no answer yet, keeps the release from reading as ready.
 
 ## Bringing in
 

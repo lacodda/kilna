@@ -102,6 +102,13 @@ pub struct ReleaseKind {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[ts(optional)]
     pub publisher: Option<String>,
+    /// The plugins a release of this kind does not go out without a word from
+    /// (v1.40, ADR 0218), by their executables: `kilna-plugin-sound`. One that
+    /// found nothing bad in the work is one item of the checklist met. What
+    /// the others find is said and holds nothing back.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[ts(optional, as = "Option<Vec<String>>")]
+    pub checked_by: Vec<String>,
 }
 
 /// The file a place is handed, for a door that says it itself.
@@ -669,6 +676,7 @@ impl ReleaseKind {
             links: Vec::new(),
             takes: None,
             publisher: None,
+            checked_by: Vec::new(),
         }
     }
 

@@ -105,4 +105,11 @@ takes?: DoorFile | null,
  * and the plugin the platform. Absent is a place the person puts out by
  * hand.
  */
-publisher?: string, };
+publisher?: string, 
+/**
+ * The plugins a release of this kind does not go out without a word from
+ * (v1.40, ADR 0218), by their executables: `kilna-plugin-sound`. One that
+ * found nothing bad in the work is one item of the checklist met. What
+ * the others find is said and holds nothing back.
+ */
+checked_by?: Array<string>, };

@@ -520,7 +520,8 @@ fn run_on_row(
         | Target::Score
         | Target::Cover
         | Target::Import
-        | Target::Export => Vec::new(),
+        | Target::Export
+        | Target::Check => Vec::new(),
     };
     let files = if target.is_work() && target != Target::Cover {
         actions::plugin::own_names(&state.conn(), id, outcome.files)?
