@@ -1,4 +1,4 @@
-import i18n, { type FormatterModule } from 'i18next'
+import i18n, { type FormatterModule, type PostProcessorModule } from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { isLabelMap, resolveLabel } from '@/lib/label'
 import en from './locales/en.json'
@@ -44,8 +44,22 @@ const labels: FormatterModule = {
   },
 }
 
+/*
+ * A sentence ends once. A value set at its end may bring a full stop of its
+ * own - a Russian day is `5 янв. 2027 г.`, an English one may end in `a.m.` -
+ * and the sentence's stop after it made two (v1.40). An ellipsis typed as
+ * three, and the `..` of a path, stay as they are.
+ */
+const oneStop: PostProcessorModule = {
+  type: 'postProcessor',
+  name: 'oneStop',
+  process: (said: unknown) =>
+    typeof said === 'string' ? said.replace(/(?<=[^.\s/\\])\.\.(?=\s|$)/g, '.') : said,
+} as PostProcessorModule
+
 void i18n
   .use(labels)
+  .use(oneStop)
   .use(initReactI18next)
   .init({
     resources,
@@ -54,6 +68,7 @@ void i18n
     lng: 'en',
     fallbackLng: false,
     interpolation: { escapeValue: false, alwaysFormat: true },
+    postProcess: ['oneStop'],
   })
 
 export default i18n
