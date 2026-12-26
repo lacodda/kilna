@@ -53,6 +53,7 @@ or the key goes nowhere, the sequence is dropped and nothing happens — a forgo
 | `PageUp` | On the calendar: the month before, or the week before in the week view |
 | `PageDown` | On the calendar: the month after, or the week after |
 | `Home` | On the calendar: today |
+| `E` | On a work's Versions: write in the open text; `Esc` puts the pen down |
 | `A` | On Proposals: accept what is ticked |
 | `D` | On Proposals: turn it down |
 | `J`, `K` | On Proposals: the next one, the one before |

@@ -108,6 +108,17 @@ describe('the Versions tab', () => {
     expect(await screen.findByRole('textbox', { name: en.versions.edit })).toBeInTheDocument()
   })
 
+  it('writes on E from the list too, and not from inside a menu', async () => {
+    const { main } = await openVersions()
+    fireEvent.click(main.querySelector('li button[aria-haspopup="menu"]')!)
+    const item = await screen.findByRole('menuitem', { name: en.versions.editThis })
+    fireEvent.keyDown(item, { key: 'e', code: 'KeyE' })
+    expect(editBox()).toBeNull()
+
+    fireEvent.keyDown(document.body, { key: 'e', code: 'KeyE' })
+    expect(await screen.findByRole('textbox', { name: en.versions.edit })).toBeInTheDocument()
+  })
+
   it('puts the text over the whole window, and back on Escape', async () => {
     const { main } = await openVersions()
     fireEvent.click(within(main).getByRole('button', { name: en.versions.expand }))

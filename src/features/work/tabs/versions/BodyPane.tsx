@@ -32,6 +32,7 @@ import {
 import { cleanText } from '@/lib/api/register'
 import type { Composition, LineRun, StressNote, TextCheck } from '@/lib/api/types'
 import { PHRASE_MARK, phraseAt, replaceUnknown } from '@/lib/phrases'
+import { useCommands } from '@/components/ui/commands'
 import { isTypingTarget } from '@/components/ui/shortcut'
 import { queries } from '@/lib/query/queries'
 import { strictnessStatus, termMark } from '@/lib/register'
@@ -447,6 +448,26 @@ export function BodyPane({
     const start = before.reduce((sum, one) => sum + one.length + 1, 0)
     reveal(start, start + (text.split('\n')[line]?.length ?? 0))
   }
+
+  // `E` wherever the focus is on the tab (v1.38): it was heard in the panel
+  // alone, and did nothing after a version was picked in the list. A pane
+  // beside the text takes the key only while the focus is in it.
+  useCommands(
+    onClose === undefined
+      ? [
+          {
+            id: 'version-edit',
+            label: t('keys.action.editText'),
+            group: t('versions.title'),
+            icon: <PenLine aria-hidden />,
+            keys: 'E',
+            run: () => {
+              if (reading === 'view' && body !== null) write()
+            },
+          },
+        ]
+      : [],
+  )
 
   // `E`, anywhere in the panel but a field, starts writing; so does Enter,
   // on the text rather than on a button (where Enter presses the button).
