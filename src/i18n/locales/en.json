@@ -4074,6 +4074,8 @@
     "asset.markCandidates": "marking pictures as cover candidates",
     "gesture": {
       "takeIn": "keeping what was sent from the phone",
+      "moveNote": "moving a note to another space",
+      "promoteNote": "a note made a work",
       "restoreCuts": "the stretches brought back to how they stood",
       "fillRelease": "filling a release from the assistant's answer",
       "writeReleaseFields": "writing the fields of several releases",
@@ -5770,6 +5772,7 @@
       "versionNotOfWork": "Version “{{version}}” does not belong to work “{{work}}”."
     },
     "task": {
+      "noReplyAction": "This craft has no action that drafts replies.",
       "wrongKindForAction": "“{{action}}” is not an action for a {{kind}}.",
       "needsScene": "“{{action}}” is about a scene: start it from one.",
       "isStyleAction": "“{{action}}” is about a style, not a work: start it from the dictionary.",
@@ -6240,7 +6243,7 @@
       "notRecorded": "The link was not kept: {{reason}}",
       "readElsewhere": "Another space was opened while the plugin read, so what it read was not kept. Read it again.",
       "notPosted": "{{plugin}} did not say the answer was posted. Look under the comment before posting it again.",
-      "postedElsewhere": "The answer is posted, but another space was opened meanwhile. The next read of the comments marks it posted.",
+      "postedUnmarked": "The answer is posted, but could not be marked so here. The next read of the comments marks it.",
       "nothingChosen": "Nothing was chosen to put up."
     },
     "take": {
@@ -6314,6 +6317,7 @@
       "notBound": "The bot answers nobody yet: send it the code first.",
       "newer": "The bot's database was written by a newer kilna. Nothing was changed.",
       "noWayBack": "This one could not be taken back afterwards, so it is accepted only in kilna.",
+      "noteTied": "The note is about a work of its space and stays with it.",
       "failed": "The Telegram bot could not do it: {{cause}}"
     }
   },
@@ -10267,7 +10271,7 @@
       "goes": "It is put into the notes of",
       "which": "The space for what you send",
       "open": "The one that is open",
-      "hint": "The bot names the space each time.",
+      "hint": "The bot names the space each time, and what was sent can be moved to another under its answer.",
       "failed": "Could not change the space."
     },
     "sources": {

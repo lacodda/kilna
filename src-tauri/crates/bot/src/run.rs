@@ -63,6 +63,9 @@ impl Drop for Running {
 }
 
 fn listen(bot: &Bot) {
+    if let Err(error) = bot.pick_up() {
+        bot.log(&format!("what was cut off was not picked up: {error}"));
+    }
     let mut introduced = false;
     let mut pause = Duration::ZERO;
     while !bot.gate.is_closed() {

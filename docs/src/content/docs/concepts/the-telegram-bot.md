@@ -12,8 +12,11 @@ from the desk. How to set it up is in
 - **Brings the notices of kilna**, with buttons for what can be done about each
   from a phone. What the quiet hours held comes as one message.
 - **Lets you accept or reject** what the assistant proposed.
+- **Answers a comment for you**: brings a draft to choose, and publishes it after
+  a second question.
 - **Keeps what you send it** in the notes of the space chosen in the settings:
-  text and a voice message as a note, a picture as a file with a note.
+  text and a voice message as a note, a picture as a file with a note. From there
+  it can become a work or go to another space.
 - **Answers two questions** by two buttons: what goes out this week, and what
   is in work.
 - **Keeps what it could not send** and sends it when it can.
@@ -22,7 +25,8 @@ from the desk. How to set it up is in
 
 - **It does not edit texts.** That is work for the window.
 - **It does nothing on one press that cannot be taken back.** An accepted
-  proposal can be undone.
+  proposal can be undone. An answer to a comment cannot, so it goes out only
+  after a separate question that shows what will be published.
 - **It does not guess** whether you asked or noted: free text is always a note.
 - **It talks to nobody but you.** Anyone else who writes to it is not answered.
 

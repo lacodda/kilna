@@ -178,7 +178,12 @@ impl<'a> Says<'a> {
     }
 
     /// One comment, whole enough to know whether it is to be answered now.
-    pub fn comment_card(&self, comment: &HeardComment, space: Option<&str>) -> Card {
+    pub fn comment_card(
+        &self,
+        comment: &HeardComment,
+        space: Option<&str>,
+        is_answerable: bool,
+    ) -> Card {
         let author = comment
             .author
             .clone()
@@ -190,8 +195,13 @@ impl<'a> Says<'a> {
             ),
             None => self.say_of("outside.comment", &[("author", author.into())]),
         };
-        Card::titled(title, lines([Some(&piece(&comment.body)), space]))
-            .link(self.bot.say(Word::OpenPage), comment.url.as_deref())
+        let card = Card::titled(title, lines([Some(&piece(&comment.body)), space]));
+        let card = if is_answerable {
+            card.button(self.bot.say(Word::Reply), super::reply::ANSWER)
+        } else {
+            card
+        };
+        card.link(self.bot.say(Word::OpenPage), comment.url.as_deref())
             .later(self.bot)
     }
 
@@ -371,10 +381,10 @@ mod tests {
             url: Some("https://example.com/c1".into()),
             picture: None,
         };
-        let card = Says::of("en").comment_card(&comment, None);
+        let card = Says::of("en").comment_card(&comment, None, true);
         assert_eq!(card.title.as_deref(), Some("Somebody on “Night Ferry”"));
         assert!(card.text.chars().count() <= PIECE + 1 && card.text.ends_with("word…"));
         let labels: Vec<_> = card.buttons.iter().map(|one| one.label.as_str()).collect();
-        assert_eq!(labels, ["Open page", "In an hour"]);
+        assert_eq!(labels, ["Reply", "Open page", "In an hour"]);
     }
 }

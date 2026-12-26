@@ -85,6 +85,27 @@ impl Bot {
         self.store.is_told(mark)
     }
 
+    /// A message as it should read, while it is remembered.
+    pub fn card(&self, message: i64) -> Result<Option<Card>> {
+        Ok(self.store.message(message)?.map(|kept| kept.card))
+    }
+
+    /// Have a message read otherwise from here on.
+    pub fn settle(&self, message: i64, card: &Card) -> Result<()> {
+        self.store.rewrite(message, card)?;
+        self.gate.ring();
+        Ok(())
+    }
+
+    /// Say of what was being done when the program ended that it was cut off:
+    /// a message does not say for ever that something is under way.
+    pub fn pick_up(&self) -> Result<()> {
+        for kept in self.store.going()? {
+            self.settle(kept.id, &self.desk.cut_off(&kept.card))?;
+        }
+        Ok(())
+    }
+
     pub(crate) fn log(&self, line: &str) {
         self.desk.log(line);
     }
@@ -307,10 +328,15 @@ impl Bot {
                 Ok((left == 0).then(|| language.say(Word::AllDealtWith)))
             }
             Does::Press(key) => {
-                let turn = self.desk.press(&kept.card, key)?;
+                let turn = self.desk.press(kept.id, &kept.card, key)?;
                 if let Some(card) = turn.card {
-                    self.store.rewrite(kept.id, &card)?;
-                    self.gate.ring();
+                    self.settle(kept.id, &card)?;
+                    if card.is_going {
+                        self.desk.begin(kept.id, &card);
+                    }
+                }
+                if let Some(card) = turn.also {
+                    self.put(kept.chat, &card)?;
                 }
                 Ok(turn.told)
             }

@@ -1065,6 +1065,21 @@ fn comment_action<'a>(
     Ok(template)
 }
 
+/// The action the craft of this space drafts replies by, if it has one.
+pub fn reply_action(conn: &Connection) -> Result<Option<String>> {
+    let Some(profile) = crate::profile::active(conn)? else {
+        return Ok(None);
+    };
+    Ok(profile
+        .config
+        .prompts
+        .iter()
+        .find(|one| {
+            one.sends() && one.scope() == Scope::Comment && one.produces() == Produces::Reply
+        })
+        .map(|one| one.key.clone()))
+}
+
 /// The name of a window's language for a prompt: `ru` is Russian. English
 /// when the window said none.
 pub fn language_name(code: Option<&str>) -> String {

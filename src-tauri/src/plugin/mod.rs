@@ -787,7 +787,7 @@ pub fn merge_meta(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use serde_json::json;
 
     use super::*;
@@ -1099,7 +1099,7 @@ mod tests {
     ///
     /// A batch file on Windows, a shell script elsewhere: the point of the
     /// convention is that a plugin is any executable, not a Rust artefact.
-    fn fake_plugin(dir: &Path, name: &str, manifest: &str) -> PathBuf {
+    pub(crate) fn fake_plugin(dir: &Path, name: &str, manifest: &str) -> PathBuf {
         let plugins = dir.join("plugins");
         std::fs::create_dir_all(&plugins).unwrap();
 

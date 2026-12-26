@@ -274,6 +274,71 @@ words! {
     }
     AndMore { "... and {count} more|... and {count} more", "... и ещё {count}|... и ещё {count}|... и ещё {count}" }
     OneByOne { "Show one by one", "Показать по одному" }
+    /// Under a comment: to be given a draft of an answer to it.
+    Reply { "Reply", "Ответить" }
+    /// Over the chat, while there is no draft yet.
+    Drafting {
+        "The assistant is drafting a reply. It will come here.",
+        "Ассистент пишет черновик ответа. Он придёт сюда."
+    }
+    NotDrafted {
+        "The reply was not drafted. What went wrong is in its chat in kilna.",
+        "Черновик ответа не написан. Что пошло не так, видно в его чате в kilna."
+    }
+    /// The comment an answer is to.
+    Quoted { "{author}: “{text}”", "{author}: «{text}»" }
+    /// To whoever asks for a draft in a space the assistant does not work in
+    /// now.
+    DraftedInTheOpenSpace {
+        "The assistant drafts replies in the space that is open in kilna. Open “{space}” there first.",
+        "Ассистент пишет ответы в том пространстве, что открыто в kilna. Сначала откройте там «{space}»."
+    }
+    Draft { "Draft of a reply", "Черновик ответа" }
+    DraftOf {
+        "Draft of a reply · variant {n} of {all}",
+        "Черновик ответа · вариант {n} из {all}"
+    }
+    Another { "Another variant", "Другой вариант" }
+    ReplyOn { "Reply on {service}", "Ответить на {service}" }
+    /// The second question, before what cannot be taken back.
+    MayPublish { "Publish the reply on {service}?", "Опубликовать ответ на {service}?" }
+    PublishedForGood {
+        "Everyone will see it, and kilna cannot take it back.",
+        "Его увидят все, вернуть из kilna нельзя."
+    }
+    Publish { "Publish", "Опубликовать" }
+    Cancel { "Cancel", "Отмена" }
+    Cancelled { "Not published.", "Не опубликовано." }
+    Publishing { "Publishing…", "Публикую…" }
+    Published { "Published on {service}.", "Опубликовано на {service}." }
+    NotPublished { "Not published. {why}", "Не опубликовано. {why}" }
+    /// To a publication kilna ended in the middle of.
+    PublishCutOff {
+        "kilna was closed before it heard whether the reply went out. Look at the page before you press again.",
+        "kilna закрылась раньше, чем узнала, вышел ли ответ. Прежде чем нажать снова, посмотрите страницу."
+    }
+    /// Under a note kept.
+    MakeWork { "Make it a work", "Сделать произведением" }
+    BecameWork {
+        "The note of “{space}” became the work “{title}”.",
+        "Заметка пространства «{space}» стала произведением «{title}»."
+    }
+    ToAnotherSpace { "To another space", "В другое пространство" }
+    PictureIn { "The picture is in “{space}”.", "Картинка - в пространстве «{space}»." }
+    /// Under a picture kept, with the spaces it could go to.
+    MoveIt { "Move it?", "Перенести?" }
+    /// The same of a text.
+    MoveWhere { "Which space is it for?", "В какое пространство?" }
+    LeaveIt { "Leave it", "Оставить" }
+    OtherSpace { "Another", "Другое" }
+    MovedTo {
+        "Moved: it is in the notes of “{space}”.",
+        "Перенёс: лежит в заметках пространства «{space}»."
+    }
+    FileMovedTo {
+        "Moved: the file is with a note of “{space}”.",
+        "Перенёс: файл лежит при заметке в пространстве «{space}»."
+    }
     /// Over the chat, when a digest is opened and nothing of it is left.
     AllDealtWith {
         "All of it has been dealt with already.",
@@ -313,9 +378,15 @@ mod tests {
             for language in Language::ALL {
                 let said = word.said(language);
                 assert_eq!(names(said), names(english), "{word:?} in {language:?}");
+                // One that is all values and marks is in no language.
+                let mut in_values = false;
+                let has_words = said.chars().any(|c| {
+                    in_values = c == '{' || in_values && c != '}';
+                    !in_values && c.is_alphabetic()
+                });
                 assert_eq!(
                     is_cyrillic(said),
-                    language == Language::Russian,
+                    has_words && language == Language::Russian,
                     "{word:?} in {language:?}"
                 );
                 let forms = said.split('|').count();

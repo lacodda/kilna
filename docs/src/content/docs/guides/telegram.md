@@ -49,6 +49,29 @@ What you answered in the window meanwhile is not asked again: a message still
 waiting is not sent, and a button of one already sent says that kilna has the
 answer.
 
+### Answering a comment
+
+**Reply** under a [comment](/kilna/guides/comments/) brings a draft of an
+answer: the one that waits for you already, or one the assistant writes now - it
+comes in a minute or two. The draft is whole, under the comment it is to.
+
+- **Another variant** shows the next of the drafts, and after the last the first
+  again.
+- **Reply on YouTube** - or whichever platform the comment came from - does not
+  publish yet. It brings a second message with the words that will go out and
+  the question whether to publish them: everyone will see the answer, and kilna
+  cannot take it back. Only **Publish** in that message sends it.
+- **Reject** puts the draft away, and **Undo** brings it back.
+
+What goes out is what the question shows, by the same plugin and into the same
+history as from the window. If it could not be published, the bot says why, and
+the question stays to be answered again.
+
+The assistant drafts in the space that is open in kilna. Where no plugin can put
+an answer up, the draft has **Accept** instead: it is kept with the comment for
+you to post by hand. An answer longer than 2,000 characters is published from the
+window.
+
 ## When it is quiet
 
 **Quiet hours** are the ones of **Settings → General**, for the window and the
@@ -68,8 +91,16 @@ network that is not there. **Send now** does not wait for the morning.
   text.
 
 It lands in the notes of the space chosen in **What you send** - the one that is
-open, unless you choose another - and the answer names the space. **Undo** under
-the answer puts the note into the trash.
+open, unless you choose another - and the answer names the space. Under it:
+
+- **Make it a work** - the note becomes a work of the first kind your space has,
+  called by its first line, as in [the window](/kilna/guides/notes/).
+- **To another space** - the note goes there with its files. Under a picture the
+  other space is offered at once.
+- **Undo** takes back the last of these, and at the end puts the note into the
+  trash.
+
+The window shows what came from the phone as soon as it is there.
 
 Two buttons stand under the chat, and they are the questions the bot
 understands: **What goes out this week** and **What is in work**.

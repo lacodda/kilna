@@ -2,7 +2,7 @@ use std::time::Duration;
 
 use super::*;
 use crate::api::Fault;
-use crate::fake::{NOW, OWNER, Stand, message};
+use crate::fake::{NOW, OWNER, Stand, data, message};
 use crate::words::Language;
 
 const STRANGER: i64 = 42;
@@ -270,4 +270,103 @@ fn the_buttons_come_with_the_welcome_and_the_commands_with_the_start() {
     let commands = stand.api.commands.lock().unwrap();
     let names: Vec<_> = commands.iter().map(|one| one.name).collect();
     assert_eq!(names, ["week", "work"]);
+}
+
+/// A press can ask before it does: the question is a message of its own, away
+/// from where the finger is.
+#[test]
+fn a_press_may_ask_in_another_message() {
+    let stand = Stand::bound();
+    let draft = Card::text("Thank you!").button("Send", "sure");
+    stand.bot.tell(None, &draft).unwrap();
+    stand.speaks();
+    let (_, sent) = stand.api.sent.lock().unwrap().remove(0);
+    stand.presses(OWNER, &data(&sent, "Send"));
+    stand.speaks();
+    assert_eq!(said(&stand), ["Sure?"]);
+    assert!(
+        stand.api.edited.lock().unwrap().is_empty(),
+        "the first stands as it stood"
+    );
+}
+
+/// What goes out into the world goes out once: the press that sets it going is
+/// given again when the bot dies in the middle, and finds no button.
+#[test]
+fn what_is_set_going_is_set_going_once() {
+    let stand = Stand::bound();
+    let asks = Card::text("Sure?").button("Go", "go").button("No", "no");
+    stand.bot.tell(None, &asks).unwrap();
+    stand.speaks();
+    let (_, sent) = stand.api.sent.lock().unwrap().remove(0);
+    let go = data(&sent, "Go");
+    stand.presses(OWNER, &go);
+    let begun = stand.desk.begun.lock().unwrap().clone();
+    assert_eq!(begun.len(), 1);
+    let (message, card) = &begun[0];
+    assert!(card.is_going && card.buttons.is_empty());
+    assert_eq!(
+        stand.bot.card(*message).unwrap().as_ref(),
+        Some(card),
+        "it is kept so before it is begun"
+    );
+
+    let again = stand.presses(OWNER, &go);
+    assert_eq!(
+        again,
+        Some(Some("This button no longer does anything.".into()))
+    );
+    assert_eq!(stand.desk.begun.lock().unwrap().len(), 1);
+
+    let done = card.clone().done().noted("Done.");
+    stand.bot.settle(*message, &done).unwrap();
+    stand.speaks();
+    let edited = stand.api.edited.lock().unwrap();
+    assert_eq!(edited.last().unwrap().1.text, "Sure?\n\nDone.");
+}
+
+#[test]
+fn what_the_end_of_the_program_cut_off_says_so_when_it_starts() {
+    let stand = Stand::bound();
+    let asks = Card::text("Sure?").button("Go", "go");
+    stand.bot.tell(None, &asks).unwrap();
+    stand.bot.tell(None, &Card::text("Another")).unwrap();
+    stand.speaks();
+    let (_, sent) = stand.api.sent.lock().unwrap().remove(0);
+    stand.presses(OWNER, &data(&sent, "Go"));
+
+    let after = Stand::over(std::sync::Arc::clone(&stand.store));
+    after.bot.pick_up().unwrap();
+    after.speaks();
+    let read = |stand: &Stand| {
+        let edited = stand.api.edited.lock().unwrap();
+        edited
+            .iter()
+            .map(|(_, message)| message.text.clone())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(read(&after), ["Sure?\n\nCut off."]);
+    after.bot.pick_up().unwrap();
+    after.speaks();
+    assert_eq!(read(&after).len(), 1, "it is said once");
+}
+
+/// What a person asked for comes at night too, and is not told a second time as
+/// a notice.
+#[test]
+fn what_was_asked_for_comes_in_the_quiet_hours() {
+    let stand = Stand::bound();
+    stand
+        .desk
+        .quiet
+        .store(true, std::sync::atomic::Ordering::SeqCst);
+    let things = [("draft", "2")];
+    stand
+        .bot
+        .tell_new(&[("other", "1")], &Card::text("Not now"))
+        .unwrap();
+    assert!(stand.bot.answer_new(&things, &Card::text("Here")).unwrap());
+    stand.speaks();
+    assert_eq!(said(&stand), ["Here"]);
+    assert!(!stand.bot.tell_new(&things, &Card::text("Here")).unwrap());
 }

@@ -387,3 +387,123 @@ fn a_comment_is_filed_under_its_channel_and_a_reckoned_day_keeps_the_persons() {
     );
     assert_eq!(read_from(&conn, &profile_id, "t4").channel, "Morning Show");
 }
+
+/// A kilna on the disk, with a plugin that answers comments and a comment it
+/// read, answered here in words.
+fn answering() -> (tempfile::TempDir, AppState, String) {
+    let dir = tempfile::tempdir().unwrap();
+    let state = AppState::start(dir.path(), None).unwrap();
+    let manifest = r#"{"protocol_version":1,"name":"test","version":"0.1.0","commands":[],
+        "publish":{"service":"Made-up","offers":["reply"]}}"#;
+    crate::plugin::tests::fake_plugin(dir.path(), PLUGIN, manifest);
+    let id = {
+        let conn = state.conn();
+        let made = actions::comment::create(
+            &conn,
+            NewComment {
+                channel: "Harbour".into(),
+                body: "Where are the words?".into(),
+                ..NewComment::default()
+            },
+        )
+        .unwrap();
+        conn.execute(
+            "UPDATE comment SET source = ?1, remote_id = 'thread-1' WHERE id = ?2",
+            rusqlite::params![PLUGIN, made.id],
+        )
+        .unwrap();
+        actions::comment::reply(&conn, &made.id, "Under the clip.").unwrap();
+        made.id
+    };
+    (dir, state, id)
+}
+
+/// [`post`], begun again while the plugin's file is still being let go of by a
+/// process another test started (ETXTBSY).
+fn posted(
+    state: &AppState,
+    id: &str,
+    mut call: impl FnMut(&[u8]) -> Result<Outcome>,
+) -> Result<Comment> {
+    let space = state.space_id();
+    for _ in 0..50 {
+        let done = post(state, &space, id, Some("en"), |_, payload| call(payload));
+        match done {
+            Err(cause)
+                if cause
+                    .refusal()
+                    .is_some_and(|refusal| refusal.code == "plugin.unusable") =>
+            {
+                std::thread::sleep(std::time::Duration::from_millis(20));
+            }
+            done => return done,
+        }
+    }
+    panic!("the plugin stayed unusable");
+}
+
+fn is_refused(done: Result<Comment>, code: &str) {
+    let cause = done.unwrap_err();
+    assert_eq!(
+        cause.refusal().map(|refusal| refusal.code),
+        Some(code),
+        "{cause}"
+    );
+}
+
+#[test]
+fn an_answer_goes_out_once_and_is_marked() {
+    let (_dir, state, id) = answering();
+    is_refused(
+        posted(&state, &id, |_| Ok(Outcome::default())),
+        "publish.notPosted",
+    );
+    assert_eq!(
+        comment::get(&state.conn(), &id).unwrap().unwrap().state,
+        comment::OPEN
+    );
+    let done = posted(&state, &id, |payload| {
+        let said: serde_json::Value = serde_json::from_slice(payload).unwrap();
+        let said = &said["subject"];
+        assert_eq!(said["comment"]["id"], "thread-1");
+        assert_eq!(said["text"], "Under the clip.");
+        // The other door, while this one is open.
+        let twice = posted(&state, &id, |_| panic!("it is on its way already"));
+        assert!(matches!(twice, Err(Error::AlreadyRunning)));
+        Ok(outcome(json!({ "posted": { "id": "answer-1" } })))
+    })
+    .unwrap();
+    assert_eq!(done.state, comment::POSTED);
+    is_refused(
+        posted(&state, &id, |_| panic!("it is answered")),
+        "comment.notWaiting",
+    );
+}
+
+/// The window may go to another space while the plugin works: the mark goes
+/// where the comment is.
+#[test]
+fn an_answer_is_marked_in_its_own_space() {
+    let (dir, state, id) = answering();
+    let new = crate::space::NewSpace {
+        name: "Second".into(),
+        kind: "novel".into(),
+        colour: None,
+        mark: None,
+        type_id: None,
+    };
+    let second = crate::space::create(&state.app(), dir.path(), &new, None)
+        .unwrap()
+        .id;
+    let first = state.space_id();
+    posted(&state, &id, |_| {
+        state.switch(&second).unwrap();
+        Ok(outcome(json!({ "posted": { "id": "answer-1" } })))
+    })
+    .unwrap();
+    let conn = desk::to_read(&state, &first).unwrap();
+    assert_eq!(
+        comment::get(&conn, &id).unwrap().unwrap().state,
+        comment::POSTED
+    );
+}

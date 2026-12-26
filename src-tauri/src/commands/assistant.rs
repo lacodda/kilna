@@ -1059,16 +1059,26 @@ pub fn start_comment_task(
     action: String,
     language: Option<String>,
 ) -> Result<StartedTask> {
-    let state = state.inner();
+    draft_reply(&app, state.inner(), &id, &action, language.as_deref())
+}
+
+/// Draft a reply to a comment of the open space: asked for in the window, or
+/// from the phone.
+pub(super) fn draft_reply(
+    app: &AppHandle,
+    state: &AppState,
+    id: &str,
+    action: &str,
+    language: Option<&str>,
+) -> Result<StartedTask> {
     if state
         .runs()
-        .task_running(&assistant::task::comment_key(&action, &id))
+        .task_running(&assistant::task::comment_key(action, id))
     {
         return Err(Error::AlreadyRunning);
     }
-    let prepared =
-        assistant::task::prepare_for_comment(&state.conn(), &id, &action, language.as_deref())?;
-    launch(&app, state, prepared, None)
+    let prepared = assistant::task::prepare_for_comment(&state.conn(), id, action, language)?;
+    launch(app, state, prepared, None)
 }
 
 /// How long a pasted screenshot is kept in the temporary folder. Long

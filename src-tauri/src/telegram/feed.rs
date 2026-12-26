@@ -11,7 +11,9 @@ use rusqlite::{Connection, params};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use super::proposal::{self, Answered};
+use super::arrival::Kept;
+use super::proposal::{self, Asked};
+use super::reply::{self, Answer};
 use super::words::{Says, lines};
 use crate::background::HeardComment;
 use crate::error::Result;
@@ -38,17 +40,11 @@ pub enum About {
         id: String,
     },
     /// One proposal, and how it was answered from the phone.
-    Proposal {
-        space: String,
-        message: String,
-        #[serde(default, skip_serializing_if = "Option::is_none")]
-        answered: Option<Answered>,
-    },
+    Proposal(Asked),
+    /// An answer to a comment that may go out.
+    Reply(Answer),
     /// Something sent from the phone, and the note it became.
-    Arrival {
-        space: String,
-        note: String,
-    },
+    Arrival(Kept),
     /// The proposals of a space, told as a number.
     Proposals {
         space: String,
@@ -83,6 +79,9 @@ pub struct Look<'a> {
     /// this. What they have not looked at by then is told all the same: a
     /// window in front may stand in an empty room.
     pub settled: Option<&'a str>,
+    /// Whether the assistant can draft an answer to a comment of this space
+    /// now.
+    pub drafts: bool,
 }
 
 impl Look<'_> {
@@ -166,10 +165,11 @@ pub fn comments(
         let Some(comment) = crate::comment::get(conn, &id)? else {
             continue;
         };
+        let is_answerable = reply::is_answerable(conn, &comment, look.drafts)?;
         told.push(Told {
             things: vec![(thing, at)],
             card: says
-                .comment_card(&HeardComment::of(conn, comment), space)
+                .comment_card(&HeardComment::of(conn, comment), space, is_answerable)
                 .about(
                     About::Comment {
                         space: line.space_id.clone(),
@@ -228,11 +228,12 @@ pub fn proposals(
         let (title, _) = says.notice(notice);
         let card = match proposal::card(conn, message, &title, says, space) {
             Ok(Some(card)) => card.about(
-                About::Proposal {
+                About::Proposal(Asked {
                     space: notice.space_id.clone(),
                     message: message.to_owned(),
                     answered: None,
-                }
+                    variant: 0,
+                })
                 .value(),
             ),
             Ok(None) => continue,
@@ -325,6 +326,7 @@ mod tests {
             since: "2026-05-01T12:00:00.000Z",
             sources: &sources,
             settled: None,
+            drafts: true,
         };
         let ids = |told: Vec<Told>| -> Vec<String> {
             told.into_iter()
@@ -357,6 +359,16 @@ mod tests {
 
         let card = &told_of(&look, &conn, None)[0].card;
         assert_eq!(card.title.as_deref(), Some("Mara wrote a comment"));
+        let labels = |card: &Card| -> Vec<String> {
+            card.buttons.iter().map(|one| one.label.clone()).collect()
+        };
+        assert_eq!(labels(card), ["Reply", "In an hour"]);
+        let nobody_drafts = Look {
+            drafts: false,
+            ..look
+        };
+        let card = &told_of(&nobody_drafts, &conn, None)[0].card;
+        assert_eq!(labels(card), ["In an hour"], "it would lead nowhere");
         assert_eq!(
             About::read(&card.about),
             Some(About::Comment {
@@ -388,6 +400,7 @@ mod tests {
             since: "2026-05-01T12:00:00.000Z",
             sources: &sources,
             settled: None,
+            drafts: false,
         };
         let told = told_of(&look, &conn, None);
         assert_eq!(told.len(), 1);
@@ -412,6 +425,7 @@ mod tests {
             since: "2026-05-01T12:00:00.000Z",
             sources: &sources,
             settled: None,
+            drafts: false,
         };
         let line = |source, fresh, at: &str| {
             let mut line = Notice::new(HERE, source, None, "settings");

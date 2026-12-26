@@ -20,6 +20,7 @@ pub mod arrival;
 pub mod ask;
 pub mod feed;
 pub mod proposal;
+pub mod reply;
 pub mod words;
 
 const TOKEN_FILE: &str = "telegram-token";

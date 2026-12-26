@@ -5,7 +5,7 @@ use rusqlite::Connection;
 
 use super::gesture;
 use crate::asset::{self, NewAsset};
-use crate::error::Result;
+use crate::error::{Error, Result};
 use crate::journal::Record;
 use crate::note::{self, NewNote, Note, NotePatch};
 use crate::trash;
@@ -80,19 +80,7 @@ pub fn take_in(
         {
             return Ok(TakenIn::Note);
         }
-        let file = super::asset::paste(
-            conn,
-            media,
-            enclosed.bytes,
-            enclosed.name,
-            NewAsset {
-                note_id: Some(id.to_owned()),
-                kind: Some(asset::INLINE.to_owned()),
-                ..NewAsset::default()
-            },
-            None,
-        )?;
-        let link = asset::body_link(&file);
+        let link = enclose(conn, media, id, enclosed.name, enclosed.bytes)?;
         let line = match enclosed.label {
             Some(label) => format!("[{label}]({link})"),
             None => format!("![]({link})"),
@@ -118,6 +106,114 @@ pub fn take_in(
         } else {
             TakenIn::Note
         })
+    })
+}
+
+/// Keep a file in the body of a note: how the body names it.
+fn enclose(
+    conn: &Connection,
+    media: &std::path::Path,
+    id: &str,
+    name: &str,
+    bytes: &[u8],
+) -> Result<String> {
+    let new = NewAsset {
+        note_id: Some(id.to_owned()),
+        kind: Some(asset::INLINE.to_owned()),
+        ..NewAsset::default()
+    };
+    let file = super::asset::paste(conn, media, bytes, name, new, None)?;
+    Ok(asset::body_link(&file))
+}
+
+/// A note on its way from one space to another: what it says, and the files in
+/// its body (ADR 0308).
+#[derive(Debug, Clone)]
+pub struct Lifted {
+    id: String,
+    title: Option<String>,
+    body: String,
+    tags: Vec<String>,
+    files: Vec<LiftedFile>,
+}
+
+#[derive(Debug, Clone)]
+struct LiftedFile {
+    /// How the body names it.
+    link: String,
+    name: String,
+    bytes: Vec<u8>,
+}
+
+/// Read a note whole, to be set down in another space. One that is about a
+/// work of its space stays with it.
+pub fn lift(conn: &Connection, id: &str) -> Result<Lifted> {
+    let note = note::get(conn, id)?.ok_or_else(|| Error::not_found("note", id))?;
+    if note.work_id.is_some() {
+        return Err(Error::refused("telegram.noteTied"));
+    }
+    let files = asset::in_body(conn, id)?
+        .into_iter()
+        .map(|file| {
+            let link = asset::body_link(&file);
+            Ok(LiftedFile {
+                name: file.original_name.unwrap_or_else(|| link.clone()),
+                bytes: std::fs::read(&file.path)?,
+                link,
+            })
+        })
+        .collect::<Result<Vec<_>>>()?;
+    Ok(Lifted {
+        id: note.id,
+        title: note.title,
+        body: note.body,
+        tags: note.tags,
+        files,
+    })
+}
+
+/// Set a note down in this space, under the id it had. One that was here
+/// before - it left and came back - is taken out of the trash and says what it
+/// says now.
+pub fn set_down(conn: &Connection, media: &std::path::Path, lifted: &Lifted) -> Result<()> {
+    let id = lifted.id.as_str();
+    crate::db::unit::named(conn, "moveNote", |conn| {
+        if note::get(conn, id)?.is_none() {
+            if let Some(entry) = trash::entry_of(conn, trash::Entity::Note, id)? {
+                super::trash::restore(conn, &entry)?;
+            } else {
+                gesture(conn, "note.create", |act| {
+                    let new = NewNote {
+                        body: lifted.body.clone(),
+                        title: lifted.title.clone(),
+                        tags: lifted.tags.clone(),
+                        ..NewNote::default()
+                    };
+                    act.json("note", &new)?;
+                    let minted = act.mint_as(id);
+                    note::create_minted(act, act.profile_id(), new, minted)
+                })?;
+            }
+        }
+        let here = asset::in_body(conn, id)?;
+        let mut body = lifted.body.clone();
+        for file in &lifted.files {
+            let link = match here
+                .iter()
+                .find(|one| one.original_name.as_deref() == Some(&file.name))
+            {
+                Some(there) => asset::body_link(there),
+                None => enclose(conn, media, id, &file.name, &file.bytes)?,
+            };
+            body = body.replace(&format!("]({})", file.link), &format!("]({link})"));
+        }
+        let patch = NotePatch {
+            title: Some(lifted.title.clone()),
+            body: Some(body),
+            tags: Some(lifted.tags.clone()),
+            ..NotePatch::default()
+        };
+        update(conn, id, patch).map(drop)
     })
 }
 

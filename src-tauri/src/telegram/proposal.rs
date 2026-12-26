@@ -10,6 +10,7 @@ use kilna_bot::words::Word;
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 
+use super::reply::{self, Drafts};
 use super::words::{Says, lines};
 use crate::actions::proposal::{self, Outcome, Overrides, Part, ProposalReview};
 use crate::error::{Error, Result};
@@ -46,12 +47,20 @@ pub fn card(
     if !waits(conn, message_id)? {
         return Ok(None);
     }
+    if let Some(drafts) = Drafts::of(conn, message_id)? {
+        return Ok(is_open(&drafts).then(|| reply::card(&drafts, 0, None, says, space)));
+    }
     let review = proposal::review(conn, message_id, says.speech())?;
     Ok(Some(offered(
         Card::titled(title, told(&review, says, space)),
         &review,
         says,
     )))
+}
+
+/// A draft of an answer to a comment that was answered meanwhile is no news.
+fn is_open(drafts: &Drafts) -> bool {
+    drafts.comment.state == crate::comment::OPEN
 }
 
 /// The card of a proposal turned down and taken up again: asked as it was.
@@ -147,31 +156,40 @@ fn short(text: &str) -> String {
     }
 }
 
+/// Whether a proposal still is anything to be told of.
+pub fn stands(conn: &Connection, message_id: &str) -> Result<bool> {
+    Ok(waits(conn, message_id)?
+        && Drafts::of(conn, message_id)?.is_none_or(|drafts| is_open(&drafts)))
+}
+
 /// Whether a proposal still waits for an answer.
 pub fn waits(conn: &Connection, message_id: &str) -> Result<bool> {
     Ok(assistant::message(conn, message_id)?
         .is_some_and(|message| assistant::apply::is_pending(&message)))
 }
 
-/// Keep a proposal whole, when it can be taken back.
-pub fn accept(conn: &Connection, message_id: &str) -> Result<(Outcome, String)> {
-    revocably(conn, |conn| {
-        proposal::apply(conn, message_id, Overrides::default())
+/// Keep a proposal whole, when it can be taken back; of the ways to answer a
+/// comment, the one that was read.
+pub fn accept(conn: &Connection, message_id: &str, variant: usize) -> Result<(Outcome, String)> {
+    let chosen = Overrides {
+        reply: Drafts::of(conn, message_id)?.map(|drafts| drafts.text(variant).to_owned()),
+        ..Overrides::default()
+    };
+    crate::db::unit::named(conn, "keepProposal", |conn| {
+        revocably(conn, |conn| proposal::apply(conn, message_id, chosen))
     })
 }
 
-/// Do a thing there is a way back from: the operation it is taken back by comes
-/// with what it made. One there is none from is not done at all.
-fn revocably<T>(
+/// Do a thing there is a way back from, in a gesture under way: the operation
+/// it is taken back by comes with what it made. One there is none from ends
+/// the gesture, and is not done at all.
+pub fn revocably<T>(
     conn: &Connection,
     keep: impl FnOnce(&Connection) -> Result<T>,
 ) -> Result<(T, String)> {
-    crate::db::unit::named(conn, "keepProposal", |conn| {
-        let made = keep(conn)?;
-        let back =
-            undo::aside::way_back(conn)?.ok_or_else(|| Error::refused("telegram.noWayBack"))?;
-        Ok((made, back))
-    })
+    let made = keep(conn)?;
+    let back = undo::aside::way_back(conn)?.ok_or_else(|| Error::refused("telegram.noWayBack"))?;
+    Ok((made, back))
 }
 
 /// What came of a press under a proposal.
@@ -184,24 +202,34 @@ pub struct Answer {
     pub moved: bool,
 }
 
+/// Which proposal is answered, and how it was so far.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Asked {
+    pub space: String,
+    pub message: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub answered: Option<Answered>,
+    /// Of several ways to answer a comment, the one that is shown.
+    #[serde(default, skip_serializing_if = "is_first")]
+    pub variant: usize,
+}
+
+#[allow(clippy::trivially_copy_pass_by_ref)] // serde hands it by reference.
+fn is_first(variant: &usize) -> bool {
+    *variant == 0
+}
+
 /// Answer a proposal, or take the answer back. A press that comes too late, or
 /// comes twice, changes nothing and leaves the message saying how things are.
 pub fn press(
     conn: &Connection,
     card: &Card,
-    message_id: &str,
-    answered: Option<Answered>,
+    asked: &Asked,
     key: &str,
     says: &Says<'_>,
 ) -> Result<Answer> {
-    let bare = |word| {
-        Card {
-            note: None,
-            ..card.clone()
-        }
-        .done()
-        .noted(says.bot.say(word))
-    };
+    let message_id = asked.message.as_str();
+    let bare = |word| card.clone().done().noted(says.bot.say(word));
     let undo = |card: Card| card.button(says.bot.say(Word::Undo), UNDO);
     let plain = |card, answered| Answer {
         card,
@@ -209,12 +237,12 @@ pub fn press(
         kept: None,
         moved: false,
     };
-    match (key, answered) {
+    match (key, asked.answered.clone()) {
         (ACCEPT | REJECT, None) if !waits(conn, message_id)? => {
             Ok(plain(bare(Word::AnsweredAtTheDesk), None))
         }
         (ACCEPT, None) => {
-            let (kept, operation) = accept(conn, message_id)?;
+            let (kept, operation) = accept(conn, message_id, asked.variant)?;
             Ok(Answer {
                 card: undo(bare(Word::Accepted)),
                 answered: Some(Answered::Accepted { operation }),
@@ -318,10 +346,10 @@ mod tests {
         let chat = chat_on(&conn, &profile, Some(&work));
         let before = versions(&conn);
         let message = propose(&conn, &chat, "a package", package());
-        let (_, back) = accept(&conn, &message).unwrap();
+        let (_, back) = accept(&conn, &message, 0).unwrap();
         assert!(versions(&conn) > before);
         assert!(!waits(&conn, &message).unwrap());
-        assert!(accept(&conn, &message).is_err(), "once");
+        assert!(accept(&conn, &message, 0).is_err(), "once");
         undo::aside::undo(&conn, &back).unwrap();
         assert_eq!(versions(&conn), before);
     }
@@ -334,11 +362,13 @@ mod tests {
         let chat = chat_on(&conn, &profile, Some(&work));
         let before = versions(&conn);
         let message = propose(&conn, &chat, "The light is out", version());
-        let done = revocably(&conn, |conn| {
-            proposal::apply(conn, &message, Overrides::default())?;
-            assert!(versions(conn) > before);
-            let made_up = crate::operation::Intent::new("made.up").in_profile(&profile);
-            crate::operation::record(conn, made_up)
+        let done = crate::db::unit::named(&conn, "keepProposal", |conn| {
+            revocably(conn, |conn| {
+                proposal::apply(conn, &message, Overrides::default())?;
+                assert!(versions(conn) > before);
+                let made_up = crate::operation::Intent::new("made.up").in_profile(&profile);
+                crate::operation::record(conn, made_up)
+            })
         });
         assert_eq!(
             done.unwrap_err().refusal().map(|refusal| refusal.code),

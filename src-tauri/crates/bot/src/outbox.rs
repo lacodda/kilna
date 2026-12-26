@@ -115,13 +115,20 @@ impl Store {
         Ok(id)
     }
 
-    /// Keep a notice of these things, the first of them its own, and that they
-    /// were told of: both or neither.
-    pub fn put_new(&self, chat: i64, things: &[Mark<'_>], card: &Card, now: i64) -> Result<()> {
+    /// Keep a message about these things, the first of them its own, and that
+    /// they were told of: both or neither.
+    pub fn put_new(
+        &self,
+        chat: i64,
+        kind: Kind,
+        things: &[Mark<'_>],
+        card: &Card,
+        now: i64,
+    ) -> Result<()> {
         let mut conn = self.conn();
         let tx = conn.transaction()?;
         let own = things.first().map(|(thing, _)| *thing);
-        put(&tx, chat, Kind::Notice, own, card, now, now)?;
+        put(&tx, chat, kind, own, card, now, now)?;
         for (thing, mark) in things {
             tx.execute(
                 "INSERT INTO told (thing, mark, at) VALUES (?1, ?2, ?3)
@@ -151,6 +158,18 @@ impl Store {
             .optional()?
             .map(whole)
             .transpose()
+    }
+
+    /// The messages that say something is being done.
+    pub fn going(&self) -> Result<Vec<Kept>> {
+        let conn = self.conn();
+        let mut statement = conn.prepare(&format!(
+            "{KEPT} WHERE json_extract(card, '$.is_going') = 1 ORDER BY id"
+        ))?;
+        statement
+            .query_map([], read)?
+            .map(|row| whole(row?))
+            .collect()
     }
 
     /// Have a message read otherwise from here on.

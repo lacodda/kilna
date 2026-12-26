@@ -21,16 +21,19 @@ use serde::Serialize;
 use serde_json::Value;
 use tauri::{AppHandle, Emitter, Manager, State};
 
+use self::reply::{Asked, Outside, World};
 use crate::actions::proposal::Outcome;
 use crate::background::{self, News, Told};
 use crate::error::{Error, Result};
 use crate::notices::{self, Notice, Source};
 use crate::state::AppState;
+use crate::telegram::arrival::{Kept, Place};
 use crate::telegram::feed::{self, About, Look};
-use crate::telegram::proposal::Answered;
 use crate::telegram::words::Says;
 use crate::telegram::{self, TelegramSources, arrival, ask, proposal};
 use crate::{space, tray};
+
+mod reply;
 
 /// The event that says the bot is not how it was.
 pub const EVENT: &str = "app:telegram";
@@ -62,6 +65,8 @@ pub struct Telegram {
     /// Whether the bell changed since the phone was last told of it.
     rung: Mutex<bool>,
     ring: Condvar,
+    /// The drafts of answers the phone waits for.
+    asked: Asked,
 }
 
 impl Telegram {
@@ -120,16 +125,52 @@ impl Desk for KilnaDesk {
         stands(self.0.state::<AppState>().inner(), about)
     }
 
-    fn press(&self, card: &Card, key: &str) -> kilna_bot::Result<Turn> {
+    fn press(&self, message: i64, card: &Card, key: &str) -> kilna_bot::Result<Turn> {
         let state = self.0.state::<AppState>();
         let locale = self.0.state::<tray::Words>().language();
-        let done = press(state.inner(), card, key, &Says::of(&locale))
+        let hand = Hand {
+            state: state.inner(),
+            outside: &World(&self.0),
+            asked: &self.0.state::<Telegram>().asked,
+            says: Says::of(&locale),
+        };
+        let done = press(&hand, message, card, key)
             .map_err(|cause| kilna_bot::Error::Desk(cause.kind().to_owned()))?;
         if let Some(kept) = done.kept {
             super::assistant::kept_touched(&self.0, &[kept]);
         }
         super::assets::tell_if_moved(&self.0, done.moved);
         Ok(done.turn)
+    }
+
+    /// Only a publication is ever under way: it takes a plugin and a network,
+    /// and the bot is not kept from hearing meanwhile.
+    fn begin(&self, message: i64, card: &Card) {
+        let (app, card) = (self.0.clone(), card.clone());
+        std::thread::spawn(move || {
+            let telegram = app.state::<Telegram>();
+            let locale = app.state::<tray::Words>().language();
+            let hand = Hand {
+                state: app.state::<AppState>().inner(),
+                outside: &World(&app),
+                asked: &telegram.asked,
+                says: Says::of(&locale),
+            };
+            let reads = reply::publish(&hand, &card);
+            // Asked for only now: the token may have been replaced meanwhile,
+            // and the messages are the same.
+            let Some(running) = telegram.running() else {
+                return;
+            };
+            if let Err(cause) = reads.tell(running.bot(), message) {
+                crate::log::warn("telegram", &format!("a publication was not told: {cause}"));
+            }
+        });
+    }
+
+    fn cut_off(&self, card: &Card) -> Card {
+        let locale = self.0.state::<tray::Words>().language();
+        reply::cut_off(self.0.state::<AppState>().inner(), card, &Says::of(&locale))
     }
 
     fn ask(&self, question: Question) -> kilna_bot::Result<Card> {
@@ -186,14 +227,14 @@ fn stands(state: &AppState, about: &Value) -> bool {
         }
         // One that was answered from the phone is not told a second time, nor
         // is it asked about.
-        Some(About::Proposal {
-            space,
-            message,
-            answered: None,
-        }) => super::desk::to_read(state, &space).and_then(|conn| proposal::waits(&conn, &message)),
-        Some(About::Proposal { .. }) => Ok(false),
-        // An answer to what was sent: it is about nothing that passes.
-        Some(About::Arrival { .. }) => Ok(true),
+        Some(About::Proposal(asked)) if asked.answered.is_none() => {
+            super::desk::to_read(state, &asked.space)
+                .and_then(|conn| proposal::stands(&conn, &asked.message))
+        }
+        Some(About::Proposal(_)) => Ok(false),
+        // An answer to what was sent or pressed: it is about nothing that
+        // passes.
+        Some(About::Arrival(_) | About::Reply(_)) => Ok(true),
         Some(About::Proposals { space }) => super::notices::every(state).map(|found| {
             found
                 .iter()
@@ -223,61 +264,61 @@ struct Done {
     moved: bool,
 }
 
-impl Done {
-    fn told(line: String) -> Self {
+impl From<Turn> for Done {
+    fn from(turn: Turn) -> Self {
         Self {
-            turn: Turn::told(line),
+            turn,
             ..Self::default()
         }
     }
 }
 
+/// What a press has in hand: kilna, the world outside it, and the words.
+struct Hand<'a> {
+    state: &'a AppState,
+    outside: &'a dyn Outside,
+    asked: &'a Asked,
+    says: Says<'a>,
+}
+
 /// Answer a button under a message about something of kilna's.
-fn press(state: &AppState, card: &Card, key: &str, says: &Says<'_>) -> Result<Done> {
-    let done = match (About::read(&card.about), key) {
-        (
-            Some(About::Proposal {
-                space,
-                message,
-                answered,
-            }),
-            _,
-        ) => answer(state, card, key, says, (space, message, answered)),
-        (Some(About::Arrival { space, note }), proposal::UNDO) => {
-            throw_away(state, says, &space, &note)
+fn press(hand: &Hand<'_>, message: i64, card: &Card, key: &str) -> Result<Done> {
+    let says = &hand.says;
+    let done = match About::read(&card.about) {
+        Some(About::Comment { space, id }) if key == telegram::reply::ANSWER => {
+            reply::ask(hand, card, &space, &id).map(Into::into)
         }
-        _ => return Ok(Done::told(says.bot.say(Word::PastButton))),
+        Some(About::Proposal(asked)) => match reply::choose(hand, message, card, &asked, key) {
+            Ok(Some(turn)) => Ok(turn.into()),
+            Ok(None) => answer(hand, card, key, asked),
+            Err(cause) => Err(cause),
+        },
+        Some(About::Reply(answer)) => reply::confirm(hand, message, card, answer, key),
+        Some(About::Arrival(kept)) => sort(hand.state, card, kept, key, says).map(Into::into),
+        _ => Ok(Turn::told(says.bot.say(Word::PastButton)).into()),
     };
     match done {
         // A disk that was busy is asked again. Whatever else is wrong will be
         // wrong the next time too: that is the answer.
         Err(cause @ (Error::Database(_) | Error::Io(_) | Error::Busy(_))) => Err(cause),
-        Err(cause) => Ok(Done::told(says.reason(&crate::holders::named(cause)))),
+        Err(cause) => Ok(Turn::told(says.reason(&crate::holders::named(cause))).into()),
         done => done,
     }
 }
 
 /// Answer a proposal of a space.
-fn answer(
-    state: &AppState,
-    card: &Card,
-    key: &str,
-    says: &Says<'_>,
-    (space, message, answered): (String, String, Option<Answered>),
-) -> Result<Done> {
-    let is_open = state.space_id() == space;
+fn answer(hand: &Hand<'_>, card: &Card, key: &str, asked: proposal::Asked) -> Result<Done> {
+    let state = hand.state;
+    let is_open = state.space_id() == asked.space;
     let answer = {
-        let conn = super::desk::to_write(state, &space)?;
-        proposal::press(&conn, card, &message, answered, key, says)?
+        let conn = super::desk::to_write(state, &asked.space)?;
+        proposal::press(&conn, card, &asked, key, &hand.says)?
     };
-    let card = answer.card.about(
-        About::Proposal {
-            space,
-            message,
-            answered: answer.answered,
-        }
-        .value(),
-    );
+    let about = About::Proposal(proposal::Asked {
+        answered: answer.answered,
+        ..asked
+    });
+    let card = answer.card.about(about.value());
     Ok(Done {
         turn: Turn::reads(card),
         kept: answer.kept.filter(|_| is_open),
@@ -285,14 +326,95 @@ fn answer(
     })
 }
 
-/// Put what was sent into the trash.
-fn throw_away(state: &AppState, says: &Says<'_>, space: &str, note: &str) -> Result<Done> {
-    let name = space::registry::get(&state.app(), state.app_dir(), space, None)?.name;
-    let conn = super::desk::to_write(state, space)?;
-    Ok(Done {
-        turn: Turn::reads(arrival::undo(&conn, note, says, &name)?),
-        ..Done::default()
-    })
+/// Do with what was sent what its button says: make a work of it, move it to
+/// another space, or take back the last of it.
+fn sort(state: &AppState, card: &Card, kept: Kept, key: &str, says: &Says<'_>) -> Result<Turn> {
+    let name = |space: &str| -> Result<String> {
+        Ok(space::registry::get(&state.app(), state.app_dir(), space, None)?.name)
+    };
+    let here = name(&kept.space)?;
+    let others = others(state, &kept.space)?;
+    let as_it_is = |kept: &Kept, space: &str| {
+        let conn = super::desk::to_read(state, &kept.space)?;
+        arrival::card(&conn, kept, space, !others.is_empty(), says).map(Turn::reads)
+    };
+    match (key, kept.work.clone(), kept.from.clone()) {
+        (arrival::MAKE, None, _) => {
+            let conn = super::desk::to_write(state, &kept.space)?;
+            arrival::make_work(&conn, kept, &here, says).map(Turn::reads)
+        }
+        (arrival::MOVE, None, None) => Ok(Turn::reads(arrival::where_to(
+            card,
+            &others,
+            false,
+            Word::MoveWhere,
+            says,
+        ))),
+        (arrival::LEAVE, None, None) => as_it_is(&kept, &here),
+        (proposal::UNDO, Some(operation), _) => {
+            crate::actions::trash::undo_change(
+                &*super::desk::to_write(state, &kept.space)?,
+                &operation,
+            )?;
+            as_it_is(&Kept { work: None, ..kept }, &here)
+        }
+        (proposal::UNDO, None, Some(from)) => {
+            carry(state, &kept.note, &kept.space, &from)?;
+            let there = name(&from)?;
+            let kept = Kept {
+                space: from,
+                from: None,
+                ..kept
+            };
+            as_it_is(&kept, &there)
+        }
+        (proposal::UNDO, None, None) => {
+            let conn = super::desk::to_write(state, &kept.space)?;
+            arrival::undo(&conn, &kept.note, says, &here).map(Turn::reads)
+        }
+        (key, None, None) => {
+            let to = key.strip_prefix(arrival::TO);
+            // Out of the list since it was offered, it takes nothing in.
+            let Some(to) = to.and_then(|to| others.iter().find(|other| other.id == to)) else {
+                return Ok(Turn::told(says.bot.say(Word::PastButton)));
+            };
+            carry(state, &kept.note, &kept.space, &to.id)?;
+            let kept = Kept {
+                from: Some(kept.space),
+                space: to.id.clone(),
+                ..kept
+            };
+            as_it_is(&kept, &to.name)
+        }
+        _ => Ok(Turn::told(says.bot.say(Word::PastButton))),
+    }
+}
+
+/// Take a note from one space to another. It is set down there before it goes
+/// to the trash here: cut off in between it is in both, and nowhere never.
+fn carry(state: &AppState, note: &str, from: &str, to: &str) -> Result<()> {
+    let lifted = crate::actions::note::lift(&*super::desk::to_read(state, from)?, note)?;
+    {
+        let conn = super::desk::to_write(state, to)?;
+        let media = crate::state::media_dir_of(&conn)?;
+        crate::actions::note::set_down(&conn, &media, &lifted)?;
+    }
+    let conn = super::desk::to_write(state, from)?;
+    crate::actions::trash::discard(&conn, crate::trash::Entity::Note, note)?;
+    Ok(())
+}
+
+/// The spaces something in `space` could go to, the ones opened last first.
+fn others(state: &AppState, space: &str) -> Result<Vec<Place>> {
+    let spaces = space::registry::list(&state.app(), state.app_dir(), None)?;
+    Ok(spaces
+        .into_iter()
+        .filter(|one| one.id != space && one.trashed_at.is_none() && one.reachable)
+        .map(|one| Place {
+            id: one.id,
+            name: one.name,
+        })
+        .collect())
 }
 
 /// Answer a question over every space of this machine, the open one first.
@@ -361,16 +483,37 @@ fn home(state: &AppState) -> Result<space::Space> {
     space::registry::get(&state.app(), state.app_dir(), &open, None)
 }
 
+/// The space the note of an album was moved to while its other pictures were
+/// still on their way.
+fn joined(state: &AppState, arrival: &Arrival, others: &[Place]) -> Result<Option<Place>> {
+    if arrival.album.is_none() {
+        return Ok(None);
+    }
+    let note = arrival::note_id(arrival);
+    for place in others {
+        // One that cannot be read now holds nothing that was put there a
+        // moment ago.
+        let is_there = super::desk::to_read(state, &place.id)
+            .and_then(|conn| crate::note::get(&conn, &note))
+            .is_ok_and(|note| note.is_some());
+        if is_there {
+            return Ok(Some(place.clone()));
+        }
+    }
+    Ok(None)
+}
+
 /// Keep what was sent from the phone in the notes.
 fn take_in(state: &AppState, arrival: &Arrival, says: &Says<'_>) -> Result<Option<Card>> {
     let kept = home(state).and_then(|space| {
-        let conn = super::desk::to_write(state, &space.id)?;
+        let others = others(state, &space.id)?;
+        let into = joined(state, arrival, &others)?.unwrap_or(Place {
+            id: space.id,
+            name: space.name,
+        });
+        let conn = super::desk::to_write(state, &into.id)?;
         let media = crate::state::media_dir_of(&conn)?;
-        let into = arrival::Into {
-            id: &space.id,
-            name: &space.name,
-        };
-        arrival::take_in(&conn, &media, arrival, says, into)
+        arrival::take_in(&conn, &media, arrival, says, &into, &others)
     });
     match kept {
         Err(cause @ (Error::Database(_) | Error::Io(_) | Error::Busy(_))) => Err(cause),
@@ -403,7 +546,13 @@ pub fn start(app: &AppHandle) {
                 let state = app.state::<AppState>();
                 let locale = app.state::<tray::Words>().language();
                 let away = super::notices::is_away(&app);
-                if let Err(cause) = tell(state.inner(), running.bot(), &Says::of(&locale), away) {
+                let hand = Hand {
+                    state: state.inner(),
+                    outside: &World(&app),
+                    asked: &telegram.asked,
+                    says: Says::of(&locale),
+                };
+                if let Err(cause) = tell(&hand, running.bot(), away) {
                     crate::log::warn("telegram", &format!("the bell was not told: {cause}"));
                 }
             }
@@ -471,7 +620,8 @@ fn space_names(state: &AppState) -> Result<HashMap<String, String>> {
 }
 
 /// Tell the phone what came to the bell since it was last told.
-fn tell(state: &AppState, bot: &Bot, says: &Says<'_>, away: bool) -> Result<()> {
+fn tell(hand: &Hand<'_>, bot: &Bot, away: bool) -> Result<()> {
+    let (state, says) = (hand.state, &hand.says);
     let Some(bound) = bot.binding()? else {
         return Ok(());
     };
@@ -484,10 +634,12 @@ fn tell(state: &AppState, bot: &Bot, says: &Says<'_>, away: bool) -> Result<()> 
         since: &since,
         sources: &sources,
         settled: (!away).then_some(settled.as_str()),
+        drafts: false,
     };
     let names = space_names(state)?;
     let found = super::notices::every(state)?;
     let found = notices::counted(&state.app(), found)?;
+    reply::tell_asked(hand, bot, &found)?;
     let mut proposed: BTreeMap<&str, Vec<&Notice>> = BTreeMap::new();
     for notice in found.iter().filter(|notice| feed::is_proposal(notice)) {
         proposed.entry(&notice.space_id).or_default().push(notice);
@@ -506,10 +658,17 @@ fn tell(state: &AppState, bot: &Bot, says: &Says<'_>, away: bool) -> Result<()> 
     };
     for (space, found) in proposed {
         let name = names.get(space).map(String::as_str);
-        let told = {
+        let mut told = {
             let conn = super::desk::to_read(state, space)?;
             feed::proposals(&look, &conn, &found, says, name, is_told)?
         };
+        for one in &mut told {
+            // Where an answer can go out is asked of a plugin, with the space
+            // let go.
+            if let Some(card) = reply::draft_told(hand, &one.card)? {
+                one.card = card;
+            }
+        }
         tell_all(told)?;
     }
     for notice in &found {
@@ -519,7 +678,12 @@ fn tell(state: &AppState, bot: &Bot, says: &Says<'_>, away: bool) -> Result<()> 
                 continue;
             }
             let seen = notices::seen_at(&state.app(), &notice.id)?;
+            let is_open = state.space_id() == notice.space_id;
             let conn = super::desk::to_read(state, &notice.space_id)?;
+            let look = Look {
+                drafts: is_open && crate::assistant::task::reply_action(&conn)?.is_some(),
+                ..look
+            };
             feed::comments(&look, &conn, notice, seen.as_deref(), says, space, is_told)?
         } else {
             feed::notice(&look, notice, says, space)

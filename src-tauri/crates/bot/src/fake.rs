@@ -141,6 +141,8 @@ pub(crate) struct FakeDesk {
     /// The words of the desk's own that were pressed.
     pub pressed: Mutex<Vec<String>>,
     pub kept: Mutex<Vec<Arrival>>,
+    /// What was set going, by the message that says so.
+    pub begun: Mutex<Vec<(i64, Card)>>,
     /// It takes nothing in, now.
     pub refuses: AtomicBool,
 }
@@ -155,6 +157,7 @@ impl Default for FakeDesk {
             past: Mutex::default(),
             pressed: Mutex::default(),
             kept: Mutex::default(),
+            begun: Mutex::default(),
             refuses: AtomicBool::new(false),
         }
     }
@@ -193,9 +196,10 @@ impl Desk for FakeDesk {
         !self.past.lock().unwrap().contains(about)
     }
 
-    /// Knows three words: one that changes the message, one that only says
-    /// something, and one that cannot be done now.
-    fn press(&self, card: &Card, key: &str) -> Result<Turn> {
+    /// Knows a word of each sort: one that changes the message, one that says
+    /// something, one that cannot be done now, one that asks in a message of
+    /// its own, and one that sets something going.
+    fn press(&self, _: i64, card: &Card, key: &str) -> Result<Turn> {
         self.pressed.lock().unwrap().push(key.to_owned());
         match key {
             "accept" => Ok(Turn::reads(
@@ -205,8 +209,18 @@ impl Desk for FakeDesk {
                     .button("Undo", "undo"),
             )),
             "busy" => Err(Error::Desk("the space is held".into())),
+            "sure" => Ok(Turn::also(Card::text("Sure?").button("Go", "go"))),
+            "go" => Ok(Turn::reads(card.clone().noted("Going...").going())),
             _ => Ok(Turn::told("Not today")),
         }
+    }
+
+    fn begin(&self, message: i64, card: &Card) {
+        self.begun.lock().unwrap().push((message, card.clone()));
+    }
+
+    fn cut_off(&self, card: &Card) -> Card {
+        card.clone().done().noted("Cut off.").button("Go", "go")
     }
 
     fn take_in(&self, arrival: &Arrival) -> Result<Option<Card>> {

@@ -32,9 +32,19 @@ pub trait Desk: Send + Sync {
     fn stands(&self, about: &Value) -> bool;
 
     /// Do what a button of the desk's own says, `key` being the word it was
-    /// given with. What cannot be done and never will is a line in the
-    /// [`Turn`]; an error is tried again.
-    fn press(&self, card: &Card, key: &str) -> Result<Turn>;
+    /// given with, under the message of that number. What cannot be done and
+    /// never will is a line in the [`Turn`]; an error is tried again.
+    fn press(&self, message: i64, card: &Card, key: &str) -> Result<Turn>;
+
+    /// Begin what a message says is under way ([`Card::going`]). Asked for
+    /// once the message is kept that way, its button gone, so that what goes
+    /// out into the world goes out once however often the press comes. It is
+    /// not waited for: how it ended is told by [`crate::bot::Bot::settle`].
+    fn begin(&self, message: i64, card: &Card);
+
+    /// How a message reads whose doing was cut off by the end of the program:
+    /// nobody knows whether it was done.
+    fn cut_off(&self, card: &Card) -> Card;
 
     /// Keep what the person sent: what is said of it, or nothing when it has
     /// joined something spoken of already. What cannot be kept and never will
@@ -135,20 +145,29 @@ pub struct Turn {
     pub card: Option<Card>,
     /// A line shown over the chat for a moment.
     pub told: Option<String>,
+    /// Another message, under everything there is in the chat.
+    pub also: Option<Card>,
 }
 
 impl Turn {
     pub fn reads(card: Card) -> Self {
         Self {
             card: Some(card),
-            told: None,
+            ..Self::default()
+        }
+    }
+
+    pub fn also(card: Card) -> Self {
+        Self {
+            also: Some(card),
+            ..Self::default()
         }
     }
 
     pub fn told(line: impl Into<String>) -> Self {
         Self {
-            card: None,
             told: Some(line.into()),
+            ..Self::default()
         }
     }
 }
@@ -170,6 +189,9 @@ pub struct Card {
     /// Telegram takes them with a message that has none of its own.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub asks: bool,
+    /// Whether something it speaks of is being done at this moment.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub is_going: bool,
     /// What it is about, in the desk's own terms. The bot keeps it and gives it
     /// back; it does not read it.
     #[serde(default)]
@@ -258,6 +280,14 @@ impl Card {
         self
     }
 
+    /// The card with nothing left to press, while what was pressed is done.
+    pub fn going(self) -> Self {
+        Self {
+            is_going: true,
+            ..self.done()
+        }
+    }
+
     /// The card with the buttons of the two questions.
     pub fn asking(mut self) -> Self {
         self.asks = true;
@@ -267,6 +297,7 @@ impl Card {
     /// The card with nothing left to press.
     pub fn done(mut self) -> Self {
         self.buttons.clear();
+        self.is_going = false;
         self
     }
 

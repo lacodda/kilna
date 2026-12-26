@@ -88,6 +88,15 @@ impl Bot {
     /// Tell of these things together, unasked, unless the first was told of
     /// already as of its mark or a later one: whether it is told now.
     pub fn tell_new(&self, things: &[Mark<'_>], card: &Card) -> Result<bool> {
+        self.keep_new(Kind::Notice, things, card)
+    }
+
+    /// The same of what was asked for: at any hour.
+    pub fn answer_new(&self, things: &[Mark<'_>], card: &Card) -> Result<bool> {
+        self.keep_new(Kind::Answer, things, card)
+    }
+
+    fn keep_new(&self, kind: Kind, things: &[Mark<'_>], card: &Card) -> Result<bool> {
         let (Some(bound), Some(own)) = (self.store.binding()?, things.first()) else {
             return Ok(false);
         };
@@ -95,7 +104,7 @@ impl Bot {
             return Ok(false);
         }
         self.store
-            .put_new(bound.chat, things, card, self.desk.now())?;
+            .put_new(bound.chat, kind, things, card, self.desk.now())?;
         self.gate.ring();
         self.desk.changed();
         Ok(true)

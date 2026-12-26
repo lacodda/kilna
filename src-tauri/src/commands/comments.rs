@@ -5,6 +5,9 @@
 //! wrote under the space's releases there, and `post_reply` puts one
 //! answer up under its comment.
 
+use std::collections::BTreeSet;
+use std::sync::{Mutex, PoisonError};
+
 use rusqlite::Connection;
 use serde::Serialize;
 use tauri::{AppHandle, State};
@@ -12,7 +15,7 @@ use tauri::{AppHandle, State};
 use super::active;
 use super::desk;
 use super::numbers::is_counted;
-use super::plugins::{count_quota, followed_raw, ready, ready_in};
+use super::plugins::{Ready, count_quota, followed_raw, ready_in};
 use super::publish::{through, writable};
 use crate::actions;
 use crate::actions::comment::{Heard, ReadThread};
@@ -266,11 +269,6 @@ fn heard(
 
 /// Put the answer written to comment `id` up under it, through the plugin
 /// that read it, and mark it posted.
-///
-/// Only a comment a plugin read can be answered so, and only while it
-/// waits. Once the platform has the answer it stays there whatever happens
-/// here: a space opened meanwhile leaves the comment waiting, and the next
-/// read finds the answer and marks it.
 #[tauri::command(async)]
 #[allow(clippy::needless_pass_by_value)]
 pub fn post_reply(
@@ -282,9 +280,79 @@ pub fn post_reply(
 ) -> Result<Comment> {
     writable(&state)?;
     let space = state.space_id();
-    let found =
-        comment::get(&state.conn(), &id)?.ok_or_else(|| Error::not_found("comment", &id))?;
-    let (Some(source), Some(remote_id)) = (found.source.clone(), found.remote_id.clone()) else {
+    post(&state, &space, &id, language.as_deref(), |path, payload| {
+        followed_raw(&app, &run, path, publish::REPLYING, payload)
+    })
+}
+
+/// A plugin that can put an answer up on its platform.
+pub(super) struct Answerer {
+    ready: Ready,
+    /// The platform, by its name.
+    pub service: String,
+}
+
+/// The plugin that answers what `source` read, as it stands in `space`.
+pub(super) fn answerer(state: &AppState, space: &str, source: &str) -> Result<Answerer> {
+    let ready = ready_in(state, space, source, publish::REPLY)?;
+    let service = ready
+        .publish
+        .as_ref()
+        .filter(|publish| publish.offers(publish::REPLY))
+        .map(|publish| publish.service.clone());
+    match service {
+        Some(service) => Ok(Answerer { ready, service }),
+        None => Err(Error::refused("publish.notOffered")
+            .param("plugin", source)
+            .param("command", publish::REPLY)),
+    }
+}
+
+/// The comments an answer is being put up under at this moment. There are two
+/// doors to it, the window's and the phone's, and one answer.
+static ANSWERING: Mutex<BTreeSet<String>> = Mutex::new(BTreeSet::new());
+
+struct Answering(String);
+
+impl Answering {
+    fn begin(id: &str) -> Result<Self> {
+        let mut going = ANSWERING.lock().unwrap_or_else(PoisonError::into_inner);
+        if going.insert(id.to_owned()) {
+            Ok(Self(id.to_owned()))
+        } else {
+            Err(Error::AlreadyRunning)
+        }
+    }
+}
+
+impl Drop for Answering {
+    fn drop(&mut self) {
+        ANSWERING
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .remove(&self.0);
+    }
+}
+
+/// Put the answer written to a comment of `space` up under it, whatever the
+/// window shows, `call` running the plugin.
+///
+/// Only a comment a plugin read can be answered so, and only while it
+/// waits. Once the platform has the answer it stays there whatever happens
+/// here: one that could not be marked leaves the comment waiting, and the next
+/// read finds the answer and marks it.
+pub(super) fn post(
+    state: &AppState,
+    space: &str,
+    id: &str,
+    language: Option<&str>,
+    call: impl FnOnce(&std::path::Path, &[u8]) -> Result<Outcome>,
+) -> Result<Comment> {
+    let _answering = Answering::begin(id)?;
+    let found = comment::get(&*desk::to_write(state, space)?, id)?
+        .ok_or_else(|| Error::not_found("comment", id))?;
+    let (Some(source), Some(remote_id)) = (found.source.as_deref(), found.remote_id.as_deref())
+    else {
         return Err(Error::refused("comment.notRead"));
     };
     if found.state != comment::OPEN {
@@ -298,17 +366,8 @@ pub fn post_reply(
     else {
         return Err(Error::refused("comment.noReply"));
     };
-    let ready = ready(&state, &source, publish::REPLY)?;
-    if !ready
-        .publish
-        .as_ref()
-        .is_some_and(|publish| publish.offers(publish::REPLY))
-    {
-        return Err(Error::refused("publish.notOffered")
-            .param("plugin", source)
-            .param("command", publish::REPLY));
-    }
-    let folders = Folders::of(state.app_dir(), &ready.executable, &space)?;
+    let Answerer { ready, .. } = answerer(state, space, source)?;
+    let folders = Folders::of(state.app_dir(), &ready.executable, space)?;
     let payload = publish::payload(
         publish::REPLY,
         serde_json::json!({
@@ -317,24 +376,34 @@ pub fn post_reply(
         }),
         &ready.settings,
         &folders,
-        plugin::language_of(language.as_deref()).as_deref(),
+        plugin::language_of(language).as_deref(),
     )?;
-    let outcome = followed_raw(&app, &run, &ready.path, publish::REPLYING, &payload)?;
-    count_quota(&state, &ready.executable, outcome.quota.as_ref());
+    let outcome = call(&ready.path, &payload)?;
+    count_quota(state, &ready.executable, outcome.quota.as_ref());
     if outcome.posted.is_none() {
         return Err(Error::refused("publish.notPosted").param("plugin", ready.executable.clone()));
     }
-    if state.space_id() != space {
-        return Err(Error::refused("publish.postedElsewhere"));
-    }
-    actions::comment::update(
-        &state.conn(),
-        &id,
-        CommentPatch {
-            state: Some(comment::POSTED.to_owned()),
-            ..CommentPatch::default()
-        },
-    )
+    let marked = desk::to_write(state, space).and_then(|conn| {
+        actions::comment::update(
+            &conn,
+            id,
+            CommentPatch {
+                state: Some(comment::POSTED.to_owned()),
+                ..CommentPatch::default()
+            },
+        )
+    });
+    marked.map_err(|cause| {
+        crate::log::warn("comments", &format!("an answer was not marked: {cause}"));
+        Error::refused("publish.postedUnmarked")
+    })
+}
+
+/// Whether a refusal says that the answer is up, and only its mark is missing.
+pub(super) fn is_unmarked(cause: &Error) -> bool {
+    cause
+        .refusal()
+        .is_some_and(|refusal| refusal.code == "publish.postedUnmarked")
 }
 
 #[cfg(test)]
