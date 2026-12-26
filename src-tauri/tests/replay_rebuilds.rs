@@ -1552,6 +1552,40 @@ fn an_undo_rebuilds_as_it_was_taken() {
     );
 }
 
+/// A profile stood on another base, the move taken back and made again
+/// (ADR 0209): the rebuilt one stands where the source does, called as it is
+/// and given what it was. The undo names the profile by its id, which a
+/// rebuild has another of, and by then its key is another too.
+#[test]
+fn a_profile_moved_between_bases_rebuilds() {
+    let source = workspace();
+    let profile_id = profile_keys(&source)[0].0.clone();
+    let mut edited = profile::config_for(&source, &profile_id).unwrap();
+    edited.prompts[0].label = "Mine".into();
+    actions::profile::update_config(&source, &profile_id, &edited).unwrap();
+
+    actions::profile::change_base(&source, &profile_id, "poetry").unwrap();
+    let offer = undo::last(&source).unwrap().unwrap();
+    undo::undo(&source, &offer.operation_id).unwrap();
+    assert_eq!(profile_keys(&source)[0].1, "music");
+    let stands = |conn: &Connection| {
+        let id = profile_keys(conn)[0].0.clone();
+        serde_json::to_value(profile::Footing::of(conn, &id).unwrap()).unwrap()
+    };
+
+    let mut rebuilt = workspace();
+    let report = replay::rebuild(&source, &mut rebuilt).unwrap();
+    assert!(report.unknown.is_empty(), "{:?}", report.unknown);
+    assert_eq!(stands(&rebuilt), stands(&source), "moved and taken back");
+
+    actions::profile::change_base(&source, &profile_id, "poetry").unwrap();
+    let mut rebuilt = workspace();
+    let report = replay::rebuild(&source, &mut rebuilt).unwrap();
+    assert!(report.unknown.is_empty(), "{:?}", report.unknown);
+    assert_eq!(stands(&rebuilt), stands(&source), "moved again");
+    assert_eq!(profile_keys(&rebuilt)[0].1, "poetry");
+}
+
 /// The folder a song's kind names, read off a workspace's active profile.
 fn song_folder(conn: &Connection) -> Option<String> {
     let profile_id = profile::active(conn).unwrap().unwrap().id;

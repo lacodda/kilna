@@ -34,6 +34,7 @@ export function VibeEditor({
     <section className="flex flex-col gap-5">
       <p className="text-xs text-dim">{t('editor.vibe.hint')}</p>
       <KeyedList<VibeMood>
+        at="vibe/moods"
         label={t('vibe.line.mood')}
         entries={vibe.moods}
         onChange={(moods) => onChange({ ...vibe, moods })}
@@ -57,6 +58,7 @@ export function VibeEditor({
         )}
       </KeyedList>
       <KeyedList<VibeCharacter>
+        at="vibe/characters"
         label={t('vibe.line.character')}
         entries={vibe.characters}
         onChange={(characters) => onChange({ ...vibe, characters })}
@@ -81,6 +83,7 @@ export function VibeEditor({
         )}
       </KeyedList>
       <KeyedList<VibeComplexity>
+        at="vibe/complexities"
         label={t('vibe.line.complexity')}
         entries={vibe.complexities}
         onChange={(complexities) => onChange({ ...vibe, complexities })}

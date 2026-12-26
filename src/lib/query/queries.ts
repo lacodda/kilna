@@ -183,6 +183,8 @@ import {
   getWorkspace,
   mcpRegistration,
   methodEntities,
+  profileBase,
+  profileBases,
   shippedDeleted,
   shippedOffers,
   shippedStanding,
@@ -218,6 +220,19 @@ export const queries = {
     queryOptions({
       queryKey: keys.shippedStanding(profileId, collection),
       queryFn: () => shippedStanding(profileId, collection),
+    }),
+  profileBase: (profileId: string) =>
+    queryOptions({
+      queryKey: keys.profileBase(profileId),
+      queryFn: () => profileBase(profileId),
+      // Compiled into the build: it is another only when the base is changed.
+      staleTime: Infinity,
+    }),
+  profileBases: (profileId: string) =>
+    queryOptions({
+      queryKey: keys.profileBases(profileId),
+      queryFn: () => profileBases(profileId),
+      staleTime: 0,
     }),
   shippedDeleted: (profileId: string) =>
     queryOptions({

@@ -17,6 +17,7 @@ import { KeyedList } from '@/features/settings/KeyedList'
 import { useColourOptions, WordsEditor } from '@/features/settings/KindWords'
 import { LabelInput } from '@/features/settings/LabelInput'
 import { CollectionFieldsEditor } from '@/features/settings/MetaFieldsEditor'
+import { OwnBlock } from '@/features/settings/OwnBlock'
 import { RhythmEditor } from '@/features/settings/RhythmEditor'
 import type { ProblemsAt } from '@/features/settings/useProfileProblems'
 import { stagesOf } from '@/lib/stages'
@@ -54,6 +55,7 @@ export function CraftEditor({
   return (
     <section className="flex flex-col gap-5">
       <WordsEditor
+        at="work_kinds"
         label={t('editor.workKinds')}
         help={t('editor.workKindsHint')}
         entries={config.work_kinds}
@@ -65,6 +67,7 @@ export function CraftEditor({
           pack says which month it is. */}
       <KeyedList<CollectionKind>
         boxed
+        at="collection_kinds"
         label={t('editor.collectionKinds')}
         entries={config.collection_kinds}
         onChange={(collection_kinds) => patch({ collection_kinds })}
@@ -90,6 +93,7 @@ export function CraftEditor({
       </KeyedList>
 
       <KeyedList<Mark>
+        at="marks"
         label={t('editor.marks')}
         help={t('editor.marksHint')}
         entries={config.marks ?? []}
@@ -129,6 +133,7 @@ export function CraftEditor({
           until v0.119 each had a percentage and a colour to set, and a list
           that could be grown into a dial nobody could read. */}
       <KeyedList<Stage>
+        at="stages"
         label={t('editor.stages')}
         help={t('editor.stagesHint')}
         entries={stagesOf(config)}
@@ -154,6 +159,7 @@ export function CraftEditor({
           a picture, a phrase, a colour - decides which screens draw it. */}
       {(config.style_types ?? []).length > 0 && (
         <WordsEditor<StyleType>
+          at="style_types"
           label={t('editor.styleTypes')}
           help={t('editor.styleTypesHint')}
           entries={config.style_types ?? []}
@@ -162,13 +168,21 @@ export function CraftEditor({
         />
       )}
 
-      <RhythmEditor config={config} onChange={(rhythm) => patch({ rhythm })} />
-      <CoverIdeasEditor config={config} onChange={(cover_ideas) => patch({ cover_ideas })} />
-      <CoverReferencesEditor
-        config={config}
-        onChange={(cover_references) => patch({ cover_references })}
-      />
-      <GuardEditor config={config} onChange={(guard) => patch({ guard })} />
+      <OwnBlock fields={['rhythm']} of={config} onChange={patch}>
+        <RhythmEditor config={config} onChange={(rhythm) => patch({ rhythm })} />
+      </OwnBlock>
+      <OwnBlock fields={['cover_ideas']} of={config} onChange={patch}>
+        <CoverIdeasEditor config={config} onChange={(cover_ideas) => patch({ cover_ideas })} />
+      </OwnBlock>
+      <OwnBlock fields={['cover_references']} of={config} onChange={patch}>
+        <CoverReferencesEditor
+          config={config}
+          onChange={(cover_references) => patch({ cover_references })}
+        />
+      </OwnBlock>
+      <OwnBlock fields={['guard']} of={config} onChange={patch}>
+        <GuardEditor config={config} onChange={(guard) => patch({ guard })} />
+      </OwnBlock>
     </section>
   )
 }

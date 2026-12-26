@@ -99,6 +99,45 @@ written over. The starter set of the style dictionary follows the same rule
 
 The sections below describe each list; every one of them sits under a kind.
 
+## A document that stands on another
+
+Since v1.40 a document may say `extends`, the key of a profile kilna ships, and
+hold only what is its own:
+
+```jsonc
+{
+  "key": "music",
+  "name": "Rap",
+  "extends": "music",
+  "config": {
+    "rhythm": { "every_days": 5 },
+    "work_kinds": [
+      {
+        "key": "song",
+        "axes": [
+          { "key": "hook", "weight": 3 },
+          { "key": "flow", "label": "Flow", "weight": 1.5, "scale": 10 },
+          { "key": "production", "removed": true }
+        ]
+      }
+    ]
+  }
+}
+```
+
+- A field said here is this document's; one left out is the base's; `null` takes
+  it away.
+- An entry of a list is found by its `key` and merged into the base's. One the
+  base does not have stands after the entry written before it.
+- `"removed": true` takes an entry of the base out.
+- An entry of nothing but its key changes nothing and says where it stands: write
+  the keys in an order of your own to have them in that order.
+- A list of anything without keys is replaced whole.
+
+This is what **Export…** writes and what a type is kept as. A document without
+`extends` holds everything itself, as before. A kilna older than v1.40 does not
+read one that has it.
+
 ## Top level
 
 | Field | Type | Meaning |

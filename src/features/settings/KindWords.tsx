@@ -39,10 +39,12 @@ export function useColourOptions(): Option[] {
  * and the palette role its badge takes.
  */
 export function StatusesEditor({
+  at,
   statuses,
   onChange,
   problems,
 }: {
+  at?: string
   statuses: Status[]
   onChange: (statuses: Status[]) => void
   problems?: Problems
@@ -56,6 +58,7 @@ export function StatusesEditor({
 
   return (
     <KeyedList
+      at={at}
       label={t('editor.statuses')}
       help={t('editor.statusesHint')}
       entries={statuses}
@@ -100,10 +103,12 @@ export function StatusesEditor({
  * written and whether it is sung.
  */
 export function RolesEditor({
+  at,
   roles,
   onChange,
   problems,
 }: {
+  at?: string
   roles: VersionRole[]
   onChange: (roles: VersionRole[]) => void
   problems?: Problems
@@ -120,6 +125,7 @@ export function RolesEditor({
 
   return (
     <KeyedList
+      at={at}
       label={t('editor.roles')}
       help={t('editor.rolesHint')}
       entries={roles}
@@ -186,11 +192,13 @@ export function RolesEditor({
  * empty is weighed as the kind weighs it.
  */
 export function ReleaseKindsEditor({
+  at,
   kinds,
   axes,
   onChange,
   problems,
 }: {
+  at?: string
   kinds: ReleaseKind[]
   axes: Axis[]
   onChange: (kinds: ReleaseKind[]) => void
@@ -200,6 +208,7 @@ export function ReleaseKindsEditor({
 
   return (
     <KeyedList
+      at={at}
       label={t('editor.releaseKinds')}
       help={axes.length > 0 ? t('editor.releaseKindsHint') : undefined}
       entries={kinds}
@@ -256,6 +265,7 @@ export function ReleaseKindsEditor({
  * the layers of a storyboard, the kinds of collection.
  */
 export function WordsEditor<T extends Kind>({
+  at,
   label,
   help,
   entries,
@@ -264,6 +274,9 @@ export function WordsEditor<T extends Kind>({
   addLabel,
   problems,
 }: {
+  /** The way to the list in the profile, for its rows to say where each
+   *  stands against the base. */
+  at?: string
   label: string
   help?: string
   entries: T[]
@@ -275,6 +288,7 @@ export function WordsEditor<T extends Kind>({
 }) {
   return (
     <KeyedList
+      at={at}
       label={label}
       help={help}
       entries={entries}

@@ -26,6 +26,40 @@ pub fn update_profile_config(
     Ok(updated)
 }
 
+/// The shipped profile the space's stands on, whole: what the editor reads
+/// each entry against.
+#[tauri::command]
+pub fn profile_base(
+    state: State<'_, AppState>,
+    id: String,
+) -> Result<Option<profile::shipped::ProfileBase>> {
+    profile::shipped::base(&state.conn(), &id)
+}
+
+/// The profiles the space's could stand on, and what moving there does.
+#[tauri::command(async)]
+pub fn profile_bases(
+    state: State<'_, AppState>,
+    id: String,
+) -> Result<Vec<profile::rebase::BaseChoice>> {
+    profile::rebase::choices(&state.conn(), &id)
+}
+
+/// Stand the profile on another shipped one, its owner's words with it.
+#[tauri::command(async)]
+pub fn change_profile_base(state: State<'_, AppState>, id: String, key: String) -> Result<Profile> {
+    let moved = {
+        let conn = state.conn();
+        let moved = actions::profile::change_base(&conn, &id, &key)?;
+        // The new base's styles, as a space of its kind is given them.
+        crate::style_set::seed(&conn)?;
+        crate::cloud::place::settle(&conn, &id, &moved.config)?;
+        moved
+    };
+    state.name_kind(&moved.key)?;
+    Ok(moved)
+}
+
 /// Whether works of a kind are reminded of a need (v0.268).
 #[tauri::command]
 pub fn set_quiet(

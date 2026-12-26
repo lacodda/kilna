@@ -71,6 +71,17 @@ pub fn undo_last(
         }
         undone
     };
+    // A profile back on the base it stood on: the space is of that kind
+    // again (v1.40).
+    if undone
+        .as_ref()
+        .is_ok_and(|back| back.action.ends_with("profile.rebase"))
+    {
+        let active = crate::profile::active(&state.conn())?;
+        if let Some(active) = active {
+            state.name_kind(&active.key)?;
+        }
+    }
     // A move taken back that a held folder refused: what holds it is
     // asked with the space let go (v0.264).
     undone.map_err(crate::holders::named)

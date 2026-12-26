@@ -1,11 +1,13 @@
 import { invoke } from '@tauri-apps/api/core'
 import type {
+  BaseChoice,
   DeletedEntry,
   EntryStanding,
   MethodEntity,
   Need,
   OfferRef,
   Profile,
+  ProfileBase,
   ProfileConfig,
   PromptTemplate,
   QuestionPreview,
@@ -21,6 +23,12 @@ import type {
 export const getWorkspace = () => invoke<Workspace>('get_workspace')
 export const updateProfileConfig = (id: string, config: ProfileConfig) =>
   invoke<Profile>('update_profile_config', { id, config })
+/** The shipped profile the space's stands on, whole (v1.40, ADR 0209). */
+export const profileBase = (id: string) => invoke<ProfileBase | null>('profile_base', { id })
+/** The profiles it could stand on, and what moving there does. */
+export const profileBases = (id: string) => invoke<BaseChoice[]>('profile_bases', { id })
+export const changeProfileBase = (id: string, key: string) =>
+  invoke<Profile>('change_profile_base', { id, key })
 /** Whether works of a kind are reminded of a need (v0.268). */
 export const setQuiet = (kind: string, need: Need, quiet: boolean) =>
   invoke<Profile>('set_quiet', { kind, need, quiet })

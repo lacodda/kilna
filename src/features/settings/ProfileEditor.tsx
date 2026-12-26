@@ -1,17 +1,23 @@
 import { CanonEditor } from '@/features/settings/CanonEditor'
 import { VibeEditor } from '@/features/settings/VibeEditor'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type { ProfileConfig, WorkKind } from '@/lib/api/types'
 import { sayReason } from '@/lib/errors'
+import { counted } from '@/lib/profileBase'
 import { hasRow, partOf, type ProfilePart } from '@/lib/profileProblems'
+import { queries } from '@/lib/query/queries'
+import { useEntryState } from '@/lib/trail'
 import { say as sayLabel, useProfile } from '@/lib/useProfile'
 import { Chip, ChipGroup } from '@/components/ui/chip'
+import { Segment, SegmentedControl } from '@/components/ui/segmented-control'
 import { StatusDot } from '@/components/ui/status-dot'
 import { CraftEditor } from '@/features/settings/CraftEditor'
 import { KindVocabulary } from '@/features/settings/KindVocabulary'
 import { MetaFieldsEditor } from '@/features/settings/MetaFieldsEditor'
-import { ProfileTools } from '@/features/settings/ProfileTools'
+import { ProfileFootingPanel } from '@/features/settings/ProfileFootingPanel'
+import { FootingContext } from '@/features/settings/standing'
 import { useProfileDraft } from '@/features/settings/useProfileDraft'
 import { useProfileProblems, useSaidProblems } from '@/features/settings/useProfileProblems'
 
@@ -79,6 +85,14 @@ export function ProfileEditor() {
   const kind = part.startsWith('kind:')
     ? config.work_kinds.find((entry) => `kind:${entry.key}` === part)
     : undefined
+  // Read against the profile it stands on (v1.40): each row says whose it is.
+  const base = useQuery(queries.profileBase(profile.id)).data?.config ?? null
+  const [onlyOwn, setOnlyOwn] = useEntryState('profile.onlyOwn', false)
+  const footing = useMemo(() => ({ base, onlyOwn }), [base, onlyOwn])
+  const counts = useMemo(
+    () => (base === null ? null : counted(base, config, part)),
+    [base, config, part],
+  )
   // A problem of a kind the draft no longer has is the craft's to show.
   const shownIn = (problem: (typeof problems)[number]): ProfilePart => {
     const where = partOf(problem)
@@ -92,15 +106,7 @@ export function ProfileEditor() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-4">
-      <header className="flex flex-col gap-2">
-        <div className="flex flex-col gap-1">
-          <h3 className="caption">{profile.name}</h3>
-          {profile.description === null ? null : (
-            <p className="text-xs text-dim">{profile.description}</p>
-          )}
-        </div>
-        <ProfileTools dirty={dirty} />
-      </header>
+      <ProfileFootingPanel dirty={dirty} />
 
       <ChipGroup
         aria-label={t('editor.parts')}
@@ -121,6 +127,25 @@ export function ProfileEditor() {
         ))}
       </ChipGroup>
 
+      {counts !== null && (
+        <div className="flex flex-wrap items-center gap-3">
+          <SegmentedControl
+            aria-label={t('editor.base.filter')}
+            value={onlyOwn ? 'own' : 'all'}
+            onValueChange={(shown) => setOnlyOwn(shown === 'own')}
+          >
+            <Segment value="all">{t('editor.base.all')}</Segment>
+            <Segment value="own">{t('editor.base.onlyOwn', { count: counts.own })}</Segment>
+          </SegmentedControl>
+          <span className="text-xs text-dim">
+            {t('editor.base.counts', { base: counts.base, own: counts.own })}
+          </span>
+        </div>
+      )}
+      {counts?.own === 0 && onlyOwn && (
+        <p className="text-xs text-dim">{t('editor.base.nothingOwn')}</p>
+      )}
+
       {loose.length > 0 && (
         <ul role="alert" className="flex flex-col gap-1 text-xs text-bad">
           {loose.map((problem, index) => (
@@ -129,35 +154,37 @@ export function ProfileEditor() {
         </ul>
       )}
 
-      {part === 'craft' && <CraftEditor config={config} patch={patch} problemsAt={problemsAt} />}
-      {kind !== undefined && (
-        <KindVocabulary
-          // A part of its own per kind: what was typed for one kind's new
-          // axis must not stand in the box of the next.
-          key={kind.key}
-          kind={kind}
-          onChange={(changes) => setKind(kind.key, changes)}
-          problemsAt={problemsAt}
-        />
-      )}
-      {part === 'canon' && (
-        <CanonEditor
-          kinds={config.note_kinds ?? []}
-          relationKinds={config.relation_kinds ?? []}
-          onChange={(note_kinds) => patch({ note_kinds })}
-          onRelationKinds={(relation_kinds) => patch({ relation_kinds })}
-          problemsAt={problemsAt}
-        />
-      )}
-      {part === 'vibe' && <VibeEditor vibe={config.vibe} onChange={(vibe) => patch({ vibe })} />}
-      {part === 'fields' && (
-        <MetaFieldsEditor
-          fields={config.work_meta_fields}
-          kinds={config.work_kinds}
-          onChange={(work_meta_fields) => patch({ work_meta_fields })}
-          problems={(key) => problemsAt(['metaField', key])}
-        />
-      )}
+      <FootingContext.Provider value={footing}>
+        {part === 'craft' && <CraftEditor config={config} patch={patch} problemsAt={problemsAt} />}
+        {kind !== undefined && (
+          <KindVocabulary
+            // A part of its own per kind: what was typed for one kind's new
+            // axis must not stand in the box of the next.
+            key={kind.key}
+            kind={kind}
+            onChange={(changes) => setKind(kind.key, changes)}
+            problemsAt={problemsAt}
+          />
+        )}
+        {part === 'canon' && (
+          <CanonEditor
+            kinds={config.note_kinds ?? []}
+            relationKinds={config.relation_kinds ?? []}
+            onChange={(note_kinds) => patch({ note_kinds })}
+            onRelationKinds={(relation_kinds) => patch({ relation_kinds })}
+            problemsAt={problemsAt}
+          />
+        )}
+        {part === 'vibe' && <VibeEditor vibe={config.vibe} onChange={(vibe) => patch({ vibe })} />}
+        {part === 'fields' && (
+          <MetaFieldsEditor
+            fields={config.work_meta_fields}
+            kinds={config.work_kinds}
+            onChange={(work_meta_fields) => patch({ work_meta_fields })}
+            problems={(key) => problemsAt(['metaField', key])}
+          />
+        )}
+      </FootingContext.Provider>
     </div>
   )
 }

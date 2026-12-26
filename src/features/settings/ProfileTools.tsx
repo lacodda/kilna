@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { open, save } from '@tauri-apps/plugin-dialog'
 import { revealItemInDir } from '@tauri-apps/plugin-opener'
@@ -34,7 +34,14 @@ export const PROFILE_FILES = [{ name: 'kilna profile', extensions: ['json'] }]
  * what comes in lands as the draft: looked over, then saved by the bar at the
  * foot or thrown away, as any other edit is.
  */
-export function ProfileTools({ dirty }: { dirty: boolean }) {
+export function ProfileTools({
+  dirty,
+  children,
+}: {
+  dirty: boolean
+  /** What stands before them in the row. */
+  children?: ReactNode
+}) {
   const { t } = useTranslation()
   const profile = useProfile()
   const { edit } = useProfileDraft()
@@ -83,14 +90,15 @@ export function ProfileTools({ dirty }: { dirty: boolean }) {
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-center gap-2">
+        {children}
+        <Button size="sm" disabled={busy || keep.isPending} onClick={() => setNaming(true)}>
+          {t('editor.saveAsType')}
+        </Button>
         <Button size="sm" disabled={busy} onClick={doExport}>
           {t('editor.exportProfile')}
         </Button>
         <Button size="sm" disabled={busy} onClick={doImport}>
           {t('editor.importProfile')}
-        </Button>
-        <Button size="sm" disabled={busy || keep.isPending} onClick={() => setNaming(true)}>
-          {t('editor.saveAsType')}
         </Button>
       </div>
       <p className="text-xs text-dim">{t(dirty ? 'editor.toolsHintDirty' : 'editor.toolsHint')}</p>

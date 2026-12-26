@@ -303,6 +303,11 @@ impl AppState {
         self.open_now().folder
     }
 
+    /// The open space is of this kind from now on.
+    pub fn name_kind(&self, kind: &str) -> Result<()> {
+        name_kind(&self.folder(), kind)
+    }
+
     /// The machine that holds the open space, when another does.
     pub fn held_by(&self) -> Option<Holder> {
         self.open_now().held_by
@@ -606,11 +611,27 @@ pub fn open_space(folder: &Folder, role: Role) -> Result<(Connection, Option<Hol
             let mut conn = db::open(&folder.database())?;
             prepare(&mut conn, &manifest.kind, folder, role)?;
             if role != Role::Companion {
+                // A profile moved onto another base, or moved back by an
+                // undo, makes the space one of another kind (v1.40).
+                if let Some(active) = profile::active(&conn)? {
+                    name_kind(folder, &active.key)?;
+                }
                 rotate_copies(&conn, folder);
             }
             Ok((conn, None))
         }
     }
+}
+
+/// Say in the space's manifest which kind it is of, when it is of another
+/// now.
+fn name_kind(folder: &Folder, kind: &str) -> Result<()> {
+    let mut manifest = Manifest::read(folder.path())?;
+    if manifest.kind != kind {
+        kind.clone_into(&mut manifest.kind);
+        manifest.write(folder.path())?;
+    }
+    Ok(())
 }
 
 /// Let go of the oldest copies of a space without a cloud (v0.222, ADR

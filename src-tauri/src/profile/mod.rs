@@ -1,5 +1,7 @@
 pub mod config;
+pub mod over;
 pub mod piece;
+pub mod rebase;
 pub mod shipped;
 mod upgrade;
 
@@ -109,12 +111,17 @@ pub fn check(config: &ProfileConfig) -> Result<()> {
 /// start after, which is how an action shipped since the type was saved
 /// reaches the space. Only an empty database is seeded; one that holds a
 /// profile keeps it.
+///
+/// `whole` says the document has everything it means to have: what ships and
+/// is not in it was taken out, and stays out. A type kept before v1.40 does
+/// not say, and what it lacks arrives.
 pub fn seed_from(
     conn: &Connection,
     kind: &str,
     name: &str,
     description: Option<&str>,
     config: &ProfileConfig,
+    whole: bool,
 ) -> Result<()> {
     let stored: i64 = conn.query_row("SELECT count(*) FROM profile", [], |row| row.get(0))?;
     if stored == 0 {
@@ -135,7 +142,7 @@ pub fn seed_from(
         // The type's words are its maker's: given as they stand, so the
         // standard is not offered against each of them (ADR 0087).
         if let Some(id) = id_for_key(conn, kind)? {
-            shipped::settle(conn, &id)?;
+            shipped::settle(conn, &id, whole)?;
         }
     }
     seed(conn, kind)
@@ -189,7 +196,7 @@ pub fn seed(conn: &Connection, kind: &str) -> Result<()> {
         // Given everything at once: an entry edited before the next start
         // is then the owner's change to a given entry, not one first met.
         if let Some(id) = id_for_key(conn, &profile.key)? {
-            shipped::settle(conn, &id)?;
+            shipped::settle(conn, &id, false)?;
         }
     } else {
         for profile in shipped
@@ -349,6 +356,49 @@ pub fn update_config_at(
         .ok_or_else(|| Error::not_found("profile", id))?;
 
     raw.into_profile()
+}
+
+/// What a profile stands on and is called, with its document and what it was
+/// given of the base: everything a move onto another base changes, so an undo
+/// puts all of it back.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Footing {
+    /// The shipped profile it stands on.
+    pub key: String,
+    pub name: String,
+    pub description: Option<String>,
+    pub config: ProfileConfig,
+    pub given: Vec<shipped::GivenRow>,
+}
+
+impl Footing {
+    pub fn of(conn: &Connection, id: &str) -> Result<Self> {
+        let profile = list(conn)?
+            .into_iter()
+            .find(|profile| profile.id == id)
+            .ok_or_else(|| Error::not_found("profile", id))?;
+        Ok(Self {
+            key: profile.key,
+            name: profile.name,
+            description: profile.description,
+            config: profile.config,
+            given: shipped::Ledger::load(conn, id)?.rows(),
+        })
+    }
+
+    /// Put the profile on this footing.
+    pub fn write_at(&self, conn: &Connection, id: &str, at: &str) -> Result<Profile> {
+        if id_for_key(conn, &self.key)?.is_some_and(|holder| holder != id) {
+            return Err(Error::refused("profile.baseTaken"));
+        }
+        conn.execute(
+            "UPDATE profile SET key = ?2, name = ?3, description = ?4 WHERE id = ?1",
+            params![id, self.key, self.name, self.description],
+        )?;
+        let profile = update_config_at(conn, id, &self.config, at)?;
+        shipped::Ledger::replace(conn, id, &shipped::origin_of(&self.key), &self.given)?;
+        Ok(profile)
+    }
 }
 
 /// A profile row before its config is parsed. Reading and parsing are separate

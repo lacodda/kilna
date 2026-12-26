@@ -17,6 +17,10 @@ export const keys = {
   shippedOffers: (profileId: string) => ['workspace', 'shipped', profileId] as const,
   shippedStanding: (profileId: string, collection: string) =>
     ['workspace', 'standing', profileId, collection] as const,
+  /** The profile it stands on: this build's, so asked once a window; and
+   *  what standing on another would do, which the works have a say in. */
+  profileBase: (profileId: string) => ['profileBase', profileId] as const,
+  profileBases: (profileId: string) => ['profileBase', profileId, 'choices'] as const,
   /** The shipped entries a profile no longer has (v0.181). */
   shippedDeleted: (profileId: string) => ['workspace', 'deleted', profileId] as const,
   /** The spaces this machine knows, and the one open (ADR 0077). */

@@ -14,14 +14,20 @@ use crate::profile::config::ProfileConfig;
 use crate::space::types::{self, ProfileDocument, SpaceType};
 use crate::state::AppState;
 
-/// The open space's profile as a document, whole.
+/// The open space's profile as a document, whole, standing on the shipped
+/// profile it grew from.
 fn open_profile(state: &AppState) -> Result<ProfileDocument> {
     let profile = crate::profile::active(&state.conn())?
         .ok_or_else(|| Error::refused("profile.noneActive"))?;
+    let extends = crate::profile::builtin()?
+        .into_iter()
+        .find(|shipped| shipped.key == profile.key)
+        .map(|shipped| shipped.key);
     Ok(ProfileDocument {
         key: profile.key,
         name: profile.name,
         description: profile.description,
+        extends,
         config: profile.config,
     })
 }

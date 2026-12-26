@@ -160,4 +160,13 @@ export const refresh = {
   focus: [keys.focus] as readonly QueryKey[],
   /** The profile: the space's words, and the look its shorts are built in. */
   profile: [keys.workspace, keys.cuts] as readonly QueryKey[],
+  /** The profile stood on another base (v1.40): its words, the base itself,
+   *  and the bricks the new one ships. */
+  profileBase: [
+    keys.workspace,
+    keys.cuts,
+    keys.styles,
+    keys.spaces,
+    ['profileBase'],
+  ] as readonly QueryKey[],
 }

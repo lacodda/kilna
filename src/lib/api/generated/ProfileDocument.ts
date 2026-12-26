@@ -15,4 +15,10 @@ export type ProfileDocument = {
  * ship - a document from a build that shipped another craft, or one
  * written by hand - grows from the empty type.
  */
-key: string, name: string, description: string | null, config: ProfileConfig, };
+key: string, name: string, description: string | null, 
+/**
+ * The shipped profile the document stands on (v1.40, ADR 0209): its file
+ * then holds only what differs from it. `config` here is whole either
+ * way - what a file leaves to the base is filled in as it is read.
+ */
+extends?: string, config: ProfileConfig, };

@@ -1233,6 +1233,8 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     shipped_offers: () => [],
     shipped_standing: () => [],
     shipped_deleted: () => [],
+    profile_base: () => null,
+    profile_bases: () => [],
     method_entities: () => [],
     skill_triggers: () => [],
     // No work is planned on a day before it can go out (v0.138).

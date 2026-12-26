@@ -105,6 +105,7 @@ export function CanonEditor({
           </label>
           <KeyedList<CanonSection>
             boxed
+            at={`note_kinds/${kind.key}/sections`}
             label={t('editor.canon.sectionsOf', { kind: sayLabel(kind.label) })}
             entries={kind.sections ?? []}
             onChange={(sections) => setSections(kind.key, sections)}
@@ -249,6 +250,7 @@ export function CanonEditor({
         </div>
       )}
       <KeyedList<Kind>
+        at="relation_kinds"
         label={t('editor.canon.relationKinds')}
         help={t('editor.canon.relationKindsHint')}
         entries={relationKinds}

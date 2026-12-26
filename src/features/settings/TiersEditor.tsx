@@ -10,10 +10,12 @@ import { LabelInput } from '@/features/settings/LabelInput'
  * score already given names its tier by it.
  */
 export function TiersEditor({
+  at,
   tiers,
   onChange,
   problems,
 }: {
+  at?: string
   tiers: Tier[]
   onChange: (tiers: Tier[]) => void
   problems?: (key: string) => readonly string[]
@@ -22,6 +24,7 @@ export function TiersEditor({
 
   return (
     <KeyedList
+      at={at}
       label={t('editor.tiers')}
       help={t('editor.tiersHint')}
       entries={tiers}

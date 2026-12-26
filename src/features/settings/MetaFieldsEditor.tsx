@@ -74,6 +74,7 @@ export function MetaFieldsEditor({
   return (
     <KeyedList
       boxed
+      at="work_meta_fields"
       label={t('editor.metaFields')}
       help={t('editor.metaFieldsHint')}
       entries={fields}
@@ -176,6 +177,7 @@ export function CollectionFieldsEditor({
   const { t } = useTranslation()
   return (
     <KeyedList
+      at={`collection_kinds/${kind.key}/fields`}
       label={t('editor.collectionFieldsOf', { kind: sayLabel(kind.label) })}
       entries={kind.fields ?? []}
       onChange={onChange}

@@ -71,6 +71,27 @@ pub fn update_config(conn: &Connection, id: &str, config: &ProfileConfig) -> Res
     })
 }
 
+/// Stand the profile on another shipped one (v1.40, ADR 0209).
+///
+/// Its owner's words come along, what they never touched becomes the new
+/// base's. One gesture with the whole footing before and after - the document
+/// and what the space was given of its base - so an undo leaves no trace of
+/// it.
+pub fn change_base(conn: &Connection, id: &str, key: &str) -> Result<Profile> {
+    let next = profile::rebase::footing(conn, id, key)?;
+    let before = profile::Footing::of(conn, id)?;
+    if before.key == next.key {
+        return profile::active(conn)?.ok_or_else(|| Error::refused("profile.noneActive"));
+    }
+    gesture_in(conn, id, "profile.rebase", |act| {
+        act.param("id", id);
+        act.json("footing", &next)?;
+        act.json("before", &before)?;
+        act.stamped();
+        next.write_at(act, id, act.at())
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -127,6 +127,18 @@ fn take_back(
         .get("id")
         .and_then(Value::as_str)
         .map_or_else(|| uuid::Uuid::new_v4().to_string(), str::to_owned);
+    // A profile that was moved onto another base answers to the new one's key
+    // now, not to the one the move was logged under.
+    if taken.kind == "profile.rebase" {
+        let footing = |name: &str| -> Result<profile::Footing> {
+            let raw = taken.params.get(name).cloned().unwrap_or_default();
+            Ok(serde_json::from_value(raw)?)
+        };
+        let moved = footing("footing")?.key;
+        let id = named_profile(conn, &moved)?;
+        footing("before")?.write_at(conn, &id, &at)?;
+        return Ok(true);
+    }
     // The profile as this workspace knows it: the id in the log belongs to
     // the workspace the log came from.
     let mut taken = (*taken).clone();
@@ -218,7 +230,15 @@ fn restate(conn: &Connection, entry: &Operation) -> Result<()> {
     };
     // Resolved through the key, not through `entry.profile_id`: that id belongs
     // to the workspace the log came from, and this one mints its own.
-    let profile_id = workspace_profile(conn, &entry.params)?;
+    // A profile moved onto another base answers to the new one's key.
+    let moved = (entry.kind == "profile.rebase")
+        .then(|| entry.params.get("footing").and_then(|to| to.get("key")))
+        .flatten()
+        .and_then(Value::as_str);
+    let profile_id = match moved {
+        Some(key) => named_profile(conn, key)?,
+        None => workspace_profile(conn, &entry.params)?,
+    };
 
     let config = crate::profile::config_for(conn, &profile_id)?;
     crate::work::status::resync_at(conn, &config, &profile_id, at)?;
@@ -458,6 +478,12 @@ pub(crate) fn apply(conn: &Connection, entry: &Operation) -> Result<bool> {
             let config: crate::profile::config::ProfileConfig = from_params(params, "config")?;
             let at = required(params, "at")?;
             crate::profile::update_config_at(conn, &id, &config, &at)?;
+        }
+
+        "profile.rebase" => {
+            let id = profile_of(conn, params)?;
+            let footing: crate::profile::Footing = from_params(params, "footing")?;
+            footing.write_at(conn, &id, &required(params, "at")?)?;
         }
 
         "style.update" => {
@@ -1234,8 +1260,11 @@ pub(crate) fn apply(conn: &Connection, entry: &Operation) -> Result<bool> {
 /// 0014. A key this workspace does not have is an error rather than a skip: the
 /// operations under it would all land in the wrong place or nowhere.
 fn workspace_profile(conn: &Connection, params: &Map<String, Value>) -> Result<String> {
-    let key = required(params, "profile")?;
-    profile::id_for_key(conn, &key)?
+    named_profile(conn, &required(params, "profile")?)
+}
+
+fn named_profile(conn: &Connection, key: &str) -> Result<String> {
+    profile::id_for_key(conn, key)?
         .ok_or_else(|| Error::Internal(format!("this workspace has no profile `{key}`")))
 }
 

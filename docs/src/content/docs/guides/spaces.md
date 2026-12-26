@@ -47,8 +47,10 @@ or deleted - and where **Import a type…** reads one from a file, so a
 vocabulary travels between machines as one document.
 
 A space made of a type holds its own copy from the moment it is made: editing
-the type's source space, or deleting the type, changes nothing in it. It stays
-a space of the kind the type grew from, so what a later version of kilna adds
+the type's source space, or deleting the type, changes nothing in it. A type
+keeps what is your own and the name of the shipped profile under it (since
+v1.40), so a space made of it a year later starts with that year's kilna and
+your words. It stays a space of the kind the type grew from, so what a later version of kilna adds
 to that kind - a new action, a new field - reaches it as it reaches any space
 of that kind. Works are not part of a type: a space made of one is empty.
 

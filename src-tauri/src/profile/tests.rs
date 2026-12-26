@@ -3371,6 +3371,7 @@ fn a_document_seeds_an_empty_space_and_is_carried_forward_as_its_kind() {
         "Night Shift",
         Some("The second channel."),
         &document,
+        false,
     )
     .unwrap();
 
@@ -3393,14 +3394,14 @@ fn a_document_seeds_an_empty_space_and_is_carried_forward_as_its_kind() {
     );
 
     // Asked again of a space that has its profile: nothing changes.
-    seed_from(&conn, DEFAULT_KIND, "Another", None, &shipped.config).unwrap();
+    seed_from(&conn, DEFAULT_KIND, "Another", None, &shipped.config, false).unwrap();
     assert_eq!(list(&conn).unwrap()[0].name, "Night Shift");
 
     // A document with something wrong in it seeds nothing.
     let empty = db::open_in_memory().unwrap();
     let mut broken = shipped.config.clone();
     broken.work_kinds[0].statuses.clear();
-    let refused = seed_from(&empty, DEFAULT_KIND, "Broken", None, &broken).unwrap_err();
+    let refused = seed_from(&empty, DEFAULT_KIND, "Broken", None, &broken, false).unwrap_err();
     assert_eq!(refused.refusal().unwrap().code, "profile.invalid");
     assert!(list(&empty).unwrap().is_empty());
 }

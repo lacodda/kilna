@@ -141,12 +141,38 @@ Existing works keep the status and kind they were given even if you later
 edit the vocabulary that named them: an old value stays visible rather than
 being silently rewritten when the profile changes underneath it.
 
+## What it stands on
+
+A profile grows from one kilna ships, and goes on standing on it: what you have
+not touched is renewed along with kilna, what is yours never changes by itself.
+The head of the section names the base, and every row of the lists says where it
+stands (since v1.40):
+
+- **from the base** - as kilna has it;
+- **yours** - changed here; under the row is what the base has, and **As in the
+  base** puts it back;
+- **added** - only here;
+- **taken out here** - the base has it and you do not; **Return** brings it back
+  to the place it had.
+
+**Only yours** leaves the rows that are not the base's, with their number for
+the part that is open. What is told is told of the draft, so it changes as you
+type.
+
+**Change the base…** stands the profile on another of the shipped ones, for a
+blog that became a newsletter. Each base says which kinds of work it would add
+and take away. Your own words come along, and so does everything the space has
+used: a status its works stand at, an axis they were judged on. A base that lacks
+a kind you have works of cannot be chosen, and names the kind. One undo takes the
+whole move back.
+
 ## A profile as a file, and as a type
 
 At the head of the section:
 
-- **Export…** writes the profile to a file, `<name>.kilna-profile.json`: the
-  shape kilna's own profiles ship in.
+- **Export…** writes the profile to a file, `<name>.kilna-profile.json`: the name
+  of the base and what is yours, laid over it
+  ([how it is read](/kilna/reference/profile-document/#a-document-that-stands-on-another)).
 - **Import…** reads such a file and loads it as the draft — look it over, then
   save it or discard it. A file with anything wrong in it is refused, with
   every problem named.

@@ -1022,6 +1022,54 @@ fn a_profile_edit_is_taken_back_whole() {
     );
 }
 
+/// A profile moved onto another base, with words of its owner's in it, is
+/// taken back whole: the document, its name, and what the space was given of
+/// the base it left - so nothing kept before is offered again.
+#[test]
+fn a_profile_moved_onto_another_base_goes_back() {
+    let mut conn = db::open_in_memory().unwrap();
+    profile::seed(&conn, "blog").unwrap();
+    let profile_id = profile::active(&conn).unwrap().unwrap().id;
+    let mut edited = profile::config_for(&conn, &profile_id).unwrap();
+    edited.prompts[0].label = "Mine".into();
+    let dropped = edited.prompts.remove(1).key;
+    actions::profile::update_config(&conn, &profile_id, &edited).unwrap();
+    let before = profile::Footing::of(&conn, &profile_id).unwrap();
+
+    let moved = actions::profile::change_base(&conn, &profile_id, "newsletter").unwrap();
+    assert_eq!(moved.key, "newsletter");
+    assert_eq!(moved.name, "Newsletter", "it was called by its base's name");
+    assert!(
+        moved
+            .config
+            .prompts
+            .iter()
+            .all(|prompt| prompt.key != dropped),
+        "what its owner took out stays out"
+    );
+    // The next start finds nothing to add and nothing to offer.
+    profile::seed(&conn, "newsletter").unwrap();
+    assert_eq!(
+        serde_json::to_value(profile::config_for(&conn, &profile_id).unwrap()).unwrap(),
+        serde_json::to_value(&moved.config).unwrap()
+    );
+    assert!(
+        profile::shipped::offers(&conn, &profile_id)
+            .unwrap()
+            .is_empty()
+    );
+
+    let offer = undo::last(&conn).unwrap().expect("the move can be undone");
+    assert_eq!(offer.action, "undo.profile.rebase");
+    take_back(&mut conn, &offer);
+
+    let after = profile::Footing::of(&conn, &profile_id).unwrap();
+    assert_eq!(
+        serde_json::to_value(&after).unwrap(),
+        serde_json::to_value(&before).unwrap()
+    );
+}
+
 /// Undoing the version an editing session minted throws it away — into the
 /// trash, like every other undone creation, so a second change of mind is
 /// one click.

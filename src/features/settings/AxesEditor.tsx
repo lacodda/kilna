@@ -25,10 +25,12 @@ function newAxis(key: string): Axis {
  * key.
  */
 export function AxesEditor({
+  at,
   axes,
   onChange,
   problems,
 }: {
+  at?: string
   axes: Axis[]
   onChange: (axes: Axis[]) => void
   problems?: (key: string) => readonly string[]
@@ -44,6 +46,7 @@ export function AxesEditor({
 
   return (
     <KeyedList
+      at={at}
       label={t('editor.axes')}
       help={t('editor.axesHint')}
       entries={axes}

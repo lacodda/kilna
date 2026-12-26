@@ -9,10 +9,12 @@ import {
   StatusesEditor,
   WordsEditor,
 } from '@/features/settings/KindWords'
+import { OwnBlock } from '@/features/settings/OwnBlock'
 import { PublicationEditor } from '@/features/settings/PublicationEditor'
 import { ReadinessEditor } from '@/features/settings/ReadinessEditor'
 import { ReleaseFieldsEditor } from '@/features/settings/ReleaseFieldsEditor'
 import { TiersEditor } from '@/features/settings/TiersEditor'
+import { useFooting } from '@/features/settings/standing'
 import type { ProblemsAt } from '@/features/settings/useProfileProblems'
 
 /**
@@ -38,30 +40,37 @@ export function KindVocabulary({
 }) {
   const { t } = useTranslation()
   const at = (what: string) => (key: string) => problemsAt(['workKind', kind.key], [what, key])
+  const place = `work_kinds/${kind.key}`
+  const { onlyOwn } = useFooting()
   const hasBoard = (kind.shot_types ?? []).length > 0 || (kind.scene_blocks ?? []).length > 0
 
   return (
     <section className="flex flex-col gap-5">
       <StatusesEditor
+        at={`${place}/statuses`}
         statuses={kind.statuses ?? []}
         onChange={(statuses) => onChange({ statuses })}
       />
       <RolesEditor
+        at={`${place}/version_roles`}
         roles={kind.version_roles ?? []}
         onChange={(version_roles) => onChange({ version_roles })}
         problems={at('versionRole')}
       />
       <AxesEditor
+        at={`${place}/axes`}
         axes={kind.axes ?? []}
         onChange={(axes) => onChange({ axes })}
         problems={at('axis')}
       />
       <TiersEditor
+        at={`${place}/tiers`}
         tiers={kind.tiers ?? []}
         onChange={(tiers) => onChange({ tiers })}
         problems={at('tier')}
       />
       <ReleaseKindsEditor
+        at={`${place}/release_kinds`}
         kinds={kind.release_kinds ?? []}
         axes={kind.axes ?? []}
         onChange={(release_kinds) => onChange({ release_kinds })}
@@ -71,7 +80,7 @@ export function KindVocabulary({
           kinds because that is what it belongs to, and only for the kinds
           that have any: a profile that says nothing about its releases
           should show an empty screen, not an invitation. */}
-      {(kind.release_kinds ?? []).some((entry) => (entry.fields ?? []).length > 0) && (
+      {!onlyOwn && (kind.release_kinds ?? []).some((entry) => (entry.fields ?? []).length > 0) && (
         <ReleaseFieldsEditor
           kinds={kind.release_kinds ?? []}
           onChange={(release_kinds) => onChange({ release_kinds })}
@@ -79,34 +88,42 @@ export function KindVocabulary({
       )}
       {/* What each door will not let a release out without (v0.97): the
           checklist the calendar's marks and the release's own row read. */}
-      {(kind.release_kinds ?? []).length > 0 && <ReadinessEditor kind={kind} onChange={onChange} />}
+      {!onlyOwn && (kind.release_kinds ?? []).length > 0 && (
+        <ReadinessEditor kind={kind} onChange={onChange} />
+      )}
       {/* After the doors, since a cover's shape is a door's: the place
           decides the shape of the picture a release goes out with. */}
-      <PublicationEditor kind={kind} onChange={onChange} />
+      <OwnBlock at={place} fields={['made_title']} of={kind} onChange={onChange}>
+        <PublicationEditor kind={kind} onChange={onChange} />
+      </OwnBlock>
       {/* Where a work of the kind keeps its files on disk, under the media
           folder this machine names (v0.93, ADR 0057). Checked as it is
           typed, by the rules the profile is saved under. */}
-      <CheckedInput
-        label={t('editor.folder')}
-        help={t('editor.folderHint')}
-        className="font-mono"
-        placeholder="songs/{title}"
-        value={kind.folder ?? ''}
-        check={(text) => folderProblem(text, t)}
-        onCommit={(text) => onChange({ folder: text.trim() === '' ? null : text.trim() })}
-      />
+      <OwnBlock at={place} fields={['folder']} of={kind} onChange={onChange}>
+        <CheckedInput
+          label={t('editor.folder')}
+          help={t('editor.folderHint')}
+          className="font-mono"
+          placeholder="songs/{title}"
+          value={kind.folder ?? ''}
+          check={(text) => folderProblem(text, t)}
+          onCommit={(text) => onChange({ folder: text.trim() === '' ? null : text.trim() })}
+        />
+      </OwnBlock>
       {/* Which file in that folder the work is finished as (v0.101, ADR
           0070): the newest the pattern matches, unless one is chosen in the
           Files tab. What a cutter cuts a short from. */}
-      <CheckedInput
-        label={t('editor.file')}
-        help={t('editor.fileHint')}
-        className="font-mono"
-        placeholder="video/*.mp4"
-        value={kind.file ?? ''}
-        check={(text) => fileRuleProblem(text, t)}
-        onCommit={(text) => onChange({ file: text.trim() === '' ? null : text.trim() })}
-      />
+      <OwnBlock at={place} fields={['file']} of={kind} onChange={onChange}>
+        <CheckedInput
+          label={t('editor.file')}
+          help={t('editor.fileHint')}
+          className="font-mono"
+          placeholder="video/*.mp4"
+          value={kind.file ?? ''}
+          check={(text) => fileRuleProblem(text, t)}
+          onCommit={(text) => onChange({ file: text.trim() === '' ? null : text.trim() })}
+        />
+      </OwnBlock>
       {/* The storyboard's words, for a kind that has a board: a song has
           none and shows nothing here. A board itself is a fact of the kind's
           shape - its works have a Scenes tab - and is given in the profile
@@ -114,12 +131,14 @@ export function KindVocabulary({
       {hasBoard && (
         <>
           <WordsEditor
+            at={`${place}/shot_types`}
             label={t('editor.shotTypes')}
             entries={kind.shot_types ?? []}
             onChange={(shot_types) => onChange({ shot_types })}
             make={(key) => ({ key, label: key })}
           />
           <WordsEditor
+            at={`${place}/layers`}
             label={t('editor.layers')}
             help={t('editor.layersHint')}
             entries={kind.layers ?? []}
@@ -128,6 +147,7 @@ export function KindVocabulary({
           />
           {(kind.scene_blocks ?? []).length > 0 && (
             <WordsEditor
+              at={`${place}/scene_blocks`}
               label={t('editor.sceneBlocks')}
               entries={kind.scene_blocks ?? []}
               onChange={(scene_blocks) => onChange({ scene_blocks })}

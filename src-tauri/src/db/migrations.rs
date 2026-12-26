@@ -664,6 +664,12 @@ pub const APP_MIGRATIONS: &[Migration] = &[
         sql: include_str!("../../app-migrations/0008_news.sql"),
         rebuilds: false,
     },
+    Migration {
+        version: 9,
+        name: "type_extends",
+        sql: include_str!("../../app-migrations/0009_type_extends.sql"),
+        rebuilds: false,
+    },
 ];
 
 /// The newest schema this build understands.

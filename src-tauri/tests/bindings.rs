@@ -70,6 +70,8 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::work::ShownVibe,
         kilna_lib::profile::config::VibeAxes,
         kilna_lib::profile::shipped::ShippedOffer,
+        kilna_lib::profile::shipped::ProfileBase,
+        kilna_lib::profile::rebase::BaseChoice,
         kilna_lib::profile::shipped::OfferRef,
         kilna_lib::profile::shipped::DeletedEntry,
         kilna_lib::profile::shipped::EntryStanding,

@@ -12,9 +12,11 @@ use std::path::Path;
 
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 use crate::error::{Error, Result};
 use crate::profile::config::ProfileConfig;
+use crate::profile::{BuiltinProfile, over};
 use crate::time::now;
 
 /// A profile as a document: what a file holds, and what a type is made of.
@@ -32,27 +34,80 @@ pub struct ProfileDocument {
     pub name: String,
     #[serde(default)]
     pub description: Option<String>,
+    /// The shipped profile the document stands on (v1.40, ADR 0209): its file
+    /// then holds only what differs from it. `config` here is whole either
+    /// way - what a file leaves to the base is filled in as it is read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub extends: Option<String>,
     pub config: ProfileConfig,
+}
+
+/// The shipped profile of a key.
+fn shipped(key: &str) -> Result<Option<BuiltinProfile>> {
+    Ok(crate::profile::builtin()?
+        .into_iter()
+        .find(|profile| profile.key == key.trim()))
+}
+
+/// The shipped profile a document says it extends, refused by the name it
+/// gave when this build does not ship it: half of the document is not here.
+fn base_of(name: &str) -> Result<BuiltinProfile> {
+    shipped(name)?.ok_or_else(|| Error::refused("profile.unknownBase").param("base", name))
 }
 
 impl ProfileDocument {
     /// The document as the text of its file: indented, ending in a newline,
-    /// its words as they are rather than escaped.
+    /// its words as they are rather than escaped. One that grew from a
+    /// profile kilna ships is written over it - `extends`, and what is its
+    /// own - so the file is read by a person in a minute and takes what the
+    /// base has gained by the time it is opened.
     pub fn to_text(&self) -> Result<String> {
-        Ok(serde_json::to_string_pretty(self)? + "\n")
+        let mut file = serde_json::to_value(self)?;
+        let base = shipped(self.extends.as_deref().unwrap_or(&self.key))?;
+        let own = match &base {
+            Some(base) => over::own(&base.config, &self.config)?,
+            None => None,
+        };
+        if let (Some(base), Some(own), Some(file)) = (base, own, file.as_object_mut()) {
+            file.insert("extends".to_owned(), base.key.into());
+            file.insert("config".to_owned(), own);
+        } else if let Some(file) = file.as_object_mut() {
+            file.remove("extends");
+        }
+        Ok(serde_json::to_string_pretty(&file)? + "\n")
     }
 
-    /// The shipped kind a space made of this document is: its own key when
-    /// kilna ships it, the empty type's otherwise.
+    /// A document out of the text of its file. One that extends a profile is
+    /// filled in from it; one that extends a profile this build does not ship
+    /// is refused by the name it gave, since half of it is not here.
+    pub fn from_text(text: &str) -> Result<Self> {
+        let mut file: Value = serde_json::from_str(text.trim_start_matches('\u{feff}'))?;
+        let base = file
+            .get("extends")
+            .and_then(Value::as_str)
+            .map(str::to_owned);
+        if let (Some(name), Some(fields)) = (base, file.as_object_mut()) {
+            let base = base_of(&name)?;
+            let own = fields.get("config").cloned().unwrap_or_default();
+            fields.insert("config".to_owned(), over::whole(&base.config, &own)?);
+            fields.insert("extends".to_owned(), base.key.clone().into());
+            fields
+                .entry("key")
+                .or_insert_with(|| base.key.clone().into());
+        }
+        Ok(serde_json::from_value(file)?)
+    }
+
+    /// The shipped kind a space made of this document is: the profile it
+    /// extends, or its own key when kilna ships it, or the empty type's.
     pub fn kind(&self) -> Result<String> {
-        let shipped = crate::profile::builtin()?;
-        Ok(
-            if shipped.iter().any(|profile| profile.key == self.key.trim()) {
-                self.key.trim().to_owned()
-            } else {
-                crate::profile::BLANK_KIND.to_owned()
-            },
-        )
+        for key in self.extends.iter().chain([&self.key]) {
+            if let Some(found) = shipped(key)? {
+                return Ok(found.key);
+            }
+        }
+        Ok(crate::profile::BLANK_KIND.to_owned())
     }
 
     /// The document, held to what a profile must be: a name, and a
@@ -81,8 +136,11 @@ pub fn read_document(path: &Path) -> Result<ProfileDocument> {
             .param("cause", cause)
     };
     let raw = std::fs::read_to_string(path).map_err(|cause| unreadable(cause.to_string()))?;
-    let document: ProfileDocument = serde_json::from_str(raw.trim_start_matches('\u{feff}'))
-        .map_err(|cause| unreadable(cause.to_string()))?;
+    // A reason of its own - a base this build does not ship - is said as it is.
+    let document = ProfileDocument::from_text(&raw).map_err(|cause| match cause.refusal() {
+        Some(_) => cause,
+        None => unreadable(cause.to_string()),
+    })?;
     document.checked()
 }
 
@@ -105,7 +163,7 @@ pub struct SpaceType {
 /// Every type this machine keeps, in the order they were made.
 pub fn list(app: &Connection) -> Result<Vec<SpaceType>> {
     let mut statement = app.prepare(
-        "SELECT id, name, description, kind, config, created_at
+        "SELECT id, name, description, kind, extends, config, created_at
            FROM space_type ORDER BY created_at, rowid",
     )?;
     let rows = statement
@@ -115,24 +173,38 @@ pub fn list(app: &Connection) -> Result<Vec<SpaceType>> {
                 row.get::<_, String>(1)?,
                 row.get::<_, Option<String>>(2)?,
                 row.get::<_, String>(3)?,
-                row.get::<_, String>(4)?,
+                row.get::<_, Option<String>>(4)?,
                 row.get::<_, String>(5)?,
+                row.get::<_, String>(6)?,
             ))
         })?
         .collect::<rusqlite::Result<Vec<_>>>()?;
     rows.into_iter()
-        .map(|(id, name, description, kind, config, created_at)| {
-            let config: ProfileConfig = serde_json::from_str(&config)?;
-            Ok(SpaceType {
-                id,
-                name,
-                description,
-                kind,
-                work_kinds: config.work_kinds.len(),
-                created_at,
-            })
-        })
+        .map(
+            |(id, name, description, kind, extends, config, created_at)| {
+                let config = read_config(extends.as_deref(), &config)?;
+                Ok(SpaceType {
+                    id,
+                    name,
+                    description,
+                    kind,
+                    work_kinds: config.work_kinds.len(),
+                    created_at,
+                })
+            },
+        )
         .collect()
+}
+
+/// The whole profile of a type, out of what its row holds: all of it, or what
+/// differs from the shipped profile it extends.
+fn read_config(extends: Option<&str>, config: &str) -> Result<ProfileConfig> {
+    let own: Value = serde_json::from_str(config)?;
+    let whole = match extends {
+        Some(name) => over::whole(&base_of(name)?.config, &own)?,
+        None => own,
+    };
+    Ok(serde_json::from_value(whole)?)
 }
 
 /// Keep a document as a type. The same document kept twice is two types:
@@ -146,16 +218,27 @@ pub fn add(app: &Connection, document: ProfileDocument) -> Result<SpaceType> {
 pub fn add_at(app: &Connection, document: ProfileDocument, created_at: &str) -> Result<SpaceType> {
     let document = document.checked()?;
     let kind = document.kind()?;
+    // One that stands on a shipped profile is kept as what differs from it:
+    // what its owner took out stays out, and what ships later is not missing.
+    let own = match &document.extends {
+        Some(base) => over::own(&base_of(base)?.config, &document.config)?,
+        None => None,
+    };
+    let (extends, config) = match own {
+        Some(own) => (document.extends, own),
+        None => (None, serde_json::to_value(&document.config)?),
+    };
     let id = uuid::Uuid::new_v4().to_string();
     app.execute(
-        "INSERT INTO space_type (id, name, description, kind, config, created_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+        "INSERT INTO space_type (id, name, description, kind, extends, config, created_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
         params![
             id,
             document.name,
             document.description,
             kind,
-            serde_json::to_string(&document.config)?,
+            extends,
+            serde_json::to_string(&config)?,
             created_at,
         ],
     )?;
@@ -173,20 +256,30 @@ pub fn get(app: &Connection, id: &str) -> Result<SpaceType> {
 /// The document a type holds: what a space is made of, and what goes out to
 /// a file.
 pub fn document(app: &Connection, id: &str) -> Result<ProfileDocument> {
-    let row: Option<(String, Option<String>, String, String)> = app
+    type Row = (String, Option<String>, String, Option<String>, String);
+    let row: Option<Row> = app
         .query_row(
-            "SELECT name, description, kind, config FROM space_type WHERE id = ?1",
+            "SELECT name, description, kind, extends, config FROM space_type WHERE id = ?1",
             params![id],
-            |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?)),
+            |row| {
+                Ok((
+                    row.get(0)?,
+                    row.get(1)?,
+                    row.get(2)?,
+                    row.get(3)?,
+                    row.get(4)?,
+                ))
+            },
         )
         .optional()?;
-    let (name, description, kind, config) =
+    let (name, description, kind, extends, config) =
         row.ok_or_else(|| Error::not_found("space type", id))?;
     Ok(ProfileDocument {
         key: kind,
         name,
         description,
-        config: serde_json::from_str(&config)?,
+        config: read_config(extends.as_deref(), &config)?,
+        extends,
     })
 }
 
@@ -229,6 +322,7 @@ mod tests {
             key: shipped.key,
             name: "Night Shift".into(),
             description: Some("  Songs of the second channel.  ".into()),
+            extends: None,
             config: shipped.config,
         }
     }
@@ -326,6 +420,54 @@ mod tests {
     }
 
     #[test]
+    fn a_type_that_stands_on_a_shipped_profile_keeps_what_was_taken_out() {
+        let dir = tempfile::tempdir().unwrap();
+        let app = crate::db::open_app_in_memory().unwrap();
+        let mut document = studio();
+        document.extends = Some("music".into());
+        document
+            .config
+            .prompts
+            .retain(|prompt| prompt.key != "titles");
+        let kept = add(&app, document).unwrap();
+
+        let (extends, stored): (Option<String>, String) = app
+            .query_row("SELECT extends, config FROM space_type", [], |row| {
+                Ok((row.get(0)?, row.get(1)?))
+            })
+            .unwrap();
+        assert_eq!(extends.as_deref(), Some("music"));
+        assert_eq!(
+            serde_json::from_str::<Value>(&stored).unwrap(),
+            serde_json::json!({ "prompts": [{ "key": "titles", "removed": true }] })
+        );
+
+        space::create(
+            &app,
+            dir.path(),
+            &NewSpace {
+                name: "Second channel".into(),
+                kind: "music".into(),
+                colour: None,
+                mark: None,
+                type_id: Some(kept.id),
+            },
+            None,
+        )
+        .unwrap();
+        let folder = dir.path().join(SPACES_DIR).join("second-channel");
+        let conn = crate::db::open(&folder.join(crate::db::DATABASE_FILE)).unwrap();
+        crate::profile::seed(&conn, "music").unwrap();
+        let profile = crate::profile::active(&conn).unwrap().unwrap();
+        assert!(
+            !profile.config.prompts.iter().any(|one| one.key == "titles"),
+            "what the type took out stays out at every start"
+        );
+        let gone = crate::profile::shipped::deleted(&conn, &profile.id).unwrap();
+        assert_eq!(gone.len(), 1, "and can be brought back");
+    }
+
+    #[test]
     fn a_document_goes_out_to_a_file_and_comes_back_the_same() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("night-shift.kilna-profile.json");
@@ -339,6 +481,51 @@ mod tests {
             serde_json::to_value(&read.config).unwrap(),
             serde_json::to_value(&document.config).unwrap()
         );
+    }
+
+    #[test]
+    fn a_file_holds_what_differs_from_the_profile_it_stands_on() {
+        let mut document = studio();
+        document.config.work_kinds[0].label = "Track".into();
+        let kind = document.config.work_kinds[0].key.clone();
+
+        let text = document.to_text().unwrap();
+        let file: Value = serde_json::from_str(&text).unwrap();
+        assert_eq!(file["extends"], "music");
+        assert_eq!(
+            file["config"],
+            serde_json::json!({ "work_kinds": [{ "key": kind, "label": "Track" }] })
+        );
+
+        let read = ProfileDocument::from_text(&text).unwrap();
+        assert_eq!(read.extends.as_deref(), Some("music"));
+        assert_eq!(read.kind().unwrap(), "music");
+        assert_eq!(
+            serde_json::to_value(&read.config).unwrap(),
+            serde_json::to_value(&document.config).unwrap()
+        );
+    }
+
+    #[test]
+    fn a_craft_written_by_hand_stands_on_a_shipped_one() {
+        let read = ProfileDocument::from_text(
+            r#"{ "key": "rap", "name": "Rap", "extends": "music",
+                 "config": { "prompts": [{ "key": "titles", "removed": true }] } }"#,
+        )
+        .unwrap();
+        assert_eq!(
+            read.kind().unwrap(),
+            "music",
+            "it is carried forward as its base is"
+        );
+        assert!(!read.config.prompts.iter().any(|one| one.key == "titles"));
+        assert!(!read.config.prompts.is_empty());
+
+        let refused = ProfileDocument::from_text(
+            r#"{ "key": "aria", "name": "Aria", "extends": "opera", "config": {} }"#,
+        )
+        .unwrap_err();
+        assert_eq!(refused.refusal().unwrap().code, "profile.unknownBase");
     }
 
     #[test]

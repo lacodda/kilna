@@ -385,6 +385,7 @@ pub fn reversible(kind: &str) -> bool {
             | "comment.update"
             | "style.update"
             | "profile.update"
+            | "profile.rebase"
             | "version.create"
             | "version.edit"
             | "version.setMain"
@@ -897,6 +898,11 @@ pub(crate) fn reverse(
             apply(conn, |tx| {
                 crate::profile::update_config_at(tx, &id, &before, &at).map(|_| ())
             })?;
+        }
+        "profile.rebase" => {
+            let id = required(params, "id")?;
+            let before: crate::profile::Footing = from_params(params, "before")?;
+            apply(conn, |tx| before.write_at(tx, &id, &at).map(|_| ()))?;
         }
         "scene.update" => {
             let id = required(params, "id")?;

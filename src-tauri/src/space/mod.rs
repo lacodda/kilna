@@ -268,6 +268,7 @@ pub fn create(
             &document.name,
             document.description.as_deref(),
             &document.config,
+            document.extends.is_some(),
         )?,
         None => crate::profile::seed(&conn, &manifest.kind)?,
     }

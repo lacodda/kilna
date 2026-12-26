@@ -156,7 +156,56 @@ pub struct Ledger {
     touched: BTreeSet<(String, String)>,
 }
 
+/// One line of what a space was given, as an operation carries it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, serde::Deserialize)]
+pub struct GivenRow {
+    pub collection: String,
+    pub key: String,
+    pub digest: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kept: Option<String>,
+}
+
 impl Ledger {
+    /// Every line, to be put back by [`Ledger::replace`].
+    pub fn rows(&self) -> Vec<GivenRow> {
+        self.given
+            .iter()
+            .map(|((collection, key), given)| GivenRow {
+                collection: collection.clone(),
+                key: key.clone(),
+                digest: given.digest.clone(),
+                kept: given.kept.clone(),
+            })
+            .collect()
+    }
+
+    /// Write `rows` as all a profile was given, whatever it held before: it
+    /// stands on another base now, or again.
+    pub fn replace(
+        conn: &Connection,
+        profile_id: &str,
+        origin: &str,
+        rows: &[GivenRow],
+    ) -> Result<()> {
+        conn.execute(
+            "DELETE FROM shipped_entry WHERE profile_id = ?1",
+            params![profile_id],
+        )?;
+        let mut ledger = Self::default();
+        for row in rows {
+            ledger.set(
+                &row.collection,
+                &row.key,
+                Some(Given {
+                    digest: row.digest.clone(),
+                    kept: row.kept.clone(),
+                }),
+            );
+        }
+        ledger.save(conn, profile_id, origin)
+    }
+
     pub fn load(conn: &Connection, profile_id: &str) -> Result<Self> {
         let mut statement = conn.prepare(
             "SELECT collection, source_key, digest, kept FROM shipped_entry WHERE profile_id = ?1",
@@ -486,16 +535,35 @@ pub fn carry(
 /// entry reading as it ships is given; one reading otherwise is the type's
 /// own word, and is kept over the standard rather than offered against it;
 /// one a whole list leaves out stays out. What ships and is missing is left
-/// to the carry-forward, which adds it.
-pub fn settle(conn: &Connection, profile_id: &str) -> Result<()> {
+/// to the carry-forward, which adds it - or, in a `whole` document, was taken
+/// out and stays out.
+pub fn settle(conn: &Connection, profile_id: &str, whole: bool) -> Result<()> {
     let Some((key, stored, shipped)) = both(conn, profile_id)? else {
         return Ok(());
     };
-    let before = Ledger::load(conn, profile_id)?;
+    let mut ledger = Ledger::load(conn, profile_id)?;
+    settled(&mut ledger, &stored, &shipped, whole)?;
+    ledger.save(conn, profile_id, &origin_of(&key))
+}
+
+/// What a profile that reads `stored` was given of `shipped`, met for the
+/// first time and holding all it means to.
+pub fn given_whole(stored: &ProfileConfig, shipped: &ProfileConfig) -> Result<Vec<GivenRow>> {
+    let mut ledger = Ledger::default();
+    settled(&mut ledger, stored, shipped, true)?;
+    Ok(ledger.rows())
+}
+
+fn settled(
+    ledger: &mut Ledger,
+    stored: &ProfileConfig,
+    shipped: &ProfileConfig,
+    whole: bool,
+) -> Result<()> {
+    let before = ledger.clone();
     let mut after = before.clone();
-    let mut doc = serde_json::to_value(&stored)?;
-    let ship = serde_json::to_value(&shipped)?;
-    let mut ledger = before.clone();
+    let mut doc = serde_json::to_value(stored)?;
+    let ship = serde_json::to_value(shipped)?;
     for one in sync(&mut doc, &ship, &mut after) {
         let first = before.get(&one.collection, &one.key).is_none();
         let next = match one.verdict {
@@ -506,11 +574,12 @@ pub fn settle(conn: &Connection, profile_id: &str) -> Result<()> {
                 let nested = collection_of(&one.collection).map_or(&[][..], |c| c.nested);
                 Some(origin::kept(None, &fingerprint(&one.standard, nested)))
             }
+            Verdict::Added if first && whole => Some(origin::left_out()),
             _ => continue,
         };
         ledger.set(&one.collection, &one.key, next);
     }
-    ledger.save(conn, profile_id, &origin_of(&key))
+    Ok(())
 }
 
 /// Where an entry of a list stands against what ships.
@@ -603,6 +672,28 @@ fn both(
     };
     let stored = super::config_for(conn, profile_id)?;
     Ok(Some((key, stored, shipped.config)))
+}
+
+/// The profile a space's own stands on, whole, as this build ships it: what
+/// the editor reads each entry against.
+#[derive(Debug, Clone, Serialize, ts_rs::TS)]
+pub struct ProfileBase {
+    pub key: String,
+    pub name: String,
+    pub config: ProfileConfig,
+}
+
+/// The base of a profile; none for one kilna ships no profile for.
+pub fn base(conn: &Connection, profile_id: &str) -> Result<Option<ProfileBase>> {
+    let key = super::key_for_id(conn, profile_id)?;
+    Ok(super::builtin()?
+        .into_iter()
+        .find(|one| Some(&one.key) == key.as_ref())
+        .map(|one| ProfileBase {
+            key: one.key,
+            name: one.name,
+            config: one.config,
+        }))
 }
 
 /// The shipped versions waiting beside their owner's in a profile.
