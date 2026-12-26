@@ -150,6 +150,19 @@ export function formatDay(value: string, language = current(), now = new Date())
   }).format(day)
 }
 
+/** A day with its month whole: "January 14", "14 января" - where it stands in a
+ *  sentence. The year, as in {@link formatDay}, only when it is another. */
+export function formatDayWhole(value: string, language = current(), now = new Date()): string {
+  const day = dayOf(value)
+  if (Number.isNaN(day.getTime())) return value
+  const thisYear = day.getFullYear() === now.getFullYear()
+  return dates(language, {
+    day: 'numeric',
+    month: 'long',
+    ...(thisYear ? {} : { year: 'numeric' }),
+  }).format(day)
+}
+
 /**
  * A day with its weekday: "Mon, Oct 5", "пн, 5 окт." - how a list of days
  * names each one, where the weekday is half of what is being read.

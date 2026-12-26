@@ -4,6 +4,7 @@ import type {
   Channel,
   Diagnostics,
   NewKilna,
+  StartRefusal,
   Update,
   UpdateChannel,
   UpdateCheck,
@@ -32,6 +33,14 @@ export const setUpdateChannel = (channel: Channel) =>
 export const newKilna = () => invoke<NewKilna | null>('new_kilna')
 /** Bring the newer kilna down and install it: this one ends. */
 export const updateKilna = () => invoke<void>('update_kilna')
+/** Why there is no space in the window (v2.0): the data is a newer kilna's.
+ *  Null in a kilna that started. */
+export const startRefusal = () => invoke<StartRefusal | null>('start_refusal')
+/** Put the newer kilna back over the data it left. */
+export const takeNewerKilna = (early: boolean) => invoke<void>('take_newer_kilna', { early })
+/** Open the copies taken before it, today's data kept beside them: this
+ *  kilna starts again. */
+export const goBackToCopies = () => invoke<void>('go_back_to_copies')
 /** Hear how far the download is, from 0 to 1. */
 export const onUpdateProgress = (handler: (share: number) => void): Promise<UnlistenFn> =>
   listen<number>('app:update-progress', (event) => handler(event.payload))

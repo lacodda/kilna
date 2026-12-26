@@ -5,6 +5,7 @@ import {
   formatCost,
   formatDay,
   formatDayOfMonth,
+  formatDayWhole,
   formatDelta,
   formatDuration,
   formatMoment,
@@ -57,6 +58,8 @@ describe('a date', () => {
   it('is a day and a short month this year, with the year before it', () => {
     expect(formatDay('2026-09-01', 'en', NOW)).toBe('Sep 1')
     expect(formatDay('2025-09-01', 'en', NOW)).toBe('Sep 1, 2025')
+    expect(formatDayWhole('2026-01-14', 'ru', NOW)).toBe('14 января')
+    expect(formatDayWhole('2025-01-14', 'en', NOW)).toBe('January 14, 2025')
     expect(formatDay('2026-09-01', 'ru', NOW)).toBe('1 сент.')
   })
 

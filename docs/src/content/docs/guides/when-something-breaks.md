@@ -72,19 +72,27 @@ that alpha until the big version is out, and says so.
 ### Back from an alpha
 
 To go back sooner, the stable kilna and the copies have to go back together, and
-everything done since the alpha stays behind. By hand, with kilna closed:
+everything done since the alpha stays behind:
 
 1. Install the newest stable release over the alpha.
-2. In the `backups` folder of each space, find the file that begins with
-   `before-alpha-`. Put it in place of the space's `kilna.db` - keep the old one
-   under another name, and remove `kilna.db-wal` and `kilna.db-shm` if they are
-   there.
-3. Do the same with `app.db` in kilna's own folder: its copy is in the `backups`
-   folder beside it.
+2. Start it. In place of your space the window says that the data was opened by a
+   newer kilna. Press **Open the copy of…** (v2.0).
+
+Every space the alpha changed, and kilna's own list of them, are replaced by the
+copies made before it; a space the alpha never opened stays as it is. The
+databases of that day are not deleted: each stands beside the new one, as
+`kilna.replaced-` with the moment in its name, for as long as you leave it there.
+If anything is in the way - another program at a file, a full disk - nothing is
+changed, and the window says what it was.
+
+The files of a space are not part of the copies: pictures and recordings made
+under the alpha stay in its folder, and the space of the copy does not know of
+them.
 
 ## kilna does not start
 
-A kilna older than your data does not open it and changes nothing. Since v1.38
-it says so in a message, with a button to the releases: install the newer kilna
-again and everything opens as it was. Any other reason a start fails is said
-the same way, with where the log is.
+A kilna older than your data does not open it and changes nothing. The window
+then says which kilna opened the data last, and offers to put that one back, to
+[open the copies made before an alpha](#back-from-an-alpha) when there are any,
+or to close (v2.0). Any other reason a start fails is said in a message of the
+system's own, with where the log is.

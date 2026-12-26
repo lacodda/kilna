@@ -3601,6 +3601,27 @@
     "purgeManyBody": "They leave the trash and cannot be restored.",
     "heldFrom": "{{size}} · WebP {{webp}}"
   },
+  "newerData": {
+    "title": "This data was opened by kilna",
+    "older": "This build, {{version}}, is older and will not change it.",
+    "byAlpha": "The alpha rearranged the data, and the stable version cannot read it.",
+    "byNewer": "The newer version rearranged the data, and this one cannot read it.",
+    "space": "The space “{{space}}” stayed as it was.",
+    "toAlpha": "Go back to the alpha",
+    "toAlphaHint": "The data opens as it is. The update channel becomes “Alpha”.",
+    "takeAlpha": "Install the alpha",
+    "toNewer": "Go back to the newer version",
+    "toNewerHint": "The data opens as it is.",
+    "takeNewer": "Install the newer version",
+    "taking": "Installing…",
+    "takeFailed": "The newer version was not installed: {{cause}}",
+    "stay": "Stay on the stable version",
+    "stayHint": "Opens the copy made before the alpha. Nothing that came later is in it; the data of today is kept separately first.",
+    "openCopy": "Open the copy of {{day}}",
+    "openingCopy": "Opening the copy…",
+    "nothing": "Do nothing",
+    "nothingHint": "The data stays untouched."
+  },
   "outside": {
     "answered": "Answered: {{title}}",
     "answeredUntitled": "The assistant answered.",
@@ -6081,6 +6102,12 @@
       "alreadyHere": "“{{title}}” is already here.",
       "unreadable": "“{{path}}” cannot be read as a parcel: {{cause}}",
       "notAParcel": "“{{path}}” is a zip, but not a work packed by kilna: it has no work.json."
+    },
+    "back": {
+      "noCopies": "There are no copies from before the newer kilna to go back to.",
+      "inUse": "Another program is at “{{path}}”. Close it - an agent working beside kilna as well - and try again. Nothing was changed.",
+      "heldElsewhere": "The space in “{{path}}” is open on {{machine}}. Close it there and try again. Nothing was changed.",
+      "failed": "“{{path}}” could not be replaced: {{cause}}. Everything is as it was."
     },
     "backup": {
       "notFound": "There is no file at “{{path}}”.",

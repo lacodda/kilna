@@ -327,13 +327,20 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
                 }),
                 None => state::AppState::start(&data_dir, None),
             };
-            // A start that fails here has no window to say so in: without a
-            // word of the system's own, kilna would simply not come.
+            // A start that fails here has nothing for the window to stand on:
+            // without a word of the system's own, kilna would simply not come.
+            // Over data of a newer kilna the window says what can be done
+            // about it, and does nothing else (ADR 0309).
             let state = match opened {
                 Ok(state) => state,
                 Err(cause) => {
                     log::error("start", &format!("could not start: {cause}"));
-                    refusal::tell(&data_dir, &app.package_info().version.to_string(), &cause);
+                    if matches!(cause, error::Error::SchemaTooNew { .. }) {
+                        app.manage(commands::refusal::Refused::at(&data_dir));
+                        show_in_the_end(app.handle());
+                        return Ok(());
+                    }
+                    refusal::tell(&data_dir, &cause);
                     std::process::exit(1);
                 }
             };
@@ -383,24 +390,13 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
                 });
             }
 
-            // The page shows the window as soon as it has painted. Should it
-            // never get that far - a broken bundle, a webview that failed to
-            // load - the window must still appear, or the app would be
-            // running with nothing to close. Three seconds is longer than any
-            // healthy start and shorter than a person's patience. A window
-            // closed behind the tray in those seconds stays there (wish 6659).
-            let handle = app.handle().clone();
-            std::thread::spawn(move || {
-                std::thread::sleep(std::time::Duration::from_secs(3));
-                if let Some(window) = handle.get_webview_window("main")
-                    && tray::watchdog_shows(window.is_visible().unwrap_or(true), tray::put_away())
-                {
-                    let _ = window.show();
-                }
-            });
+            show_in_the_end(app.handle());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            commands::refusal::start_refusal,
+            commands::refusal::take_newer_kilna,
+            commands::refusal::go_back_to_copies,
             commands::workspace::get_workspace,
             commands::spaces::list_spaces,
             commands::spaces::current_space,
@@ -1033,13 +1029,35 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
         });
 }
 
+/// Show the window by the clock, should its page not do it.
+///
+/// The page shows the window as soon as it has painted. Should it never get
+/// that far - a broken bundle, a webview that failed to load - the window must
+/// still appear, or the app would be running with nothing to close. Three
+/// seconds is longer than any healthy start and shorter than a person's
+/// patience. A window closed behind the tray in those seconds stays there (wish
+/// 6659).
+fn show_in_the_end(app: &tauri::AppHandle) {
+    let handle = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_secs(3));
+        if let Some(window) = handle.get_webview_window("main")
+            && tray::watchdog_shows(window.is_visible().unwrap_or(true), tray::put_away())
+        {
+            let _ = window.show();
+        }
+    });
+}
+
 /// What is put right as kilna ends, whoever ends it.
 pub(crate) fn leave(app: &tauri::AppHandle) {
     // The bot first: what it was asked to do is done while the space is held.
     commands::telegram::stop(app);
     // The space is let go, so another machine need not wait for the hold to
     // go stale.
-    let state = app.state::<state::AppState>();
+    let Some(state) = app.try_state::<state::AppState>() else {
+        return;
+    };
     state.release();
     let stopped = state.runs().stop_all();
     if stopped > 0 {

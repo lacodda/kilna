@@ -405,6 +405,7 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         // activity.rs and the tray
         kilna_lib::activity::Activity,
         kilna_lib::tray::TrayWords,
+        kilna_lib::commands::refusal::StartRefusal,
         kilna_lib::refusal::RefusalWords,
         kilna_lib::commands::messages::Message,
         kilna_lib::commands::messages::Press,
@@ -631,7 +632,7 @@ fn every_type_a_command_names_is_generated() {
     // `Response` is Tauri's raw answer - bytes, which arrive in the window as
     // an `ArrayBuffer` and have no shape to generate. `Launch` is managed state
     // like `AppState`: the link the start was handed, kept for the window.
-    const NOT_ON_THE_WIRE: [&str; 16] = [
+    const NOT_ON_THE_WIRE: [&str; 17] = [
         "State",
         "AppState",
         "AppHandle",
@@ -642,6 +643,8 @@ fn every_type_a_command_names_is_generated() {
         "Outbox",
         // The bot, which the window never sees whole.
         "Telegram",
+        // What stands in place of the state in a kilna that did not start.
+        "Refused",
         "Result",
         "Option",
         "Vec",

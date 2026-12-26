@@ -91,7 +91,10 @@ pub fn close_requested(window: &tauri::Window, event: &WindowEvent) {
         return;
     }
     let app = window.app_handle();
-    let state = app.state::<AppState>();
+    // A kilna that did not start has nothing going, and nothing to stay for.
+    let Some(state) = app.try_state::<AppState>() else {
+        return;
+    };
     let busy = !crate::commands::activity::current(state.inner()).is_idle();
     let stays = crate::background::settings(state.app_dir()).tray;
     if !busy && !stays {
@@ -226,7 +229,8 @@ pub fn set_tray_words(app: AppHandle, words: State<'_, Words>, said: TrayWords) 
         .0
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner) = said.clone();
-    if let Err(cause) = refusal::keep(app.state::<AppState>().app_dir(), &said.refusal) {
+    let version = app.package_info().version.to_string();
+    if let Err(cause) = refusal::keep(app.state::<AppState>().app_dir(), &said.refusal, &version) {
         crate::log::warn("tray", &format!("the words were not kept: {cause}"));
     }
     if let Some(tray) = app.tray_by_id(ID)

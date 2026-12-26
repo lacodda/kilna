@@ -1,9 +1,10 @@
 //! kilna that cannot start says why (v1.38, ADR 0192).
 //!
-//! The reason worth words of its own is data a newer kilna has opened: an
+//! The reason worth a screen of its own is data a newer kilna has opened: an
 //! alpha changes its shape, and the stable kilna put back over it cannot read
-//! it. Nothing is changed, and the window has nothing to stand on - so it is
-//! said in a message of the system's own, before there is a window.
+//! it. Nothing is changed, and the window shows that and nothing else (v2.0,
+//! ADR 0309, [`crate::commands::refusal`]). Any other reason is said in a
+//! message of the system's own, before there is a window.
 //!
 //! In the window's language: the page hands its words over while it runs
 //! ([`crate::tray::set_tray_words`]), and they are kept beside the application
@@ -26,7 +27,9 @@ const FILE: &str = "refusal.json";
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
 #[serde(default)]
 pub struct RefusalWords {
-    /// The data is a newer kilna's: the title, and what can be done.
+    /// The data is a newer kilna's: the title, and what can be done. Not said
+    /// by this kilna, which has a screen for it, but by one from before v2.0
+    /// put back over it, that reads this file.
     pub newer_title: String,
     pub newer: String,
     /// Any other reason.
@@ -54,44 +57,61 @@ impl Default for RefusalWords {
     }
 }
 
-/// Keep the words for a start that has no page to ask.
-pub fn keep(app_dir: &Path, said: &RefusalWords) -> Result<()> {
-    if kept(app_dir) == *said {
+/// What the last kilna that started leaves for one that cannot.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+struct Left {
+    #[serde(flatten)]
+    words: RefusalWords,
+    /// Its version, since v2.0.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    version: Option<String>,
+}
+
+/// Keep the words for a start that has no page to ask, and which kilna it was
+/// that had one.
+pub fn keep(app_dir: &Path, said: &RefusalWords, version: &str) -> Result<()> {
+    let left = Left {
+        words: said.clone(),
+        version: Some(version.to_owned()),
+    };
+    if kept(app_dir) == left {
         return Ok(());
     }
-    std::fs::write(app_dir.join(FILE), serde_json::to_string_pretty(said)?)?;
+    std::fs::write(app_dir.join(FILE), serde_json::to_string_pretty(&left)?)?;
     Ok(())
 }
 
-fn kept(app_dir: &Path) -> RefusalWords {
+/// The kilna that opened the data last, by its version, when it is a newer one
+/// than `current`.
+pub fn opened_by(app_dir: &Path, current: &str) -> Option<String> {
+    kept(app_dir)
+        .version
+        .filter(|version| crate::releases::is_newer(version, current))
+}
+
+fn kept(app_dir: &Path) -> Left {
     std::fs::read_to_string(app_dir.join(FILE))
         .ok()
         .and_then(|text| serde_json::from_str(&text).ok())
         .unwrap_or_default()
 }
 
-/// The title and the text for `cause`.
-fn said(words: &RefusalWords, app_dir: &Path, version: &str, cause: &Error) -> (String, String) {
-    let (title, text) = match cause {
-        Error::SchemaTooNew { .. } => (&words.newer_title, &words.newer),
-        _ => (&words.failed_title, &words.failed),
-    };
-    let text = text
-        .replace("{version}", version)
+/// The text for `cause`.
+fn said(words: &RefusalWords, app_dir: &Path, cause: &Error) -> String {
+    words
+        .failed
         .replace("{path}", &app_dir.display().to_string())
-        .replace("{cause}", &cause.to_string());
-    (title.clone(), text)
+        .replace("{cause}", &cause.to_string())
 }
 
-/// Say why kilna `version` does not start, and wait for the answer. Called on
-/// the main thread, before there is a window.
-pub fn tell(app_dir: &Path, version: &str, cause: &Error) {
-    let words = kept(app_dir);
-    let (title, text) = said(&words, app_dir, version, cause);
+/// Say why kilna does not start, and wait for the answer. Called on the main
+/// thread, before there is a window.
+pub fn tell(app_dir: &Path, cause: &Error) {
+    let words = kept(app_dir).words;
     let answer = MessageDialog::new()
         .set_level(MessageLevel::Warning)
-        .set_title(title)
-        .set_description(text)
+        .set_title(&words.failed_title)
+        .set_description(said(&words, app_dir, cause))
         .set_buttons(MessageButtons::OkCancelCustom(
             words.releases.clone(),
             words.close,
@@ -112,39 +132,32 @@ mod tests {
     use super::*;
 
     #[test]
-    fn data_of_a_newer_kilna_is_told_from_a_start_that_failed() {
-        let dir = Path::new("data");
-        let words = RefusalWords::default();
-        let (title, text) = said(
-            &words,
-            dir,
-            "1.38.0",
-            &Error::SchemaTooNew {
-                found: 95,
-                supported: 92,
-            },
-        );
-        assert_eq!(title, words.newer_title);
-        assert!(text.contains("kilna 1.38.0") && text.contains("of data."));
-
+    fn a_start_that_failed_says_why() {
         let cause = Error::refused("space.noDatabase").param("path", "harbour");
-        let (title, text) = said(&words, dir, "1.38.0", &cause);
-        assert_eq!(title, words.failed_title);
+        let text = said(&RefusalWords::default(), Path::new("data"), &cause);
         assert!(text.contains("harbour") && !text.contains('{'), "{text}");
     }
 
     #[test]
     fn the_words_are_kept_in_the_language_of_the_page_and_english_without_one() {
         let dir = tempfile::tempdir().unwrap();
-        assert_eq!(kept(dir.path()), RefusalWords::default());
+        assert_eq!(kept(dir.path()), Left::default());
+        assert_eq!(opened_by(dir.path(), "1.40.0"), None);
         let said = RefusalWords {
             close: "Zu".into(),
             ..RefusalWords::default()
         };
-        keep(dir.path(), &said).unwrap();
-        assert_eq!(kept(dir.path()), said);
+        keep(dir.path(), &said, "2.0.0-alpha.3").unwrap();
+        assert_eq!(kept(dir.path()).words, said);
+        let opened = |by: &str| opened_by(dir.path(), by);
+        assert_eq!(opened("1.40.0").as_deref(), Some("2.0.0-alpha.3"));
+        assert_eq!(opened("2.0.0-alpha.3"), None, "it is this one");
+        // A kilna from before v2.0 reads its words where they were.
+        let text = std::fs::read_to_string(dir.path().join(FILE)).unwrap();
+        let as_before: RefusalWords = serde_json::from_str(&text).unwrap();
+        assert_eq!(as_before, said);
         // Words an older kilna never had are said in English, not left out.
         std::fs::write(dir.path().join(FILE), r#"{ "close": "Zu" }"#).unwrap();
-        assert_eq!(kept(dir.path()), said);
+        assert_eq!(kept(dir.path()).words, said);
     }
 }
