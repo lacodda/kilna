@@ -42,6 +42,9 @@ pub trait Desk: Send + Sync {
     /// kept: the same key is the same thing.
     fn take_in(&self, arrival: &Arrival) -> Result<Option<Card>>;
 
+    /// Answer one of the two questions.
+    fn ask(&self, question: Question) -> Result<Card>;
+
     /// What the settings show of the bot is not what it was: it was bound, the
     /// token stopped working, the queue moved.
     fn changed(&self) {}
@@ -49,6 +52,53 @@ pub trait Desk: Send + Sync {
     /// Write a line into the log. What a person wrote is never in it, nor the
     /// token.
     fn log(&self, line: &str);
+}
+
+/// What the bot can be asked, by a button under the chat or a command.
+/// Anything else that is written to it is a note.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Question {
+    /// What goes out in the days to come.
+    Week,
+    /// What is being made.
+    InWork,
+}
+
+impl Question {
+    pub const ALL: [Self; 2] = [Self::Week, Self::InWork];
+
+    /// The words of its button.
+    pub fn word(self) -> Word {
+        match self {
+            Self::Week => Word::AskWeek,
+            Self::InWork => Word::AskInWork,
+        }
+    }
+
+    /// Its command, without the slash.
+    pub fn command(self) -> &'static str {
+        match self {
+            Self::Week => "week",
+            Self::InWork => "work",
+        }
+    }
+
+    /// The question somebody asked, if this is one: the button's own words, in
+    /// any language - a button stays under the chat after the language was
+    /// changed - or the command.
+    pub fn asked(said: &str) -> Option<Self> {
+        let said = said.trim();
+        Self::ALL.into_iter().find(|question| {
+            let is_button = Language::ALL
+                .iter()
+                .any(|language| language.say(question.word()) == said);
+            // In a menu a command may come with the name of its bot.
+            let command = said
+                .strip_prefix('/')
+                .and_then(|rest| rest.split('@').next());
+            is_button || command == Some(question.command())
+        })
+    }
 }
 
 /// Something the person sent.
@@ -116,6 +166,10 @@ pub struct Card {
     pub note: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub buttons: Vec<Button>,
+    /// Whether it brings the buttons of the two questions under the chat.
+    /// Telegram takes them with a message that has none of its own.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub asks: bool,
     /// What it is about, in the desk's own terms. The bot keeps it and gives it
     /// back; it does not read it.
     #[serde(default)]
@@ -201,6 +255,12 @@ impl Card {
     /// place of the one before.
     pub fn noted(mut self, line: impl Into<String>) -> Self {
         self.note = Some(line.into());
+        self
+    }
+
+    /// The card with the buttons of the two questions.
+    pub fn asking(mut self) -> Self {
+        self.asks = true;
         self
     }
 

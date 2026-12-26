@@ -67,16 +67,27 @@ pub fn take_in(
     }
     let kept = says.bot.say_with(Word::KeptIn, &[("space", space.name)]);
     let unheard = voice.map(|_| says.bot.say(Word::KeptUnheard));
+    // It is kept as a note whatever it is: nothing here guesses at questions.
+    // Whoever wrote one is told where they are asked.
+    let questions = arrival
+        .text
+        .as_deref()
+        .is_some_and(|text| text.trim_end().ends_with('?'))
+        .then(|| says.bot.say(Word::QuestionsBelow));
     Ok(Some(
-        Card::text(lines([Some(&kept), unheard.as_deref()]))
-            .button(says.bot.say(Word::Undo), UNDO)
-            .about(
-                About::Arrival {
-                    space: space.id.to_owned(),
-                    note,
-                }
-                .value(),
-            ),
+        Card::text(lines([
+            Some(&kept),
+            unheard.as_deref(),
+            questions.as_deref(),
+        ]))
+        .button(says.bot.say(Word::Undo), UNDO)
+        .about(
+            About::Arrival {
+                space: space.id.to_owned(),
+                note,
+            }
+            .value(),
+        ),
     ))
 }
 
@@ -163,6 +174,14 @@ mod tests {
         assert_eq!(bodies(&conn), before);
         assert_eq!(keep(&conn, &arrival), None, "it was thrown away");
         assert_eq!(bodies(&conn), before);
+    }
+
+    #[test]
+    fn a_question_is_a_note_too_and_is_told_where_to_ask() {
+        let (_dir, conn) = space();
+        let card = keep(&conn, &sent("1", Some("How many views?"))).unwrap();
+        assert_eq!(bodies(&conn).pop().unwrap(), "How many views?");
+        assert!(card.text.contains("two buttons below"), "{}", card.text);
     }
 
     #[test]

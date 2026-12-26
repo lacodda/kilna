@@ -76,6 +76,9 @@ impl Desk for TestDesk {
     fn press(&self, card: &Card, key: &str) -> kilna_bot::Result<Turn> {
         Ok(press(&self.0, card, key, &Says::of("en")).unwrap().turn)
     }
+    fn ask(&self, question: Question) -> kilna_bot::Result<Card> {
+        Ok(ask(&self.0, question, &Says::of("en")).unwrap())
+    }
     fn take_in(&self, arrival: &Arrival) -> kilna_bot::Result<Option<Card>> {
         Ok(take_in(&self.0, arrival, &Says::of("en")).unwrap())
     }
@@ -477,4 +480,51 @@ fn what_is_sent_goes_to_the_space_chosen() {
     telegram::set_space(dir.path(), Some("no-such-space")).unwrap();
     send("3");
     assert_eq!(lines(&state.space_id()), 2);
+}
+
+#[test]
+fn a_question_is_answered_over_every_space() {
+    let dir = tempfile::tempdir().unwrap();
+    let state = AppState::start(dir.path(), None).unwrap();
+    let says = Says::of("en");
+    let asked = || ask(&state, Question::InWork, &says).unwrap();
+    assert_eq!(asked().text, "Nothing is in work.");
+    let begin = |space: &str, title: &str| {
+        let conn = super::super::desk::to_write(&state, space).unwrap();
+        let profile = crate::actions::active_profile_id(&conn).unwrap();
+        let kind = crate::profile::config_for(&conn, &profile)
+            .unwrap()
+            .work_kinds[0]
+            .key
+            .clone();
+        let work = crate::fixtures::work(&conn, &profile, &kind, title).id;
+        conn.execute("UPDATE work SET stage = 25 WHERE id = ?1", [&work])
+            .unwrap();
+    };
+    begin(&state.space_id(), "Night Ferry");
+    let one = asked();
+    assert_eq!(one.title.as_deref(), Some("In work"));
+    assert!(one.text.starts_with("Night Ferry"), "{}", one.text);
+
+    let new = space::NewSpace {
+        name: "Second".into(),
+        kind: "novel".into(),
+        colour: None,
+        mark: None,
+        type_id: None,
+    };
+    let second = space::create(&state.app(), dir.path(), &new, None)
+        .unwrap()
+        .id;
+    for one in 0..LISTED + 2 {
+        begin(&second, &format!("Chapter {one}"));
+    }
+    let both = asked().text;
+    assert!(
+        both.contains("Night Ferry") && both.contains("\n\nSecond:\n"),
+        "{both}"
+    );
+    let chapters = both.lines().filter(|line| line.starts_with("Chapter"));
+    assert_eq!(chapters.count(), LISTED);
+    assert!(both.ends_with("... and 2 more"), "{both}");
 }

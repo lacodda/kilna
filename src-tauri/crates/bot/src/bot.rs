@@ -4,8 +4,8 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use crate::api::{Account, Api, Heard, Message, Press, Update};
-use crate::desk::{Card, Desk, Does};
+use crate::api::{Account, Api, Command, Heard, Message, Press, Update};
+use crate::desk::{Card, Desk, Does, Question};
 use crate::door::{Door, Knock};
 use crate::error::{Error, Result};
 use crate::gate::Gate;
@@ -99,6 +99,16 @@ impl Bot {
     /// Ask Telegram who this is, and keep the name.
     pub fn introduce(&self) -> Result<()> {
         let me = self.api.me()?;
+        let language = self.desk.language();
+        let commands = Question::ALL.map(|question| Command {
+            name: question.command(),
+            says: language.say(question.word()),
+        });
+        // The buttons ask the same: a menu that did not come is no loss.
+        if let Err(fault) = self.api.commands(&commands) {
+            self.desk
+                .log(&format!("the commands were not set: {fault}"));
+        }
         if self.store.username()?.as_ref() != Some(&me.username) {
             self.store.set_username(&me.username)?;
             self.desk.changed();
@@ -170,7 +180,12 @@ impl Bot {
             (false, true) if self.door.is_open(self.desk.now()) => {
                 self.say(message.chat, self.desk.language().say(Word::Hello))
             }
-            (true, false) => self.arrived(message),
+            (true, false) => match message.text.as_deref().and_then(Question::asked) {
+                Some(question) if message.file.is_none() => {
+                    self.put(message.chat, &self.desk.ask(question)?.asking())
+                }
+                _ => self.arrived(message),
+            },
             (false, _) => Ok(()),
         }
     }
@@ -214,7 +229,7 @@ impl Bot {
             chat,
             &Card::titled(language.say(Word::Bound), language.say(Word::WhatIDo)),
         )?;
-        self.say(chat, language.say(Word::OneDay))
+        self.put(chat, &Card::text(language.say(Word::OneDay)).asking())
     }
 
     /// A button. Only the person's own, and only one that is still under its

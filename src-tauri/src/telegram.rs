@@ -17,6 +17,7 @@ use crate::error::{Error, Result};
 use crate::notices::Source;
 
 pub mod arrival;
+pub mod ask;
 pub mod feed;
 pub mod proposal;
 pub mod words;

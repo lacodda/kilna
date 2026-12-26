@@ -6,11 +6,11 @@ use std::time::Duration;
 
 use super::Bot;
 use crate::api::{Fault, Key, KeyDoes, Outgoing};
-use crate::desk::{Button, Card, Does};
+use crate::desk::{Button, Card, Does, Question};
 use crate::error::Result;
 use crate::health::{Side, Standing};
 use crate::outbox::{Kept, Kind, Mark};
-use crate::words::Word;
+use crate::words::{Language, Word};
 
 /// The pauses after a failure, in seconds: the first, and the longest.
 const FIRST_PAUSE: i64 = 2;
@@ -156,7 +156,7 @@ impl Bot {
             self.store.forget(kept.id)?;
             return Ok(Next::Go);
         }
-        let outgoing = outgoing(&kept);
+        let outgoing = outgoing(&kept, self.desk.language());
         let said = match kept.telegram_id {
             Some(there) => self.api.edit(kept.chat, there, &outgoing).map(|()| there),
             None => self.api.send(kept.chat, &outgoing),
@@ -277,7 +277,7 @@ fn without_links(card: &Card) -> Card {
 
 /// The message as Telegram takes it. A button says which message it is under,
 /// so it is known after a restart.
-fn outgoing(kept: &Kept) -> Outgoing {
+fn outgoing(kept: &Kept, language: Language) -> Outgoing {
     let mut buttons: Vec<Vec<Key>> = Vec::new();
     let mut room = 0;
     for button in &kept.card.buttons {
@@ -305,8 +305,14 @@ fn outgoing(kept: &Kept) -> Outgoing {
     Outgoing {
         title: kept.card.title.clone(),
         text: kept.card.body(),
+        standing: if kept.card.asks && buttons.is_empty() {
+            Question::ALL
+                .map(|question| vec![language.say(question.word())])
+                .to_vec()
+        } else {
+            Vec::new()
+        },
         buttons,
-        standing: Vec::new(),
     }
 }
 

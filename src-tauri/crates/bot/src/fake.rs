@@ -12,7 +12,7 @@ use crate::api::{
     Account, Api, Command, Fault, Heard, KeyDoes, Me, Message, Outgoing, Press, Update,
 };
 use crate::bot::{Bot, Next};
-use crate::desk::{Arrival, Card, Desk, Turn};
+use crate::desk::{Arrival, Card, Desk, Question, Turn};
 use crate::door::Door;
 use crate::error::{Error, Result};
 use crate::store::Store;
@@ -36,6 +36,7 @@ pub(crate) struct FakeApi {
     /// What the next calls that send come to; then they go through.
     faults: Mutex<VecDeque<Fault>>,
     unread: Mutex<Option<Fault>>,
+    pub commands: Mutex<Vec<Command>>,
     /// What a file that is asked for comes to.
     pub file: Mutex<Option<std::result::Result<Vec<u8>, Fault>>>,
     /// Set, questions are held open until it is taken away; told of each.
@@ -117,8 +118,9 @@ impl Api for FakeApi {
         Ok(())
     }
 
-    fn commands(&self, _: &[Command]) -> std::result::Result<(), Fault> {
-        Ok(())
+    fn commands(&self, commands: &[Command]) -> std::result::Result<(), Fault> {
+        *self.commands.lock().unwrap() = commands.to_vec();
+        self.fault()
     }
 
     fn file(&self, _: &str, _: u64) -> std::result::Result<Vec<u8>, Fault> {
@@ -214,6 +216,10 @@ impl Desk for FakeDesk {
         self.kept.lock().unwrap().push(arrival.clone());
         let is_quiet = arrival.text.as_deref() == Some("quietly");
         Ok((!is_quiet).then(|| Card::text("Kept.").button("Undo", "undo")))
+    }
+
+    fn ask(&self, question: Question) -> Result<Card> {
+        Ok(Card::text(format!("Asked: {question:?}")))
     }
 
     fn log(&self, line: &str) {

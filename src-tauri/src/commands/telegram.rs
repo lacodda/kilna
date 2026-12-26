@@ -9,7 +9,7 @@ use std::time::Duration;
 
 use kilna_bot::api::{Api, Fault};
 use kilna_bot::bot::Bot;
-use kilna_bot::desk::{Arrival, Card, Desk, Turn};
+use kilna_bot::desk::{Arrival, Card, Desk, Question, Turn};
 use kilna_bot::door::Door;
 use kilna_bot::health::Standing;
 use kilna_bot::http::Http;
@@ -29,7 +29,7 @@ use crate::state::AppState;
 use crate::telegram::feed::{self, About, Look};
 use crate::telegram::proposal::Answered;
 use crate::telegram::words::Says;
-use crate::telegram::{self, TelegramSources, arrival, proposal};
+use crate::telegram::{self, TelegramSources, arrival, ask, proposal};
 use crate::{space, tray};
 
 /// The event that says the bot is not how it was.
@@ -45,6 +45,10 @@ const LOOK_AFTER: Duration = Duration::from_secs(20);
 
 /// How long something new is left to whoever is at the window, in seconds.
 const AT_THE_WINDOW: i64 = 5 * 60;
+
+/// How many lines of a space an answer to a question holds: more of them is a
+/// list, and a list is read at the desk.
+const LISTED: usize = 20;
 
 /// How long a stop waits for what the bot is doing at that moment.
 const STOP_WITHIN: Duration = Duration::from_secs(2);
@@ -126,6 +130,16 @@ impl Desk for KilnaDesk {
         }
         super::assets::tell_if_moved(&self.0, done.moved);
         Ok(done.turn)
+    }
+
+    fn ask(&self, question: Question) -> kilna_bot::Result<Card> {
+        let locale = self.0.state::<tray::Words>().language();
+        ask(
+            self.0.state::<AppState>().inner(),
+            question,
+            &Says::of(&locale),
+        )
+        .map_err(|cause| kilna_bot::Error::Desk(cause.kind().to_owned()))
     }
 
     fn take_in(&self, arrival: &Arrival) -> kilna_bot::Result<Option<Card>> {
@@ -279,6 +293,50 @@ fn throw_away(state: &AppState, says: &Says<'_>, space: &str, note: &str) -> Res
         turn: Turn::reads(arrival::undo(&conn, note, says, &name)?),
         ..Done::default()
     })
+}
+
+/// Answer a question over every space of this machine, the open one first.
+fn ask(state: &AppState, question: Question, says: &Says<'_>) -> Result<Card> {
+    let names = space_names(state)?;
+    let today = crate::time::today(&state.app());
+    let open = state.space_id();
+    let mut found = vec![(open, ask::lines(&state.conn(), question, &today, says)?)];
+    for space in background::others(state) {
+        // One that cannot be read now keeps its works to itself, as it does its
+        // notices.
+        let lines = space::peek(&space).map(|conn| ask::lines(&conn, question, &today, says));
+        match lines {
+            Some(Ok(lines)) => found.push((space.id, lines)),
+            Some(Err(cause)) => crate::log::warn(
+                "telegram",
+                &format!("a space was not read for the phone: {cause}"),
+            ),
+            None => {}
+        }
+    }
+    let (title, none) = match question {
+        Question::Week => (Word::Week, Word::WeekEmpty),
+        Question::InWork => (Word::InWork, Word::InWorkEmpty),
+    };
+    let mut said = Vec::new();
+    for (space, mut lines) in found {
+        if lines.is_empty() {
+            continue;
+        }
+        let more = lines.len().saturating_sub(LISTED);
+        if more > 0 {
+            lines.truncate(LISTED);
+            lines.push(says.bot.count(Word::AndMore, more, &[]));
+        }
+        if let Some(name) = names.get(&space) {
+            lines.insert(0, format!("{name}:"));
+        }
+        said.push(lines.join("\n"));
+    }
+    if said.is_empty() {
+        return Ok(Card::text(says.bot.say(none)));
+    }
+    Ok(Card::titled(says.bot.say(title), said.join("\n\n")))
 }
 
 /// The space chosen for what is sent, while it is there.

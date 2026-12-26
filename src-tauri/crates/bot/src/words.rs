@@ -208,6 +208,23 @@ words! {
     }
     Was { "was: {text}", "было: {text}" }
     Becomes { "becomes: {text}", "станет: {text}" }
+    /// The two buttons that stand under the chat.
+    AskWeek { "What goes out this week", "Что выходит на неделе" }
+    AskInWork { "What is in work", "Что в работе" }
+    /// After a note that ends as a question does.
+    QuestionsBelow {
+        "The questions I understand are the two buttons below.",
+        "Вопросы я понимаю с двух кнопок ниже."
+    }
+    /// The titles of the answers, and what is said when there is nothing.
+    Week { "Goes out within seven days", "Выходит за семь дней" }
+    WeekEmpty {
+        "Nothing goes out within seven days.",
+        "За семь дней ничего не выходит."
+    }
+    InWork { "In work", "В работе" }
+    InWorkEmpty { "Nothing is in work.", "В работе ничего нет." }
+    NotReady { "not ready", "не готово" }
     /// To what was sent, once it is a note.
     KeptIn {
         "Kept in the notes of “{space}”.",

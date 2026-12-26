@@ -3,6 +3,7 @@ use std::time::Duration;
 use super::*;
 use crate::api::Fault;
 use crate::fake::{NOW, OWNER, Stand, message};
+use crate::words::Language;
 
 const STRANGER: i64 = 42;
 
@@ -211,4 +212,62 @@ fn a_token_that_stopped_working_is_seen() {
     stand.api.fail_reading(Fault::Unauthorised);
     assert!(stand.bot.read(Duration::ZERO).is_err());
     assert_eq!(stand.bot.standing(), Standing::TokenRefused);
+}
+
+#[test]
+fn the_two_buttons_ask_and_everything_else_is_a_note() {
+    let stand = Stand::bound();
+    let in_russian = Language::Russian.say(Word::AskWeek);
+    for asked in [
+        "What goes out this week",
+        &in_russian,
+        "/week",
+        "/week@made_up_bot",
+    ] {
+        stand.writes(OWNER, asked);
+        assert_eq!(stand.api.said(), [(OWNER, "Asked: Week".into())], "{asked}");
+    }
+    stand.writes(OWNER, "What is in work");
+    let answer = stand.api.sent.lock().unwrap().pop().unwrap().1;
+    assert_eq!(answer.text, "Asked: InWork");
+    assert_eq!(
+        answer.standing,
+        [["What goes out this week"], ["What is in work"]],
+        "the buttons come back with every answer"
+    );
+    assert!(stand.desk.kept.lock().unwrap().is_empty());
+
+    let notes = [
+        "what is in work?",
+        "What is in work for the spring",
+        "/weekend at the pier",
+        "What goes out",
+    ];
+    for note in notes {
+        stand.writes(OWNER, note);
+    }
+    assert_eq!(stand.desk.kept.lock().unwrap().len(), notes.len());
+}
+
+#[test]
+fn nobody_else_is_answered_a_question() {
+    let stand = Stand::bound();
+    stand.writes(OWNER + 1, "/week");
+    assert_eq!(stand.api.said(), []);
+}
+
+#[test]
+fn the_buttons_come_with_the_welcome_and_the_commands_with_the_start() {
+    let stand = Stand::bound();
+    stand.writes(OWNER, "/start");
+    let sent = stand.api.sent.lock().unwrap();
+    assert_eq!(sent.last().unwrap().1.standing.len(), 2);
+    drop(sent);
+
+    // The menu is a convenience: a bot without one is a bot.
+    stand.api.fail([Fault::Unreachable("no network")]);
+    stand.bot.introduce().unwrap();
+    let commands = stand.api.commands.lock().unwrap();
+    let names: Vec<_> = commands.iter().map(|one| one.name).collect();
+    assert_eq!(names, ["week", "work"]);
 }
