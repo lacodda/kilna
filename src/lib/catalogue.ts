@@ -1,4 +1,4 @@
-import type { WorkPlan } from '@/lib/api/types'
+import type { Place, WorkPlan } from '@/lib/api/types'
 import { closingOf } from '@/lib/availability'
 import { today as todayOf } from '@/lib/month'
 import { dayOfStamp, inPeriod } from '@/lib/period'
@@ -101,6 +101,9 @@ export type SortColumn =
   | 'stage'
   | 'vibe'
   | 'total'
+  | 'place'
+  | 'compared'
+  | 'moved'
   | 'status'
   | 'versions'
   | 'release'
@@ -142,7 +145,16 @@ export interface CatalogueRow extends ScoredWork {
   /** What of it is out and not open to everyone any more (v0.249): its own
    *  releases and those of what was made from it. */
   closed?: readonly ScheduledRelease[]
+  /** Where the answers about pairs put it among its kind (v1.39), once it was
+   *  asked about and a column or the sort reads it. */
+  place?: Place
 }
+
+/** Give every row its place, out of the works that were held side by side. */
+export const withPlaces = (
+  rows: readonly CatalogueRow[],
+  places: ReadonlyMap<string, Place>,
+): CatalogueRow[] => rows.map((row) => ({ ...row, place: places.get(row.work_id) }))
 
 /**
  * Give every row its next release, out of the calendar's list.
@@ -830,6 +842,13 @@ function plainValueOf(
       return row.title
     case 'total':
       return row.total
+    // One not asked about often enough has none, and is last either way.
+    case 'place':
+      return row.place?.place ?? null
+    case 'compared':
+      return row.place?.answers ?? null
+    case 'moved':
+      return row.place?.moved ?? null
     case 'status':
       return row.status
     case 'versions':
@@ -907,6 +926,9 @@ const COLUMNS: SortColumn[] = [
   'stage',
   'vibe',
   'total',
+  'place',
+  'compared',
+  'moved',
   'status',
   'versions',
   'release',
@@ -1020,7 +1042,7 @@ export function toggleSort(current: Sort, column: SortColumn): Sort {
  * next release is the one date asked about from the near end: what goes out
  * soonest is the question, and a year out is the answer to nothing.
  */
-const ASCENDING_FIRST: SortColumn[] = ['title', 'status', 'release']
+const ASCENDING_FIRST: SortColumn[] = ['title', 'place', 'status', 'release']
 
 /** Every column the table can draw. */
 export type ColumnId =
@@ -1031,6 +1053,9 @@ export type ColumnId =
   | 'stage'
   | 'vibe'
   | 'total'
+  | 'place'
+  | 'compared'
+  | 'moved'
   | 'versions'
   | 'release'
   | 'out'
@@ -1052,6 +1077,9 @@ export const ALL_COLUMNS: ColumnId[] = [
   'stage',
   'vibe',
   'total',
+  'place',
+  'compared',
+  'moved',
   'versions',
   'release',
   'out',
@@ -1085,6 +1113,26 @@ export const DEFAULT_COLUMNS: ColumnId[] = [
   'versions',
   'release',
 ]
+
+/** The columns the answers about pairs fill (v1.39). */
+const PLACE_COLUMNS: readonly ColumnId[] = ['place', 'compared', 'moved']
+
+/** Whether a table drawn so has to know where the works stand. */
+export const readsPlaces = (columns: readonly ColumnId[], sort: Sort): boolean =>
+  [...columns, sort.column].some((id) => (PLACE_COLUMNS as readonly string[]).includes(id))
+
+/**
+ * The columns a table is drawn with: the chosen ones, and the place beside the
+ * title while the table stands in its order. A list in an order it does not
+ * show reads as no order at all, and choosing a column to look once is a change
+ * to put back.
+ */
+export function drawnColumns(columns: ColumnId[], sort: Sort): ColumnId[] {
+  if (sort.column !== 'place' || columns.includes('place')) return columns
+  const missing = PLACE_COLUMNS.filter((id) => !columns.includes(id))
+  const after = columns.indexOf('title') + 1
+  return [...columns.slice(0, after), ...missing, ...columns.slice(after)]
+}
 
 /** The title carries the row's identity and its link; it cannot be turned off. */
 export const REQUIRED_COLUMN: ColumnId = 'title'

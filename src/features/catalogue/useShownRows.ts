@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import type { ScheduledRelease, ScoredWork } from '@/lib/api/types'
+import type { Place, ScheduledRelease, ScoredWork } from '@/lib/api/types'
 import {
   isColumnFiltered,
   MEDIA_GAPS,
@@ -7,6 +7,7 @@ import {
   narrowByColumns,
   sortRows,
   withNextReleases,
+  withPlaces,
   type CatalogueFilter,
   type CatalogueRow,
   type ColumnFilters,
@@ -48,6 +49,8 @@ export function useShownRows(
   sort: Sort,
   /** Every work's mark of the guard, for the slice by repeats. */
   repeats: RepeatLevels,
+  /** Where the works stand by the answers about pairs, when it is read. */
+  places: ReadonlyMap<string, Place>,
 ): Shown | undefined {
   const profile = useProfile()
   const text = filter.search?.trim() ?? ''
@@ -82,7 +85,7 @@ export function useShownRows(
     filter.gap === 'notOpen' ||
     isColumnFiltered(columnFilters, 'out')
   if (byRelease && releases === undefined) return undefined
-  const all = withNextReleases(rows, releases, plans.data)
+  const all = withPlaces(withNextReleases(rows, releases, plans.data), places)
   // The funnels narrow what the query left: the two compose as AND, and the
   // count above the table reads both.
   const asked = narrow(all, filter, matching, repeats, media.data)

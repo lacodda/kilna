@@ -82,6 +82,10 @@ With enough columns on, or a narrow enough window, **the table scrolls
 sideways** rather than squeezing its cells: the bar sits at the bottom of the
 window, and the column headings stay put as you scroll down.
 
+**Place**, **Compared** and **In a month** (since v1.39) are filled by your answers
+to [which of two is stronger](/kilna/guides/scoring-a-work/#which-of-two-is-stronger).
+They are off until you turn them on or put the works in the order of their place.
+
 ## Grouping
 
 The **group** dropdown folds the table into blocks by status, by tier or by

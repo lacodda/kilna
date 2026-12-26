@@ -1,5 +1,6 @@
 import type { MarkState } from '@/components/MarkMenuItems'
 import { useMemo, useRef, useState } from 'react'
+import { useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { Collection, Label } from '@/lib/api/types'
@@ -9,6 +10,8 @@ import { deleteWorks, markWorks, numberWorks, setWorksStatus } from '@/lib/api/w
 import { updateProfileConfig } from '@/lib/api/workspace'
 import {
   columnsForKind,
+  drawnColumns,
+  readsPlaces,
   loadColumnsChosen,
   saveColumnsChosen,
   withIntroduced,
@@ -44,6 +47,7 @@ import { axesOf } from '@/lib/vibe'
 import { say } from '@/lib/toast'
 import { announceDeleted } from '@/lib/trash'
 import { useChipDrag } from '@/lib/useChipDrag'
+import { usePlaces } from '@/lib/usePlaces'
 import { allOf, say as sayLabel, useProfile } from '@/lib/useProfile'
 import {
   addView,
@@ -96,6 +100,7 @@ interface Props {
  */
 export function Catalogue({ onSelect, lab = false }: Props) {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const profile = useProfile()
   // The laboratory is this list of one kind only (v1.36), whatever it is
   // narrowed by.
@@ -198,7 +203,15 @@ export function Catalogue({ onSelect, lab = false }: Props) {
     () => (only === undefined ? rows.data : rows.data?.filter((row) => row.kind === only)),
     [rows.data, only],
   )
-  const shown = useShownRows(works, releases.data, filter, columnFilters, sort, repeats)
+  const drawn = drawnColumns(columns, sort)
+  const places = usePlaces(
+    !readsPlaces(drawn, sort)
+      ? []
+      : kind === undefined
+        ? profile.config.work_kinds.map((one) => one.key)
+        : [kind],
+  )
+  const shown = useShownRows(works, releases.data, filter, columnFilters, sort, repeats, places)
   // What works can be put in, and the names `collection:` reads and writes.
   const collections = useQuery(queries.collections())
   const gestures = useCollectionGestures()
@@ -507,6 +520,7 @@ export function Catalogue({ onSelect, lab = false }: Props) {
           chosen={chosen.length}
           onClearFilters={clearFilters}
           onSortFiles={() => setSorting({ paths: [], workId: null })}
+          onPairs={lab ? undefined : () => void navigate(`/pairs/${filter.kind ?? ''}`)}
         />
       }
       foot={
@@ -572,7 +586,7 @@ export function Catalogue({ onSelect, lab = false }: Props) {
           const list = {
             rows: shown.visible,
             asked: shown.asked,
-            columns,
+            columns: drawn,
             sort,
             onReorder: reorder,
             columnFilters,

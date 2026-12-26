@@ -39,6 +39,7 @@ import { CommentsView } from '@/features/comments/CommentsView'
 import { DashboardView } from '@/features/dashboard/DashboardView'
 import { JournalView } from '@/features/journal/JournalView'
 import { NotesView } from '@/features/notes/NotesView'
+import { PairsView } from '@/features/pairs/PairsView'
 import { PlaylistsView } from '@/features/playlists/PlaylistsView'
 import { ProposalsView } from '@/features/proposals/ProposalsView'
 import { RegisterView } from '@/features/register/RegisterView'
@@ -74,6 +75,9 @@ export interface ScreenSpec {
    * translation would have to be relearned per language.
    */
   jump?: string
+  /** The rail entry a screen reached only from another belongs to, when it is
+   *  not the one it is named after. */
+  under?: string
   /** Development builds only. */
   dev?: boolean
   /**
@@ -128,6 +132,16 @@ export const SCREENS: readonly ScreenSpec[] = [
     nav: 'nav.catalogue',
     headed: true,
     render: () => <WorksScreen />,
+  },
+  {
+    // Two works of a kind side by side, and which is stronger (v1.39). From
+    // the catalogue, whose order it makes; the kind is in the address.
+    key: 'pairs',
+    path: '/pairs/:kind?',
+    nav: 'nav.pairs',
+    under: 'catalogue',
+    headed: true,
+    render: () => <PairsView />,
   },
   {
     // The queue scrolls inside its own column and the month it is being read
@@ -371,5 +385,6 @@ export const isThere = (pathname: string, config: ProfileConfig): boolean =>
 export function railAt(pathname: string): string | undefined {
   const here = screenAt(pathname)
   if (here.rail !== undefined) return here.key
+  if (here.under !== undefined) return here.under
   return SCREENS.find((screen) => screen.rail !== undefined && screen.nav === here.nav)?.key
 }

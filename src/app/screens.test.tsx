@@ -23,9 +23,9 @@ describe('the screens', () => {
     for (const letter of letters) expect(letter).toMatch(/^[a-z]$/)
   })
 
-  it('are all in the rail, but for an open work, which is reached from the others', () => {
+  it('are all in the rail, but for an open work and two held side by side', () => {
     const unreachable = SCREENS.filter((screen) => screen.rail === undefined).map((s) => s.key)
-    expect(unreachable).toEqual(['works'])
+    expect(unreachable).toEqual(['works', 'pairs'])
   })
 
   it('are each opened by the smoke test', () => {

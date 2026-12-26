@@ -122,6 +122,15 @@ offers the last of them; `Ctrl+Z` walks through the rest. Text that saves
 itself as you write - a version, a note, a style - raises no line. The
 keystroke is for when the line has gone and you have moved on.
 
+## Which of two is stronger
+
+| Key | What it does |
+| --- | --- |
+| `←` | The left one is stronger |
+| `→` | The right one is stronger |
+| `↓` | Cannot tell |
+| `Backspace` | Take the last pair back |
+
 ## In a work's Files tab
 
 | Keys | What it does |

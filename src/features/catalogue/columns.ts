@@ -57,6 +57,29 @@ export const COLUMN_SPECS: Record<ColumnId, ColumnSpec> = {
     align: 'right',
     naturalWidth: 96,
   },
+  // Where the answers about pairs put it, how many there were and how far it
+  // went in a month (v1.39): beside the score, which they never change.
+  place: {
+    label: 'catalogue.column.place',
+    sort: 'place',
+    align: 'right',
+    width: 'w-36',
+    naturalWidth: 144,
+  },
+  compared: {
+    label: 'catalogue.column.compared',
+    sort: 'compared',
+    align: 'right',
+    width: 'w-24',
+    naturalWidth: 96,
+  },
+  moved: {
+    label: 'catalogue.column.moved',
+    sort: 'moved',
+    align: 'right',
+    width: 'w-24',
+    naturalWidth: 96,
+  },
   versions: {
     label: 'catalogue.column.versions',
     sort: 'versions',

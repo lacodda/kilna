@@ -14,6 +14,8 @@ export const SCREENS: [path: string, shows: string][] = [
   ['/dashboard', 'Harbour Lights'],
   ['/catalogue', 'Harbour Lights'],
   ['/calendar', 'Paper Lanterns (clip)'],
+  // The studio has one song with a text: nothing to hold it against.
+  ['/pairs', en.pairs.none],
   ['/proposals', en.proposals.none],
   // Without the renderer installed the tool says where it is turned on.
   ['/tools', en.build.noRenderer],

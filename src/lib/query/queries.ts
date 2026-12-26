@@ -164,6 +164,7 @@ import type {
   TaskAbout,
 } from '@/lib/api/types'
 import { getVersion, listVersions } from '@/lib/api/versions'
+import { nextPair, workPlaces } from '@/lib/api/pairs'
 import {
   cardCounts,
   catalogue,
@@ -234,6 +235,10 @@ export const queries = {
 
   works: () => queryOptions({ queryKey: keys.works, queryFn: () => listWorks() }),
   work: (id: string) => queryOptions({ queryKey: keys.work(id), queryFn: () => getWork(id) }),
+  nextPair: (kind: string) =>
+    queryOptions({ queryKey: keys.nextPair(kind), queryFn: () => nextPair(kind) }),
+  workPlaces: (kind: string) =>
+    queryOptions({ queryKey: keys.workPlaces(kind), queryFn: () => workPlaces(kind) }),
   cardCounts: (workId: string) =>
     queryOptions({ queryKey: keys.cardCounts(workId), queryFn: () => cardCounts(workId) }),
   timeline: (workId: string) =>

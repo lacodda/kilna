@@ -183,6 +183,28 @@ lyrics and left the hook alone reads that way at a glance. Every score records
 what all the axes were worth at the time, so these lines come out of history
 you already have.
 
+## Which of two is stronger
+
+Near the top the numbers stop telling works apart: thirty songs stand between 78
+and 84. Two of them side by side are easier to answer about. **Which is
+stronger?** over the [catalogue](/kilna/guides/the-catalogue/) (since v1.39)
+shows two works of a kind by their texts alone - no names, no scores - and you
+say which one is stronger: `←`, `→`, or `↓` when you cannot tell, which is an
+answer too. `Backspace` takes the last one back. Twenty pairs are a sitting; you
+can stop at any of them.
+
+After each answer the names are told, and what it moved. A work has a **place**
+from its third answer. kilna asks about the best scored first and holds each one
+against its closest neighbour in the order, so a sitting puts about eight works in
+their places, from the top down.
+
+**The score is not changed.** The place stands beside it, in columns of the
+catalogue: **Place**, **Compared** - how many answers there were - and **In a
+month**, how far it went up or down. Where the place and the score are far apart,
+the place says so: *19 by score*. One of the two is worth another look.
+**See the order** at the end of a sitting opens the works by their place; the
+columns come with that order and go with it, unless you turn them on yourself.
+
 ## Reading staleness
 
 If the text moves on after scoring — a new version, or a draft that wasn't

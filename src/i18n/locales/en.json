@@ -270,6 +270,7 @@
     "ask": "In {{name}} I noted something at these lines:\n\n{{lines}}\n\nThe note: {{note}}\n\nRead the whole text and offer how to settle it: two or three ways, each as the lines would read, with a word on what it changes."
   },
   "nav": {
+    "pairs": "Which is stronger?",
     "catalogue": "Catalogue",
     "calendar": "Calendar",
     "data": "Settings",
@@ -1026,7 +1027,45 @@
     "aiOpinion": "AI opinion",
     "aiOpinionHint": "Given by the assistant by itself. It stands beside your own score and never over it."
   },
+  "pairs": {
+    "strongest": "The strongest now",
+    "title": "Which is stronger?",
+    "hint": "Two works side by side, without their names or scores. The answers put them in an order beside the score.",
+    "at": "Pair {{at}} of {{of}}. Names and scores are hidden until you answer.",
+    "progress": "{{at}} of {{of}} pairs answered",
+    "finish": "Finish",
+    "one": "A",
+    "other": "B",
+    "side": "{{kind}} {{letter}}",
+    "stronger": "{{letter}} is stronger",
+    "neither": "Cannot tell",
+    "back": "Take the last pair back",
+    "failed": "The answer was not kept",
+    "saidStronger": "“{{strong}}” is stronger than “{{weak}}”",
+    "saidEqual": "“{{strong}}” and “{{weak}}” are close",
+    "went": "“{{title}}” {{from}} → {{to}}",
+    "standsAt": "“{{title}}”: place {{place}}",
+    "toPlace_one": "“{{title}}”: {{count}} more answer to a place",
+    "toPlace_other": "“{{title}}”: {{count}} more answers to a place",
+    "none": "No two texts to hold side by side",
+    "noneBody": "It takes two works of a kind whose current versions are of one role: two songs with lyrics.",
+    "given_one": "{{count}} pair answered",
+    "given_other": "{{count}} pairs answered",
+    "placed_one": "{{count}} work has a place.",
+    "placed_other": "{{count}} works have a place.",
+    "waiting_one": "{{count}} is waiting for more answers.",
+    "waiting_other": "{{count}} are waiting for more answers.",
+    "more_one": "{{count}} more",
+    "more_other": "{{count}} more",
+    "order": "See the order"
+  },
   "catalogue": {
+    "place": {
+      "few": "Too few answers about it yet to say where it stands.",
+      "fewShort": "few answers",
+      "byScore": "{{place}} by score",
+      "apart": "Its place and its score are far apart: one of the two is worth another look."
+    },
     "work": "Work",
     "total": "Total",
     "staleHint": "The work was edited after this score was taken.",
@@ -1098,6 +1137,9 @@
     "columns": "Choose columns",
     "columnsButton": "Columns",
     "column": {
+      "place": "Place",
+      "compared": "Compared",
+      "moved": "In a month",
       "id": "ID",
       "marks": "Marks",
       "status": "Status",

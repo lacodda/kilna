@@ -9,12 +9,12 @@ import { updateWork } from '@/lib/api/works'
 import { keys } from '@/lib/query/keys'
 import { useAppMutation } from '@/lib/query/useAppMutation'
 import { useTranslation } from 'react-i18next'
-import { Pin, RefreshCw } from 'lucide-react'
+import { Pin, RefreshCw, TriangleAlert } from 'lucide-react'
 import type { ScoredWork } from '@/lib/api/types'
 import { CLOSED, CLOSED_LOOK, closingOf, sayClosing } from '@/lib/availability'
 import { tierRanges, type CatalogueRow, type ColumnId } from '@/lib/catalogue'
 import { coverStyle } from '@/lib/cover'
-import { formatDay, formatNumber } from '@/lib/format'
+import { formatDay, formatDelta, formatNumber } from '@/lib/format'
 import { badgeVariantOf } from '@/lib/markIcon'
 import { today } from '@/lib/month'
 import { daysBetween, missing, sayNeed, urgency } from '@/lib/readiness'
@@ -189,6 +189,19 @@ export function CatalogueCell({
     case 'total':
       return <TotalCell row={row} />
 
+    case 'place':
+      return <PlaceCell row={row} />
+
+    case 'compared':
+      return (
+        <TableCell numeric className={cn('font-mono', row.place ? 'text-dim' : 'text-faint')}>
+          {row.place === undefined ? '—' : formatNumber(row.place.answers, 0)}
+        </TableCell>
+      )
+
+    case 'moved':
+      return <MovedCell moved={row.place?.moved ?? null} />
+
     case 'release':
       return <ReleaseCell row={row} />
 
@@ -230,6 +243,60 @@ export function CatalogueCell({
         <TableCell className="truncate text-xs text-dim">{formatDay(row.updated_at)}</TableCell>
       )
   }
+}
+
+/**
+ * Where the answers about pairs put a work among its kind (v1.39). The place
+ * alone where the score agrees; where the two are far apart, what the score
+ * says beside it: one of them is worth another look.
+ */
+function PlaceCell({ row }: { row: CatalogueRow }) {
+  const { t } = useTranslation()
+  const { place } = row
+  if (place === undefined)
+    return (
+      <TableCell numeric className="font-mono text-faint">
+        —
+      </TableCell>
+    )
+  if (place.place === null) {
+    return (
+      <TableCell numeric className="truncate text-xs text-faint" title={t('catalogue.place.few')}>
+        {t('catalogue.place.fewShort')}
+      </TableCell>
+    )
+  }
+  return (
+    <TableCell numeric className="whitespace-nowrap">
+      <span className="inline-flex items-center justify-end gap-2">
+        {place.apart && place.by_score !== null && (
+          <span
+            className="inline-flex items-center gap-1 text-xs text-warn"
+            title={t('catalogue.place.apart')}
+          >
+            <TriangleAlert aria-hidden className="size-3 shrink-0" />
+            {t('catalogue.place.byScore', { place: place.by_score })}
+          </span>
+        )}
+        <span className="font-mono font-semibold">{place.place}</span>
+      </span>
+    </TableCell>
+  )
+}
+
+/** How many places a work went up in a month, or down. */
+function MovedCell({ moved }: { moved: number | null }) {
+  return (
+    <TableCell
+      numeric
+      className={cn(
+        'font-mono',
+        moved === null || moved === 0 ? 'text-faint' : moved > 0 ? 'text-good' : 'text-bad',
+      )}
+    >
+      {moved === null || moved === 0 ? '—' : formatDelta(moved, 0)}
+    </TableCell>
+  )
 }
 
 /** Where a work stands, as a badge in the status's own colour, and whether

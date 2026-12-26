@@ -23,10 +23,6 @@ const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 
 /** Commands with no caller yet, each with the version whose screen calls it. */
 const AWAITING: Record<string, { version: string; screen: string }> = Object.fromEntries([
-  ...['next_pair', 'answer_pair', 'work_places'].map((name) => [
-    name,
-    { version: '1.39.0', screen: 'which of two is stronger' },
-  ]),
   ['score_calibration', { version: '1.39.0', screen: 'old works scored again' }],
 ])
 

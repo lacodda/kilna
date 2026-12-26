@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { LayoutGrid, Rows3, Star } from 'lucide-react'
+import { LayoutGrid, Rows3, Scale, Star } from 'lucide-react'
 import {
   GAPS,
   MEDIA_GAPS,
@@ -59,6 +59,8 @@ interface Props {
   /** Open the matcher for a heap of files (v0.157); the catalogue holds it,
    *  since files dropped on its rows open it too. */
   onSortFiles: () => void
+  /** To two works held side by side (v1.39); not among the experiments. */
+  onPairs?: () => void
 }
 
 /**
@@ -145,6 +147,12 @@ export function CatalogueToolbar(props: Props) {
         <Button size="sm" variant="ghost" onClick={props.onSortFiles}>
           {t('matcher.open')}
         </Button>
+        {props.onPairs !== undefined && (
+          <Button size="sm" variant="ghost" title={t('pairs.hint')} onClick={props.onPairs}>
+            <Scale aria-hidden />
+            {t('pairs.title')}
+          </Button>
+        )}
       </div>
 
       <div className="flex w-full flex-wrap items-center gap-1.5">

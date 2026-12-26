@@ -1725,6 +1725,8 @@ export function answersFor(studio: Studio): Record<string, Handler> {
       auto_score_apply: false,
     }),
     run_sight: () => [],
+    next_pair: () => null,
+    work_places: () => ({ enough: 3, works: [] }),
     question_sight: () => ({ always: 0, parts: [], usual: ['text', 'methods'] }),
     waiting_scores: () => [],
 

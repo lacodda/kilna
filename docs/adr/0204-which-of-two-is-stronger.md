@@ -49,5 +49,9 @@ everything that is about another work of the space.
 - Rules that hold two new works against each other place half as many again in a
   sitting, and on a model with noisy answers put 6 pairs of 10 the right way round
   where this one puts 8 to 9: they ask what says little.
-- The commands are there before their screen, which waits for its mockup to be
-  approved.
+- The screen shows neither name nor score until the answer is in, and says
+  after it what moved. A sitting is counted by the answers there are, so one
+  taken back from anywhere in the window is one not given.
+- The place is three columns of the catalogue, off until asked for. A list put in
+  the order of its places draws them while it stands so: an order that does not
+  show what it is by reads as none, and turning a column on writes the profile.
