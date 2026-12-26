@@ -35,7 +35,7 @@ import { PHRASE_MARK, phraseAt, replaceUnknown } from '@/lib/phrases'
 import { useCommands } from '@/components/ui/commands'
 import { isTypingTarget } from '@/components/ui/shortcut'
 import { queries } from '@/lib/query/queries'
-import { strictnessStatus, termMark } from '@/lib/register'
+import { gatheredPath, strictnessStatus, termMark } from '@/lib/register'
 import {
   answerEach,
   answerAll,
@@ -86,6 +86,7 @@ import { PhraseStrip } from '@/features/work/tabs/versions/PhraseStrip'
 import { PhraseTip } from '@/features/work/tabs/versions/PhraseTip'
 import { placesOf, RepeatStrip, type Walk } from '@/features/work/tabs/versions/RepeatStrip'
 import { linesOff, SyllableGutter, SyllableStrip } from '@/features/work/tabs/versions/Syllables'
+import { GatheredDot } from '@/features/register/GatheredWords'
 import { NewTermDialog } from '@/features/register/NewTermDialog'
 import { ToCanonButton } from '@/features/canon/ToCanonButton'
 import { TextScroll } from '@/components/TextScroll'
@@ -583,13 +584,14 @@ export function BodyPane({
       count: placed.length + lost.length,
     })
   }
-  if (check !== undefined && check.terms.length > 0) {
+  // The spent terms, and the words the register gathered by itself (v1.38).
+  if (check !== undefined && check.terms.length + check.gathered.length > 0) {
     checks.push({
       key: 'register',
       icon: Repeat,
       label: t('register.inText'),
       hint: t('register.inTextHint'),
-      count: check.terms.length,
+      count: check.terms.length + check.gathered.length,
       body: <RegisterStrip check={check} />,
     })
   }
@@ -981,7 +983,12 @@ function marksOf(check: TextCheck, tinted: boolean, stresses: boolean, walked?: 
           )
         : undefined
     const hit = mark.term === undefined ? undefined : check.terms[mark.term]
-    const term = hit === undefined ? undefined : termMark(hit.strictness)
+    const term =
+      hit !== undefined
+        ? termMark(hit.strictness)
+        : mark.gathered === undefined
+          ? undefined
+          : 'term-gathered'
     const note = mark.stress === undefined ? undefined : check.stress[mark.stress]
     const stress =
       note === undefined || (note.kind === 'homograph' && !stresses)
@@ -1014,6 +1021,10 @@ function marksOf(check: TextCheck, tinted: boolean, stresses: boolean, walked?: 
  * text takes, how often, and in how many works it already stands - one press
  * away from its entry. The count of works is the register's own, read off
  * the works' texts now.
+ *
+ * After them the words the register gathered by itself (v1.38, ADR 0196):
+ * nobody has called them spent, so they stand apart, each one press away from
+ * saying what it is.
  */
 function RegisterStrip({ check }: { check: TextCheck }) {
   const { t } = useTranslation()
@@ -1047,6 +1058,29 @@ function RegisterStrip({ check }: { check: TextCheck }) {
           </Button>
         )
       })}
+      {check.gathered.length > 0 && (
+        <span className={cn(check.terms.length > 0 && 'ml-1.5')}>
+          {t('register.gathered.inText')}
+        </span>
+      )}
+      {check.gathered.map((hit) => (
+        <Button
+          key={hit.word}
+          variant="ghost"
+          size="xs"
+          title={t('register.gathered.chip', {
+            word: hit.word,
+            times: hit.count,
+            count: hit.works,
+          })}
+          onClick={() => void navigate(gatheredPath(hit.word))}
+        >
+          <GatheredDot size="sm" />
+          <span>{hit.word}</span>
+          <span className="tabular-nums">×{hit.count}</span>
+          <span className="text-faint tabular-nums">· {hit.works}</span>
+        </Button>
+      ))}
     </div>
   )
 }

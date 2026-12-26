@@ -60,6 +60,13 @@ term's is never a gathered word's. Only a text the count reads is checked, and
 a space that does not gather has nothing gathered, whatever was counted before
 it was switched off.
 
+**The screen is a facet of the register**, not a screen of its own: the words
+are gone through one after another, and the next one opens when a word is spoken
+of. The open word is in the address by itself (`?gathered=`), since it has no id
+to be named by. The background tells the window nothing: the register asks again
+once a minute while it is open, and a text is checked against the last count at
+every pause.
+
 ## Consequences
 
 - What the first count finds is no news, and neither is what the first count by

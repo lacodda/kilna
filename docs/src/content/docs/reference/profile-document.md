@@ -1094,7 +1094,8 @@ v0.90: a document without it is the same document.
 
 Whether the [register of repeats](/kilna/guides/the-register/) gathers by itself
 the words your works lean on. Absent or `true`, it does; `false`, it holds only
-what you enter. Added in v1.38: a document without it is the same document.
+what you enter. Set by the switch over **Register → Gathered**. Added in v1.38: a
+document without it is the same document.
 
 ## `persona`
 

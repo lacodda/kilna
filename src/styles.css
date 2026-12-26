@@ -297,7 +297,8 @@ textarea,
  */
 .term-ban,
 .term-limit,
-.term-rare {
+.term-rare,
+.term-gathered {
   text-decoration-line: underline;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 0.2em;
@@ -314,6 +315,12 @@ textarea,
 .term-rare {
   text-decoration-style: dotted;
   text-decoration-color: var(--info);
+}
+/* A word the register gathered by itself (ADR 0196): dotted as well, and in no
+ * colour of its own, since nobody has said yet how much it matters. */
+.term-gathered {
+  text-decoration-style: dotted;
+  text-decoration-color: var(--dim);
 }
 
 /*

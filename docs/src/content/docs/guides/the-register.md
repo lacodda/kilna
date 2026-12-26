@@ -35,7 +35,8 @@ A term is also how the record keeps a word that is **not** spent: a word kept
 only for [how it is sung](/kilna/guides/singing-a-text/#ways-of-singing).
 Its strictness is then **Not spent**, and it is never marked in a text. The
 chips along the top read the same list by facet: **All**, **Banned**,
-**Limited**, **Rare**, **Sung their way**. A term keeps only what is the
+**Limited**, **Rare**, **Sung their way** - and **Gathered**, which is
+[not of the terms](#words-it-gathers-by-itself). A term keeps only what is the
 record's own: how strictly it is spent and how it is sung. A word you keep
 for a song to come is a [phrase](/kilna/guides/notes/#phrases), not a term.
 See [ADR 0052](https://github.com/lacodda/kilna/blob/main/docs/adr/0052-one-word-one-record.md).
@@ -88,12 +89,46 @@ day yet counted in the month of their collection - and **days
 apart** - a work carrying it nearer than that turns it red. A text checked as
 it is written is checked for the lyric's terms alone.
 
+## Words it gathers by itself
+
+A term gets here when you write it down, and what nobody noticed was never
+spent. Since v1.38 the register also walks over the works by itself: it reads
+the current version of each and gathers the words **more of your texts say than
+speech would put there**. *Know* and *time* are in most songs because they are in
+most sentences; *ferry* in nineteen of them is yours.
+
+The chip **Gathered** along the top opens them, the word in most works first:
+how many works say it, how many times more often than in speech, and **new** on
+the ones found this week. Open a word to see every form it is said in and the
+works it stands in, and say what it is:
+
+- **Banned**, **Limited** or **Rare** makes it a term, as strict as that;
+- **Not a repeat** leaves it alone: it is not gathered again. The ones you said
+  it of stand folded at the end of the list, and a click gathers a word again.
+
+Either way the word leaves the list and the next one opens. Until you choose, it
+bans nothing and the assistant is not told of it: it is only dotted under in a
+text and counted by the text's **Register** check, after the terms.
+
+The texts are counted in the background - a minute after kilna starts, and then
+when something in the space has changed, no more often than every five minutes.
+The line above the list says when, and what came and went within the week; the
+arrow beside it counts now. A word is gathered when it is in at least four texts
+and in 8% of them, and in three times as many as speech would put it in. How
+often speech says a word kilna knows for Russian; a word of another language is
+gathered from a fifth of the texts on, with the commonest left out. Where a space
+has texts for a singer, only those are read.
+
+**Gather words by itself**, at the end of the same line, turns it off for the
+space. The register then holds only what you enter.
+
 ## In every text
 
 In a version's bar, **Register** counts the terms of the
 register this text takes; open it to list them — *тень ×3* — banned first. Each
 term is marked in the text where it stands, open or not:
-a banned term with a wavy line, a limited one underlined, a rare one dotted.
+a banned term with a wavy line, a limited one underlined, a rare one dotted in
+blue. A word the register gathered and you have not spoken of is dotted in grey.
 The number after a term is how many works carry it across the workspace.
 Click a term to open it in the register.
 
@@ -114,7 +149,7 @@ first one named.
 
 ## Found in your texts
 
-**Find in my texts**, a button in the head of the Register, reads the texts
+**Find in my texts**, the lined icon in the head of the Register, reads the texts
 you have written for a singer and proposes what they already say about
 singing: the stresses you marked with a capital vowel where the dictionary
 reads the word otherwise or does not know it, and the respellings you use -

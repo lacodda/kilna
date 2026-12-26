@@ -97,6 +97,8 @@ import { listCharacters, listGroups } from '@/lib/api/characters'
 import { listLines, listNotes, listShelves, listTags } from '@/lib/api/notes'
 import {
   checkText,
+  gatheredCard,
+  gatheredWords,
   listTerms,
   listTermTopics,
   previewTerm,
@@ -465,6 +467,17 @@ export const queries = {
   termUses: (id: string) =>
     queryOptions({ queryKey: keys.termUses(id), queryFn: () => termUses(id) }),
   termTopics: () => queryOptions({ queryKey: keys.termTopics, queryFn: listTermTopics }),
+  gathered: () =>
+    queryOptions({
+      queryKey: keys.gathered,
+      queryFn: gatheredWords,
+      // Counted behind the window, which is told nothing of it: looked at
+      // again while the register is open.
+      staleTime: 0,
+      refetchInterval: 60_000,
+    }),
+  gatheredCard: (word: string) =>
+    queryOptions({ queryKey: keys.gatheredCard(word), queryFn: () => gatheredCard(word) }),
   termPreview: (word: string, forms: readonly string[]) =>
     queryOptions({
       queryKey: keys.termPreview(word, forms),

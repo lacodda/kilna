@@ -314,6 +314,9 @@ export const keys = {
   terms: ['register', 'terms'] as const,
   termUses: (id: string) => ['register', 'uses', id] as const,
   termTopics: ['register', 'topics'] as const,
+  /** What the register gathered by itself, and one word of it (ADR 0196). */
+  gathered: ['register', 'gathered'] as const,
+  gatheredCard: (word: string) => ['register', 'gathered', 'card', word] as const,
   termPreview: (word: string, forms: readonly string[]) =>
     ['register', 'preview', word, forms] as const,
   /** A text checked against itself and the register, keyed by the text and

@@ -1474,6 +1474,8 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     list_term_topics: () => [],
     term_uses: () => [],
     preview_term: () => 0,
+    // Nothing gathered by itself (ADR 0196): the texts are not counted yet.
+    gathered_words: () => ({ counted_at: null, works: 0, words: [], gone: [], dismissed: [] }),
     check_text: () => ({
       repeats: [],
       terms: [],

@@ -1,4 +1,4 @@
-import type { Strictness, Term, TermKind, TermScope } from '@/lib/api/types'
+import type { ProfileConfig, Strictness, Term, TermKind, TermScope } from '@/lib/api/types'
 import type { Status } from '@/components/ui/status-dot'
 
 /*
@@ -77,6 +77,17 @@ export type Facet = 'all' | Strictness | 'sung'
 
 /** The facets the screen filters by, in the order its chips stand. */
 export const FACETS: readonly Facet[] = ['all', 'ban', 'limit', 'rare', 'sung']
+
+/** Whether the space gathers the words its works lean on (ADR 0196): it does
+ *  until its profile says no. */
+export function gathersWords(config: Pick<ProfileConfig, 'gather_words'>): boolean {
+  return config.gather_words !== false
+}
+
+/** Where a gathered word opens: the register, at that word. */
+export function gatheredPath(word: string): string {
+  return `/register?${new URLSearchParams({ gathered: word }).toString()}`
+}
 
 /** Whether a word is read under a facet. */
 export function inFacet(word: Pick<Term, 'strictness' | 'sung'>, facet: Facet): boolean {

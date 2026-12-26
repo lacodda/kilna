@@ -1,5 +1,7 @@
 import { invoke } from '@tauri-apps/api/core'
 import type {
+  GatheredCard,
+  Gathering,
   NewTerm,
   RegisterEntry,
   RepeatMark,
@@ -53,6 +55,18 @@ export const wordsFromTexts = () => invoke<WordsPackage>('words_from_texts')
  *  the words written, then of the phrases kept. */
 export const keepWords = (pkg: WordsPackage, items: string[] | null) =>
   invoke<string[]>('keep_words', { package: pkg, items })
+
+// What the register gathered by itself (v1.38, ADR 0196).
+
+/** The words the works lean on that nobody has spoken of, as last counted. */
+export const gatheredWords = () => invoke<Gathering>('gathered_words')
+/** The same, counted now. */
+export const recountGathered = () => invoke<Gathering>('recount_gathered')
+/** How a gathered word is said, and in which works. */
+export const gatheredCard = (word: string) => invoke<GatheredCard>('gathered_card', { word })
+/** "Not a repeat": the word is not gathered again. */
+export const dismissGathered = (word: string) => invoke<null>('dismiss_gathered', { word })
+export const restoreGathered = (word: string) => invoke<null>('restore_gathered', { word })
 
 // The guard of repeats (ADR 0054).
 
