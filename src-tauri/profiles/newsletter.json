@@ -434,6 +434,37 @@
         "document": true
       }
     ],
+    "style_types": [
+      {
+        "key": "format",
+        "label": {
+          "en": "Formats",
+          "ru": "Форматы"
+        },
+        "hint": {
+          "en": "What a letter of this format is made of: what stands first, how long each part is, what never goes in.",
+          "ru": "Из чего сделано письмо этого формата: что стоит первым, какой длины части, чего в нём не бывает."
+        },
+        "icon": "blocks",
+        "form": "rules",
+        "families": [
+          {
+            "key": "one",
+            "label": {
+              "en": "About one thing",
+              "ru": "Об одном"
+            }
+          },
+          {
+            "key": "several",
+            "label": {
+              "en": "About several",
+              "ru": "О нескольких"
+            }
+          }
+        ]
+      }
+    ],
     "collection_kinds": [
       {
         "key": "season",
@@ -657,6 +688,19 @@
           "ru": "Слов"
         },
         "type": "number"
+      },
+      {
+        "key": "format",
+        "label": {
+          "en": "Format",
+          "ru": "Формат"
+        },
+        "type": "rules",
+        "of": "format",
+        "kinds": [
+          "issue",
+          "special"
+        ]
       },
       {
         "key": "sponsor",
@@ -1370,5 +1414,115 @@
         ]
       }
     ]
-  }
+  },
+  "style_set": [
+    {
+      "key": "format-one-thought",
+      "type": "format",
+      "family": "one",
+      "label": {
+        "en": "One thought",
+        "ru": "Одна мысль"
+      },
+      "description": "One thought, carried from the first line to the last, in the first person. It opens on a case and not on the thesis: something that happened, that was said, that was seen. Everything that does not serve the thought is cut, however good it is. No sections and no headings. It ends where the thought does, with nothing summed up, and asks for one thing at most.",
+      "explanation": {
+        "en": "A letter about one thing, from one person.",
+        "ru": "Письмо об одном, от одного человека."
+      },
+      "when": "When there is something to say, and the reader opens it for who says it.",
+      "facets": [
+        "genre:editorial"
+      ]
+    },
+    {
+      "key": "format-digest",
+      "type": "format",
+      "family": "several",
+      "label": {
+        "en": "Digest",
+        "ru": "Подборка"
+      },
+      "description": "Five to nine entries of one shape: what it is, in the reader's words and not in the source's title; why it is worth their time, in a sentence or two of your own; the link. The strongest goes first and the lightest last. Two lines at the top say what this issue is about. An entry with nothing of your own to say about it is left out. An entry is no longer than sixty words.",
+      "explanation": {
+        "en": "Five to nine things, and why each is worth a click.",
+        "ru": "Пять-девять находок и зачем открывать каждую."
+      },
+      "when": "For a regular letter that saves the reader the looking.",
+      "facets": [
+        "genre:editorial"
+      ]
+    },
+    {
+      "key": "format-story",
+      "type": "format",
+      "family": "one",
+      "label": {
+        "en": "Story",
+        "ru": "История"
+      },
+      "description": "One case told in order, with a person in it who wanted something and met something in the way. It starts as close to the trouble as it can. Figures, dates and what was actually said, rather than a retelling of them. What it means is said once, near the end, in no more than a paragraph - or not at all, when the story has said it. The subject line promises the trouble and not the lesson.",
+      "explanation": {
+        "en": "One case told from the inside, with what came of it.",
+        "ru": "Один случай изнутри и то, чем он кончился."
+      },
+      "when": "When a case explains the matter better than an explanation would.",
+      "facets": [
+        "genre:documentary"
+      ]
+    },
+    {
+      "key": "format-how-to",
+      "type": "format",
+      "family": "one",
+      "label": {
+        "en": "How-to",
+        "ru": "Разбор"
+      },
+      "description": "One task the reader can finish the same day. First what they will have at the end and what they need to begin; then three to seven numbered steps, each starting with a verb and doing one thing; then the two or three places where it usually goes wrong, and how to tell. Every step can be checked before the next one. No history of the question and no reasons to do it: they opened it because they want to.",
+      "explanation": {
+        "en": "One task done step by step, with what goes wrong.",
+        "ru": "Одна задача по шагам и где обычно ошибаются."
+      },
+      "when": "When readers keep asking how a thing is done.",
+      "facets": [
+        "genre:everyday"
+      ]
+    },
+    {
+      "key": "format-answers",
+      "type": "format",
+      "family": "several",
+      "label": {
+        "en": "Questions and answers",
+        "ru": "Вопросы и ответы"
+      },
+      "description": "Three to five questions, each in the words of whoever asked it, shortened and never improved. The first sentence of an answer is the answer; the reasons come after it. Where the answer is not known, that is said. The question most readers would have asked goes first. An answer that needs more than two hundred words is an issue of its own.",
+      "explanation": {
+        "en": "Three to five questions from readers, answered straight.",
+        "ru": "Три-пять вопросов читателей, ответы прямо."
+      },
+      "when": "When letters have come in, or when a guest is asked in their place.",
+      "facets": [
+        "genre:editorial"
+      ]
+    },
+    {
+      "key": "format-news",
+      "type": "format",
+      "family": "one",
+      "label": {
+        "en": "News",
+        "ru": "Новость"
+      },
+      "description": "What is new, in the first sentence, with the day and the price or the place where they matter. Then what it changes for the reader, in what they will do otherwise and not in what was made. One picture or one example. One link, said once in the text and once as the button. Shorter than any other letter: whoever is interested has the page to read, and whoever is not has lost little.",
+      "explanation": {
+        "en": "Something is out, and what it changes for the reader.",
+        "ru": "Что-то вышло, и что это меняет для читателя."
+      },
+      "when": "On the day something goes out. No more often than that.",
+      "facets": [
+        "genre:advertising"
+      ]
+    }
+  ]
 }

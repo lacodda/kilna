@@ -17,7 +17,7 @@ import { livingTypes } from '@/lib/styleBrick'
 import { answersFacets, packOf } from '@/lib/facets'
 import { placesOf, stepIn } from '@/lib/gridKeys'
 import { ranked, recentStyles } from '@/lib/styleChoice'
-import { MOTION, PICTURE, halfOfType, halvesOf } from '@/lib/phrases'
+import { MOTION, PICTURE, TEXT, halfOfType, halvesOf } from '@/lib/phrases'
 import { Button } from '@/components/ui/button'
 import { Chip, ChipGroup } from '@/components/ui/chip'
 import { Input } from '@/components/ui/input'
@@ -159,7 +159,7 @@ export function StylesView() {
   const types = half?.types ?? allTypes
   const inHalf = new Set(types.map((one) => one.key))
   // Only the picture's half is made of pictures dropped or pasted on it.
-  const pastesPictures = half?.composition == null
+  const pastesPictures = half?.composition == null && half?.key !== TEXT
 
   const countOf = useMemo(() => new Map(counts.data ?? []), [counts.data])
   const total = (counts.data ?? [])
@@ -426,7 +426,9 @@ export function StylesView() {
                     ? sayLabel(one.composition.label)
                     : one.key === MOTION
                       ? t('styles.motion')
-                      : t('styles.picture')}
+                      : one.key === TEXT
+                        ? t('styles.text')
+                        : t('styles.picture')}
                 </Segment>
               ))}
             </SegmentedControl>

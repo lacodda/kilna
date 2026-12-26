@@ -222,6 +222,8 @@ struct About {
     text: Option<version::Version>,
     /// The roles of its other texts, the latest written first.
     others: Vec<String>,
+    /// The rules it is written by: the form of a poem (v1.40).
+    rules: Vec<(String, String)>,
 }
 
 impl About {
@@ -242,11 +244,13 @@ impl About {
                 others.push(one.role);
             }
         }
+        let rules = prompt::rules_of(conn, &config, &work)?;
         Ok(Self {
             work,
             config,
             text,
             others,
+            rules,
         })
     }
 
@@ -281,6 +285,12 @@ impl About {
         let fields = prompt::fields_sheet(&self.config, work);
         if fields.starts_with('-') {
             out.push_str(&format!("\n\n{}", fields.trim_end()));
+        }
+        for (heading, rules) in &self.rules {
+            out.push_str(&format!(
+                "\n\n{heading}. {}\n{rules}",
+                prompt::RULES_ARE_KEPT
+            ));
         }
         out
     }

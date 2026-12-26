@@ -133,12 +133,20 @@ pub enum StyleForm {
     /// Never a part of a prompt by its words: picked, the frame is copied
     /// into the picture, and its sentences are the frame's.
     Framing,
+    /// How a text is built - the form of a poem, the format of a letter
+    /// (v1.40, ADR 0215): words with nothing to show beside them. A work
+    /// names one in a field of the type `rules`, and its description goes to
+    /// the assistant with every action on the work. Never a part of a
+    /// picture and never written into a text.
+    Rules,
 }
 
 /// The branch of the dictionary a picture's types stand in.
 pub const PICTURE_BRANCH: &str = "picture";
 /// The branch of the dictionary the movements stand in (v0.133).
 pub const MOTION_BRANCH: &str = "motion";
+/// The branch the rules of texts stand in (v1.40).
+pub const TEXT_BRANCH: &str = "text";
 
 impl StyleForm {
     pub(super) fn is_picture(&self) -> bool {

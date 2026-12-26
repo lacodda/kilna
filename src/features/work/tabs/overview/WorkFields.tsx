@@ -7,6 +7,7 @@ import { monthCodec } from '@/lib/month'
 import { say as sayLabel, useProfile } from '@/lib/useProfile'
 import { cn } from '@/lib/utils'
 import { BankField } from '@/components/BankField'
+import { RulesField } from '@/components/RulesField'
 import { useSchemaWords } from '@/components/useSchemaWords'
 import { Button } from '@/components/ui/button'
 import { InlineField, numberCodec } from '@/components/ui/inline-field'
@@ -72,7 +73,7 @@ export function WorkFields({
 
   const custom = Object.fromEntries(
     fields
-      .filter((field) => ['text', 'number', 'month'].includes(field.type))
+      .filter((field) => ['text', 'number', 'month', 'rules'].includes(field.type))
       .map((field) => [
         field.key,
         (props: SchemaCustomProps) => (
@@ -174,6 +175,19 @@ function InlineMeta({
         codec={monthCodec}
         value={text}
         onCommit={(next) => (next === (text ?? null) ? false : save(next))}
+        className={cn(beside)}
+      />
+    )
+  }
+  if (meta.type === 'rules') {
+    return (
+      <RulesField
+        field={meta}
+        label={field.label}
+        value={text}
+        onCommit={(next) => {
+          save(next).catch(() => undefined)
+        }}
         className={cn(beside)}
       />
     )

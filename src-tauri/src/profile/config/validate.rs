@@ -37,6 +37,35 @@ fn validate_options(problems: &mut Vec<Reason>, place: &Reason, field: &MetaFiel
     }
 }
 
+/// What is wrong with the type of the dictionary a field names: a `rules`
+/// field without one, one there is not or that says no rules, and a type
+/// named by a field that names no entry.
+fn validate_rules(
+    problems: &mut Vec<Reason>,
+    place: &Reason,
+    field: &MetaField,
+    types: &[StyleType],
+) {
+    if field.field_type != MetaFieldType::Rules {
+        if field.of.is_some() {
+            problems.push(Reason::of("problem.metaOfNotRules").param("place", place.clone()));
+        }
+        return;
+    }
+    let sound = field.of.as_ref().is_some_and(|of| {
+        types
+            .iter()
+            .any(|style| style.key == *of && style.form == StyleForm::Rules)
+    });
+    if !sound {
+        problems.push(
+            Reason::of("problem.metaRulesOfNothing")
+                .param("place", place.clone())
+                .param("type", field.of.clone().unwrap_or_default()),
+        );
+    }
+}
+
 impl ProfileConfig {
     /// Everything wrong with the document, in the words a person can act on.
     ///
@@ -120,6 +149,7 @@ impl ProfileConfig {
                 }
             }
             validate_options(&mut problems, &place, field);
+            validate_rules(&mut problems, &place, field, &self.style_types);
             // The part of the register that reads a field reads words, and
             // only in a title, a picture or a sound: a sung text is a
             // version, and a field marked as one would be read by nothing.
@@ -169,11 +199,9 @@ impl ProfileConfig {
                 kind.fields.iter().map(|field| field.key.clone()),
             );
             for (at, field) in kind.fields.iter().enumerate() {
-                validate_options(
-                    &mut problems,
-                    &collection_field_at(&place, at, &field.key),
-                    field,
-                );
+                let place = collection_field_at(&place, at, &field.key);
+                validate_options(&mut problems, &place, field);
+                validate_rules(&mut problems, &place, field, &self.style_types);
             }
             let months = kind
                 .fields

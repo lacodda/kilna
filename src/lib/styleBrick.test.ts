@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { ProfileConfig, StyleBrick, StyleType } from '@/lib/api/types'
 import {
+  brickCalled,
   byOffer,
   colourFill,
   isColourForm,
   isOffered,
   isSampleForm,
+  offeredRules,
   withFamilyOff,
 } from '@/lib/styleBrick'
 
@@ -97,5 +99,57 @@ describe('what the dictionary offers (v0.132)', () => {
       label: 'Classic',
       off: true,
     })
+  })
+})
+
+describe('the entry a work names its form by (v1.40)', () => {
+  const entry = (id: string, name: string, change: Partial<StyleBrick> = {}): StyleBrick =>
+    ({
+      id,
+      type_key: 'form',
+      name,
+      label: null,
+      status: 'ready',
+      family: null,
+      ...change,
+    }) as StyleBrick
+  const SONNET = entry('b-1', 'Sonnet', {
+    label: { en: 'Sonnet', ru: 'Сонет' },
+    family: 'fixed',
+  })
+  const COUNTED = entry('b-2', 'Counted verse', {
+    label: { en: 'Counted verse', ru: 'Счётный стих' },
+    family: 'metre',
+  })
+  const OWN = entry('b-3', 'Letter to nobody')
+
+  it('is known by its word in any language, whatever the case and the ё', () => {
+    const bricks = [SONNET, COUNTED, OWN]
+    expect(brickCalled(bricks, 'сонет')).toBe(SONNET)
+    expect(brickCalled(bricks, ' SONNET ')).toBe(SONNET)
+    expect(brickCalled(bricks, 'счетный  стих')).toBe(COUNTED)
+    expect(brickCalled(bricks, 'letter to nobody')).toBe(OWN)
+  })
+
+  it('is no entry for another word, or for none', () => {
+    expect(brickCalled([SONNET], 'Sonnets')).toBeUndefined()
+    expect(brickCalled([SONNET, entry('b-4', '...')], ' ')).toBeUndefined()
+    expect(brickCalled([SONNET], null)).toBeUndefined()
+  })
+
+  it('is offered family by family, a draft left out', () => {
+    const types = [
+      {
+        key: 'form',
+        label: 'Forms',
+        form: 'rules',
+        families: [
+          { key: 'fixed', label: 'Fixed' },
+          { key: 'metre', label: 'Metres' },
+        ],
+      },
+    ] as unknown as StyleType[]
+    const draft = entry('b-5', 'Ballad', { family: 'fixed', status: 'draft' })
+    expect(offeredRules([OWN, COUNTED, draft, SONNET], types)).toEqual([SONNET, COUNTED, OWN])
   })
 })

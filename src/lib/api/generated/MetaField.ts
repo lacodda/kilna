@@ -23,6 +23,12 @@ kinds?: Array<string>,
  */
 options?: Array<Kind>, 
 /**
+ * The type of the style dictionary a `rules` field names an entry of:
+ * a key of `style_types` whose form is `rules` (v1.40, ADR 0215).
+ * Required for such a field and meaningless for the others.
+ */
+of?: string, 
+/**
  * What a new work of a kind that has the field starts with: the key of
  * an option for a choice, the value itself otherwise. Absent means the
  * field starts empty.

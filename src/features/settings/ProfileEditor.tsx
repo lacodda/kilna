@@ -181,6 +181,7 @@ export function ProfileEditor() {
           <MetaFieldsEditor
             fields={config.work_meta_fields}
             kinds={config.work_kinds}
+            styleTypes={config.style_types ?? []}
             onChange={(work_meta_fields) => patch({ work_meta_fields })}
             problems={(key) => problemsAt(['metaField', key])}
           />

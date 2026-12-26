@@ -16,7 +16,8 @@ import type { Label, Meta, MetaField } from '@/lib/api/types'
  * - `date` is a string in the `date` format, which a DatePicker draws, with a
  *   way to clear it - none of the fields is required.
  * - `month` is a string, `YYYY-MM`, in a box that takes nothing but a month
- *   (v0.179), drawn by kilna as `text` is.
+ *   (v0.179), drawn by kilna as `text` is; so is `rules`, the word an entry
+ *   of the style dictionary goes by (v1.40).
  * - `boolean` is a boolean, a Switch beside its name.
  * - `choice` is a union of `const`s, each titled by its label in the
  *   language the window speaks. A key the field no longer offers stays as an
@@ -36,6 +37,7 @@ export function metaSchema(
     switch (field.type) {
       case 'text':
       case 'month':
+      case 'rules':
         properties[field.key] = { type: 'string', title }
         break
       case 'multiline':

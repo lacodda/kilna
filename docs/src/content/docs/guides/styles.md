@@ -399,6 +399,30 @@ dictionary gains them with its first frame. Over MCP every style says its `branc
 `motion` or the composition that writes a text out of it - and `styles` can
 be narrowed to one.
 
+## The form of a text
+
+A craft of words keeps rules in its dictionary rather than looks (v1.40).
+**Poetry** ships forms and metres - a villanelle, a ghazal, a sonnet, blank verse,
+free verse - and **Newsletter** the formats of a letter: one thought, a digest, a
+story, a how-to, answers, news. Each says how a text of that form is built and
+what makes it work.
+
+Name one in the work's own field, *Form* or *Format*: the box offers every entry
+with a line of what it comes to. From then on its rules go to the assistant with
+every action on that work - writing, a critique, the ways in - and stand under the
+fields as they are sent, so you can see what it was told.
+
+- **Correct a form** in the dictionary, and every work that names it is read by
+  the corrected rules. Rename it, and the works say the new name.
+- **Add one of your own** with **New style**: a name, its rules, and in *What it
+  means* the line shown where it is chosen.
+- **Or just type a word.** The field takes anything; for a form the dictionary
+  does not have, the assistant gets that word and nothing else, and the card says
+  so.
+
+A profile of your own can have the same: see
+[`style_types`](/kilna/reference/profile-document/#style_types).
+
 ## Heroes from the canon
 
 A hero is written once, in the canon. Where the dictionary has the

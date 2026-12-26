@@ -7,6 +7,7 @@ import {
   offeredBricks,
   PICTURE,
   replaceUnknown,
+  TEXT,
 } from '@/lib/phrases'
 
 const type = (key: string, form: StyleType['form'] = 'picture'): StyleType =>
@@ -34,6 +35,13 @@ describe('the halves of the dictionary', () => {
     expect(halves.map((half) => half.key)).toEqual([PICTURE, 'sound'])
     expect(halves[0]?.types.map((one) => one.key)).toEqual(['image-style'])
     expect(halves[1]?.types.map((one) => one.key)).toEqual(['groove', 'genre'])
+  })
+
+  it('put the rules a text is built by in a half of their own (v1.40)', () => {
+    const types = [type('image-style'), type('form', 'rules'), type('genre', 'phrase')]
+    const halves = halvesOf(config, types)
+    expect(halves.map((half) => half.key)).toEqual([PICTURE, TEXT, 'sound'])
+    expect(halves[1]?.types.map((one) => one.key)).toEqual(['form'])
   })
 
   it('leave out a half with nothing in it', () => {

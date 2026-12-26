@@ -2435,6 +2435,44 @@ fn a_rhythm_of_weekdays_is_held_to_its_days_target_and_zone() {
     }
 }
 
+/// A field that names an entry of the dictionary says of which type, and the
+/// type says rules (v1.40, ADR 0215): anything else would be a list of
+/// nothing, or a poem written by the look of a picture.
+#[test]
+fn a_field_of_rules_names_a_type_that_says_them() {
+    let codes = |field_type: MetaFieldType, of: Option<&str>| {
+        let mut config = config();
+        config.style_types = vec![
+            StyleType::new("look", "Look"),
+            StyleType {
+                form: StyleForm::Rules,
+                ..StyleType::new("form", "Form")
+            },
+        ];
+        config.work_meta_fields = vec![MetaField {
+            of: of.map(str::to_owned),
+            ..MetaField::new("form", "Form", field_type)
+        }];
+        config
+            .problems()
+            .into_iter()
+            .map(|problem| problem.key)
+            .collect::<Vec<_>>()
+    };
+    assert!(codes(MetaFieldType::Rules, Some("form")).is_empty());
+    for wrong in [None, Some("look"), Some("metre")] {
+        assert_eq!(
+            codes(MetaFieldType::Rules, wrong),
+            ["problem.metaRulesOfNothing"],
+            "{wrong:?}"
+        );
+    }
+    assert_eq!(
+        codes(MetaFieldType::Text, Some("form")),
+        ["problem.metaOfNotRules"]
+    );
+}
+
 /// The part of the register that reads a field reads words, in a title, a
 /// picture or a sound (v0.179): marked on a number, or as a sung text, the
 /// field would say it is read and be read by nothing.

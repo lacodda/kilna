@@ -184,15 +184,14 @@ impl ProfileConfig {
 
     /// The composition by its key.
     /// The branch of the dictionary a type stands in (v0.133, FR-05 5.3):
-    /// `motion` for a movement, the key of the composition that reads a type
-    /// of phrase, `picture` for everything a picture is built from - the
-    /// window's tabs.
+    /// `motion` for a movement, `text` for the rules a text is built by, the
+    /// key of the composition that reads a type of phrase, `picture` for
+    /// everything a picture is built from - the window's tabs.
     pub fn branch_of(&self, type_key: &str) -> &str {
-        if self
-            .style_type(type_key)
-            .is_some_and(|style| style.form == StyleForm::Motion)
-        {
-            return MOTION_BRANCH;
+        match self.style_type(type_key).map(|style| style.form) {
+            Some(StyleForm::Motion) => return MOTION_BRANCH,
+            Some(StyleForm::Rules) => return TEXT_BRANCH,
+            _ => {}
         }
         self.compose
             .iter()

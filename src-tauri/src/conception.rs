@@ -238,6 +238,14 @@ pub fn order(conn: &Connection, work: &Work) -> Result<String> {
     if !fields.is_empty() {
         parts.push(format!("## Fields\n\n{fields}"));
     }
+    // The form it is written in, with what it asks for (v1.40, ADR 0215).
+    for (heading, rules) in crate::assistant::prompt::rules_of(conn, &config, work)? {
+        parts.push(format!(
+            "## {heading}\n\n{}\n\n{}",
+            crate::assistant::prompt::RULES_ARE_KEPT,
+            nested(&rules)
+        ));
+    }
     // The author's key, with the rule that keeps it (v0.146).
     if let Some(block) = crate::assistant::prompt::protected_block(&config, work) {
         parts.push(format!("## Anchors\n\n{}", block.trim_start()));

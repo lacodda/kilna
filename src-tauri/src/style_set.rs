@@ -1673,6 +1673,23 @@ mod tests {
                         }));
                         assert!(explained, "{at} is not explained in English and Russian");
                     }
+                    // Rules are read, by the assistant and by a person: said
+                    // whole, with a line of what they come to beside the name
+                    // in every language the window speaks.
+                    StyleForm::Rules => {
+                        assert!(entry.colours.is_empty(), "{at} is rules with colours");
+                        assert!(entry.sample.is_none(), "{at} is rules with a sample");
+                        assert!(
+                            entry.description.len() > 120,
+                            "{at} says too little to write by: {}",
+                            entry.description
+                        );
+                        let explained = matches!(&entry.explanation, Some(Label::PerLocale(words))
+                        if ["en", "ru"].iter().all(|locale| {
+                            words.get(*locale).is_some_and(|w| !w.trim().is_empty())
+                        }));
+                        assert!(explained, "{at} is not explained in English and Russian");
+                    }
                     // A frame is the owner's, saved from the constructor: no
                     // set ships one.
                     StyleForm::Framing => panic!("{at} ships a frame"),

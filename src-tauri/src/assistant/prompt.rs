@@ -1309,6 +1309,62 @@ pub fn protected_block(config: &ProfileConfig, work: &work::Work) -> Option<Stri
     ))
 }
 
+/// The rules a work is written by (v1.40, ADR 0215): for every field of its
+/// kind that names an entry of the dictionary - the form of a poem, the
+/// format of a letter - the field's word, the entry's name and what it asks
+/// for. A word the dictionary has no entry for, and an entry not described
+/// yet, say no more than the field itself, which `{fields}` gives.
+pub fn rules_of(
+    conn: &Connection,
+    config: &ProfileConfig,
+    work: &work::Work,
+) -> Result<Vec<(String, String)>> {
+    let mut out = Vec::new();
+    for field in config.fields_of(&work.kind) {
+        let (Some(of), Some(said)) = (
+            field.names_rules_of(),
+            work.meta
+                .get(&field.key)
+                .and_then(serde_json::Value::as_str),
+        ) else {
+            continue;
+        };
+        let Some(brick) = crate::style_brick::named(conn, &work.profile_id, of, said)? else {
+            continue;
+        };
+        let Some(rules) = brick
+            .description
+            .as_deref()
+            .map(str::trim)
+            .filter(|rules| !rules.is_empty())
+        else {
+            continue;
+        };
+        out.push((format!("{}: {}", field.label, brick.name), rules.to_owned()));
+    }
+    Ok(out)
+}
+
+/// Add the rules a work is written by to what an action asks of it, unless
+/// the action has them already - `{order}` gives them in their place.
+pub fn push_rules(
+    conn: &Connection,
+    config: &ProfileConfig,
+    work: &work::Work,
+    prompt: &mut String,
+) -> Result<()> {
+    for (heading, rules) in rules_of(conn, config, work)? {
+        if !prompt.contains(&rules) {
+            prompt.push_str(&format!("\n\n{heading}. {RULES_ARE_KEPT}\n{rules}"));
+        }
+    }
+    Ok(())
+}
+
+/// What the rules of a text are to whoever reads or writes it.
+pub const RULES_ARE_KEPT: &str = "The author chose it: write and judge by its rules, and where \
+     you would break one, say so and say what it gives.";
+
 /// What a work was made from, for `{source}`: the donor's title and kind, its
 /// fields, and the text of every role that is the work itself - the lyrics,
 /// not the critique of them nor the style prompt. Each role reads the version

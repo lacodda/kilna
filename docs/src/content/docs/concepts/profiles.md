@@ -41,12 +41,15 @@ rather than code:
 - **Poetry** — poems, translations and reading sets kept as drafts with the
   image they grew from, judged on image, sound, compression, the turn and
   voice, taken to journals, online and to readings. Its boards prepare a poem
-  by its ways in - where it comes in, where it turns, what it closes on.
+  by its ways in - where it comes in, where it turns, what it closes on -
+  and its forms and metres stand in the dictionary, their rules sent to the
+  assistant with every action on a poem that names one.
 - **Newsletter** — issues, special editions and sequence emails written from
   a brief, judged on the subject line, the lead, value, voice and length,
   sent, kept in a web archive and teased on social. Its boards prepare an
   issue by its takes - the story or number that carries one, and what the
-  reader is left with.
+  reader is left with. Six formats of a letter, each with its rules, are
+  chosen in a field.
 - **Music Channel** — a channel of tracks made with a generator, published
   on a rhythm: each track one card from its sketch to its release, the
   months gathered into packs.
