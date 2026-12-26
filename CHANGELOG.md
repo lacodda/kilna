@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.39.0] - 2026-12-26
+
+### Features
+- Read every run a long list of phrases goes as
+- Walk the differences of two versions
+- Write who answers, and give a skill its model
+- Choose what goes with a question
+- Tell which of two works is stronger
+- Score old works again to see how the marks moved
+- Link a meaning to a work with one press
+- Propose where a finished song is filed
+
 ## [1.38.0] - 2026-12-26
 
 ### Bug Fixes
