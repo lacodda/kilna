@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react'
-import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
+import { useEffect, useRef, type ReactNode } from 'react'
+import { QueryClientProvider, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { CSPProvider } from '@base-ui/react/csp-provider'
 import { LocaleProvider } from 'dowel-ui'
 import { Toaster } from '@/app/Toaster'
 import { useLanguage } from '@/lib/language'
+import { keys } from '@/lib/query/keys'
 import { RunEventsBridge } from '@/lib/runEvents'
 
 /*
@@ -18,7 +19,23 @@ import { RunEventsBridge } from '@/lib/runEvents'
  */
 function AppLocale({ children }: { children: ReactNode }) {
   const { resolved } = useLanguage()
+  usePluginsIn(resolved)
   return <LocaleProvider locale={resolved}>{children}</LocaleProvider>
+}
+
+/**
+ * Ask the plugins what they are again once the window speaks another language
+ * (v1.40, ADR 0216): each says itself in the one it is asked in. The backend
+ * was told of it by then (`lib/language`).
+ */
+function usePluginsIn(language: string) {
+  const client = useQueryClient()
+  const asked = useRef(language)
+  useEffect(() => {
+    if (asked.current === language) return
+    asked.current = language
+    void client.invalidateQueries({ queryKey: keys.plugins })
+  }, [client, language])
 }
 
 /**

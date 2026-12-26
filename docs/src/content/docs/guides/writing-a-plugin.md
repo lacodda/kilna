@@ -107,6 +107,13 @@ word by language beside it: `labels` for a `label`, `descriptions` for a
 The window takes its own language's, and falls back to the plain field: a
 plugin that says nothing about Russian still has a button in a Russian window.
 
+A plugin with words of its own to look up - more languages than fit beside
+each label, a setting whose description it computes - can answer in one instead:
+since v1.40 the language is in its environment as `KILNA_LANGUAGE`, the same
+`en` or `ru`, both when it is asked for its manifest and when it runs. kilna asks
+every plugin again when the window's language changes. The variable is not set
+where the window has named no language, and by an older kilna.
+
 What a plugin says while it runs - its progress, its `message`, its `error` -
 is its own to word. Since v0.176 every invocation names the window's language
 as `language`, the base of its tag (`"en"`, `"ru"`), so a plugin can answer in
