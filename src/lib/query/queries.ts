@@ -196,6 +196,7 @@ import {
   skillTriggers,
 } from '@/lib/api/workspace'
 import { currentSpace, listSpaceTypes, listSpaces, spaceTypeRenewal } from '@/lib/api/spaces'
+import { telegramState } from '@/lib/api/telegram'
 import { profileRegistry, registryProfile } from '@/lib/api/profiles'
 import { activity, batches } from '@/lib/api/shell'
 import { keys } from '@/lib/query/keys'
@@ -690,6 +691,7 @@ export const queries = {
   sinceVisit: () => queryOptions({ queryKey: keys.sinceVisit, queryFn: sinceVisit }),
   notices: () => queryOptions({ queryKey: keys.notices, queryFn: listNotices }),
   background: () => queryOptions({ queryKey: keys.background, queryFn: backgroundSettings }),
+  telegram: () => queryOptions({ queryKey: keys.telegram, queryFn: telegramState }),
   pinsByThemselves: (executable: string) =>
     queryOptions({
       queryKey: keys.pinsByThemselves(executable),

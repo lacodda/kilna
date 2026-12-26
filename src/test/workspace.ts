@@ -1267,6 +1267,15 @@ export function answersFor(studio: Studio): Record<string, Handler> {
     take_launch_target: () => null,
     warn_unready_releases: () => ({ standing: 0, tomorrow: [] }),
     take_background_news: () => [],
+    telegram_state: () => ({
+      standing: 'off',
+      username: null,
+      account: null,
+      code: null,
+      waiting: 0,
+      sources: { notices: [], went_out: true },
+      space_id: null,
+    }),
     background_settings: () => ({
       tray: true,
       autostart: false,

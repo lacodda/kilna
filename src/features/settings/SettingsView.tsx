@@ -22,6 +22,7 @@ import { NoticeSources } from '@/features/settings/NoticeSources'
 import { RemindersSection } from '@/features/settings/RemindersSection'
 import { ShortsSection } from '@/features/settings/ShortsSection'
 import { SpacesSection } from '@/features/settings/SpacesSection'
+import { TelegramSection } from '@/features/settings/TelegramSection'
 import { useProfileDraft } from '@/features/settings/useProfileDraft'
 import { useKeptScroll } from '@/lib/trail'
 
@@ -40,6 +41,7 @@ export const SECTIONS = [
   'assistant',
   'agents',
   'spaces',
+  'telegram',
   'about',
   'profile',
   'skills',
@@ -58,7 +60,10 @@ export type Section = (typeof SECTIONS)[number]
  * plugins are told, its data - which open with it.
  */
 const GROUPS: { key: 'app' | 'space'; sections: readonly Section[] }[] = [
-  { key: 'app', sections: ['general', 'card', 'assistant', 'agents', 'spaces', 'about'] },
+  {
+    key: 'app',
+    sections: ['general', 'card', 'assistant', 'agents', 'spaces', 'telegram', 'about'],
+  },
   {
     key: 'space',
     sections: ['profile', 'skills', 'shorts', 'files', 'reminders', 'plugins', 'data'],
@@ -106,6 +111,8 @@ function Body({ section }: { section: Section }) {
       return <AgentsSection />
     case 'spaces':
       return <SpacesSection />
+    case 'telegram':
+      return <TelegramSection />
     case 'about':
       return <AboutSection />
   }

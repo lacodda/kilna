@@ -442,6 +442,10 @@ space at the thing.
   audience's [comments](/kilna/guides/comments/) are read, and when not to
   (v1.14).
 
+The same news can come to your phone:
+[a bot of your own](/kilna/guides/telegram/) lives in the tray with the rest
+(v2.0).
+
 What it says through the system has buttons (v1.15). A comment that came in is
 shown in the viewer's words with the work's cover: **Reply** opens it,
 **Open the page** shows it on the platform without bringing kilna forward, and

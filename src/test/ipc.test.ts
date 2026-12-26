@@ -22,16 +22,7 @@ import { version } from '../../package.json'
 const ROOT = fileURLToPath(new URL('../../', import.meta.url))
 
 /** Commands with no caller yet, each with the version whose screen calls it. */
-const AWAITING: Record<string, { version: string; screen: string }> = {
-  telegram_state: { version: '2.0.0', screen: 'Settings - Telegram' },
-  set_telegram_token: { version: '2.0.0', screen: 'Settings - Telegram' },
-  new_telegram_code: { version: '2.0.0', screen: 'Settings - Telegram' },
-  unbind_telegram: { version: '2.0.0', screen: 'Settings - Telegram' },
-  try_telegram: { version: '2.0.0', screen: 'Settings - Telegram' },
-  send_telegram_waiting: { version: '2.0.0', screen: 'Settings - Telegram' },
-  set_telegram_sources: { version: '2.0.0', screen: 'Settings - Telegram' },
-  set_telegram_space: { version: '2.0.0', screen: 'Settings - Telegram' },
-}
+const AWAITING: Record<string, { version: string; screen: string }> = {}
 
 function* files(dir: string, extension: RegExp): Generator<string> {
   for (const name of readdirSync(dir)) {

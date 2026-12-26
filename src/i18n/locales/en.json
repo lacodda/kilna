@@ -4768,7 +4768,8 @@
       "about": "About kilna",
       "shorts": "Shorts",
       "files": "Files",
-      "reminders": "Reminders"
+      "reminders": "Reminders",
+      "telegram": "Telegram"
     },
     "hint": {
       "general": "How the window looks and speaks.",
@@ -4783,7 +4784,8 @@
       "about": "The version, the update channel, and what to send when something breaks.",
       "shorts": "What a short looks like: the blocks of its frame and its variants.",
       "files": "The media folder, how files come into a work, and what they are called there.",
-      "reminders": "What the bell tells of, and what to keep quiet about."
+      "reminders": "What the bell tells of, and what to keep quiet about.",
+      "telegram": "The bot on your phone: what to send and when."
     },
     "groups": {
       "app": "Application",
@@ -10182,6 +10184,104 @@
     },
     "history": "The whole history",
     "more": "+{{count}}"
+  },
+  "telegram": {
+    "note": "The bot works while kilna runs on this computer; the window can be closed, it stays in the tray. Telegram keeps messages to a bot for no longer than 24 hours: if the computer is off longer than that, what you sent is lost.",
+    "bot": "The bot",
+    "standing": {
+      "off": {
+        "title": "There is no bot yet",
+        "hint": "Make one with BotFather in Telegram, in a minute, and paste its token below."
+      },
+      "starting": {
+        "title": "Asking Telegram…",
+        "hint": "The bot is about to say how it is."
+      },
+      "unbound": {
+        "title": "The bot waits for you",
+        "hint": "It answers nobody until it is sent the code below."
+      },
+      "bound": {
+        "title": "The bot is bound"
+      },
+      "tokenRefused": {
+        "title": "Telegram does not take the token",
+        "hint": "It was revoked, or the bot was deleted. Ask BotFather for a new one and replace it below."
+      },
+      "takenElsewhere": {
+        "title": "Another program reads this bot",
+        "hint": "Only one can. Close it there, or make a bot for kilna alone."
+      },
+      "stopped": {
+        "title": "The bot is stopped in Telegram",
+        "hint": "Open the chat with it there and press Start: it goes on from where it was."
+      },
+      "unreachable": {
+        "title": "Telegram cannot be reached",
+        "hint": "What there is to say waits, and goes out when the network is back."
+      }
+    },
+    "account": "Account",
+    "since": "since {{when}}",
+    "trial": "Send a trial message",
+    "trialSent": "The message is on its way to your phone.",
+    "trialFailed": "The trial message was not sent.",
+    "unbind": "Unbind",
+    "unbindFailed": "Could not unbind the account.",
+    "tokenFailed": "The token was not kept.",
+    "token": {
+      "title": "The bot's token",
+      "kept": "The bot's token, hidden",
+      "save": "Save",
+      "replace": "Replace the token",
+      "show": "Show the token",
+      "hide": "Hide the token",
+      "hint": "It is kept on this computer only and never leaves it but for Telegram. It is given out by",
+      "father": "BotFather in Telegram"
+    },
+    "code": {
+      "title": "The code to bind by",
+      "none": "There is no code in force.",
+      "noneBound": "There is no code in force: the bot is bound already.",
+      "over": "The time of the code ran out. Make a new one.",
+      "left": "{{left}} left",
+      "copy": "Copy the code",
+      "copied": "Copied",
+      "send": "Press Start and send it to",
+      "hint": "It works once and for 10 minutes: kilna shows it here, and you send it to the bot after /start.",
+      "hintBound": "It works once and for 10 minutes: kilna shows it here, and you send it to the bot after /start. A new one is needed only to bind another account - the present one is let go then.",
+      "make": "New code",
+      "failed": "The code was not made."
+    },
+    "queue": {
+      "title": "The queue",
+      "waiting_one": "{{count}} message waits to be sent",
+      "waiting_other": "{{count}} messages wait to be sent",
+      "empty": "Nothing waits to be sent.",
+      "send": "Send now",
+      "hint": "What the quiet hours held or the network did not let through gathers here.",
+      "failed": "What waits was not sent."
+    },
+    "space": {
+      "title": "What you send",
+      "goes": "It is put into the notes of",
+      "which": "The space for what you send",
+      "open": "The one that is open",
+      "hint": "The bot names the space each time.",
+      "failed": "Could not change the space."
+    },
+    "sources": {
+      "title": "What to send to Telegram",
+      "hint": "The same kinds the bell has. This is about the phone alone: what the window shows is set in Reminders.",
+      "others": "Not in the bell",
+      "wentOut": "Releases that went out",
+      "failed": "Could not change what is sent."
+    },
+    "quiet": {
+      "none": "Not kept: messages come at any hour.",
+      "change": "Change in General",
+      "hint": "The same hours for the window and the phone. What they held comes after them as one message, like “4 messages were held”."
+    }
   },
   "background": {
     "title": "With the window closed",

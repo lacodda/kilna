@@ -15,6 +15,7 @@ import { PICTURES_CHANGED } from '@/lib/api/pictures'
 import { COPIES_CHANGED } from '@/lib/api/upkeep'
 import { MEDIA_MOVED } from '@/lib/api/assets'
 import { NOTICES_CHANGED } from '@/lib/api/notices'
+import { TELEGRAM_CHANGED } from '@/lib/api/telegram'
 import { keys } from '@/lib/query/keys'
 import { withEvent } from '@/lib/runs'
 import { movesTaskList } from '@/lib/tasks'
@@ -146,6 +147,9 @@ export function RunEventsBridge({ children }: { children: ReactNode }) {
         void client.invalidateQueries({ queryKey: key })
       }
     })
+    const telegram = listen(TELEGRAM_CHANGED, () => {
+      void client.invalidateQueries({ queryKey: keys.telegram })
+    })
     // How far the file in hand is, kept on its transfer.
     const carrying = listen<CloudProgress>(CLOUD_PROGRESS, ({ payload }) => {
       client.setQueryData<Transfer[]>(keys.cloudTransfers, (previous) =>
@@ -162,6 +166,7 @@ export function RunEventsBridge({ children }: { children: ReactNode }) {
       void cloud.then((unlisten) => unlisten())
       void moved.then((unlisten) => unlisten())
       void notices.then((unlisten) => unlisten())
+      void telegram.then((unlisten) => unlisten())
       void pictured.then((unlisten) => unlisten())
       void pictures.then((unlisten) => unlisten())
       void copies.then((unlisten) => unlisten())
