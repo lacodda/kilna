@@ -16,6 +16,7 @@ pub mod audience;
 pub mod availability;
 pub mod background;
 pub mod boards;
+pub mod calibration;
 pub mod canon;
 pub mod channel_playlists;
 pub mod cloud;

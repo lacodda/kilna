@@ -14,6 +14,7 @@ pub mod background;
 pub mod batch;
 pub mod board;
 pub mod build;
+pub mod calibration;
 pub mod canon;
 pub mod card;
 pub mod checklist;
@@ -431,6 +432,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
             commands::pairing::next_pair,
             commands::pairing::answer_pair,
             commands::pairing::work_places,
+            commands::calibration::score_calibration,
             commands::packs::style_packs,
             commands::packs::style_pack,
             commands::packs::install_style_pack,

@@ -34,6 +34,7 @@ const AWAITING: Record<string, { version: string; screen: string }> = Object.fro
     name,
     { version: '1.39.0', screen: 'which of two is stronger' },
   ]),
+  ['score_calibration', { version: '1.39.0', screen: 'old works scored again' }],
 ])
 
 function* files(dir: string, extension: RegExp): Generator<string> {

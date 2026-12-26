@@ -282,6 +282,7 @@ fn export_all(dir: &Path) -> Result<(), ts_rs::ExportError> {
         kilna_lib::pairing::Pair,
         kilna_lib::pairing::NewPairing,
         kilna_lib::pairing::Places,
+        kilna_lib::calibration::Calibration,
         kilna_lib::margin::MarginNote,
         kilna_lib::margin::PlacedNote,
         kilna_lib::margin::NewMarginNote,
