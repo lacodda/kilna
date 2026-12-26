@@ -53,6 +53,8 @@ async function openLyric() {
   await settled(client)
   const main = await screen.findByRole('main')
   await within(main).findByText('[Verse]')
+  // The notes are asked for once the text is there.
+  await settled(client)
   return main
 }
 
