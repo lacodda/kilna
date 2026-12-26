@@ -24,7 +24,7 @@
     "historyTitle": "No history yet",
     "historyBody": "What you do to this work will be listed here.",
     "labTitle": "No experiments yet",
-    "labBody": "An experiment is a board of trials: each one is heard, then kept or dropped.",
+    "labBody": "An experiment is a board of trials: the good ones are kept, the rest dropped.",
     "labAction": "Start an experiment"
   },
   "works": {
@@ -3203,9 +3203,9 @@
     "guardWorksUnit": "of your works",
     "guardDefaults": "Defaults: {{window}} days, rare from rank {{rank}}, in at most {{works}} works.",
     "guardReset": "Use the defaults",
-    "labLine": "Works of this kind are experiments: a board of trials, each heard and kept or dropped.",
+    "labLine": "Works of this kind are experiments: a board of trials, the good ones kept and the rest dropped.",
     "labLine_read": "Works of this kind are experiments: a board of trials, each read and kept or dropped.",
-    "labHarvestLine": "Works of this kind are experiments: a board of trials, each heard and kept or dropped. A kept trial goes into the “{{role}}” of a work.",
+    "labHarvestLine": "Works of this kind are experiments: a board of trials, the good ones kept and the rest dropped. A kept trial goes into the “{{role}}” of a work.",
     "labHarvestLine_read": "Works of this kind are experiments: a board of trials, each read and kept or dropped. A kept trial goes into the “{{role}}” of a work.",
     "readiness": "Before it goes out",
     "readinessHint": "What a release through each place cannot go out without. Untick what a place does not need.",
