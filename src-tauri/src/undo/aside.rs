@@ -84,6 +84,20 @@ pub fn undo(conn: &Connection, operation_id: &str) -> Result<Undoable> {
     })
 }
 
+/// The operation the gesture under way could be taken back by, as it stands so
+/// far; none when it did nothing, or a thing there is no way back from. For
+/// whoever must know that before the gesture is closed (ADR 0304).
+pub fn way_back(conn: &Connection) -> Result<Option<String>> {
+    let Some(gesture) = crate::db::unit::gesture_id(conn) else {
+        return Ok(None);
+    };
+    let gesture = operation::of_gesture(conn, &gesture)?;
+    if stops(conn, &gesture)? {
+        return Ok(None);
+    }
+    Ok(gesture.first().map(|newest| newest.id.clone()))
+}
+
 /// Every operation of the gesture `entry` belongs to, newest first.
 fn whole(conn: &Connection, entry: &Operation) -> Result<Vec<Operation>> {
     match entry.gesture_id.as_deref() {

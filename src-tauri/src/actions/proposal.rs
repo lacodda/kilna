@@ -817,6 +817,6 @@ mod property_tests;
 #[cfg(test)]
 mod review_tests;
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
 #[cfg(test)]
 mod version_tests;

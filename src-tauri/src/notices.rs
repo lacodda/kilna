@@ -10,7 +10,7 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, OptionalExtension, params};
 use serde::{Deserialize, Serialize};
 
 use crate::assistant::apply;
@@ -455,13 +455,22 @@ fn some(notice: Notice) -> Vec<Notice> {
 /// sources they silenced.
 pub fn told(app: &Connection, notices: Vec<Notice>) -> Result<Vec<Notice>> {
     let quiet = quieted(app)?;
+    let heard = notices
+        .into_iter()
+        .filter(|notice| !quiet.contains(&notice.source))
+        .collect();
+    counted(app, heard)
+}
+
+/// How much of each is new since the person looked, whatever they asked the
+/// bell not to say: the phone is told by a choice of its own (ADR 0303).
+pub fn counted(app: &Connection, notices: Vec<Notice>) -> Result<Vec<Notice>> {
     let mut statement = app.prepare("SELECT id, at FROM notice_seen")?;
     let seen = statement
         .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
         .collect::<rusqlite::Result<HashMap<String, String>>>()?;
     Ok(notices
         .into_iter()
-        .filter(|notice| !quiet.contains(&notice.source))
         .map(|mut notice| {
             if let Some(at) = seen.get(&notice.id) {
                 notice.fresh = notice.times.iter().filter(|time| *time > at).count();
@@ -480,6 +489,15 @@ pub struct Seen {
     /// The notice's own `at`: what came between the reading and the press is
     /// not seen by it.
     pub at: String,
+}
+
+/// The moment a notice was last looked at, when it was.
+pub fn seen_at(app: &Connection, id: &str) -> Result<Option<String>> {
+    Ok(app
+        .query_row("SELECT at FROM notice_seen WHERE id = ?1", [id], |row| {
+            row.get(0)
+        })
+        .optional()?)
 }
 
 /// Keep that these were seen. Seen up to a moment stays seen: an older

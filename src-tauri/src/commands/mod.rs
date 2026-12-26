@@ -58,6 +58,7 @@ pub mod self_update;
 pub mod spaces;
 pub mod studio;
 pub mod styles;
+pub mod telegram;
 pub mod time_off;
 pub mod trash;
 pub mod trials;

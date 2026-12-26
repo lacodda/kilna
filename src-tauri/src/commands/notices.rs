@@ -56,8 +56,14 @@ fn of_open(state: &AppState) -> Vec<Notice> {
 /// first, with how much of each is new.
 #[tauri::command(async)]
 pub fn list_notices(state: State<'_, AppState>) -> Result<Vec<Notice>> {
-    let mut found = of_open(state.inner());
-    let others = others(state.inner());
+    let found = every(state.inner())?;
+    notices::told(&state.app(), found)
+}
+
+/// Every notice of every space of this machine, newest first.
+pub(super) fn every(state: &AppState) -> Result<Vec<Notice>> {
+    let mut found = of_open(state);
+    let others = others(state);
     for space in &others {
         found.extend(of_other(space));
     }
@@ -77,7 +83,7 @@ pub fn list_notices(state: State<'_, AppState>) -> Result<Vec<Notice>> {
         .collect();
     found.extend(news::notices(&state.app(), &places)?);
     found.sort_by(|left, right| right.at.cmp(&left.at).then_with(|| left.id.cmp(&right.id)));
-    notices::told(&state.app(), found)
+    Ok(found)
 }
 
 /// Keep that these were seen. A warning of the open space is seen in its
@@ -182,6 +188,7 @@ pub(super) fn look_at_every_space() {
 /// Say that the notices are not what they were.
 pub(super) fn changed(app: &AppHandle) {
     let _ = app.emit(EVENT, ());
+    super::telegram::look(app);
 }
 
 /// Whether nobody is looking at the window: hidden, minimised, or under

@@ -281,7 +281,7 @@ fn waiting_in(
 /// whoever proposed it, the window's assistant or an agent over MCP, whose
 /// edits reach a work no other way. Asked once per work, and only for what
 /// changed a work: a kept score or a kept note is no reason.
-fn kept_touched(app: &AppHandle, outcomes: &[actions::proposal::Outcome]) {
+pub(super) fn kept_touched(app: &AppHandle, outcomes: &[actions::proposal::Outcome]) {
     let mut asked: Vec<&str> = Vec::new();
     for outcome in outcomes {
         let changed =

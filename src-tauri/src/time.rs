@@ -27,6 +27,25 @@ pub fn now() -> String {
         .unwrap_or_else(|_| String::from("1970-01-01T00:00:00.000Z"))
 }
 
+/// A moment given in seconds since 1970, in the shape every stored one has.
+pub fn moment(seconds: i64) -> String {
+    OffsetDateTime::from_unix_timestamp(seconds)
+        .ok()
+        .and_then(|at| at.format(&Iso8601::<STAMP>).ok())
+        .unwrap_or_else(|| String::from("1970-01-01T00:00:00.000Z"))
+}
+
+/// The time of day at such a moment where the person is, `HH:MM`. Asked of
+/// `SQLite`, as [`today`] is.
+pub fn clock(conn: &rusqlite::Connection, seconds: i64) -> String {
+    conn.query_row(
+        "SELECT strftime('%H:%M', ?1, 'unixepoch', 'localtime')",
+        [seconds],
+        |row| row.get(0),
+    )
+    .unwrap_or_else(|_| moment(seconds)[11..16].to_owned())
+}
+
 /// The day it is where the person is, `YYYY-MM-DD`. Asked of `SQLite`, which
 /// knows the machine's offset on every system and in every thread.
 pub fn today(conn: &rusqlite::Connection) -> String {
@@ -96,6 +115,14 @@ mod tests {
         for bad in ["2026-11-03", "yesterday", "", "2026-13-01T00:00:00Z"] {
             assert_eq!(instant(bad), None, "{bad}");
         }
+    }
+
+    #[test]
+    fn seconds_become_a_moment_and_a_time_of_day() {
+        assert_eq!(moment(1_798_000_000), "2026-12-23T04:26:40.000Z");
+        assert_eq!(moment(1_798_000_000).len(), now().len());
+        let conn = rusqlite::Connection::open_in_memory().unwrap();
+        assert!(is_clock_time(&clock(&conn, 1_798_000_000)));
     }
 
     /// The width `now()` actually produces.

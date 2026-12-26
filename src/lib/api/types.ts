@@ -693,6 +693,13 @@ export type { SystemMessagePress } from './generated/SystemMessagePress'
 export type { TrayWords } from './generated/TrayWords'
 export type { Skipped } from './generated/Skipped'
 
+// The Telegram bot: what its page of the settings will show.
+export type { TelegramState } from './generated/TelegramState'
+export type { TelegramStanding } from './generated/TelegramStanding'
+export type { TelegramAccount } from './generated/TelegramAccount'
+export type { TelegramCode } from './generated/TelegramCode'
+export type { TelegramSources } from './generated/TelegramSources'
+
 /**
  * One variant of {@link Proposal}, narrowed by its `kind` tag. The backend
  * carries all eight as one tagged union (`assistant::proposal::Proposal`);

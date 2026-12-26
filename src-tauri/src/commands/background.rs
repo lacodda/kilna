@@ -58,6 +58,7 @@ pub(super) fn say(app: &AppHandle, told: Vec<Told>) {
     if told.is_empty() {
         return;
     }
+    super::telegram::went_out(app, &told);
     app.state::<Outbox>().put(told);
     let _ = app.emit(EVENT, ());
 }

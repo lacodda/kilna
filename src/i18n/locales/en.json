@@ -6279,6 +6279,15 @@
       "notADocument": "The profile “{{profile}}” could not be read: {{cause}}",
       "digestMismatch": "The profile “{{profile}}” does not match the fingerprint its registry gives: it was changed in transit or on the site.",
       "needsNewer": "This profile needs kilna {{version}} or newer with the base “{{base}}”: update kilna."
+    },
+    "telegram": {
+      "noToken": "The Telegram bot has no token yet: put one in first.",
+      "notAToken": "This is not a token of a bot. BotFather gives one like 123456789:AAE… when a bot is made.",
+      "tokenRefused": "Telegram does not take this token. Ask BotFather for a new one.",
+      "notBound": "The bot answers nobody yet: send it the code first.",
+      "newer": "The bot's database was written by a newer kilna. Nothing was changed.",
+      "noWayBack": "This one could not be taken back afterwards, so it is accepted only in kilna.",
+      "failed": "The Telegram bot could not do it: {{cause}}"
     }
   },
   "proposalBody": {

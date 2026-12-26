@@ -316,7 +316,7 @@ pub fn said_in(locale: &str, key: &str, params: &Map<String, Value>) -> Option<S
 }
 
 /// One interpolated value, in the language of the sentence it stands in.
-fn say_value(locale: &str, value: &Value) -> String {
+pub(crate) fn say_value(locale: &str, value: &Value) -> String {
     match value {
         Value::String(text) => text.clone(),
         // A reason inside a reason: said in its own words.

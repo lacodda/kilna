@@ -102,6 +102,7 @@ pub mod style_proposal;
 pub mod style_set;
 pub mod style_standard;
 pub mod take;
+pub mod telegram;
 pub mod thumb;
 pub mod time;
 pub mod time_off;
@@ -214,6 +215,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
         )
         .manage(tray::Words::default())
         .manage(background::Outbox::default())
+        .manage(commands::telegram::Telegram::default())
         .plugin(commands::background::autostart(copy.as_deref()))
         // Closed with something going, the window hides behind the tray.
         .on_window_event(tray::close_requested)
@@ -357,6 +359,7 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
             commands::updates::start(app.handle());
             commands::background::start(app.handle());
             commands::audience::start(app.handle());
+            commands::telegram::start(app.handle());
             // Files on their way to the space's cloud and back go one at a
             // time, whatever the window shows (v0.193, ADR 0113).
             commands::cloud::start(app.handle());
@@ -703,6 +706,13 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
             commands::releases::plan_shift,
             commands::releases::apply_shift,
             commands::releases::pin_range,
+            commands::telegram::telegram_state,
+            commands::telegram::set_telegram_token,
+            commands::telegram::new_telegram_code,
+            commands::telegram::unbind_telegram,
+            commands::telegram::try_telegram,
+            commands::telegram::send_telegram_waiting,
+            commands::telegram::set_telegram_sources,
             commands::time_off::list_time_off,
             commands::work_plans::work_plans,
             commands::work_plans::plan_work,
@@ -1017,6 +1027,8 @@ pub fn run_in(workspace: Option<std::path::PathBuf>, target: Option<String>, qui
 
 /// What is put right as kilna ends, whoever ends it.
 pub(crate) fn leave(app: &tauri::AppHandle) {
+    // The bot first: what it was asked to do is done while the space is held.
+    commands::telegram::stop(app);
     // The space is let go, so another machine need not wait for the hold to
     // go stale.
     let state = app.state::<state::AppState>();

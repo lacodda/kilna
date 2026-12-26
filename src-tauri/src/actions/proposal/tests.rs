@@ -11,14 +11,14 @@ use crate::minted::Minted;
 use crate::{note, operation, profile, score, trash};
 use serde_json::json;
 
-pub(super) fn workspace() -> (Connection, String, String) {
+pub(crate) fn workspace() -> (Connection, String, String) {
     let (conn, profile_id) = fixtures::workspace();
     let work_id = fixtures::song(&conn, &profile_id, "Harbour lights").id;
     fixtures::version(&conn, &work_id, "lyrics", "one line");
     (conn, profile_id, work_id)
 }
 
-pub(super) fn chat_on(conn: &Connection, profile_id: &str, work_id: Option<&str>) -> String {
+pub(crate) fn chat_on(conn: &Connection, profile_id: &str, work_id: Option<&str>) -> String {
     assistant::create(
         conn,
         profile_id,
@@ -32,7 +32,7 @@ pub(super) fn chat_on(conn: &Connection, profile_id: &str, work_id: Option<&str>
     .id
 }
 
-pub(super) fn propose(conn: &Connection, chat_id: &str, body: &str, proposal: Proposal) -> String {
+pub(crate) fn propose(conn: &Connection, chat_id: &str, body: &str, proposal: Proposal) -> String {
     let meta = proposal_meta("Claude Code", &proposal, None).unwrap();
     assistant::append(conn, chat_id, ASSISTANT, body, meta)
         .unwrap()
@@ -66,7 +66,7 @@ fn operation_kinds(conn: &Connection) -> Vec<String> {
         .collect()
 }
 
-pub(super) fn package() -> Proposal {
+pub(crate) fn package() -> Proposal {
     let mut fields = Map::new();
     fields.insert(
         "premise".into(),

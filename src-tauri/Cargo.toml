@@ -90,6 +90,8 @@ lofty = "0.26"
 # A registry of style packs is read from a site (v0.131, FR-06), and its
 # manifests are checked against their SHA-256.
 ureq = "3.5"
+# The Telegram bot, which knows nothing of kilna (ADR 0300).
+kilna-bot = { version = "0.1.0", path = "crates/bot" }
 sha2 = "0.11"
 # Whether a release is newer: an early build stands between two majors, in an
 # order of its own (v1.38, ADR 0192). Already in the lock file through tauri.

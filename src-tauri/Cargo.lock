@@ -2139,6 +2139,7 @@ dependencies = [
  "fst",
  "image",
  "jiff",
+ "kilna-bot",
  "lofty",
  "percent-encoding",
  "process-wrap",
