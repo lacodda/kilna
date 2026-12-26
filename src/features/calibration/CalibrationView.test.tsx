@@ -85,6 +85,17 @@ describe('Old marks, again', () => {
     expect(within(row).getByText('74.5')).toBeInTheDocument()
   })
 
+  it('goes on to the next work with its text open, and leaves nothing of the last', async () => {
+    await open()
+    fireEvent.click(screen.getByRole('button', { name: en.calibration.showText }))
+    scales().forEach((_, at) => mark(at, 'End'))
+    const count = scales().length
+    fireEvent.click(screen.getByRole('button', { name: en.calibration.saveNext }))
+    expect(await screen.findByRole('heading', { name: 'Salt' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Pier' })).toBeNull()
+    expect(scales()).toHaveLength(count)
+  })
+
   it('puts a work off until the others are done', async () => {
     await open()
     fireEvent.click(screen.getByRole('button', { name: en.calibration.later }))

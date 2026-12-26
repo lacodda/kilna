@@ -384,7 +384,7 @@ function Order({
   return (
     <EmptyState
       plain
-      className="mx-auto w-full max-w-lg"
+      className="mx-auto w-full max-w-lg pt-10"
       title={t('pairs.given', { count: given })}
       body={
         <>

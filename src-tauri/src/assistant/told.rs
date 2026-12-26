@@ -37,10 +37,13 @@ const TEXT_IN_A_CHAT: usize = 40_000;
 pub struct QuestionPart {
     pub key: String,
     /// The role of the text it is, when it is one.
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub role: Option<String>,
     /// Its revision, for the text the conversation is about.
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub revision: Option<i64>,
     /// Letters of a text, and how many methods or works.
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub count: Option<usize>,
     /// About how much of a model's reading it is.
     pub tokens: usize,
@@ -414,5 +417,22 @@ mod tests {
         assert!(sight.parts[0].tokens > 0);
         assert_eq!(tokens("four"), 1);
         assert_eq!(tokens("вода"), 2);
+    }
+
+    /// The window tells a text from the rest by its role being there at all: an
+    /// empty one crossed as `null` and stood in the chips as a word (v1.39).
+    #[test]
+    fn what_a_part_does_not_have_is_not_sent() {
+        let part = QuestionPart {
+            key: METHODS.to_owned(),
+            role: None,
+            revision: None,
+            count: None,
+            tokens: 10,
+        };
+        assert_eq!(
+            serde_json::to_value(part).unwrap(),
+            serde_json::json!({ "key": METHODS, "tokens": 10 })
+        );
     }
 }

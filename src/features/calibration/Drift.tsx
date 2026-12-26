@@ -47,7 +47,7 @@ export function Drift({ kind, read }: { kind: WorkKind; read: Calibration }) {
           <ul className="flex flex-col gap-1.5">
             {axes.map((axis) => (
               <li key={axis.axis} className="flex items-center gap-2.5 text-xs">
-                <span className="w-28 truncate" title={named(axis.axis)}>
+                <span className="w-44 truncate" title={named(axis.axis)}>
                   {named(axis.axis)}
                 </span>
                 <span

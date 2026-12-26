@@ -201,7 +201,8 @@ function Bench({
         />
       )}
       {reading && next !== undefined ? (
-        <JudgedText key={next.workId} item={next} kind={kind} />
+        // A key of its own: the scales beside it stand under the work's.
+        <JudgedText key={`text:${next.workId}`} item={next} kind={kind} />
       ) : (
         <Pane label={t('calibration.moved')} bodyClassName="flex flex-col gap-5 p-4">
           {done.length > 0 && (

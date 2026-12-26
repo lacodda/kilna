@@ -1035,7 +1035,7 @@
   "calibration": {
     "at": "{{at}} of {{of}}",
     "about": "The marks it has are told after yours.",
-    "aboutDay": "The text you scored on {{day}}. The marks of then are told after yours.",
+    "aboutDay": "Scored on {{day}}: the marks of then are told after yours.",
     "later": "Later",
     "showText": "Show the text",
     "hideText": "Hide the text",
@@ -1046,7 +1046,7 @@
     "nothing": "Nothing to score again this month",
     "nothingBody": "A work is asked for once its score is three months old and its text is still the one that was scored.",
     "done": "All scored again",
-    "doneBody": "The next ones are asked for on {{day}}.",
+    "doneBody": "The next ones are asked for on {{day}}",
     "scoredAgain": "Scored again",
     "moved": "How the marks moved in a year",
     "steady": "The marks mean what they meant.",
