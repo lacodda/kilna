@@ -92,7 +92,8 @@ describe('the data of a newer kilna', () => {
       'This data was opened by a newer kilna',
     )
     expect(screen.queryByRole('button', { name: /copy/ })).toBeNull()
-    expect(document.body.textContent).not.toMatch(/alpha/i)
+    // But for its own number, which may be an alpha's.
+    expect(document.body.textContent?.replaceAll(__APP_VERSION__, '')).not.toMatch(/alpha/i)
     // A copy of kilna nobody installed is replaced by hand.
     expect(
       way('Go back to the newer version').getByRole('button', { name: 'Open the releases' }),
