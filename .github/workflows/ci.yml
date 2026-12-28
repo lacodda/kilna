@@ -257,13 +257,15 @@ jobs:
         run: cd page && sha256sum -- * > ../SHA256SUMS && mv ../SHA256SUMS . && cat SHA256SUMS
       # An installed kilna takes an update only with this signature on it. Made
       # here and not by the bundler: the key is in one job, and a build needs
-      # none (ADR 0185).
+      # none (ADR 0185). An early build has none for macOS, so a pattern no file
+      # answers is passed over; that nothing due is missing, latest-json.mjs says.
       - name: Sign the updates and say where they are
         if: steps.still.outputs.due == 'true'
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
+          shopt -s nullglob
           for file in page/*-setup.exe page/*.AppImage page/*.deb page/*.rpm page/*.app.tar.gz; do
             npx --yes @tauri-apps/cli@2 signer sign "$file" > /dev/null
           done
