@@ -59,7 +59,7 @@ fn media_beside(destination: &Path) -> PathBuf {
 /// folder of its own there (ADR 0153). The pictures the cloud keeps of the
 /// files only it holds (`cloud/`) are the cloud's, and stay out as they
 /// always did.
-fn copy_dir(from: &Path, to: &Path) -> Result<()> {
+pub(super) fn copy_dir(from: &Path, to: &Path) -> Result<()> {
     fn copy(from: &Path, to: &Path, top: bool) -> Result<()> {
         std::fs::create_dir_all(to)?;
         for entry in std::fs::read_dir(from)? {
@@ -204,7 +204,7 @@ impl KeptBackup {
 }
 
 /// The two files SQLite may keep beside a database.
-fn beside(database: &Path) -> [PathBuf; 2] {
+pub(super) fn beside(database: &Path) -> [PathBuf; 2] {
     ["-wal", "-shm"].map(|suffix| {
         let mut name = database.as_os_str().to_owned();
         name.push(suffix);

@@ -47,4 +47,5 @@ pub mod parcel;
 pub mod rehome;
 pub mod settle;
 pub mod songs;
+pub mod way_back;
 pub mod yaml;

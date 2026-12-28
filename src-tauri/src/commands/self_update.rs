@@ -13,6 +13,7 @@ use tauri::{AppHandle, Emitter, Manager, Url};
 use tauri_plugin_updater::{Error as Cause, UpdaterBuilder, UpdaterExt};
 use tauri_plugin_window_state::AppHandleExt;
 
+use super::refusal::Refused;
 use crate::error::{Error, Result};
 use crate::exchange::backup::BackupKind;
 use crate::releases::{self, Channel, is_early, is_newer};
@@ -89,7 +90,16 @@ fn failed(cause: &Cause) -> Error {
     }
 }
 
-fn installs() -> bool {
+/// The application's own folder, in a kilna that started and in one that did
+/// not.
+fn app_dir(app: &AppHandle) -> std::path::PathBuf {
+    match app.try_state::<Refused>() {
+        Some(refused) => refused.app_dir.clone(),
+        None => app.state::<AppState>().app_dir().to_path_buf(),
+    }
+}
+
+pub(super) fn installs() -> bool {
     crate::space::portable_dir().is_none() && tauri::utils::platform::bundle_type().is_some()
 }
 
@@ -100,7 +110,7 @@ fn installs() -> bool {
 /// newest release is found first, and its own file is read.
 async fn updater(app: &AppHandle) -> Result<UpdaterBuilder> {
     let builder = app.updater_builder();
-    if releases::following(app.state::<AppState>().app_dir()).channel == Channel::Stable {
+    if releases::following(&app_dir(app)).channel == Channel::Stable {
         return Ok(builder);
     }
     let feed = tauri::async_runtime::spawn_blocking(releases::alpha_feed)
@@ -188,11 +198,13 @@ pub async fn update_kilna(app: AppHandle) -> Result<()> {
     let after = app.clone();
     tauri::async_runtime::spawn_blocking(move || {
         // No update without the copies: a disk with no room for them has none
-        // for an installer.
-        let copied = after
-            .state::<AppState>()
-            .copy_every_space(kind, &crate::time::now())?;
-        crate::log::info("updates", &format!("{copied} spaces copied first"));
+        // for an installer. A kilna that did not start read nothing and wrote
+        // nothing: there the newer one finds its data as it left them, and a
+        // copy of them is no way back to this one.
+        if let Some(state) = after.try_state::<AppState>() {
+            let copied = state.copy_every_space(kind, &crate::time::now())?;
+            crate::log::info("updates", &format!("{copied} spaces copied first"));
+        }
         crate::log::info("updates", &format!("installing kilna {}", place.version));
         place.install(bytes).map_err(|cause| failed(&cause))
     })

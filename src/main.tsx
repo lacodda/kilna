@@ -3,9 +3,11 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import { overlayScrollbars } from 'dowel-ui'
 import App from '@/app/App'
+import { NewerData } from '@/app/NewerData'
 import { Providers } from '@/app/Providers'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { showPainted } from '@/lib/api/background'
+import { startRefusal } from '@/lib/api/diagnostics'
 import { initTheme } from '@/lib/theme'
 import { initContrast } from '@/lib/contrast'
 import { initDensity } from '@/lib/density'
@@ -66,16 +68,22 @@ document.addEventListener('contextmenu', (event) => {
   event.preventDefault()
 })
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <Providers client={queryClient}>
-      <BrowserRouter>
-        {/* Outermost boundary: catches a crash in the shell itself, which the
-            per-screen boundary inside App cannot reach. */}
-        <ErrorBoundary>
-          <App />
-        </ErrorBoundary>
-      </BrowserRouter>
-    </Providers>
-  </React.StrictMode>,
-)
+// Asked before anything is drawn: over data of a newer kilna there is no space
+// behind the window, and no screen of the application has anything to ask for.
+void startRefusal()
+  .catch(() => null)
+  .then((refusal) => {
+    ReactDOM.createRoot(document.getElementById('root')!).render(
+      <React.StrictMode>
+        <Providers client={queryClient}>
+          <BrowserRouter>
+            {/* Outermost boundary: catches a crash in the shell itself, which
+                the per-screen boundary inside App cannot reach. */}
+            <ErrorBoundary>
+              {refusal === null ? <App /> : <NewerData refusal={refusal} />}
+            </ErrorBoundary>
+          </BrowserRouter>
+        </Providers>
+      </React.StrictMode>,
+    )
+  })

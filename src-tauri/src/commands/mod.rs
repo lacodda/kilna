@@ -51,6 +51,7 @@ pub mod plugins;
 pub mod profiles;
 pub mod publish;
 pub mod receiver;
+pub mod refusal;
 pub mod register;
 pub mod releases;
 pub mod scenes;
