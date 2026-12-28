@@ -8,10 +8,6 @@ All notable changes to this project are documented in this file.
 - Find the newest release without GitHub's API
 - Take the fixed zbus, css-what and domutils
 
-### Documentation
-- Say the way back came with v1.40.1
-- Say the way back came with v1.41
-
 ### Features
 - Offer a way out over data of a newer kilna
 
