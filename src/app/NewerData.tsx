@@ -17,7 +17,7 @@ import { ResizeEdges, TitleBar } from '@/components/ui/window-frame'
 const RELEASES = 'https://github.com/lacodda/kilna/releases'
 
 /**
- * The window of a kilna that finds data of a newer one (v2.0, ADR 0309): what
+ * The window of a kilna that finds data of a newer one (v1.40.1, ADR 0309): what
  * happened, and what can be done about it. It stands in place of the whole
  * application - there is no space behind it, so nothing here asks for one.
  */

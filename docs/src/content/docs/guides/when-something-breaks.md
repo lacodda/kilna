@@ -78,7 +78,7 @@ everything done since the alpha stays behind:
 
 1. Install the newest stable release over the alpha.
 2. Start it. In place of your space the window says that the data was opened by a
-   newer kilna. Press **Open the copy of…** (v2.0).
+   newer kilna. Press **Open the copy of…**.
 
 Every space the alpha changed, and kilna's own list of them, are replaced by the
 copies made before it; a space the alpha never opened stays as it is. The
@@ -96,5 +96,5 @@ them.
 A kilna older than your data does not open it and changes nothing. The window
 then says which kilna opened the data last, and offers to put that one back, to
 [open the copies made before an alpha](#back-from-an-alpha) when there are any,
-or to close (v2.0). Any other reason a start fails is said in a message of the
+or to close. Any other reason a start fails is said in a message of the
 system's own, with where the log is.
