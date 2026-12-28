@@ -33,7 +33,7 @@ export const setUpdateChannel = (channel: Channel) =>
 export const newKilna = () => invoke<NewKilna | null>('new_kilna')
 /** Bring the newer kilna down and install it: this one ends. */
 export const updateKilna = () => invoke<void>('update_kilna')
-/** Why there is no space in the window (v1.40.1): the data is a newer kilna's.
+/** Why there is no space in the window (v1.41): the data is a newer kilna's.
  *  Null in a kilna that started. */
 export const startRefusal = () => invoke<StartRefusal | null>('start_refusal')
 /** Put the newer kilna back over the data it left. */

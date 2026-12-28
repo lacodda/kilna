@@ -7,7 +7,7 @@
 export type RefusalWords = { 
 /**
  * The data is a newer kilna's: the title, and what can be done. Not said
- * by this kilna, which has a screen for it, but by one from before v1.40.1
+ * by this kilna, which has a screen for it, but by one from before v1.41
  * put back over it, that reads this file.
  */
 newer_title: string, newer: string, 
