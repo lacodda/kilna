@@ -58,7 +58,7 @@ beforeAll(() => {
   number('1.0.0')
   commit('chore(release): v1.0.0')
   git('tag', 'v1.0.0')
-  git('push', '--quiet', 'origin', 'v1.0.0')
+  git('push', '--quiet', 'origin', 'v1.0.0', 'HEAD:refs/heads/main')
 })
 
 beforeEach(({ task }) => {
@@ -123,6 +123,31 @@ describe('a release CI puts out', () => {
     commit('chore(release): v2.0.0')
     expect(asked('next').due).toBe('false')
     expect(asked('main').due).toBe('true')
+  })
+
+  it('lets no early build shape the data in a way of its own', () => {
+    const step = (name: string) => {
+      mkdirSync(join(repo, 'src-tauri/migrations'), { recursive: true })
+      writeFileSync(join(repo, 'src-tauri/migrations', name), `-- ${name}`)
+      git('add', '.')
+    }
+    number('2.0.0-alpha.1')
+    step('0001_first.sql')
+    commit('chore(release): v2.0.0-alpha.1')
+    // A step of its own.
+    expect(() => asked('next')).toThrow(/0001_first\.sql/)
+
+    git('push', '--quiet', 'origin', 'HEAD:refs/heads/main')
+    expect(asked('next').due).toBe('true')
+
+    // One `main` has and this branch has not taken in yet.
+    step('0002_second.sql')
+    commit('build: a step on main')
+    git('push', '--quiet', 'origin', 'HEAD:refs/heads/main')
+    git('reset', '--quiet', '--hard', 'HEAD~1')
+    expect(() => asked('next')).toThrow(/0002_second\.sql/)
+
+    git('push', '--quiet', '--force', 'origin', 'v1.0.0^{commit}:refs/heads/main')
   })
 
   it('says what a release brings, an early build without the bundle it has not', () => {
