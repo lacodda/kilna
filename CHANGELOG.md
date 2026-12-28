@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.41.0] - 2026-12-28
+
+### Bug Fixes
+- Find the newest release without GitHub's API
+- Take the fixed zbus, css-what and domutils
+
+### Documentation
+- Say the way back came with v1.40.1
+- Say the way back came with v1.41
+
+### Features
+- Offer a way out over data of a newer kilna
+
+### Testing
+- Wait for the address prompt to fade out
+
 ## [1.40.0] - 2026-12-26
 
 ### Bug Fixes

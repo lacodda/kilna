@@ -2,7 +2,7 @@
 //!
 //! The reason worth a screen of its own is data a newer kilna has opened: an
 //! alpha changes its shape, and the stable kilna put back over it cannot read
-//! it. Nothing is changed, and the window shows that and nothing else (v1.40.1,
+//! it. Nothing is changed, and the window shows that and nothing else (v1.41,
 //! ADR 0309, [`crate::commands::refusal`]). Any other reason is said in a
 //! message of the system's own, before there is a window.
 //!
@@ -28,7 +28,7 @@ const FILE: &str = "refusal.json";
 #[serde(default)]
 pub struct RefusalWords {
     /// The data is a newer kilna's: the title, and what can be done. Not said
-    /// by this kilna, which has a screen for it, but by one from before v1.40.1
+    /// by this kilna, which has a screen for it, but by one from before v1.41
     /// put back over it, that reads this file.
     pub newer_title: String,
     pub newer: String,
@@ -62,7 +62,7 @@ impl Default for RefusalWords {
 struct Left {
     #[serde(flatten)]
     words: RefusalWords,
-    /// Its version, since v1.40.1.
+    /// Its version, since v1.41.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     version: Option<String>,
 }
@@ -152,7 +152,7 @@ mod tests {
         let opened = |by: &str| opened_by(dir.path(), by);
         assert_eq!(opened("1.40.0").as_deref(), Some("2.0.0-alpha.3"));
         assert_eq!(opened("2.0.0-alpha.3"), None, "it is this one");
-        // A kilna from before v1.40.1 reads its words where they were.
+        // A kilna from before v1.41 reads its words where they were.
         let text = std::fs::read_to_string(dir.path().join(FILE)).unwrap();
         let as_before: RefusalWords = serde_json::from_str(&text).unwrap();
         assert_eq!(as_before, said);
