@@ -43,6 +43,8 @@ commit_parsers = [
   { message = "^fix", group = "Bug Fixes" },
   { message = "^perf", group = "Performance" },
   { message = "^refactor", group = "Refactoring" },
+  # A mend of the changelog itself is no change of the program.
+  { message = "^docs: .* the [0-9.]+ changes$", skip = true },
   { message = "^docs", group = "Documentation" },
   { message = "^test", group = "Testing" },
   { message = "^build", group = "Build" },
