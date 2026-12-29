@@ -2,6 +2,22 @@
 
 All notable changes to this project are documented in this file.
 
+## [2.0.0-alpha.2] - 2026-12-29
+
+The early build to begin with. It is [2.0.0-alpha.1](https://github.com/lacodda/kilna/releases/tag/v2.0.0-alpha.1), the Telegram bot and all, with one thing mended: that one could miss that a newer early build was out.
+
+To take it, update to 1.41.1 first, then choose **Alpha** in **Settings → About kilna → Update channel**: every space is copied before the update. A setup file from this page installs over a stable kilna too, but makes no copies. There is no early build for macOS.
+
+This build keeps your data in the same shape as 1.41.1, so installing 1.41.1 over it is enough to go back. Later early builds may need the copies.
+
+To bind the bot, open **Settings → Telegram**. [The guide](https://github.com/lacodda/kilna/blob/v2.0.0-alpha.2/docs/src/content/docs/guides/telegram.md) comes to the site with 2.0.
+
+Not in this build: voice messages are kept as recordings, and nobody writes the speech down yet.
+
+### Bug Fixes
+- Find an early build without GitHub's API
+- Do not say in Russian that no early build is out
+
 ## [2.0.0-alpha.1] - 2026-12-28
 
 The first early build of kilna 2.0, which reaches you on your phone. A Telegram bot of your own brings what waits for you and takes what you send it into your notes. kilna runs it, so it answers while kilna is open or in the tray.
