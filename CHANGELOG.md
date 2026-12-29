@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented in this file.
 
+## [1.41.1] - 2026-12-29
+
+### Bug Fixes
+- Find an early build without GitHub's API
+- Do not say in Russian that no early build is out
+
+### CI
+- Sign an early build that has no macOS bundle
+
 ## [1.41.0] - 2026-12-28
 
 ### Bug Fixes
