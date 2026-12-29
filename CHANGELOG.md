@@ -22,6 +22,15 @@ Not in this build: voice messages are kept as recordings, and nobody writes the 
 - Keep a text, a picture or a voice message sent to the bot as a note, make it a work or move it to another space
 - Answer what goes out this week and what is in work
 
+## [1.41.1] - 2026-12-29
+
+### Bug Fixes
+- Find an early build without GitHub's API
+- Do not say in Russian that no early build is out
+
+### CI
+- Sign an early build that has no macOS bundle
+
 ## [1.41.0] - 2026-12-28
 
 ### Bug Fixes

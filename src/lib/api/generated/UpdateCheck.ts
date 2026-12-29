@@ -11,8 +11,4 @@ latest: string | null,
 /**
  * Its page, to download it from.
  */
-url: string | null, newer: boolean, 
-/**
- * When GitHub answers again, if it takes no more questions for now.
- */
-again_at: string | null, };
+url: string | null, newer: boolean, };
