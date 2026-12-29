@@ -6,7 +6,12 @@
 //! Settings. Both lie among the project's releases on GitHub, an alpha marked
 //! there as a pre-release: "the latest release" is always a stable one, and an
 //! alpha is looked for in the list.
+//!
+//! All of it is read off the site, as a browser would, and nothing off GitHub's
+//! API: that one takes sixty questions an hour from one address on the network,
+//! from everybody and every program behind it together.
 
+use std::cmp::Reverse;
 use std::path::Path;
 use std::sync::{Mutex, PoisonError};
 use std::time::Duration;
@@ -21,22 +26,12 @@ use crate::error::Result;
 const SITE: &str = "https://github.com/";
 /// Where the project's newest stable release is.
 const LATEST: &str = "https://github.com/lacodda/kilna/releases/latest";
-/// The releases it put out last, of both lines.
-const RECENT: &str = "https://api.github.com/repos/lacodda/kilna/releases?per_page=20";
+/// The releases it put out last, of both lines, as a reader of feeds gets them.
+const RECENT: &str = "https://github.com/lacodda/kilna/releases.atom";
 /// The project's releases as a person sees them.
 const PAGES: &str = "https://github.com/lacodda/kilna/releases";
 /// The file of a release that says what it brings and how it is signed.
 const FEED: &str = "latest.json";
-
-/// What the file an update comes as ends with, on this system. An alpha is
-/// not built for every one of them.
-const BUNDLE: &str = if cfg!(windows) {
-    "-setup.exe"
-} else if cfg!(target_os = "macos") {
-    ".app.tar.gz"
-} else {
-    ".AppImage"
-};
 
 /// Which of kilna's lines this machine is given updates from.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, ts_rs::TS)]
@@ -136,72 +131,43 @@ pub struct UpdateCheck {
     /// Its page, to download it from.
     pub url: Option<String>,
     pub newer: bool,
-    /// When GitHub answers again, if it takes no more questions for now.
-    pub again_at: Option<String>,
 }
 
-/// One release as the project's page on GitHub describes it.
+/// One release, by its page on the site.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Release {
     version: String,
-    page: Option<String>,
-    files: Vec<String>,
+    page: String,
 }
 
-impl Release {
-    fn read(value: &Value) -> Option<Self> {
-        Some(Self {
-            version: value
-                .get("tag_name")?
-                .as_str()?
-                .trim_start_matches('v')
-                .to_owned(),
-            page: value
-                .get("html_url")
-                .and_then(Value::as_str)
-                .map(str::to_owned),
-            files: value
-                .get("assets")
-                .and_then(Value::as_array)
-                .into_iter()
-                .flatten()
-                .filter_map(|file| file.get("name")?.as_str().map(str::to_owned))
-                .collect(),
-        })
-    }
+/// Nothing was learnt: nobody answered, or not as was asked. The log says why.
+#[derive(Debug, PartialEq, Eq)]
+struct Silence;
 
-    /// Whether this system can be updated to it.
-    fn comes_here(&self) -> bool {
-        self.files.iter().any(|file| file == FEED)
-            && self.files.iter().any(|file| file.ends_with(BUNDLE))
-    }
-}
+type Learnt<T> = std::result::Result<T, Silence>;
 
-/// The newest of `releases` a channel gives this system - by its number, not
+/// The newest of `releases` that `comes` to this system - by its number, not
 /// by its day: a mend of the stable line put out after an alpha is behind it.
-fn newest(releases: &[Release], channel: Channel) -> Option<&Release> {
-    releases
-        .iter()
-        .filter(|release| channel.gives(&release.version) && release.comes_here())
-        .max_by_key(|release| number(&release.version))
+fn newest(
+    mut releases: Vec<Release>,
+    comes: impl Fn(&str) -> Learnt<bool>,
+) -> Learnt<Option<Release>> {
+    releases.sort_by_key(|release| Reverse(number(&release.version)));
+    for release in releases {
+        if comes(&release.version)? {
+            return Ok(Some(release));
+        }
+    }
+    Ok(None)
 }
 
-/// Why nothing was learnt of the releases.
-#[derive(Debug, Clone, PartialEq, Eq)]
-enum Silence {
-    /// Nothing answered, or not in a shape kilna reads.
-    Nothing,
-    /// GitHub takes no more questions from this address until then.
-    Until(String),
-}
-
-fn agent() -> ureq::Agent {
+/// Asks the site, following where a page leads as many as `redirects` times.
+fn agent(redirects: u32) -> ureq::Agent {
     ureq::Agent::config_builder()
         .timeout_global(Some(Duration::from_secs(10)))
-        // A refusal comes with its reason, and where a page leads is read
-        // rather than followed.
+        // A refusal is read, and not only reported.
         .http_status_as_error(false)
-        .max_redirects(0)
+        .max_redirects(redirects)
         .user_agent("kilna")
         .build()
         .new_agent()
@@ -212,40 +178,27 @@ fn unanswered(address: &str, why: &dyn std::fmt::Display) {
     crate::log::warn("updates", &format!("{address} did not answer: {why}"));
 }
 
-/// Ask GitHub's API. It takes sixty questions an hour from one address on the
-/// network, everybody behind it together: only what no page says is asked here.
-fn ask(address: &str) -> std::result::Result<Value, Silence> {
-    let answer = agent()
-        .get(address)
-        .header("Accept", "application/vnd.github+json")
-        .call();
-    let mut answer = answer.map_err(|cause| {
+/// What stands at `address`; none when nothing does.
+fn read(address: &str) -> Learnt<Option<String>> {
+    // A file of a release is kept elsewhere, and its address leads there.
+    let mut answer = agent(5).get(address).call().map_err(|cause| {
         unanswered(address, &cause);
-        Silence::Nothing
+        Silence
     })?;
+    if answer.status() == 404 {
+        return Ok(None);
+    }
     if !answer.status().is_success() {
         unanswered(address, &answer.status());
-        let said = |name| answer.headers().get(name)?.to_str().ok();
-        return Err(silence(
-            said("x-ratelimit-remaining"),
-            said("x-ratelimit-reset"),
-        ));
+        return Err(Silence);
     }
     answer
         .body_mut()
         .read_to_string()
-        .ok()
-        .and_then(|text| serde_json::from_str(&text).ok())
-        .ok_or(Silence::Nothing)
-}
-
-/// What a refusal of the API comes to, by how many questions it says are left
-/// and when, in seconds since 1970, they are counted anew.
-fn silence(left: Option<&str>, anew: Option<&str>) -> Silence {
-    anew.filter(|_| left == Some("0"))
-        .and_then(|anew| anew.parse().ok())
-        .map_or(Silence::Nothing, |anew| {
-            Silence::Until(crate::time::moment(anew))
+        .map(Some)
+        .map_err(|cause| {
+            unanswered(address, &cause);
+            Silence
         })
 }
 
@@ -253,10 +206,10 @@ fn silence(left: Option<&str>, anew: Option<&str>) -> Silence {
 /// when nothing answered, or nothing was released.
 ///
 /// The page sends whoever opens it on to the newest release, whose tag ends
-/// the address: that is all there is to know, and the site does not ration it
-/// by the hour, as the API does.
+/// the address: that is all there is to know.
 fn latest(address: &str) -> Option<Release> {
-    let agent = agent();
+    // Where the page leads is the answer: it is read rather than followed.
+    let agent = agent(0);
     let mut address = address.to_owned();
     // A repository under a new name leads there first.
     for _ in 0..3 {
@@ -285,16 +238,48 @@ fn tagged(page: &str) -> Option<Release> {
     let (_, tag) = page.strip_prefix(SITE)?.split_once("/releases/tag/")?;
     (!tag.is_empty()).then(|| Release {
         version: tag.trim_start_matches('v').to_owned(),
-        page: Some(page.to_owned()),
-        files: Vec::new(),
+        page: page.to_owned(),
     })
 }
 
-/// The releases of both lines put out last.
-fn recent() -> std::result::Result<Vec<Release>, Silence> {
-    let answer = ask(RECENT)?;
-    let listed = answer.as_array().ok_or(Silence::Nothing)?;
-    Ok(listed.iter().filter_map(Release::read).collect())
+/// The releases a feed lists, by the link each entry has to its page. An address
+/// in the words of a release is no link of the feed: they are escaped there.
+fn listed(feed: &str) -> Vec<Release> {
+    feed.split("<link ")
+        .skip(1)
+        .filter_map(|link| {
+            let (link, _) = link.split_once('>')?;
+            let (_, address) = link.split_once("href=\"")?;
+            tagged(address.split_once('"')?.0)
+        })
+        .collect()
+}
+
+/// Where the release `version` says what it brings.
+fn feed_of(version: &str) -> String {
+    format!("{PAGES}/download/v{version}/{FEED}")
+}
+
+/// Whether what a release says of itself, its [`FEED`], names a file for
+/// `system`. An alpha is not built for every one of them.
+fn names(feed: &str, system: &str) -> bool {
+    serde_json::from_str::<Value>(feed).is_ok_and(|feed| feed["platforms"].get(system).is_some())
+}
+
+/// Whether this system can be updated to the release `version`.
+fn comes_here(version: &str) -> Learnt<bool> {
+    let Some(system) = tauri_plugin_updater::target() else {
+        return Ok(false);
+    };
+    Ok(read(&feed_of(version))?.is_some_and(|feed| names(&feed, &system)))
+}
+
+/// The newest release of either line, `stable` being the newest of its own: the
+/// list is of the last few alone, and early builds in a row push that one out.
+fn of_either_line(stable: Option<Release>) -> Option<Release> {
+    let mut releases = listed(&read(RECENT).ok()??);
+    releases.extend(stable);
+    newest(releases, comes_here).ok()?
 }
 
 /// Where the newest release of a repository is, by its address. Only GitHub
@@ -321,8 +306,7 @@ fn against(current: &str, latest: Option<&Release>) -> UpdateCheck {
         current: current.to_owned(),
         newer: latest.is_some_and(|latest| is_newer(&latest.version, current)),
         latest: latest.map(|latest| latest.version.clone()),
-        url: latest.and_then(|latest| latest.page.clone()),
-        again_at: None,
+        url: latest.map(|latest| latest.page.clone()),
     }
 }
 
@@ -336,44 +320,27 @@ pub fn check_at(address: &str, current: &str) -> UpdateCheck {
 /// Whether kilna `current` is behind the newest one its channel gives. What
 /// is learnt of the stable line on the way is kept.
 pub fn check(app_dir: &Path, current: &str) -> UpdateCheck {
-    let (found, stable) = match following(app_dir).channel {
-        Channel::Stable => {
-            let found = check_at(LATEST, current);
-            let stable = found.latest.clone();
-            (found, stable)
-        }
-        Channel::Alpha => {
-            let (recent, again_at) = match recent() {
-                Ok(recent) => (recent, None),
-                Err(Silence::Until(at)) => (Vec::new(), Some(at)),
-                Err(Silence::Nothing) => (Vec::new(), None),
-            };
-            let found = UpdateCheck {
-                again_at,
-                ..against(current, newest(&recent, Channel::Alpha))
-            };
-            let stable = newest(&recent, Channel::Stable).map(|one| one.version.clone());
-            (found, stable)
-        }
+    let stable = latest(LATEST);
+    let found = match following(app_dir).channel {
+        Channel::Stable => stable.clone(),
+        Channel::Alpha => of_either_line(stable.clone()),
     };
-    if stable.is_some()
-        && let Err(cause) = follow(app_dir, |kept| kept.stable = stable)
+    if let Some(stable) = stable
+        && let Err(cause) = follow(app_dir, |kept| kept.stable = Some(stable.version))
     {
         crate::log::warn(
             "updates",
             &format!("the newest stable was not kept: {cause}"),
         );
     }
-    found
+    against(current, found.as_ref())
 }
 
 /// Where the newest release of the alpha channel says what it brings; none
 /// when nothing answered. The stable line needs no asking: GitHub keeps its
 /// newest at one address, which is the one kilna is built with.
 pub fn alpha_feed() -> Option<String> {
-    let recent = recent().ok()?;
-    let newest = newest(&recent, Channel::Alpha)?;
-    Some(format!("{PAGES}/download/v{}/{FEED}", newest.version))
+    of_either_line(latest(LATEST)).map(|newest| feed_of(&newest.version))
 }
 
 /// The page of the release `version`.
@@ -385,17 +352,8 @@ pub fn page_of(version: &str) -> String {
 mod tests {
     use super::*;
 
-    fn release(version: &str, files: &[&str]) -> Release {
-        Release::read(&serde_json::json!({
-            "tag_name": format!("v{version}"),
-            "html_url": page_of(version),
-            "assets": files.iter().map(|name| serde_json::json!({ "name": name })).collect::<Vec<_>>(),
-        }))
-        .unwrap()
-    }
-
-    fn whole(version: &str) -> Release {
-        release(version, &[FEED, &format!("kilna{BUNDLE}")])
+    fn release(version: &str) -> Release {
+        tagged(&page_of(version)).unwrap()
     }
 
     #[test]
@@ -429,22 +387,51 @@ mod tests {
     }
 
     #[test]
-    fn a_channel_gives_the_newest_by_number_that_this_system_can_take() {
-        // As GitHub lists them: a mend of the stable line after an alpha.
-        let out = [
-            release("2.0.0-alpha.4", &[FEED, "kilna.zip"]),
-            whole("1.40.1"),
-            whole("2.0.0-alpha.3"),
-            whole("1.40.0"),
-            release("2.0.0-alpha.5", &[]),
-        ];
-        let version = |channel| newest(&out, channel).map(|one| one.version.as_str());
-        assert_eq!(version(Channel::Alpha), Some("2.0.0-alpha.3"));
-        assert_eq!(version(Channel::Stable), Some("1.40.1"));
+    fn the_newest_is_the_one_by_number_that_this_system_can_take() {
+        // As the site lists them: a mend of the stable line after an alpha.
+        let out = ["2.0.0-alpha.9", "1.40.1", "2.0.0-alpha.10", "1.40.0"].map(release);
+        let found = |comes: &dyn Fn(&str) -> Learnt<bool>| {
+            newest(out.to_vec(), comes).map(|one| one.map(|one| one.version))
+        };
+        assert_eq!(found(&|_| Ok(true)), Ok(Some("2.0.0-alpha.10".into())));
+        // Where no early build is made, the stable line goes on coming.
+        assert_eq!(
+            found(&|version| Ok(!is_early(version))),
+            Ok(Some("1.40.1".into()))
+        );
+        assert_eq!(found(&|_| Ok(false)), Ok(None));
+        // One that could not be asked about is not passed over for an older.
+        assert_eq!(found(&|_| Err(Silence)), Err(Silence));
         // The major out, the alpha channel gives it.
-        let out = [whole("2.0.0"), whole("2.0.0-alpha.9")];
-        assert_eq!(newest(&out, Channel::Alpha).unwrap().version, "2.0.0");
-        assert_eq!(newest(&[], Channel::Alpha), None);
+        let out = ["2.0.0-alpha.9", "2.0.0"].map(release).to_vec();
+        assert_eq!(newest(out, |_| Ok(true)), Ok(Some(release("2.0.0"))));
+    }
+
+    #[test]
+    fn a_feed_lists_the_releases_by_their_links_and_not_by_their_words() {
+        let feed = r#"<feed>
+  <link type="text/html" rel="alternate" href="https://github.com/someone/tide/releases"/>
+  <entry>
+    <link rel="alternate" type="text/html" href="https://github.com/someone/tide/releases/tag/v2.0.0-alpha.1"/>
+    <content type="html">&lt;a href="https://github.com/someone/tide/releases/tag/v9.0.0"&gt;</content>
+  </entry>
+  <entry>
+    <link rel="alternate" type="text/html" href="https://github.com/someone/tide/releases/tag/v1.4.0"/>
+  </entry>
+</feed>"#;
+        let found: Vec<_> = listed(feed).into_iter().map(|one| one.version).collect();
+        assert_eq!(found, ["2.0.0-alpha.1", "1.4.0"]);
+        assert_eq!(listed("Whoa there!"), []);
+    }
+
+    #[test]
+    fn a_release_comes_to_the_systems_it_names() {
+        let feed = r#"{ "platforms": { "windows-x86_64": { "url": "…" } } }"#;
+        assert!(names(feed, "windows-x86_64"));
+        assert!(!names(feed, "darwin-aarch64"));
+        for wrong in ["", "{}", "[]", "Not Found"] {
+            assert!(!names(wrong, "windows-x86_64"), "{wrong:?}");
+        }
     }
 
     #[test]
@@ -470,7 +457,7 @@ mod tests {
         let page = "https://github.com/someone/kilna-plugin-tide/releases/tag/v1.4.0";
         let found = tagged(page).unwrap();
         assert_eq!(found.version, "1.4.0");
-        assert_eq!(found.page.as_deref(), Some(page));
+        assert_eq!(found.page, page);
         for wrong in [
             // Nothing was released there.
             "https://github.com/someone/kilna-plugin-tide/releases",
@@ -478,25 +465,6 @@ mod tests {
             "https://example.com/a/b/releases/tag/v9.0.0",
         ] {
             assert_eq!(tagged(wrong), None, "{wrong}");
-        }
-    }
-
-    /// GitHub's API refuses the sixty-first question of an hour; without the
-    /// hour said, a person is told that there is no network.
-    #[test]
-    fn a_refusal_for_asking_too_often_says_when_to_ask_again() {
-        assert_eq!(
-            silence(Some("0"), Some("1798000000")),
-            Silence::Until("2026-12-23T04:26:40.000Z".into())
-        );
-        // Refused for another reason, or not by the API at all.
-        for (left, anew) in [
-            (Some("12"), Some("1798000000")),
-            (Some("0"), None),
-            (Some("0"), Some("soon")),
-            (None, None),
-        ] {
-            assert_eq!(silence(left, anew), Silence::Nothing, "{left:?} {anew:?}");
         }
     }
 
@@ -515,6 +483,16 @@ mod tests {
             let at = releases_of(&format!("https://github.com/lacodda/{none}")).unwrap();
             assert_eq!(check_at(&at, "1.0.0").latest, None, "{none}");
         }
+    }
+
+    #[test]
+    #[ignore = "asks github.com"]
+    fn the_newest_of_either_line_is_found_without_the_api() {
+        let found = of_either_line(latest(LATEST)).unwrap();
+        assert!(!is_newer("2.0.0-alpha.1", &found.version), "{found:?}");
+        assert_eq!(comes_here(&found.version), Ok(true));
+        // A number nobody gave.
+        assert_eq!(comes_here("0.0.0-alpha.1"), Ok(false));
     }
 
     #[test]

@@ -118,7 +118,7 @@ async fn updater(app: &AppHandle) -> Result<UpdaterBuilder> {
         .ok()
         .flatten()
         .and_then(|feed| Url::parse(&feed).ok())
-        .ok_or_else(|| Error::refused("update.noAnswer").param("cause", "api.github.com"))?;
+        .ok_or_else(|| Error::refused("update.noAnswer").param("cause", "github.com"))?;
     builder
         .endpoints(vec![feed])
         .map_err(|cause| failed(&cause))

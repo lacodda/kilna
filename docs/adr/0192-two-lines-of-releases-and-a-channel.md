@@ -50,4 +50,8 @@ latest.
   first alpha.
 - An alpha is not built for macOS. There the alpha channel gives the newest
   release that is.
+- The list is the feed of the releases page, and what a release is built for
+  stands in its own `latest.json`. GitHub's API would say both at once, but it
+  takes sixty questions an hour from one address on the network, and a machine
+  behind a busy one was told that no alpha was out (v1.41.1).
 - Versions are compared as semver compares them, those of the plugins too.
